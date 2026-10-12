@@ -167,7 +167,7 @@
     <string name="stats_radar_title">5 yoʻnalish muvozanati · %1$d kun</string>
     <string name="stats_radar_sub">toʻliq chiziq = joriy · punktir = oldingi davr</string>
     <string name="stats_shifts">Sezilarli oʻzgarishlar</string>
-    <string name="stats_vs_prior"> · oldingi %1$d kunga nisbatan</string>
+    <string name="stats_vs_prior">" · oldingi %1$d kunga nisbatan"</string>
     <string name="stats_new">yangi</string>
     <string name="stats_score">%1$s/10</string>
     <string name="stats_axis_physical">Jismoniy</string>
@@ -230,7 +230,7 @@
     <string name="settings_permissions">Ruxsatlar</string>
     <string name="settings_perm_notifications">Bildirishnomalar</string>
     <string name="settings_perm_alarms">Aniq signallar</string>
-    <string name="settings_perm_battery">Batareya cheklovi oʻchiq</string>
+    <string name="settings_perm_battery">Cheklanmagan batareya</string>
     <string name="settings_perm_location">Joylashuv</string>
     <string name="settings_perm_on">yoqilgan</string>
     <string name="settings_perm_off">oʻchiq</string>
@@ -256,7 +256,7 @@
     <string name="reminders_title">Namoz vaqtlari</string>
     <string name="reminders_subtitle">har bir namoz sizga qanday eslatadi</string>
     <string name="reminders_footnote">Har bir namoz faqat shu qurilmada eʼlon qilinadi. Quyosh chiqishi hech qachon eslatma yubormaydi.</string>
-    <string name="reminders_summary_lead"> · %1$d daqiqa oldin</string>
+    <string name="reminders_summary_lead">" · %1$d daqiqa oldin"</string>
     <string name="reminders_remind_me">Qachon eslatilsin</string>
     <string name="reminders_off">Eslatilmasin</string>
     <string name="reminders_on_time">Oʻz vaqtida</string>
@@ -278,4 +278,7 @@
     <string name="notif_done">✓ Bajarildi</string>
     <string name="notif_snooze">10 daqiqaga kechiktirish</string>
     <string name="notif_task_body">Vaqti keldi — bismillah, boshladik.</string>
+    <string name="reminders_adhan1_short">Azon · Qassos</string>
+    <string name="reminders_adhan2_short">Azon · Yarrohiy</string>
+    <string name="reminders_vibrate_short">Faqat tebranish</string>
 </resources>

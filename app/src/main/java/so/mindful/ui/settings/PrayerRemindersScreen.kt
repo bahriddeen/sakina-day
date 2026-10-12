@@ -57,6 +57,15 @@ fun PrayerRemindersScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewMo
 }
 
 @Composable
+private fun soundShort(s: AdhanSound) = stringResource(
+    when (s) {
+        AdhanSound.ADHAN1 -> R.string.reminders_adhan1_short
+        AdhanSound.ADHAN2 -> R.string.reminders_adhan2_short
+        AdhanSound.VIBRATE -> R.string.reminders_vibrate_short
+    },
+)
+
+@Composable
 private fun soundName(s: AdhanSound) = stringResource(
     when (s) {
         AdhanSound.ADHAN1 -> R.string.reminders_adhan1
@@ -87,8 +96,8 @@ fun PrayerRemindersContent(
                                 Text(prayerName(p), style = Type.CardTitle.copy(fontWeight = FontWeight.Normal))
                                 val summary = when (r.mode) {
                                     ReminderMode.OFF -> stringResource(R.string.reminders_off)
-                                    ReminderMode.ON_TIME -> stringResource(R.string.reminders_on_time) + " · " + soundName(r.sound)
-                                    ReminderMode.LEAD -> soundName(r.sound) + stringResource(R.string.reminders_summary_lead, r.leadMin)
+                                    ReminderMode.ON_TIME -> stringResource(R.string.reminders_on_time) + " · " + soundShort(r.sound)
+                                    ReminderMode.LEAD -> soundShort(r.sound) + stringResource(R.string.reminders_summary_lead, r.leadMin)
                                 }
                                 Text(summary, style = Type.Mono)
                             }

@@ -202,9 +202,9 @@ private fun Suggestions(text: String, onText: (String) -> Unit) {
     val hash = Regex("#([\\p{L}']*)$").find(text)
     val after = Regex("(?i)(?:^|\\s)after\\s+([a-z]*)$").find(text)
     val options: List<Pair<String, String>> = when {
-        hash != null -> CATEGORY_TAGS.filter { it.second.startsWith(hash.groupValues[1].lowercase()) }
+        hash != null -> CATEGORY_TAGS.filter { it.second.startsWith(hash.groupValues[1].lowercase()) && it.second != hash.groupValues[1].lowercase() }
             .map { (c, tag) -> categoryName(c) to text.substring(0, hash.range.first) + "#$tag " }
-        after != null -> PRAYER_WORDS.filter { it.second.startsWith(after.groupValues[1].lowercase()) }
+        after != null -> PRAYER_WORDS.filter { it.second.startsWith(after.groupValues[1].lowercase()) && it.second != after.groupValues[1].lowercase() }
             .map { (p, word) -> prayerName(p) to text.substring(0, text.length - after.groupValues[1].length) + "$word " }
         else -> emptyList()
     }

@@ -88,8 +88,8 @@ fun StatsContent(ui: StatsUi, onWindow: (StatsWindow) -> Unit, onSelect: (Catego
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Tile(stringResource(R.string.stats_sessions), "${s.sessions}", stringResource(R.string.stats_sessions_sub, days), Modifier.weight(1f))
-                    Tile(stringResource(R.string.stats_minutes), durationText(s.minutes).replace(" ", ""), stringResource(R.string.stats_minutes_sub, days), Modifier.weight(1f))
-                    Tile(stringResource(R.string.stats_daily_avg), stringResource(R.string.duration_min, s.dailyAverage).replace(" min", "m"), stringResource(R.string.stats_daily_avg_sub), Modifier.weight(1f))
+                    Tile(stringResource(R.string.stats_minutes), compactMinutes(s.minutes), stringResource(R.string.stats_minutes_sub, days), Modifier.weight(1f))
+                    Tile(stringResource(R.string.stats_daily_avg), compactMinutes(s.dailyAverage), stringResource(R.string.stats_daily_avg_sub), Modifier.weight(1f))
                 }
             }
             item {
@@ -110,11 +110,18 @@ fun StatsContent(ui: StatsUi, onWindow: (StatsWindow) -> Unit, onSelect: (Catego
     }
 }
 
+/** Fits a tile: 45m, 2h5m, 25h. */
+private fun compactMinutes(m: Int): String = when {
+    m < 60 -> "${m}m"
+    m < 600 -> if (m % 60 == 0) "${m / 60}h" else "${m / 60}h${m % 60}m"
+    else -> "${m / 60}h"
+}
+
 @Composable
 private fun Tile(label: String, value: String, sub: String, modifier: Modifier) {
     MCard(modifier, padding = 14.dp) {
         SectionLabel(label)
-        Text(value, style = Type.Number, modifier = Modifier.padding(vertical = 4.dp))
+        Text(value, style = Type.Number, maxLines = 1, modifier = Modifier.padding(vertical = 4.dp))
         Text(sub, style = Type.Secondary.copy(fontSize = 13.sp))
     }
 }
