@@ -1,12 +1,12 @@
 # Mindful (Android) — design
 
-Date: 2026-10-12 · Status: draft for review
+Date: 2026-10-12 · Status: approved
 
 ## 1. Intent
 
 A personal, offline-only rebuild of the mindful.so day planner as a native
 Android app. One user (the owner). The goal is a polished, smooth app: the
-original mindful.so look, rebuilt with Todoist-grade responsiveness and
+original mindful.so look even better , rebuilt with Todoist-grade responsiveness and
 Todoist-style smart task entry. No backend, no account.
 
 Success means:
@@ -24,12 +24,14 @@ features are decided after the first build.
 
 ## 2. Platform and stack
 
-- Android only, minSdk 26, target/compile the latest stable SDK.
+- Android only, minSdk 26, compileSdk/targetSdk 37. applicationId `so.mindful.app`
+  (differs from the original `com.mindful.so`, so both can be installed side by side).
 - Kotlin, Jetpack Compose, Material 3 restyled to the design tokens (§8).
 - Room (SQLite) for user data; Preferences DataStore for settings.
 - Kotlin coroutines + Flow: every screen observes the database.
-- `com.batoulapps.adhan:adhan2` for offline prayer times;
-  `android.icu.util.IslamicCalendar` for Hijri dates.
+- `com.batoulapps.adhan:adhan:1.2.1` (Java) for offline prayer times;
+  `java.time.chrono.HijrahDate` (Umm al-Qura) for Hijri dates, with a
+  user Hijri adjustment of −2…+2 days (default 0) for local moon sighting.
 - Hilt for dependency injection; Navigation Compose for the 5 tabs plus the
   entry editor.
 - Custom-drawn Canvas components: prayer dial, habit strip, radar chart,
@@ -111,7 +113,7 @@ the last category used for the same title; otherwise Spiritual.
 - `prayer_log`(date, prayer, prayedAt) — primary key (date, prayer)
 - `book`(id, title, totalPages, currentPage, startedAt, finishedAt?)
 - DataStore settings: displayName, locationMode[GPS|MANUAL], city, country,
-  lat, lng, timezone, method, highLatRule, madhhab, language, per-prayer
+  lat, lng, timezone, method, highLatRule, madhhab, hijriOffset, language, per-prayer
   reminder {mode OFF|ON_TIME|LEAD, leadMin, sound ADHAN1|ADHAN2|VIBRATE},
   taskRemindersEnabled (default true), lastAutoBackupAt.
 
@@ -201,8 +203,11 @@ Cards:
 1. Profile: display name.
 2. Location & prayer: city + "Use current location", coordinates line in
    monospace, timezone (auto from location), method chips (MWL, ISNA, Egyptian,
-   Karachi, Umm al-Qura, plus other adhan methods, horizontally scrollable),
-   high-latitude rule, madhhab ("affects Asr time").
+   Karachi, Umm al-Qura, Dubai, Moonsighting Committee, Kuwait, Qatar,
+   Singapore; horizontally scrollable), high-latitude rule (Middle of night,
+   One-seventh, Angle-based; the original's "None" is dropped because adhan
+   always applies a rule), madhhab ("affects Asr time"), Hijri adjustment
+   (−2…+2).
 3. Language: English / Oʻzbekcha.
 4. Reminders: "Prayer times · 5 of 5 prayers on" → per-prayer screen (off / on
    time / N min before, adhan 1 / adhan 2 / vibrate only; "Sunrise never
