@@ -1,3 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copy follows the original mindful.so app (recovered from its bundle) where it existed. -->
 <resources>
     <string name="app_name">Mindful</string>
+
+    <!-- Common -->
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="undo">Undo</string>
+    <string name="add">Add</string>
+    <string name="confirm">Confirm</string>
+    <string name="edit_details">Edit details</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">Today</string>
+    <string name="nav_habits">Habits</string>
+    <string name="nav_stats">Stats</string>
+    <string name="nav_books">Books</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Prayers -->
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Sunrise</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+    <string name="prayer_short_fajr">Fajr</string>
+    <string name="prayer_short_sunrise">Sun</string>
+    <string name="prayer_short_dhuhr">Dhuhr</string>
+    <string name="prayer_short_asr">Asr</string>
+    <string name="prayer_short_maghrib">Magh</string>
+    <string name="prayer_short_isha">Isha</string>
+
+    <!-- Categories -->
+    <string name="cat_physical">Physical</string>
+    <string name="cat_social">Social</string>
+    <string name="cat_financial">Financial</string>
+    <string name="cat_educational">Educational</string>
+    <string name="cat_spiritual">Spiritual</string>
+
+    <!-- Hijri months -->
+    <string-array name="hijri_months">
+        <item>Muharram</item>
+        <item>Safar</item>
+        <item>Rabi\' al-Awwal</item>
+        <item>Rabi\' al-Thani</item>
+        <item>Jumada al-Awwal</item>
+        <item>Jumada al-Thani</item>
+        <item>Rajab</item>
+        <item>Sha\'ban</item>
+        <item>Ramadan</item>
+        <item>Shawwal</item>
+        <item>Dhu al-Qi\'dah</item>
+        <item>Dhu al-Hijjah</item>
+    </string-array>
+    <string-array name="months">
+        <item>January</item><item>February</item><item>March</item><item>April</item>
+        <item>May</item><item>June</item><item>July</item><item>August</item>
+        <item>September</item><item>October</item><item>November</item><item>December</item>
+    </string-array>
+    <!-- ISO order Mon..Sun -->
+    <string-array name="weekdays_short">
+        <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
+    </string-array>
+    <string-array name="weekdays_min">
+        <item>Mo</item><item>Tu</item><item>We</item><item>Th</item><item>Fr</item><item>Sa</item><item>Su</item>
+    </string-array>
+
+    <!-- Today -->
+    <string name="today_title">Today · %1$s</string>
+    <string name="today_date_label">%1$s %2$d %3$s</string>
+    <string name="today_now_badge">NOW</string>
+    <string name="today_add_after">+ add task after %1$s</string>
+    <string name="today_show_done">show %1$d done</string>
+    <string name="today_hide_done">hide %1$d done</string>
+    <string name="today_empty">Nothing scheduled yet. Tap + Add to log your first activity.</string>
+    <string name="today_empty_past">Nothing was scheduled this day.</string>
+    <string name="today_next">NEXT · %1$s</string>
+    <string name="today_at">AT %1$s</string>
+    <string name="today_countdown">%1$dh %2$02dm</string>
+    <string name="today_calendar">Calendar</string>
+    <string name="today_back_to_today">Today</string>
+    <string name="today_set_location_title">Set your city to see prayer times</string>
+    <string name="today_set_location_body">Prayer times are calculated on your phone from your location.</string>
+    <string name="today_set_location_cta">Open Settings</string>
+    <string name="task_meta">%1$s · %2$dm · %3$s</string>
+    <string name="task_skip_today">Skip today</string>
+    <string name="task_done_snack">Marked done</string>
+    <string name="task_skipped_snack">Skipped for today</string>
+    <string name="task_deleted_snack">Task deleted</string>
+    <string name="unscheduled">Unscheduled</string>
+
+    <!-- Quick add -->
+    <string name="quick_add_title">Quick add</string>
+    <string name="quick_add_placeholder">What will you do? e.g. read 20 mins after Isha</string>
+    <string name="quick_add_submit">Log ↵</string>
+    <string name="quick_add_after_prayer">after %1$s</string>
+    <string name="quick_add_preview">Next: %1$s</string>
+    <string name="quick_add_repeats">repeats %1$s</string>
+    <string name="duration_min">%1$d min</string>
+    <string name="duration_h">%1$dh</string>
+    <string name="duration_hm">%1$dh %2$dm</string>
+    <string name="repeat_daily">daily</string>
+    <string name="repeat_weekdays">weekdays</string>
+    <string name="repeat_weekly_on">weekly · %1$s</string>
+    <string name="repeat_monthly_on">monthly · day %1$d</string>
+    <string name="repeat_monthly_first">monthly · 1st %1$s</string>
+    <string name="repeat_monthly_last">monthly · last day</string>
+    <string name="repeat_every_n_days">every %1$d days</string>
+    <string name="repeat_every_n_weeks">every %1$d weeks</string>
+
+    <!-- Entry editor -->
+    <string name="entry_new_title">New entry</string>
+    <string name="entry_new_subtitle">schedules into your calendar</string>
+    <string name="entry_edit_title">Edit entry</string>
+    <string name="entry_edit_subtitle">changes apply to future occurrences</string>
+    <string name="entry_title_placeholder">Activity title…</string>
+    <string name="entry_when">When</string>
+    <string name="entry_when_sub">pick a prayer · or set a fixed time</string>
+    <string name="entry_fixed">Fixed time</string>
+    <string name="entry_start_time">Start time</string>
+    <string name="entry_duration">Duration (min)</string>
+    <string name="entry_repeat">Repeat</string>
+    <string name="entry_repeat_sub">how often does this happen?</string>
+    <string name="entry_once">Once</string>
+    <string name="entry_daily">Daily</string>
+    <string name="entry_weekdays">Weekdays</string>
+    <string name="entry_weekly">Weekly</string>
+    <string name="entry_monthly">Monthly</string>
+    <string name="entry_custom">Custom</string>
+    <string name="entry_weekly_hint">Pick days · week starts Sat (Maghrib)</string>
+    <string name="entry_monthly_same">Same day</string>
+    <string name="entry_monthly_first_friday">1st Friday</string>
+    <string name="entry_monthly_last">Last day</string>
+    <string name="entry_every">every</string>
+    <string name="entry_days">days</string>
+    <string name="entry_weeks">weeks</string>
+    <string name="entry_date">Date</string>
+    <string name="entry_preview">Preview</string>
+    <string name="entry_preview_sub">how this recurs</string>
+    <string name="entry_next_occurrence">Next occurrence</string>
+    <string name="entry_this_month">This month</string>
+    <string name="entry_duration_label">Duration</string>
+    <string name="entry_none">—</string>
+    <string name="entry_category">Category</string>
+    <string name="entry_scope_title">Change a repeating activity</string>
+    <string name="entry_scope_this_day">This day only</string>
+    <string name="entry_scope_future">All future</string>
+    <string name="entry_delete_confirm">Delete this activity and its history?</string>
+
+    <!-- Habits -->
+    <string name="habits_title">Habits</string>
+    <string name="habits_subtitle">activity rhythm · %1$d days</string>
+    <string name="habits_tracking">Tracking %1$d routines</string>
+    <string name="habits_tracking_one">Tracking 1 routine</string>
+    <string name="habits_legend">filled = done · faint = not scheduled</string>
+    <string name="habits_cadence_rate">%1$s · %2$d%%</string>
+    <string name="habits_streak_unit">d</string>
+    <string name="habits_best">best %1$d</string>
+    <string name="habits_empty_title">Build your rhythm</string>
+    <string name="habits_empty_body">Schedule a daily or weekly activity — streaks and history land here.</string>
+    <string name="open_today">Open Today</string>
+
+    <!-- Stats -->
+    <string name="stats_title">Statistics</string>
+    <string name="stats_subtitle">balance + trends</string>
+    <string name="stats_7d">7d</string>
+    <string name="stats_30d">30d</string>
+    <string name="stats_90d">90d</string>
+    <string name="stats_sessions">Sessions</string>
+    <string name="stats_sessions_sub">last %1$dd</string>
+    <string name="stats_minutes">Minutes</string>
+    <string name="stats_minutes_sub">current %1$dd</string>
+    <string name="stats_daily_avg">Daily avg</string>
+    <string name="stats_daily_avg_sub">all axes</string>
+    <string name="stats_radar_title">5-axis balance · %1$dd</string>
+    <string name="stats_radar_sub">solid = current · dashed = prior period</string>
+    <string name="stats_shifts">Notable shifts</string>
+    <string name="stats_vs_prior"> · vs prior %1$dd</string>
+    <string name="stats_new">new</string>
+    <string name="stats_score">%1$s/10</string>
+    <string name="stats_axis_physical">Physical</string>
+    <string name="stats_axis_social">Social</string>
+    <string name="stats_axis_financial">Finance</string>
+    <string name="stats_axis_educational">Education</string>
+    <string name="stats_axis_spiritual">Spirit</string>
+    <string name="stats_top_activities">Top activities</string>
+    <string name="stats_empty_title">Start logging to unlock</string>
+    <string name="stats_empty_body">Complete a few activities — your spider chart and trends appear here.</string>
+
+    <!-- Books -->
+    <string name="books_title">Learning · knowledge</string>
+    <string name="books_subtitle">books</string>
+    <string name="books_reading">Currently reading</string>
+    <string name="books_count">%1$d books</string>
+    <string name="books_count_one">1 book</string>
+    <string name="books_empty">Nothing in progress.</string>
+    <string name="books_show_finished">Show finished · %1$d</string>
+    <string name="books_hide_finished">Hide finished · %1$d</string>
+    <string name="books_progress">%1$d / %2$d · %3$d%%</string>
+    <string name="books_title_placeholder">Book title</string>
+    <string name="books_pages_placeholder">Total pages</string>
+    <string name="books_submit">Add book</string>
+    <string name="books_set_page">Current page</string>
+    <string name="books_deleted">Book deleted</string>
+    <string name="books_finished_snack">Finished — well done</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">preferences</string>
+    <string name="settings_profile">Profile</string>
+    <string name="settings_display_name">Display name</string>
+    <string name="settings_location_title">Location &amp; prayer</string>
+    <string name="settings_city">City</string>
+    <string name="settings_city_placeholder">e.g. Andijon</string>
+    <string name="settings_use_location">Use current location</string>
+    <string name="settings_locating">Locating…</string>
+    <string name="settings_location_failed">Could not get your location. Pick a city instead.</string>
+    <string name="settings_city_not_found">City not found. Try another spelling or pick from the list.</string>
+    <string name="settings_coordinates">%1$s · %2$s · %3$s</string>
+    <string name="settings_timezone">Timezone</string>
+    <string name="settings_method">Method</string>
+    <string name="settings_high_lat">High-latitude rule</string>
+    <string name="settings_high_lat_middle">Middle of night</string>
+    <string name="settings_high_lat_seventh">One-seventh</string>
+    <string name="settings_high_lat_angle">Angle-based</string>
+    <string name="settings_madhhab">Madhhab</string>
+    <string name="settings_madhhab_note">affects Asr time</string>
+    <string name="settings_hanafi">Hanafi</string>
+    <string name="settings_shafii">Shafi\'i / Maliki / Hanbali</string>
+    <string name="settings_hijri_adjust">Hijri date adjustment</string>
+    <string name="settings_hijri_note">match your local moon sighting</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_note">applies to this device only</string>
+    <string name="settings_reminders">Reminders</string>
+    <string name="settings_prayer_times">Prayer times</string>
+    <string name="settings_prayers_on">%1$d of %2$d prayers on</string>
+    <string name="settings_all_silent">All prayers silent</string>
+    <string name="settings_task_reminders">Task reminders</string>
+    <string name="settings_task_reminders_note">a notification when each task starts</string>
+    <string name="settings_permissions">Permissions</string>
+    <string name="settings_perm_notifications">Notifications</string>
+    <string name="settings_perm_alarms">Exact alarms</string>
+    <string name="settings_perm_battery">Battery optimisation off</string>
+    <string name="settings_perm_location">Location</string>
+    <string name="settings_perm_on">on</string>
+    <string name="settings_perm_off">off</string>
+    <string name="settings_perm_fix">Fix</string>
+    <string name="settings_backup">Backup</string>
+    <string name="settings_backup_auto">Automatic backup to your Google account: %1$s</string>
+    <string name="settings_backup_auto_unknown">Automatic backup to your Google account is on</string>
+    <string name="settings_export">Export</string>
+    <string name="settings_import">Import</string>
+    <string name="settings_undo_import">Undo last import or reset</string>
+    <string name="settings_import_confirm">Replace all data with this backup from %1$s? (%2$d activities, %3$d books)</string>
+    <string name="settings_import_done">Backup imported</string>
+    <string name="settings_export_done">Backup saved</string>
+    <string name="settings_import_invalid">This file is not a Mindful backup.</string>
+    <string name="settings_import_newer">This backup is from a newer version of Mindful.</string>
+    <string name="settings_import_corrupt">This backup file is damaged.</string>
+    <string name="settings_undo_done">Restored your previous data</string>
+    <string name="settings_reset">Reset all data</string>
+    <string name="settings_reset_body">Removes every activity, prayer log, book and setting on this phone.</string>
+    <string name="settings_reset_hold">Hold to reset</string>
+    <string name="settings_reset_done">All data reset</string>
+
+    <!-- Prayer reminders -->
+    <string name="reminders_title">Prayer times</string>
+    <string name="reminders_subtitle">how each prayer reminds you</string>
+    <string name="reminders_footnote">Each prayer is announced on this device only. Sunrise never notifies.</string>
+    <string name="reminders_summary_lead"> · %1$d min before</string>
+    <string name="reminders_remind_me">Remind me</string>
+    <string name="reminders_off">Off</string>
+    <string name="reminders_on_time">On time</string>
+    <string name="reminders_lead_option">%1$d min</string>
+    <string name="reminders_how">How</string>
+    <string name="reminders_adhan1">Adhan · Muhammad Marwan Qassas</string>
+    <string name="reminders_adhan2">Adhan · Mehdi Yarrahi</string>
+    <string name="reminders_vibrate">Remind silently · vibrate only</string>
+    <string name="reminders_note_on_time">At the %1$s adhan.</string>
+    <string name="reminders_note_lead">%1$d minutes before %2$s.</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_adhan1">Prayer times (Adhan · Qassas)</string>
+    <string name="notif_channel_adhan2">Prayer times (Adhan · Yarrahi)</string>
+    <string name="notif_channel_vibrate">Prayer times (silent)</string>
+    <string name="notif_channel_tasks">Task reminders</string>
+    <string name="notif_prayer_on_time">%1$s — it is time to pray.</string>
+    <string name="notif_prayer_lead">%1$s in %2$d minutes.</string>
+    <string name="notif_prayed">✓ Prayed</string>
+    <string name="notif_done">✓ Done</string>
+    <string name="notif_snooze">Snooze 10 min</string>
+    <string name="notif_task_body">Time to start — bismillah.</string>
 </resources>
