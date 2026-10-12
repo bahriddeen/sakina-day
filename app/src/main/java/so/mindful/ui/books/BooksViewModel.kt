@@ -1,0 +1,53 @@
+package so.mindful.ui.books
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import javax.inject.Inject
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import so.mindful.data.BookRepository
+import so.mindful.data.db.Book
+
+data class BooksUi(val reading: List<Book> = emptyList(), val finished: List<Book> = emptyList())
+
+@HiltViewModel
+class BooksViewModel @Inject constructor(
+    private val books: BookRepository,
+    private val clock: Clock,
+) : ViewModel() {
+    private var lastDeleted: Book? = null
+
+    val ui: StateFlow<BooksUi> = books.observeBooks()
+        .map { list -> BooksUi(list.filterNot { it.isFinished }, list.filter { it.isFinished }.sortedByDescending { it.finishedAt }) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, BooksUi())
+
+    /** Returns false (and saves nothing) when the title is blank or the page count is not a positive number. */
+    fun add(title: String, pages: String): Boolean {
+        val total = pages.trim().toIntOrNull() ?: return false
+        if (title.isBlank() || total <= 0 || total > 100_000) return false
+        viewModelScope.launch { books.addBook(title, total, clock.instant()) }
+        return true
+    }
+
+    fun advance(book: Book, delta: Int) = setPage(book, book.currentPage + delta)
+
+    fun setPage(book: Book, page: Int) {
+        viewModelScope.launch { books.setPage(book.id, page, clock.instant()) }
+    }
+
+    fun delete(book: Book) {
+        lastDeleted = book
+        viewModelScope.launch { books.delete(book.id) }
+    }
+
+    fun undoDelete() {
+        val book = lastDeleted ?: return
+        lastDeleted = null
+        viewModelScope.launch { books.restore(book) }
+    }
+}

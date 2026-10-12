@@ -1,0 +1,45 @@
+package so.mindful.ui.habits
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.common.truth.Truth.assertThat
+import java.time.LocalDate
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import so.mindful.planner.Activity
+import so.mindful.planner.Anchor
+import so.mindful.planner.Category
+import so.mindful.planner.OccurrenceStatus
+import so.mindful.planner.RecurrenceRule
+import so.mindful.prayer.Prayer
+import so.mindful.testing.TestEnv
+import so.mindful.testing.await
+
+@RunWith(AndroidJUnit4::class)
+class HabitsViewModelTest {
+    private val env = TestEnv()
+    private val today = LocalDate.of(2026, 10, 13)
+    private fun act(title: String, rule: RecurrenceRule) =
+        Activity(0, title, Category.SPIRITUAL, Anchor.AfterPrayer(Prayer.FAJR), 15, rule, LocalDate.of(2026, 9, 1), null, 0, env.now)
+    private val dhikr = runBlocking { env.planner.saveActivity(act("Morning Dhikr", RecurrenceRule.Daily)) }
+    private val once = runBlocking { env.planner.saveActivity(act("Dentist", RecurrenceRule.Once(today))) }
+    private val vm = HabitsViewModel(env.planner, env.dayState, env.clock)
+
+    @After fun tearDown() = env.close()
+
+    @Test fun onlyRepeatingActivitiesAreHabits() {
+        val ui = vm.ui.await { it != null }!!
+        assertThat(ui.habits.map { it.activity.title }).containsExactly("Morning Dhikr")
+        assertThat(ui.habits.single().cells).hasSize(60)
+    }
+
+    @Test fun tappingACellTogglesDone() = runBlocking {
+        vm.toggle(dhikr, today.minusDays(1))
+        vm.ui.await { it != null && it.habits.single().streak == 1 }
+        vm.toggle(dhikr, today.minusDays(1))
+        vm.ui.await { it != null && it.habits.single().streak == 0 }
+        env.planner.setStatus(once, today, OccurrenceStatus.DONE, env.now)
+        assertThat(vm.ui.await { it != null }!!.habits).hasSize(1)
+    }
+}

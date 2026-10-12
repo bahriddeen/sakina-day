@@ -1,0 +1,175 @@
+package so.mindful.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.automirrored.outlined.ShowChart
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import java.time.LocalDate
+import kotlinx.coroutines.launch
+import so.mindful.R
+import so.mindful.prayer.Prayer
+import so.mindful.ui.books.BooksScreen
+import so.mindful.ui.entry.EntryScreen
+import so.mindful.ui.habits.HabitsScreen
+import so.mindful.ui.nav.BooksRoute
+import so.mindful.ui.nav.EntryRoute
+import so.mindful.ui.nav.HabitsRoute
+import so.mindful.ui.nav.PrayerRemindersRoute
+import so.mindful.ui.nav.SettingsRoute
+import so.mindful.ui.nav.StatsRoute
+import so.mindful.ui.nav.TodayRoute
+import so.mindful.ui.quickadd.QuickAddContent
+import so.mindful.ui.quickadd.QuickAddViewModel
+import so.mindful.ui.settings.PrayerRemindersScreen
+import so.mindful.ui.settings.SettingsScreen
+import so.mindful.ui.stats.StatsScreen
+import so.mindful.ui.theme.Tokens
+import so.mindful.ui.today.TodayScreen
+
+private data class Tab(val route: Any, val label: Int, val icon: ImageVector)
+
+private val TABS = listOf(
+    Tab(TodayRoute, R.string.nav_today, Icons.Outlined.CalendarMonth),
+    Tab(HabitsRoute, R.string.nav_habits, Icons.AutoMirrored.Outlined.ShowChart),
+    Tab(StatsRoute, R.string.nav_stats, Icons.Outlined.BarChart),
+    Tab(BooksRoute, R.string.nav_books, Icons.Outlined.School),
+    Tab(SettingsRoute, R.string.nav_settings, Icons.Outlined.Settings),
+)
+
+private data class QuickAddRequest(val prayer: Prayer?, val date: LocalDate)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MindfulAppRoot() {
+    val nav = rememberNavController()
+    val entry by nav.currentBackStackEntryAsState()
+    val destination = entry?.destination
+    val onTab = TABS.any { t -> destination?.hasRoute(t.route::class) == true }
+    var quickAdd by remember { mutableStateOf<QuickAddRequest?>(null) }
+
+    fun goTab(route: Any) = nav.navigate(route) {
+        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+
+    Scaffold(
+        containerColor = Tokens.Page,
+        contentWindowInsets = WindowInsets(0),
+        bottomBar = { if (onTab) BottomBar(TABS.indexOfFirst { destination?.hasRoute(it.route::class) == true }) { goTab(TABS[it].route) } },
+    ) { padding ->
+        NavHost(nav, startDestination = TodayRoute, modifier = Modifier.padding(padding).fillMaxSize()) {
+            composable<TodayRoute> {
+                TodayScreen(
+                    onAdd = { prayer, date -> quickAdd = QuickAddRequest(prayer, date) },
+                    onOpenTask = { nav.navigate(EntryRoute(activityId = it.activity.id, date = it.date.toString())) },
+                    onOpenSettings = { goTab(SettingsRoute) },
+                )
+            }
+            composable<HabitsRoute> { HabitsScreen(onOpenToday = { goTab(TodayRoute) }) }
+            composable<StatsRoute> { StatsScreen() }
+            composable<BooksRoute> { BooksScreen() }
+            composable<SettingsRoute> { SettingsScreen(onOpenReminders = { nav.navigate(PrayerRemindersRoute) }) }
+            composable<PrayerRemindersRoute> { PrayerRemindersScreen(onBack = { nav.popBackStack() }) }
+            composable<EntryRoute> { back ->
+                val r = back.toRoute<EntryRoute>()
+                EntryScreen(r.activityId, r.date, r.prefillText, onClose = { nav.popBackStack() })
+            }
+        }
+    }
+
+    quickAdd?.let { req ->
+        val vm: QuickAddViewModel = hiltViewModel()
+        val state by vm.state.collectAsStateWithLifecycle()
+        val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val scope = rememberCoroutineScope()
+        val haptics = LocalHapticFeedback.current
+        LaunchedEffect(req) { vm.open(req.prayer, req.date) }
+        ModalBottomSheet(onDismissRequest = { quickAdd = null }, sheetState = sheet, containerColor = Tokens.Card) {
+            QuickAddContent(
+                state = state,
+                zone = java.time.ZoneId.systemDefault(),
+                onText = vm::onTextChange,
+                onToggleToken = vm::toggleToken,
+                onClearPreset = vm::clearPresetPrayer,
+                onLog = {
+                    scope.launch {
+                        if (vm.log()) {
+                            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                            sheet.hide()
+                            quickAdd = null
+                        }
+                    }
+                },
+                onEditDetails = {
+                    val text = state.text
+                    quickAdd = null
+                    nav.navigate(EntryRoute(date = req.date.toString(), prefillText = text))
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
+    Column(Modifier.background(Tokens.Card).navigationBarsPadding()) {
+        HorizontalDivider(color = Tokens.Hairline)
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceAround) {
+            TABS.forEachIndexed { i, tab ->
+                val color = if (i == selected) Tokens.Ink else Tokens.TextSecondary
+                Column(
+                    Modifier.weight(1f).clickable { onSelect(i) }.padding(vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Icon(tab.icon, null, tint = color, modifier = Modifier.size(26.dp))
+                    Text(stringResource(tab.label), color = color, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                }
+            }
+        }
+    }
+}
