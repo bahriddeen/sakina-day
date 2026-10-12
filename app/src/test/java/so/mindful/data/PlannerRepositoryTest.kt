@@ -92,4 +92,14 @@ class PlannerRepositoryTest {
         assertThat(repo.lastDurationFor("Swim")).isNull()
         assertThat(repo.nextSortOrder()).isEqualTo(1)
     }
+
+    @Test fun deleteWithUndoRestoresActivityAndItsOverrides() = runBlocking {
+        val id = repo.saveActivity(activity("Gym"))
+        repo.setStatus(id, day, OccurrenceStatus.DONE, now)
+        val snapshot = repo.snapshotActivity(id)!!
+        repo.deleteActivity(id)
+        repo.restoreActivity(snapshot)
+        assertThat(repo.observeActivities().first().single().id).isEqualTo(id)
+        assertThat(repo.observeAllDone().first().single().activityId).isEqualTo(id)
+    }
 }

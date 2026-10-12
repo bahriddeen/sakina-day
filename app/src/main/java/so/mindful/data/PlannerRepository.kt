@@ -7,6 +7,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import so.mindful.data.db.ActivityEntity
 import so.mindful.data.db.MindfulDatabase
 import so.mindful.data.db.OccurrenceOverrideEntity
 import so.mindful.data.db.PrayerLogEntity
@@ -43,6 +44,21 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
         else activity.id.also { activities.update(activity.toEntity()) }
 
     suspend fun deleteActivity(id: Long) = activities.delete(id)
+
+    suspend fun getActivity(id: Long): Activity? = activities.getById(id)?.toDomain()
+
+    /** Everything needed to undo a delete: the row and its per-day overrides. */
+    data class ActivitySnapshot(val activity: ActivityEntity, val overrides: List<OccurrenceOverrideEntity>)
+
+    suspend fun snapshotActivity(id: Long): ActivitySnapshot? {
+        val entity = activities.getById(id) ?: return null
+        return ActivitySnapshot(entity, overrides.getForActivity(id))
+    }
+
+    suspend fun restoreActivity(snapshot: ActivitySnapshot) = db.withTransaction {
+        activities.insert(snapshot.activity)
+        overrides.insertAll(snapshot.overrides)
+    }
 
     suspend fun setStatus(activityId: Long, date: LocalDate, status: OccurrenceStatus?, now: Instant) =
         db.withTransaction {

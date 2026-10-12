@@ -70,7 +70,7 @@ fun ScreenHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = Type.ScreenTitle)
+                Text(title, style = Type.ScreenTitle, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 if (subtitle != null) Text(subtitle, style = Type.ScreenSubtitle)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = actions)
