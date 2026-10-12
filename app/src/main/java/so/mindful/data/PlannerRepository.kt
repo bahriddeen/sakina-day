@@ -1,0 +1,78 @@
+package so.mindful.data
+
+import androidx.room.withTransaction
+import java.time.Instant
+import java.time.LocalDate
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import so.mindful.data.db.MindfulDatabase
+import so.mindful.data.db.OccurrenceOverrideEntity
+import so.mindful.data.db.PrayerLogEntity
+import so.mindful.data.db.PrayerLogEntry
+import so.mindful.data.db.toDomain
+import so.mindful.data.db.toEntity
+import so.mindful.planner.Activity
+import so.mindful.planner.Category
+import so.mindful.planner.OccurrenceOverride
+import so.mindful.planner.OccurrenceStatus
+import so.mindful.prayer.Prayer
+
+@Singleton
+class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
+    private val activities = db.activityDao()
+    private val overrides = db.overrideDao()
+    private val prayerLog = db.prayerLogDao()
+
+    fun observeActivities(): Flow<List<Activity>> =
+        activities.observeActive().map { list -> list.map { it.toDomain() } }
+
+    fun observeOverrides(from: LocalDate, to: LocalDate): Flow<List<OccurrenceOverride>> =
+        overrides.observeRange(from, to).map { list -> list.map { it.toDomain() } }
+
+    fun observeDone(from: LocalDate, to: LocalDate): Flow<List<OccurrenceOverride>> =
+        overrides.observeDone(from, to).map { list -> list.map { it.toDomain() } }
+
+    fun observeAllDone(): Flow<List<OccurrenceOverride>> =
+        overrides.observeAllDone().map { list -> list.map { it.toDomain() } }
+
+    /** Inserts when [activity] has id 0, otherwise updates. Returns the id. */
+    suspend fun saveActivity(activity: Activity): Long =
+        if (activity.id == 0L) activities.insert(activity.toEntity())
+        else activity.id.also { activities.update(activity.toEntity()) }
+
+    suspend fun deleteActivity(id: Long) = activities.delete(id)
+
+    suspend fun setStatus(activityId: Long, date: LocalDate, status: OccurrenceStatus?, now: Instant) =
+        db.withTransaction {
+            val current = overrides.get(activityId, date)
+                ?: OccurrenceOverrideEntity(activityId, date, null, null, null, null)
+            val next = current.copy(status = status, doneAt = if (status == OccurrenceStatus.DONE) now else null)
+            if (next.status == null && next.movedToDate == null && next.sortOrderOverride == null) {
+                overrides.delete(activityId, date)
+            } else {
+                overrides.upsert(next)
+            }
+        }
+
+    suspend fun reorder(date: LocalDate, orderedActivityIds: List<Long>) = db.withTransaction {
+        orderedActivityIds.forEachIndexed { index, id ->
+            val current = overrides.get(id, date) ?: OccurrenceOverrideEntity(id, date, null, null, null, null)
+            overrides.upsert(current.copy(sortOrderOverride = index))
+        }
+    }
+
+    fun observePrayerLog(from: LocalDate, to: LocalDate): Flow<List<PrayerLogEntry>> =
+        prayerLog.observeRange(from, to).map { list -> list.map { it.toDomain() } }
+
+    suspend fun setPrayed(date: LocalDate, prayer: Prayer, prayed: Boolean, now: Instant) {
+        if (prayed) prayerLog.upsert(PrayerLogEntity(date, prayer, now)) else prayerLog.delete(date, prayer)
+    }
+
+    suspend fun lastDurationFor(title: String): Int? = activities.lastDurationFor(title.trim())
+
+    suspend fun lastCategoryFor(title: String): Category? = activities.lastCategoryFor(title.trim())
+
+    suspend fun nextSortOrder(): Int = activities.maxSortOrder() + 1
+}
