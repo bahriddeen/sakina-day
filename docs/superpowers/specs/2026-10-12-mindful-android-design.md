@@ -68,7 +68,9 @@ they can be unit-tested on the JVM.
 - An activity is anchored either to a prayer or to a fixed clock time.
 - Prayer-anchored tasks: the first starts at prayer time + 20 min, and each
   next one starts 10 min after the previous one ends. The constants are fixed,
-  not user-adjustable. Example: Isha 19:03 → task A 19:27 (30 min) → task B 20:07.
+  not user-adjustable. Example: Isha 19:03 → task A 19:23 (30 min) → task B 20:03.
+  (The original app placed tasks on its server, which used a different offset —
+  19:27 in `today.jpeg`; that logic is not recoverable from the APK.)
 - Order within an anchor is a per-activity `sortOrder`, with optional per-date
   overrides from reordering. Dragging recomputes times live.
 - Fixed-time tasks show under the prayer period they fall in, at their own time.
