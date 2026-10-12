@@ -11,8 +11,10 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.io.File
 import java.time.Clock
 import javax.inject.Singleton
+import so.mindful.data.backup.SnapshotFile
 import so.mindful.data.db.MindfulDatabase
 
 @Module
@@ -29,4 +31,7 @@ object DataModule {
     @Provides @Singleton
     fun settingsStore(@ApplicationContext context: Context): DataStore<Preferences> =
         PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("settings") }
+
+    @Provides @Singleton @SnapshotFile
+    fun snapshotFile(@ApplicationContext context: Context): File = File(context.filesDir, "pre-import-snapshot.json")
 }
