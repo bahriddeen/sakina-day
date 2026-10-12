@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.Mindful" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FAFBF6</item>
+    </style>
+</resources>
