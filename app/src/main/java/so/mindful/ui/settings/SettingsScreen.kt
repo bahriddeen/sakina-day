@@ -131,10 +131,12 @@ fun SettingsScreen(onOpenReminders: () -> Unit, vm: SettingsViewModel = hiltView
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var permissions by remember { mutableStateOf(readPermissions(context)) }
+    var lastBackup by remember { mutableStateOf(readLastBackup(context)) }
     var locating by remember { mutableStateOf(false) }
     var pendingImport by remember { mutableStateOf<BackupFile?>(null) }
     LifecycleResumeEffect(Unit) {
         permissions = readPermissions(context)
+        lastBackup = readLastBackup(context)
         onPauseOrDispose { }
     }
 
@@ -191,7 +193,7 @@ fun SettingsScreen(onOpenReminders: () -> Unit, vm: SettingsViewModel = hiltView
 
     Box(Modifier.fillMaxSize()) {
         SettingsContent(
-            ui = ui ?: return,
+            ui = (ui ?: return).let { it.copy(settings = it.settings.copy(lastAutoBackupAt = lastBackup)) },
             permissions = permissions,
             locating = locating,
             cb = SettingsCallbacks(
@@ -241,6 +243,11 @@ fun SettingsScreen(onOpenReminders: () -> Unit, vm: SettingsViewModel = hiltView
         )
     }
 }
+
+private fun readLastBackup(context: Context): java.time.Instant? =
+    context.getSharedPreferences(so.mindful.data.backup.MindfulBackupAgent.PREFS, Context.MODE_PRIVATE)
+        .getLong(so.mindful.data.backup.MindfulBackupAgent.KEY_LAST, 0L)
+        .takeIf { it > 0 }?.let(java.time.Instant::ofEpochMilli)
 
 @SuppressLint("BatteryLife")
 private fun fixPermission(context: Context, what: String, requestNotifications: () -> Unit) {
