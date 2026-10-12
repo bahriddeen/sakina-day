@@ -131,7 +131,15 @@ fun QuickAddContent(
         val enabledTokens = state.parse.tokens
         BasicTextField(
             value = state.text,
-            onValueChange = onText,
+            // The text wraps, so the keyboard shows an Enter key; treat Enter as "Log" rather than a new line.
+            onValueChange = { v ->
+                if ('\n' in v) {
+                    onText(v.replace("\n", ""))
+                    if (state.canLog) onLog()
+                } else {
+                    onText(v)
+                }
+            },
             textStyle = Type.Body.copy(fontSize = 17.sp),
             cursorBrush = SolidColor(Tokens.Ink),
             visualTransformation = TokenHighlight(enabledTokens, state.parse.category),

@@ -22,8 +22,22 @@ android {
         versionName = "0.1.0"
     }
 
+    // Release key lives outside the repo; credentials come from ~/.gradle/gradle.properties.
+    val storeFilePath = providers.gradleProperty("MINDFUL_STORE_FILE").orNull
+    signingConfigs {
+        if (storeFilePath != null) {
+            create("release") {
+                storeFile = file(storeFilePath)
+                storePassword = providers.gradleProperty("MINDFUL_STORE_PASSWORD").get()
+                keyAlias = providers.gradleProperty("MINDFUL_KEY_ALIAS").get()
+                keyPassword = providers.gradleProperty("MINDFUL_KEY_PASSWORD").get()
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (storeFilePath != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
