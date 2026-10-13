@@ -61,4 +61,43 @@ class BookRepositoryTest {
         (1..20).map { async(Dispatchers.IO) { repo.advance(id, 1, now); Unit } }.awaitAll()
         assertThat(repo.observeBooks().first().single().currentPage).isEqualTo(20)
     }
+
+    private val day = java.time.LocalDate.of(2026, 10, 13)
+
+    @Test fun pagesReadAreLoggedPerDay() = runBlocking {
+        val id = repo.addBook("Riyad", 500, now)
+        repo.advance(id, 10, now, day)
+        repo.advance(id, 5, now, day)
+        repo.advance(id, 7, now, day.plusDays(1))
+        repo.setPage(id, 20, now, day.plusDays(1)) // went back 2 pages: corrects that day
+        val log = repo.observeLog(id).first()
+        assertThat(log.map { it.date to it.pages }).containsExactly(day to 15, day.plusDays(1) to 5).inOrder()
+    }
+
+    @Test fun readingStreakCountsConsecutiveDays() {
+        val days = setOf(day, day.minusDays(1), day.minusDays(2), day.minusDays(5))
+        assertThat(BookStats.streak(days, day)).isEqualTo(3)
+        // Not read yet today: yesterday's run still counts.
+        assertThat(BookStats.streak(days - day, day)).isEqualTo(2)
+        assertThat(BookStats.streak(emptySet(), day)).isEqualTo(0)
+    }
+
+    @Test fun deletingABookAndUndoingKeepsItsLogAndNotes() = runBlocking {
+        val id = repo.addBook("Riyad", 500, now)
+        repo.advance(id, 10, now, day)
+        NoteRepository(db).save(so.mindful.data.db.NoteOwner.BOOK, id, day, "On patience", now)
+        val snapshot = repo.deleteWithSnapshot(id)!!
+        assertThat(repo.observeBooks().first()).isEmpty()
+        repo.restore(snapshot)
+        assertThat(repo.observeLog(id).first().single().pages).isEqualTo(10)
+        assertThat(NoteRepository(db).observe(so.mindful.data.db.NoteOwner.BOOK, id).first().single().text).isEqualTo("On patience")
+    }
+
+    @Test fun aBooksLookCanBeChanged() = runBlocking {
+        val id = repo.addBook("Riyad", 500, now)
+        repo.updateBook(id, title = "Riyad as-Salihin", totalPages = 600, description = "Imam an-Nawawi", iconKey = "material:book", colorKey = "teal")
+        val b = repo.observeBooks().first().single()
+        assertThat(listOf(b.title, b.totalPages, b.description, b.iconKey, b.colorKey))
+            .containsExactly("Riyad as-Salihin", 600, "Imam an-Nawawi", "material:book", "teal").inOrder()
+    }
 }

@@ -45,6 +45,14 @@ data class Activity(
     val seriesId: Long? = null,
     /** Position in the Habits list (null = after the ordered ones, by creation). */
     val habitOrder: Int? = null,
+    val kind: HabitKind = HabitKind.BUILD,
+    /** Icon from the picker ("material:…" or "emoji:…"); null = by category. */
+    val iconKey: String? = null,
+    /** Palette key (see HabitPalette); null = the app's ink. */
+    val colorKey: String? = null,
+    val description: String? = null,
+    /** Days to aim for in a row, e.g. 21 or 40; null = no goal. */
+    val streakGoal: Int? = null,
 ) : Schedulable {
     override fun occursOn(date: LocalDate): Boolean = !archived && rule.occursOn(date, startDate, endDate)
 
@@ -78,7 +86,11 @@ data class HabitSeries(val members: List<Activity>) : Schedulable {
     }
 }
 
-enum class OccurrenceStatus { DONE, SKIPPED }
+/** SLIPPED: a "quit" habit's day when it happened anyway. */
+enum class OccurrenceStatus { DONE, SKIPPED, SLIPPED }
+
+/** BUILD: do it on its days (it shows on Today). QUIT: mark only the days you slipped; never on Today or in reminders. */
+enum class HabitKind { BUILD, QUIT }
 
 /** Per-date exception for one activity occurrence. */
 data class OccurrenceOverride(

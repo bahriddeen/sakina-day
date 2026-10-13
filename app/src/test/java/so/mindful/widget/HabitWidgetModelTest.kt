@@ -57,4 +57,9 @@ class HabitWidgetModelTest {
         assertThat(data.habits.map { it.id }).containsExactly(2L) // one habit, ticked on today's part
         assertThat(data.habits.single().streak).isEqualTo(2)
     }
+
+    @Test fun quitHabitsAreNotOnTheWidget() {
+        val quit = a(1, "No sugar", RecurrenceRule.Daily).copy(kind = so.mindful.planner.HabitKind.QUIT)
+        assertThat(HabitWidgetModel.build(today, listOf(quit), emptyMap()).total).isEqualTo(0)
+    }
 }

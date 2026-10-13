@@ -39,6 +39,9 @@ data class BackupFile(
     val settings: AppSettings,
     /** Each mini-app's own data, by [so.mindful.more.MiniAppBackup.key]. Absent in files from before the More hub. */
     val extras: Map<String, JsonElement> = emptyMap(),
+    /** Pages read per day and day notes (schema v6); absent in older files. */
+    val bookLog: List<so.mindful.data.db.BookLogEntity> = emptyList(),
+    val notes: List<so.mindful.data.db.NoteEntity> = emptyList(),
 )
 
 data class BackupSummary(val exportedAt: Instant, val activities: Int, val books: Int, val prayerLogEntries: Int)
@@ -73,6 +76,8 @@ class BackupManager @Inject constructor(
             books = db.bookDao().getAll(),
             settings = settings.current(),
             extras = miniApps.associate { it.key to it.export() },
+            bookLog = db.bookDao().getAllLogs(),
+            notes = db.noteDao().getAll(),
         )
         return MindfulJson.encodeToString(BackupFile.serializer(), file)
     }
@@ -91,7 +96,9 @@ class BackupManager @Inject constructor(
         val consistent = file.overrides.all { it.activityId in ids } &&
             file.activities.all { runCatching { RuleJson.decode(it.ruleJson) }.isSuccess } &&
             file.books.all { it.totalPages > 0 && it.currentPage in 0..it.totalPages } &&
-            miniApps.all { m -> file.extras[m.key]?.let(m::isValid) ?: true }
+            miniApps.all { m -> file.extras[m.key]?.let(m::isValid) ?: true } &&
+            file.bookLog.all { log -> log.pages > 0 && file.books.any { it.id == log.bookId } } &&
+            file.notes.all { it.text.isNotBlank() }
         if (!consistent) return BackupParseResult.Invalid(BackupError.CORRUPT_DATA)
         return BackupParseResult.Valid(
             file,
@@ -142,6 +149,10 @@ class BackupManager @Inject constructor(
             db.overrideDao().insertAll(file.overrides)
             db.prayerLogDao().insertAll(file.prayerLog)
             db.bookDao().insertAll(file.books)
+            db.bookDao().deleteAllLogs()
+            db.bookDao().insertLogs(file.bookLog)
+            db.noteDao().deleteAll()
+            db.noteDao().insertAll(file.notes)
             for (m in miniApps) {
                 val data = file.extras[m.key]
                 if (data != null || clearMissingMiniApps) m.restore(data)

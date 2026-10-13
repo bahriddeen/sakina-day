@@ -36,6 +36,7 @@ object DayPlanner {
         activities: List<Activity>,
         overrides: List<OccurrenceOverride>,
     ): DayPlan {
+        @Suppress("NAME_SHADOWING") val activities = activities.filter { it.kind == HabitKind.BUILD } // quit habits never show on Today
         val byKey = overrides.associateBy { it.activityId to it.date }
         val movedHere = overrides.filter { it.movedToDate == day && it.date != day }.map { it.activityId }.toSet()
 

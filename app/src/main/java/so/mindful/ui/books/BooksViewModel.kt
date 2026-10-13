@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import so.mindful.data.BookRepository
 import so.mindful.data.db.Book
@@ -20,7 +21,8 @@ class BooksViewModel @Inject constructor(
     private val books: BookRepository,
     private val clock: Clock,
 ) : ViewModel() {
-    private var lastDeleted: Book? = null
+    /** The delete in flight (or done); Undo waits for it, so even an instant Undo restores everything. */
+    private var lastDeleted: kotlinx.coroutines.Deferred<BookRepository.BookSnapshot?>? = null
 
     val ui: StateFlow<BooksUi> = books.observeBooks()
         .map { list -> BooksUi(list.filterNot { it.isFinished }, list.filter { it.isFinished }.sortedByDescending { it.finishedAt }) }
@@ -35,21 +37,21 @@ class BooksViewModel @Inject constructor(
     }
 
     fun advance(book: Book, delta: Int) {
-        viewModelScope.launch { books.advance(book.id, delta, clock.instant()) }
+        viewModelScope.launch { books.advance(book.id, delta, clock.instant(), java.time.LocalDate.now(clock)) }
     }
 
     fun setPage(book: Book, page: Int) {
-        viewModelScope.launch { books.setPage(book.id, page, clock.instant()) }
+        viewModelScope.launch { books.setPage(book.id, page, clock.instant(), java.time.LocalDate.now(clock)) }
     }
 
+    /** Deletes with its reading log and notes, kept for Undo. */
     fun delete(book: Book) {
-        lastDeleted = book
-        viewModelScope.launch { books.delete(book.id) }
+        lastDeleted = viewModelScope.async { books.deleteWithSnapshot(book.id) }
     }
 
     fun undoDelete() {
-        val book = lastDeleted ?: return
+        val pending = lastDeleted ?: return
         lastDeleted = null
-        viewModelScope.launch { books.restore(book) }
+        viewModelScope.launch { pending.await()?.let { books.restore(it) } }
     }
 }

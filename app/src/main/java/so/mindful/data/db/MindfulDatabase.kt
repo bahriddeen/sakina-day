@@ -53,14 +53,32 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
     }
 }
 
+/** v6: habit look and kind (icon, colour, description, streak goal, build/quit), book look, pages per day, day notes. */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE activity ADD COLUMN kind TEXT NOT NULL DEFAULT 'BUILD'")
+        db.execSQL("ALTER TABLE activity ADD COLUMN iconKey TEXT")
+        db.execSQL("ALTER TABLE activity ADD COLUMN colorKey TEXT")
+        db.execSQL("ALTER TABLE activity ADD COLUMN description TEXT")
+        db.execSQL("ALTER TABLE activity ADD COLUMN streakGoal INTEGER")
+        db.execSQL("ALTER TABLE book ADD COLUMN iconKey TEXT")
+        db.execSQL("ALTER TABLE book ADD COLUMN colorKey TEXT")
+        db.execSQL("ALTER TABLE book ADD COLUMN description TEXT")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `book_log` (`bookId` INTEGER NOT NULL, `date` TEXT NOT NULL, `pages` INTEGER NOT NULL, PRIMARY KEY(`bookId`, `date`), FOREIGN KEY(`bookId`) REFERENCES `book`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `day_note` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ownerType` TEXT NOT NULL, `ownerId` INTEGER NOT NULL, `date` TEXT NOT NULL, `text` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_day_note_ownerType_ownerId_date` ON `day_note` (`ownerType`, `ownerId`, `date`)")
+    }
+}
+
 @Database(
     entities = [
         ActivityEntity::class, OccurrenceOverrideEntity::class, PrayerLogEntity::class, BookEntity::class,
         // Mini-apps (schema v4): each keeps its own tables and DAO.
         QazoProfileEntity::class, QazoCounterEntity::class, QazoLogEntity::class, QazoPeriodEntity::class, QazoReminderEntity::class,
         FocusSettingsEntity::class, FocusStateEntity::class, FocusSessionEntity::class,
+        BookLogEntity::class, NoteEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -71,4 +89,5 @@ abstract class MindfulDatabase : RoomDatabase() {
     abstract fun bookDao(): BookDao
     abstract fun qazoDao(): QazoDao
     abstract fun focusDao(): FocusDao
+    abstract fun noteDao(): NoteDao
 }

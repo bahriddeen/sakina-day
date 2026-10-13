@@ -24,6 +24,11 @@ import so.mindful.data.PlannerRepository
 import so.mindful.planner.Activity
 import so.mindful.planner.HabitAnalytics
 import so.mindful.planner.HabitCell
+import so.mindful.planner.HabitDays
+import so.mindful.data.DayNote
+import so.mindful.data.NoteRepository
+import so.mindful.data.db.NoteOwner
+import kotlinx.coroutines.flow.flowOf
 import so.mindful.planner.HabitSeries
 import so.mindful.planner.HabitStats
 import so.mindful.planner.HabitSummary
@@ -48,6 +53,8 @@ data class HabitDetailUi(
     /** Last day of the habit when one is set (stopped, stopping tonight, or an "until" date). */
     val endsOn: LocalDate? = null,
     val weekStart: DayOfWeek = DayOfWeek.MONDAY,
+    /** Quit habits: days marked as slips. */
+    val slips: Set<LocalDate> = emptySet(),
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -56,6 +63,7 @@ class HabitDetailViewModel @Inject constructor(
     private val planner: PlannerRepository,
     dayState: DayStateSource,
     private val clock: Clock,
+    private val noteRepo: NoteRepository,
 ) : ViewModel() {
     private val id = MutableStateFlow<Long?>(null)
 
@@ -68,14 +76,17 @@ class HabitDetailViewModel @Inject constructor(
             planner.observeActivities(),
             planner.observeAllDone(),
             planner.observeAllSkipped(),
-        ) { (today, weekStart), activities, done, skips ->
+            planner.observeAllSlipped(),
+        ) { (today, weekStart), activities, done, skips, slipList ->
             val opened = activities.firstOrNull { it.id == activityId } ?: return@combine Loaded(null)
             // The whole habit, including parts from before a "from this day on" schedule change.
             val series = HabitSeries(activities.filter { it.seriesKey == opened.seriesKey })
             val ids = series.members.map { it.id }.toSet()
-            val dates = done.filter { it.activityId in ids }.map { it.date }.toSet()
             val skipped = skips.filter { it.activityId in ids }.map { it.date }.toSet()
+            val slips = slipList.filter { it.activityId in ids }.map { it.date }.toSet()
             val a = series.current
+            // For quit habits the "done" days are the clean ones.
+            val dates = HabitDays.good(series, a.kind, done.filter { it.activityId in ids }.map { it.date }.toSet(), slips, skipped, today)
             // Whole weeks, so the heatmap's columns start on the user's first day of the week.
             val firstDay = today.minusDays(364).with(TemporalAdjusters.previousOrSame(weekStart))
             val yearDays = (today.toEpochDay() - firstDay.toEpochDay() + 1).toInt()
@@ -92,11 +103,17 @@ class HabitDetailViewModel @Inject constructor(
                     stopped = series.isStopped(today),
                     endsOn = series.current.endDate,
                     weekStart = weekStart,
+                    slips = slips,
                 ),
                 series,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** This habit's day notes, newest first (kept with the whole habit, across schedule changes). */
+    val notes: StateFlow<List<DayNote>> = loaded.map { it?.series?.current?.seriesKey }.distinctUntilChanged()
+        .flatMapLatest { key -> if (key == null) flowOf(emptyList()) else noteRepo.observe(NoteOwner.HABIT, key) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val ui: StateFlow<HabitDetailUi?> = loaded.map { it?.ui }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -104,6 +121,21 @@ class HabitDetailViewModel @Inject constructor(
     val missing: StateFlow<Boolean> = loaded.map { it != null && it.ui == null }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun load(activityId: Long) { id.value = activityId }
+
+    fun saveNote(date: LocalDate, text: String) {
+        viewModelScope.launch {
+            val series = loaded.filterNotNull().first().series ?: return@launch
+            noteRepo.save(NoteOwner.HABIT, series.current.seriesKey, date, text, clock.instant())
+        }
+    }
+
+    /** Days in a row to aim for; null clears the goal. */
+    fun setGoal(days: Int?) {
+        viewModelScope.launch {
+            val ui = loaded.filterNotNull().first().ui ?: return@launch
+            planner.updateHabitLook(ui.activity.id) { it.copy(streakGoal = days) }
+        }
+    }
 
     fun stop() {
         viewModelScope.launch {
@@ -132,7 +164,7 @@ class HabitDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val l = loaded.filterNotNull().first()
             val ui = l.ui ?: return@launch
-            toggleHabitDay(planner, l.series!!, date, ui.today, date in ui.doneDates, clock)
+            toggleHabitDay(planner, l.series!!, date, ui.today, date in ui.doneDates, clock, date in ui.slips)
         }
     }
 }

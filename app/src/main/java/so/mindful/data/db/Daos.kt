@@ -56,6 +56,9 @@ interface OverrideDao {
     @Query("SELECT * FROM occurrence_override WHERE status = 'SKIPPED'")
     fun observeAllSkipped(): Flow<List<OccurrenceOverrideEntity>>
 
+    @Query("SELECT * FROM occurrence_override WHERE status = 'SLIPPED'")
+    fun observeAllSlipped(): Flow<List<OccurrenceOverrideEntity>>
+
     @Query("SELECT * FROM occurrence_override WHERE activityId = :activityId AND date = :date")
     suspend fun get(activityId: Long, date: LocalDate): OccurrenceOverrideEntity?
 
@@ -114,4 +117,35 @@ interface BookDao {
 
     @Query("DELETE FROM book WHERE id = :id") suspend fun delete(id: Long)
     @Query("DELETE FROM book") suspend fun deleteAll()
+
+    @Query("SELECT * FROM book_log WHERE bookId = :bookId ORDER BY date")
+    fun observeLog(bookId: Long): Flow<List<BookLogEntity>>
+
+    @Query("SELECT * FROM book_log WHERE bookId = :bookId ORDER BY date")
+    suspend fun getLog(bookId: Long): List<BookLogEntity>
+
+    @Query("SELECT * FROM book_log WHERE bookId = :bookId AND date = :date")
+    suspend fun getLogDay(bookId: Long, date: java.time.LocalDate): BookLogEntity?
+
+    @androidx.room.Upsert suspend fun upsertLog(entry: BookLogEntity)
+    @Query("DELETE FROM book_log WHERE bookId = :bookId AND date = :date") suspend fun deleteLogDay(bookId: Long, date: java.time.LocalDate)
+    @Insert suspend fun insertLogs(entries: List<BookLogEntity>)
+    @Query("SELECT * FROM book_log ORDER BY bookId, date") suspend fun getAllLogs(): List<BookLogEntity>
+    @Query("DELETE FROM book_log") suspend fun deleteAllLogs()
+}
+
+@Dao
+interface NoteDao {
+    @Query("SELECT * FROM day_note WHERE ownerType = :type AND ownerId = :ownerId ORDER BY date DESC, id DESC")
+    fun observe(type: NoteOwner, ownerId: Long): Flow<List<NoteEntity>>
+
+    @Query("SELECT * FROM day_note WHERE ownerType = :type AND ownerId = :ownerId ORDER BY date DESC, id DESC")
+    suspend fun get(type: NoteOwner, ownerId: Long): List<NoteEntity>
+
+    @androidx.room.Upsert suspend fun upsert(note: NoteEntity): Long
+    @Query("DELETE FROM day_note WHERE id = :id") suspend fun delete(id: Long)
+    @Query("DELETE FROM day_note WHERE ownerType = :type AND ownerId = :ownerId") suspend fun deleteAllFor(type: NoteOwner, ownerId: Long)
+    @Insert suspend fun insertAll(notes: List<NoteEntity>)
+    @Query("SELECT * FROM day_note ORDER BY id") suspend fun getAll(): List<NoteEntity>
+    @Query("DELETE FROM day_note") suspend fun deleteAll()
 }

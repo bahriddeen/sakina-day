@@ -17,6 +17,9 @@ data class Book(
     val currentPage: Int,
     val startedAt: Instant,
     val finishedAt: Instant?,
+    val iconKey: String? = null,
+    val colorKey: String? = null,
+    val description: String? = null,
 ) {
     val percent: Int get() = currentPage * 100 / totalPages
     val isFinished: Boolean get() = finishedAt != null
@@ -36,6 +39,11 @@ fun ActivityEntity.toDomain() = Activity(
     archived = archived,
     seriesId = seriesId,
     habitOrder = habitOrder,
+    kind = kind,
+    iconKey = iconKey,
+    colorKey = colorKey,
+    description = description,
+    streakGoal = streakGoal,
 )
 
 fun Activity.toEntity() = ActivityEntity(
@@ -53,6 +61,11 @@ fun Activity.toEntity() = ActivityEntity(
     archived = archived,
     seriesId = seriesId,
     habitOrder = habitOrder,
+    kind = kind,
+    iconKey = iconKey,
+    colorKey = colorKey,
+    description = description,
+    streakGoal = streakGoal,
 )
 
 fun OccurrenceOverrideEntity.toDomain() =
@@ -60,6 +73,6 @@ fun OccurrenceOverrideEntity.toDomain() =
 
 fun PrayerLogEntity.toDomain() = PrayerLogEntry(date, prayer, prayedAt)
 
-fun BookEntity.toDomain() = Book(id, title, totalPages, currentPage, startedAt, finishedAt)
+fun BookEntity.toDomain() = Book(id, title, totalPages, currentPage, startedAt, finishedAt, iconKey, colorKey, description)
 
-fun Book.toEntity() = BookEntity(id, title, totalPages, currentPage, startedAt, finishedAt)
+fun Book.toEntity() = BookEntity(id, title, totalPages, currentPage, startedAt, finishedAt, iconKey, colorKey, description)

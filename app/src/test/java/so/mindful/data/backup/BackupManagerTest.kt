@@ -60,7 +60,10 @@ class BackupManagerTest {
         )
         planner.setStatus(id, day, OccurrenceStatus.DONE, clock.instant())
         planner.setPrayed(day, Prayer.FAJR, true, clock.instant())
-        books.addBook("Fotimaning bolasi", 176, clock.instant())
+        val bookId = books.addBook("Fotimaning bolasi", 176, clock.instant())
+        books.advance(bookId, 12, clock.instant(), day)
+        so.mindful.data.NoteRepository(db).save(so.mindful.data.db.NoteOwner.BOOK, bookId, day, "Chapter 2", clock.instant())
+        so.mindful.data.NoteRepository(db).save(so.mindful.data.db.NoteOwner.HABIT, id, day, "Felt strong", clock.instant())
         settings.update { it.copy(city = "Andijon", latitude = 40.78, longitude = 72.34) }
     }
 
@@ -75,6 +78,11 @@ class BackupManagerTest {
         b.backup.import(parsed.file)
         assertThat(b.backup.exportJson()).isEqualTo(json)
         assertThat(b.settings.current().city).isEqualTo("Andijon")
+        // Notes and pages per day travel too.
+        val bookId = b.books.observeBooks().first().single().id
+        assertThat(b.books.observeLog(bookId).first().single().pages).isEqualTo(12)
+        assertThat(so.mindful.data.NoteRepository(b.db).observe(so.mindful.data.db.NoteOwner.BOOK, bookId).first().single().text).isEqualTo("Chapter 2")
+        assertThat(so.mindful.data.NoteRepository(b.db).observe(so.mindful.data.db.NoteOwner.HABIT, 1).first().single().text).isEqualTo("Felt strong")
     }
 
     @Test fun rejectsTruncatedNewerAndInconsistentFiles() = runBlocking {

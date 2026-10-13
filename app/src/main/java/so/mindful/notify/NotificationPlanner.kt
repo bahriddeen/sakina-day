@@ -55,6 +55,7 @@ object NotificationPlanner {
     val HORIZON: Duration = Duration.ofHours(48)
 
     fun plan(state: DayState, activities: List<Activity>, overrides: List<OccurrenceOverride>): List<AlarmEvent> {
+        @Suppress("NAME_SHADOWING") val activities = activities.filter { it.kind == so.mindful.planner.HabitKind.BUILD } // quit habits get no reminders
         val settings = state.settings
         val now = state.now
         val until = now.plus(HORIZON)
