@@ -37,7 +37,7 @@ class MoreViewModelTest {
         env.qazo.madeUp(QazoPrayer.FAJR, env.now)
         val q = vm.cards.await { it.first().status?.args?.firstOrNull() == "2" }.first().status!!
         assertThat(q.args).containsExactly("2", 1, 5).inOrder() // 2 left, 1 of 5 today
-        assertThat(q.progress).isWithin(0.001f).of(1f / 3)
+        assertThat(q.progress).isWithin(0.001f).of(1f / 5) // today against the goal, like Pomodoro
 
         env.focus.update { t, s -> FocusEngine.start(t, s, env.now) }
         env.focus.update { t, s -> FocusEngine.finish(t, s, env.now.plus(Duration.ofMinutes(25))) }

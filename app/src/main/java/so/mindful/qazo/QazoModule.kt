@@ -56,12 +56,17 @@ class QazoMiniApp @Inject constructor(private val repo: QazoRepository, private 
         combine(repo.observe(), repo.observeLogSince(today, clock.zone)) { s, log ->
             when {
                 !s.started -> MiniAppStatus(null, R.string.qazo_status_not_started)
-                s.totalRemaining == 0 -> MiniAppStatus(if (s.totalMadeUp > 0) 1f else null, R.string.qazo_status_done)
-                else -> MiniAppStatus(
-                    progress = s.totalMadeUp.toFloat() / (s.totalMadeUp + s.totalRemaining),
-                    text = R.string.qazo_status,
-                    args = listOf(so.mindful.qazo.ui.grouped(s.totalRemaining), QazoStats.madeUpOn(log, clock.zone, today), s.profile.dailyGoal),
-                )
+                s.totalRemaining == 0 -> MiniAppStatus(null, R.string.qazo_status_done)
+                else -> {
+                    // Today against the daily goal, like Pomodoro's ring; all-time progress is on the Qazo screen.
+                    val done = QazoStats.madeUpOn(log, clock.zone, today)
+                    val goal = s.profile.dailyGoal
+                    MiniAppStatus(
+                        progress = (done.toFloat() / goal).coerceAtMost(1f),
+                        text = R.string.qazo_status,
+                        args = listOf(so.mindful.qazo.ui.grouped(s.totalRemaining), done, goal),
+                    )
+                }
             }
         }
     }
