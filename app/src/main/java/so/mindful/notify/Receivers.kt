@@ -47,12 +47,17 @@ private fun prayerLabel(context: Context, p: Prayer): String = context.getString
 @AndroidEntryPoint
 class AlarmReceiver : BroadcastReceiver() {
     @Inject lateinit var scheduler: AlarmScheduler
+    @Inject lateinit var planner: PlannerRepository
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             ACTION_MAINTENANCE -> async { scheduler.reschedule() }
             ACTION_PRAYER -> showPrayer(context, intent)
-            ACTION_TASK -> showTask(context, intent)
+            // A snoozed or stale alarm may outlive its task; only notify while the occurrence is still open.
+            ACTION_TASK -> async {
+                val day = intent.getStringExtra(EXTRA_DAY)?.let(LocalDate::parse) ?: return@async
+                if (planner.isOccurrenceOpen(intent.getLongExtra(EXTRA_ACTIVITY, 0), day)) showTask(context, intent)
+            }
         }
     }
 

@@ -47,12 +47,38 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
 
     suspend fun getActivity(id: Long): Activity? = activities.getById(id)?.toDomain()
 
+    /** False once the occurrence is done or skipped, or the activity is gone; reminders check this when they fire. */
+    suspend fun isOccurrenceOpen(activityId: Long, date: LocalDate): Boolean {
+        if (activities.getById(activityId) == null) return false
+        return overrides.get(activityId, date)?.status == null
+    }
+
     /** Everything needed to undo a delete: the row and its per-day overrides. */
     data class ActivitySnapshot(val activity: ActivityEntity, val overrides: List<OccurrenceOverrideEntity>)
 
     suspend fun snapshotActivity(id: Long): ActivitySnapshot? {
         val entity = activities.getById(id) ?: return null
         return ActivitySnapshot(entity, overrides.getForActivity(id))
+    }
+
+    /**
+     * Ends [original] the day before [day] and continues it as [replacement] from [day]; marks already made
+     * for [day] and later move to the new series. Returns the new id.
+     */
+    suspend fun splitActivity(original: Activity, day: LocalDate, replacement: Activity): Long = db.withTransaction {
+        activities.update(original.copy(endDate = day.minusDays(1)).toEntity())
+        val newId = activities.insert(replacement.copy(id = 0, startDate = day).toEntity())
+        val moved = overrides.getForActivityFrom(original.id, day)
+        overrides.deleteForActivityFrom(original.id, day)
+        overrides.insertAll(moved.map { it.copy(activityId = newId) })
+        newId
+    }
+
+    /** "This day only" edit: a one-off replaces the routine's occurrence on [day], atomically. */
+    suspend fun replaceOccurrence(originalId: Long, day: LocalDate, oneOff: Activity, now: Instant): Long = db.withTransaction {
+        val id = activities.insert(oneOff.copy(id = 0).toEntity())
+        setStatus(originalId, day, OccurrenceStatus.SKIPPED, now)
+        id
     }
 
     suspend fun restoreActivity(snapshot: ActivitySnapshot) = db.withTransaction {

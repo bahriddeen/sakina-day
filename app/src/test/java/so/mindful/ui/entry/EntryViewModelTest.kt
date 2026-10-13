@@ -75,17 +75,37 @@ class EntryViewModelTest {
         assertThat(env.planner.observeOverrides(today, today).first().single().status).isEqualTo(OccurrenceStatus.SKIPPED)
     }
 
-    @Test fun allFutureEndsTheOriginalAndStartsACopy() = runBlocking {
+    @Test fun allFutureScheduleChangeEndsTheOriginalAndMovesLaterMarks() = runBlocking {
         val id = existing()
+        env.planner.setStatus(id, today.minusDays(5), OccurrenceStatus.DONE, env.now)
+        env.planner.setStatus(id, today, OccurrenceStatus.DONE, env.now)
         vm.load(activityId = id, date = today.toString(), prefillText = null)
         vm.state.await { it.loaded }
-        vm.update { it.copy(duration = "60") }
+        vm.update { it.copy(weeklyDays = setOf(2, 4, 6)) }
         vm.save(EditScope.ALL_FUTURE)
         val all = env.planner.observeActivities().first()
         assertThat(all.single { it.id == id }.endDate).isEqualTo(today.minusDays(1))
         val copy = all.single { it.id != id }
         assertThat(copy.startDate).isEqualTo(today)
-        assertThat(copy.durationMin).isEqualTo(60)
+        assertThat(copy.rule).isEqualTo(RecurrenceRule.Weekly(setOf(2, 4, 6)))
+        val done = env.planner.observeAllDone().first().associate { it.date to it.activityId }
+        assertThat(done[today.minusDays(5)]).isEqualTo(id)
+        assertThat(done[today]).isEqualTo(copy.id)
+    }
+
+    @Test fun allFutureNonScheduleEditUpdatesInPlaceAndKeepsHistory() = runBlocking {
+        val id = existing()
+        env.planner.setStatus(id, today.minusDays(5), OccurrenceStatus.DONE, env.now)
+        vm.load(activityId = id, date = today.toString(), prefillText = null)
+        vm.state.await { it.loaded }
+        vm.update { it.copy(title = "Gym session", duration = "60", category = Category.SOCIAL) }
+        vm.save(EditScope.ALL_FUTURE)
+        val a = env.planner.observeActivities().first().single()
+        assertThat(a.id).isEqualTo(id)
+        assertThat(a.startDate).isEqualTo(LocalDate.of(2026, 10, 1))
+        assertThat(a.title).isEqualTo("Gym session")
+        assertThat(a.durationMin).isEqualTo(60)
+        assertThat(env.planner.observeAllDone().first().single().activityId).isEqualTo(id)
     }
 
     @Test fun allFutureUpdatesInPlaceWhenItStartsOnThatDay() = runBlocking {
@@ -103,5 +123,21 @@ class EntryViewModelTest {
         vm.state.await { it.loaded }
         vm.delete()
         assertThat(env.planner.observeActivities().first()).isEmpty()
+    }
+
+    @Test fun editingAMonthlyTaskKeepsItsWeekdayAndDayOfMonth() = runBlocking {
+        val firstMonday = existing(rule = RecurrenceRule.MonthlyFirstWeekday(1), start = today)
+        vm.load(activityId = firstMonday, date = today.toString(), prefillText = null)
+        vm.state.await { it.loaded && it.editing != null }
+        vm.update { it.copy(title = "Family visit") }
+        vm.save(EditScope.ALL_FUTURE)
+        assertThat(env.planner.getActivity(firstMonday)!!.rule).isEqualTo(RecurrenceRule.MonthlyFirstWeekday(1))
+
+        val onThe1st = existing(rule = RecurrenceRule.MonthlyDate(1), start = today)
+        vm.load(activityId = onThe1st, date = today.toString(), prefillText = null)
+        vm.state.await { it.loaded && it.editing?.id == onThe1st }
+        vm.update { it.copy(title = "Pay rent") }
+        vm.save(EditScope.ALL_FUTURE)
+        assertThat(env.planner.getActivity(onThe1st)!!.rule).isEqualTo(RecurrenceRule.MonthlyDate(1))
     }
 }

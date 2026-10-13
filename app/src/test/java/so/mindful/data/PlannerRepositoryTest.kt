@@ -102,4 +102,17 @@ class PlannerRepositoryTest {
         assertThat(repo.observeActivities().first().single().id).isEqualTo(id)
         assertThat(repo.observeAllDone().first().single().activityId).isEqualTo(id)
     }
+
+    @Test fun occurrenceIsOpenUntilDoneSkippedOrDeleted() = runBlocking {
+        val id = repo.saveActivity(activity("Gym"))
+        assertThat(repo.isOccurrenceOpen(id, day)).isTrue()
+        repo.setStatus(id, day, OccurrenceStatus.DONE, now)
+        assertThat(repo.isOccurrenceOpen(id, day)).isFalse()
+        repo.setStatus(id, day, OccurrenceStatus.SKIPPED, now)
+        assertThat(repo.isOccurrenceOpen(id, day)).isFalse()
+        repo.setStatus(id, day, null, now)
+        assertThat(repo.isOccurrenceOpen(id, day)).isTrue()
+        repo.deleteActivity(id)
+        assertThat(repo.isOccurrenceOpen(id, day)).isFalse()
+    }
 }

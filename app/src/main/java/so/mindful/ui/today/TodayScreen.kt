@@ -104,7 +104,7 @@ data class TodayActions(
 
 @Composable
 fun TodayScreen(
-    onAdd: (Prayer?, LocalDate) -> Unit,
+    onAdd: (Prayer?, LocalDate?) -> Unit,
     onOpenTask: (PlannedTask) -> Unit,
     onOpenSettings: () -> Unit,
     vm: TodayViewModel = hiltViewModel(),
@@ -114,7 +114,7 @@ fun TodayScreen(
     TodayContent(
         current,
         TodayActions(
-            onAdd = { onAdd(it, current.day) },
+            onAdd = { onAdd(it, if (current.isToday) null else current.day) },
             onOpenTask = onOpenTask,
             onTogglePrayer = vm::togglePrayer,
             onToggleDone = { vm.setDone(it, !it.isDone) },

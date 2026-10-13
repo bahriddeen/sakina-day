@@ -80,7 +80,8 @@ private val TABS = listOf(
     Tab(SettingsRoute, R.string.nav_settings, Icons.Outlined.Settings),
 )
 
-private data class QuickAddRequest(val prayer: Prayer?, val date: LocalDate)
+/** [date] is set only when the user is viewing a day other than today. */
+private data class QuickAddRequest(val prayer: Prayer?, val date: LocalDate?)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -148,7 +149,7 @@ fun MindfulAppRoot() {
                 onEditDetails = {
                     val text = state.text
                     quickAdd = null
-                    nav.navigate(EntryRoute(date = req.date.toString(), prefillText = text))
+                    nav.navigate(EntryRoute(date = req.date?.toString(), prefillText = text))
                 },
             )
         }

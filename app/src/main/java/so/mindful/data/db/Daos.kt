@@ -58,6 +58,12 @@ interface OverrideDao {
     @Query("SELECT * FROM occurrence_override WHERE activityId = :activityId")
     suspend fun getForActivity(activityId: Long): List<OccurrenceOverrideEntity>
 
+    @Query("SELECT * FROM occurrence_override WHERE activityId = :activityId AND date >= :from")
+    suspend fun getForActivityFrom(activityId: Long, from: LocalDate): List<OccurrenceOverrideEntity>
+
+    @Query("DELETE FROM occurrence_override WHERE activityId = :activityId AND date >= :from")
+    suspend fun deleteForActivityFrom(activityId: Long, from: LocalDate)
+
     @Upsert suspend fun upsert(entity: OccurrenceOverrideEntity)
     @Insert suspend fun insertAll(entities: List<OccurrenceOverrideEntity>)
 

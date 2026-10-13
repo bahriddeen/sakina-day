@@ -47,6 +47,9 @@ data class EntryState(
     val date: LocalDate = LocalDate.now(),
     val weeklyDays: Set<Int> = emptySet(),
     val monthly: MonthlyMode = MonthlyMode.SAME_DAY,
+    /** Kept from the loaded rule so editing other fields never moves a monthly task; null = follow [date]. */
+    val monthlyDay: Int? = null,
+    val monthlyWeekday: Int = 5,
     val customN: String = "2",
     val customUnit: IntervalUnit = IntervalUnit.DAYS,
     val category: Category? = null,
@@ -61,8 +64,8 @@ data class EntryState(
         RepeatKind.WEEKDAYS -> RecurrenceRule.Weekdays
         RepeatKind.WEEKLY -> weeklyDays.takeIf { it.isNotEmpty() }?.let { RecurrenceRule.Weekly(it) }
         RepeatKind.MONTHLY -> when (monthly) {
-            MonthlyMode.SAME_DAY -> RecurrenceRule.MonthlyDate(date.dayOfMonth)
-            MonthlyMode.FIRST_FRIDAY -> RecurrenceRule.MonthlyFirstWeekday(5)
+            MonthlyMode.SAME_DAY -> RecurrenceRule.MonthlyDate(monthlyDay ?: date.dayOfMonth)
+            MonthlyMode.FIRST_FRIDAY -> RecurrenceRule.MonthlyFirstWeekday(monthlyWeekday)
             MonthlyMode.LAST_DAY -> RecurrenceRule.MonthlyLastDay
         }
         RepeatKind.CUSTOM -> customN.toIntOrNull()?.takeIf { it in 1..365 }?.let { RecurrenceRule.EveryN(it, customUnit) }
@@ -92,10 +95,10 @@ class EntryViewModel @Inject constructor(
             if (existing != null) {
                 s = fromActivity(s, existing)
             } else if (!prefillText.isNullOrBlank()) {
-                val parse = SmartAddParser { day }.parse(prefillText)
+                val parse = SmartAddParser { if (date != null) day else ds.civilToday }.parse(prefillText)
                 val draft = QuickAddResolver(classifier).resolve(
                     parse,
-                    QuickAddContext(day, s.prayer, { null }, { null }),
+                    QuickAddContext(day, s.prayer, { null }, { null }, keyFor = if (date != null) { d, _ -> d } else ds::keyFor),
                 )
                 if (draft != null) {
                     s = fromActivity(s, Activity(0, draft.title, draft.category, draft.anchor, draft.durationMin, draft.rule, draft.startDate, null, 0, clock.instant()))
@@ -133,6 +136,8 @@ class EntryViewModel @Inject constructor(
                 RecurrenceRule.MonthlyLastDay -> MonthlyMode.LAST_DAY
                 else -> MonthlyMode.SAME_DAY
             },
+            monthlyDay = (r as? RecurrenceRule.MonthlyDate)?.dayOfMonth,
+            monthlyWeekday = (r as? RecurrenceRule.MonthlyFirstWeekday)?.weekday ?: base.monthlyWeekday,
             customN = (r as? RecurrenceRule.EveryN)?.n?.toString() ?: base.customN,
             customUnit = (r as? RecurrenceRule.EveryN)?.unit ?: base.customUnit,
         )
@@ -185,17 +190,16 @@ class EntryViewModel @Inject constructor(
             !editing.rule.isRepeating -> planner.saveActivity(
                 build(s, editing.id, startDate(s), editing.sortOrder).copy(createdAt = editing.createdAt),
             )
-            scope == EditScope.THIS_DAY -> {
-                planner.saveActivity(build(s.copy(repeat = RepeatKind.ONCE, date = s.day), 0, s.day, editing.sortOrder))
-                planner.setStatus(editing.id, s.day, OccurrenceStatus.SKIPPED, clock.instant())
-            }
-            editing.startDate >= s.day -> planner.saveActivity(
-                build(s, editing.id, editing.startDate, editing.sortOrder).copy(createdAt = editing.createdAt),
+            scope == EditScope.THIS_DAY -> planner.replaceOccurrence(
+                editing.id, s.day,
+                build(s.copy(repeat = RepeatKind.ONCE, date = s.day), 0, s.day, editing.sortOrder),
+                clock.instant(),
             )
-            else -> {
-                planner.saveActivity(editing.copy(endDate = s.day.minusDays(1)))
-                planner.saveActivity(build(s, 0, s.day, editing.sortOrder))
-            }
+            // Title, duration or category only: edit in place so history and streaks stay with the routine.
+            editing.startDate >= s.day || (s.anchorValue() == editing.anchor && s.rule() == editing.rule) -> planner.saveActivity(
+                build(s, editing.id, editing.startDate, editing.sortOrder).copy(createdAt = editing.createdAt, endDate = editing.endDate),
+            )
+            else -> planner.splitActivity(editing, s.day, build(s, 0, s.day, editing.sortOrder))
         }
         return true
     }

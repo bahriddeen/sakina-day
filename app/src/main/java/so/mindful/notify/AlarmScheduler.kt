@@ -36,11 +36,15 @@ class AlarmScheduler @Inject constructor(
         val overrides = planner.observeOverrides(state.today.minusDays(7), state.today.plusDays(3)).first()
         val events = NotificationPlanner.plan(state, activities, overrides)
 
-        val previous = prefs.getStringSet(KEY, emptySet()).orEmpty().mapNotNull { it.toIntOrNull() }
-        val current = events.map { it.requestCode }.toSet()
-        for (code in previous - current) cancel(code)
+        // PendingIntents match on action + request code, so remember both to be able to cancel later.
+        val previous = prefs.getStringSet(KEY, emptySet()).orEmpty()
+        val intents = events.associate { "${it.requestCode}|${AlarmReceiver.intentFor(context, it).action}" to it }
+        for (key in previous - intents.keys) {
+            val (code, action) = key.split('|', limit = 2).let { (it[0].toIntOrNull() ?: continue) to it.getOrNull(1) }
+            cancel(code, action)
+        }
         for (event in events) setExact(event.at, pendingIntent(event.requestCode, AlarmReceiver.intentFor(context, event)))
-        prefs.edit().putStringSet(KEY, current.map { it.toString() }.toSet()).apply()
+        prefs.edit().putStringSet(KEY, intents.keys).apply()
 
         // Daily maintenance keeps the 48 h window rolling even if the app is never opened.
         val maintenance = Intent(context, AlarmReceiver::class.java).setAction(AlarmReceiver.ACTION_MAINTENANCE)
@@ -65,9 +69,9 @@ class AlarmScheduler @Inject constructor(
         }
     }
 
-    private fun cancel(code: Int) {
+    private fun cancel(code: Int, action: String?) {
         val pi = PendingIntent.getBroadcast(
-            context, code, Intent(context, AlarmReceiver::class.java),
+            context, code, Intent(context, AlarmReceiver::class.java).setAction(action),
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
         )
         if (pi != null) { alarms.cancel(pi); pi.cancel() }
@@ -77,7 +81,7 @@ class AlarmScheduler @Inject constructor(
         PendingIntent.getBroadcast(context, code, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     private companion object {
-        const val KEY = "codes"
+        const val KEY = "codes_v2"
         const val MAINTENANCE_CODE = 0x6d61696e
     }
 }

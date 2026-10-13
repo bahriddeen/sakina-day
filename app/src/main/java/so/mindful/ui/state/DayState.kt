@@ -18,6 +18,7 @@ import so.mindful.prayer.DayScheduleFactory
 import so.mindful.prayer.Hijri
 import so.mindful.prayer.HijriDate
 import so.mindful.prayer.Prayer
+import so.mindful.planner.Anchor
 
 /** Everything time-related a screen needs, recomputed every minute and on settings changes. */
 class DayState private constructor(
@@ -40,6 +41,16 @@ class DayState private constructor(
     fun hijri(day: LocalDate): HijriDate = Hijri.of(day, settings.hijriOffset)
 
     fun dayOf(instant: Instant): LocalDate = factory?.dayOf(instant) ?: instant.atZone(zone).toLocalDate()
+
+    /** The calendar date right now; "today/tomorrow" in typed text count from this, not from the Islamic day. */
+    val civilToday: LocalDate get() = now.atZone(zone).toLocalDate()
+
+    /** The Islamic day that contains [anchor] on calendar date [civil] (evening prayers belong to the next day). */
+    fun keyFor(civil: LocalDate, anchor: Anchor): LocalDate = when (anchor) {
+        is Anchor.Fixed -> dayOf(civil.atTime(anchor.minuteOfDay / 60, anchor.minuteOfDay % 60).atZone(zone).toInstant())
+        is Anchor.AfterPrayer ->
+            if (hasLocation && (anchor.prayer == Prayer.MAGHRIB || anchor.prayer == Prayer.ISHA)) civil.plusDays(1) else civil
+    }
 
     companion object {
         fun from(settings: AppSettings, now: Instant): DayState {
