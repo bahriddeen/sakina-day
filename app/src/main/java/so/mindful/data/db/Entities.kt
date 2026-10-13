@@ -48,6 +48,8 @@ data class OccurrenceOverrideEntity(
     val doneAt: Instant?,
     val movedToDate: LocalDate?,
     val sortOrderOverride: Int?,
+    /** Minutes the activity had when this occurrence was marked done (schema v2). */
+    val doneMinutes: Int? = null,
 )
 
 @Serializable

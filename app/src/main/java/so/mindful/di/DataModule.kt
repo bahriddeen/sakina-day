@@ -23,7 +23,9 @@ object DataModule {
 
     @Provides @Singleton
     fun database(@ApplicationContext context: Context): MindfulDatabase =
-        Room.databaseBuilder(context, MindfulDatabase::class.java, "mindful.db").build()
+        Room.databaseBuilder(context, MindfulDatabase::class.java, "mindful.db")
+            .addMigrations(so.mindful.data.db.MIGRATION_1_2)
+            .build()
 
     @Provides @Singleton
     fun clock(): Clock = Clock.systemDefaultZone()

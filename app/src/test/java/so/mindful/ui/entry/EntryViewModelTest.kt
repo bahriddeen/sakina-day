@@ -23,7 +23,7 @@ class EntryViewModelTest {
     private val env = TestEnv()
     private val today = LocalDate.of(2026, 10, 13)
     private val undo = so.mindful.ui.state.UndoBus()
-    private val vm = EntryViewModel(env.planner, env.dayState, CategoryClassifier.load(), env.clock, undo)
+    private val vm = env.vm { EntryViewModel(env.planner, env.dayState, CategoryClassifier.load(), env.clock, undo) }
 
     @After fun tearDown() = env.close()
 

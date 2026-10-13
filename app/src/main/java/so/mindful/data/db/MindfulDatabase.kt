@@ -3,10 +3,19 @@ package so.mindful.data.db
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+
+/** v2: remember each session's minutes so editing a task's duration never rewrites past stats. */
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE occurrence_override ADD COLUMN doneMinutes INTEGER")
+    }
+}
 
 @Database(
     entities = [ActivityEntity::class, OccurrenceOverrideEntity::class, PrayerLogEntity::class, BookEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

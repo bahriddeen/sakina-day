@@ -11,7 +11,7 @@ import so.mindful.testing.await
 @RunWith(AndroidJUnit4::class)
 class BooksViewModelTest {
     private val env = TestEnv()
-    private val vm = BooksViewModel(env.books, env.clock)
+    private val vm = env.vm { BooksViewModel(env.books, env.clock) }
 
     @After fun tearDown() = env.close()
 

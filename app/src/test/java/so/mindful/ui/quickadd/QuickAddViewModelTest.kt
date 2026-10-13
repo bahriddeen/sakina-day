@@ -20,7 +20,7 @@ import so.mindful.testing.await
 @RunWith(AndroidJUnit4::class)
 class QuickAddViewModelTest {
     private val env = TestEnv()
-    private val vm = QuickAddViewModel(env.planner, env.dayState, CategoryClassifier.load(), env.clock)
+    private val vm = env.vm { QuickAddViewModel(env.planner, env.dayState, CategoryClassifier.load(), env.clock) }
 
     @After fun tearDown() = env.close()
 

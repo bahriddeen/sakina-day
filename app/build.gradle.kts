@@ -49,6 +49,8 @@ android {
     }
     buildFeatures { compose = true }
     testOptions { unitTests { isIncludeAndroidResources = true } }
+    // Room schemas for MigrationTest (Robolectric reads them from the debug build's assets; not in release).
+    sourceSets.getByName("debug").assets.srcDir("$projectDir/schemas")
 }
 
 kotlin {

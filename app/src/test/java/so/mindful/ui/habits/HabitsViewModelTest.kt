@@ -24,7 +24,7 @@ class HabitsViewModelTest {
         Activity(0, title, Category.SPIRITUAL, Anchor.AfterPrayer(Prayer.FAJR), 15, rule, LocalDate.of(2026, 9, 1), null, 0, env.now)
     private val dhikr = runBlocking { env.planner.saveActivity(act("Morning Dhikr", RecurrenceRule.Daily)) }
     private val once = runBlocking { env.planner.saveActivity(act("Dentist", RecurrenceRule.Once(today))) }
-    private val vm = HabitsViewModel(env.planner, env.dayState, env.clock)
+    private val vm = env.vm { HabitsViewModel(env.planner, env.dayState, env.clock) }
 
     @After fun tearDown() = env.close()
 

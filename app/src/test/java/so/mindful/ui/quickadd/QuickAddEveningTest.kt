@@ -15,7 +15,7 @@ import so.mindful.testing.await
 @RunWith(AndroidJUnit4::class)
 class QuickAddEveningTest {
     private val env = TestEnv(now = "2026-10-12T20:00")
-    private val vm = QuickAddViewModel(env.planner, env.dayState, CategoryClassifier.load(), env.clock)
+    private val vm = env.vm { QuickAddViewModel(env.planner, env.dayState, CategoryClassifier.load(), env.clock) }
     private val tue = LocalDate.of(2026, 10, 13)
 
     @After fun tearDown() = env.close()

@@ -77,6 +77,8 @@ class HabitDetailViewModel @Inject constructor(
     fun toggle(date: LocalDate) {
         viewModelScope.launch {
             val ui = ui.filterNotNull().first()
+            // Only days the habit existed and that have happened can be ticked.
+            if (date < ui.activity.startDate || date > ui.today) return@launch
             val isDone = date in ui.doneDates
             planner.setStatus(ui.activity.id, date, if (isDone) null else OccurrenceStatus.DONE, clock.instant())
         }

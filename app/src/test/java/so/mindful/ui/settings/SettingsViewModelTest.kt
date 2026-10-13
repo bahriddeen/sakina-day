@@ -37,7 +37,7 @@ class SettingsViewModelTest {
     private val snapshot = File(Files.createTempDirectory("snap").toFile(), "s.json")
     private val backup = BackupManager(env.db, env.settings, snapshot, env.clock)
     private val andijon = Place("Andijon", "Uzbekistan", 40.7821, 72.3442, "Asia/Tashkent")
-    private val vm = SettingsViewModel(env.settings, backup, FakeLocation(andijon))
+    private val vm = env.vm { SettingsViewModel(env.settings, backup, FakeLocation(andijon)) }
 
     @After fun tearDown() = env.close()
 
