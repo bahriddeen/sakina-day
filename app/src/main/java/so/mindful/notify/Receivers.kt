@@ -200,12 +200,14 @@ class BootReceiver : BroadcastReceiver() {
     @Inject lateinit var scheduler: AlarmScheduler
     @Inject lateinit var travel: so.mindful.ui.settings.TravelUpdater
     @Inject lateinit var widget: so.mindful.widget.WidgetUpdater
+    @Inject lateinit var miniApps: Set<@JvmSuppressWildcards so.mindful.more.MiniAppLifecycle>
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in HANDLED) return
         async {
             runCatching { travel.refreshIfZoneChanged() }
             scheduler.reschedule()
+            miniApps.forEach { runCatching { it.restore() } }
             widget.refresh()
         }
     }

@@ -32,6 +32,7 @@ import so.mindful.R
 import so.mindful.ui.components.MCard
 import so.mindful.ui.components.ScreenHeader
 import so.mindful.ui.components.SectionLabel
+import so.mindful.ui.components.ProgressRing
 import so.mindful.ui.theme.Tokens
 import so.mindful.ui.theme.Type
 

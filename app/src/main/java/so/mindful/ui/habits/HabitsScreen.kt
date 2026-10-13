@@ -43,6 +43,7 @@ import so.mindful.ui.components.MCard
 import so.mindful.ui.components.OutlineButton
 import so.mindful.ui.components.ScreenHeader
 import so.mindful.ui.repeatText
+import so.mindful.ui.components.ProgressRing
 import so.mindful.ui.theme.Tokens
 import so.mindful.ui.theme.Type
 

@@ -44,6 +44,10 @@
             </intent-filter>
         </receiver>
 
+        <!-- Mini-apps: Pomodoro deadline + notification buttons, Qazo reminders. -->
+        <receiver android:name=".focus.platform.FocusReceiver" android:exported="false" />
+        <receiver android:name=".qazo.notify.QazoReminderReceiver" android:exported="false" />
+
         <receiver android:name=".widget.HabitsWidgetReceiver" android:exported="true" android:label="@string/widget_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

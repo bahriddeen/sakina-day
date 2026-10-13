@@ -10,6 +10,8 @@ import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+import so.mindful.more.MiniAppBackup
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -35,6 +37,8 @@ data class BackupFile(
     val prayerLog: List<PrayerLogEntity>,
     val books: List<BookEntity>,
     val settings: AppSettings,
+    /** Each mini-app's own data, by [so.mindful.more.MiniAppBackup.key]. Absent in files from before the More hub. */
+    val extras: Map<String, JsonElement> = emptyMap(),
 )
 
 data class BackupSummary(val exportedAt: Instant, val activities: Int, val books: Int, val prayerLogEntries: Int)
@@ -56,6 +60,7 @@ class BackupManager @Inject constructor(
     private val settings: SettingsRepository,
     @SnapshotFile private val snapshotFile: File,
     private val clock: Clock,
+    private val miniApps: Set<@JvmSuppressWildcards MiniAppBackup>,
 ) {
 
     suspend fun exportJson(): String {
@@ -67,6 +72,7 @@ class BackupManager @Inject constructor(
             prayerLog = db.prayerLogDao().getAll(),
             books = db.bookDao().getAll(),
             settings = settings.current(),
+            extras = miniApps.associate { it.key to it.export() },
         )
         return MindfulJson.encodeToString(BackupFile.serializer(), file)
     }
@@ -84,7 +90,8 @@ class BackupManager @Inject constructor(
         val ids = file.activities.map { it.id }.toSet()
         val consistent = file.overrides.all { it.activityId in ids } &&
             file.activities.all { runCatching { RuleJson.decode(it.ruleJson) }.isSuccess } &&
-            file.books.all { it.totalPages > 0 && it.currentPage in 0..it.totalPages }
+            file.books.all { it.totalPages > 0 && it.currentPage in 0..it.totalPages } &&
+            miniApps.all { m -> file.extras[m.key]?.let(m::isValid) ?: true }
         if (!consistent) return BackupParseResult.Invalid(BackupError.CORRUPT_DATA)
         return BackupParseResult.Valid(
             file,
@@ -95,18 +102,21 @@ class BackupManager @Inject constructor(
     /** Replaces all data with [file], keeping a snapshot of the current data for [undoLast]. */
     suspend fun import(file: BackupFile) {
         writeSnapshot()
-        replaceAll(file)
+        replaceAll(file, clearMissingMiniApps = false)
     }
 
     suspend fun resetAll() {
         writeSnapshot()
-        replaceAll(BackupFile(CURRENT_SCHEMA_VERSION, clock.instant(), emptyList(), emptyList(), emptyList(), emptyList(), AppSettings()))
+        replaceAll(
+            BackupFile(CURRENT_SCHEMA_VERSION, clock.instant(), emptyList(), emptyList(), emptyList(), emptyList(), AppSettings()),
+            clearMissingMiniApps = true,
+        )
     }
 
     suspend fun undoLast(): Boolean {
         val json = withContext(Dispatchers.IO) { snapshotFile.takeIf { it.exists() }?.readText() } ?: return false
         val parsed = parse(json) as? BackupParseResult.Valid ?: return false
-        replaceAll(parsed.file)
+        replaceAll(parsed.file, clearMissingMiniApps = false)
         withContext(Dispatchers.IO) { snapshotFile.delete() }
         return true
     }
@@ -118,7 +128,11 @@ class BackupManager @Inject constructor(
         withContext(Dispatchers.IO) { snapshotFile.writeText(json) }
     }
 
-    private suspend fun replaceAll(file: BackupFile) {
+    /**
+     * [clearMissingMiniApps] false: a mini-app with no data in [file] (a file from before it existed) keeps
+     * what it has, so importing an old backup never wipes, say, the Qazo tracker. Reset passes true.
+     */
+    private suspend fun replaceAll(file: BackupFile, clearMissingMiniApps: Boolean) {
         db.withTransaction {
             db.overrideDao().deleteAll()
             db.activityDao().deleteAll()
@@ -128,7 +142,12 @@ class BackupManager @Inject constructor(
             db.overrideDao().insertAll(file.overrides)
             db.prayerLogDao().insertAll(file.prayerLog)
             db.bookDao().insertAll(file.books)
+            for (m in miniApps) {
+                val data = file.extras[m.key]
+                if (data != null || clearMissingMiniApps) m.restore(data)
+            }
         }
         settings.replace(file.settings)
+        miniApps.forEach { it.afterRestore() }
     }
 }

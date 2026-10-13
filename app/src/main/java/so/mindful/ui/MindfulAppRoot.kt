@@ -15,7 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.automirrored.outlined.ShowChart
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -61,7 +61,10 @@ import so.mindful.ui.nav.BooksRoute
 import so.mindful.ui.nav.EntryRoute
 import so.mindful.ui.nav.HabitsRoute
 import so.mindful.ui.nav.PrayerRemindersRoute
+import so.mindful.ui.nav.MoreRoute
 import so.mindful.ui.nav.SettingsRoute
+import so.mindful.more.MiniAppsEntryPoint
+import so.mindful.more.MoreScreen
 import so.mindful.ui.nav.StatsRoute
 import so.mindful.ui.nav.TodayRoute
 import so.mindful.ui.quickadd.QuickAddContent
@@ -79,16 +82,22 @@ private val TABS = listOf(
     Tab(HabitsRoute, R.string.nav_habits, Icons.AutoMirrored.Outlined.ShowChart),
     Tab(StatsRoute, R.string.nav_stats, Icons.Outlined.BarChart),
     Tab(BooksRoute, R.string.nav_books, Icons.Outlined.School),
-    Tab(SettingsRoute, R.string.nav_settings, Icons.Outlined.Settings),
+    // Settings now lives inside More, the hub for mini-apps.
+    Tab(MoreRoute, R.string.nav_more, Icons.Outlined.GridView),
 )
 
 /** [date] is set only when the user is viewing a day other than today. */
 private data class QuickAddRequest(val prayer: Prayer?, val date: LocalDate?)
 
+/** [openRequest]: a mini-app id to open (from a notification); [onOpened] marks it handled. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MindfulAppRoot() {
+fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
     val nav = rememberNavController()
+    val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val miniApps = remember {
+        dagger.hilt.android.EntryPointAccessors.fromApplication(appContext, MiniAppsEntryPoint::class.java).miniApps().sortedBy { it.order }
+    }
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
     val onTab = TABS.any { t -> destination?.hasRoute(t.route::class) == true }
@@ -98,6 +107,13 @@ fun MindfulAppRoot() {
         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
         restoreState = true
+    }
+
+    LaunchedEffect(openRequest) {
+        val app = miniApps.firstOrNull { it.id == openRequest } ?: return@LaunchedEffect
+        goTab(MoreRoute)
+        nav.navigate(app.route) { launchSingleTop = true }
+        onOpened()
     }
 
     Scaffold(
@@ -110,14 +126,17 @@ fun MindfulAppRoot() {
                 TodayScreen(
                     onAdd = { prayer, date -> quickAdd = QuickAddRequest(prayer, date) },
                     onOpenTask = { nav.navigate(EntryRoute(activityId = it.activity.id, date = it.date.toString())) },
-                    onOpenSettings = { goTab(SettingsRoute) },
+                    onOpenSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
                 )
             }
             composable<HabitsRoute> { HabitsScreen(onOpenToday = { goTab(TodayRoute) }, onOpenHabit = { nav.navigate(HabitDetailRoute(it)) }) }
             composable<HabitDetailRoute> { back -> HabitDetailScreen(back.toRoute<HabitDetailRoute>().activityId, onBack = { nav.popBackStack() }) }
             composable<StatsRoute> { StatsScreen() }
             composable<BooksRoute> { BooksScreen() }
-            composable<SettingsRoute> { SettingsScreen(onOpenReminders = { nav.navigate(PrayerRemindersRoute) }) }
+            composable<MoreRoute> { MoreScreen(onOpen = { nav.navigate(it.route) { launchSingleTop = true } }) }
+            composable<SettingsRoute> { SettingsScreen(onOpenReminders = { nav.navigate(PrayerRemindersRoute) }, onBack = { nav.popBackStack() }) }
+            // Each mini-app adds its own screens; nothing here changes when one is added.
+            miniApps.forEach { app -> with(app) { screens(nav) } }
             composable<PrayerRemindersRoute> { PrayerRemindersScreen(onBack = { nav.popBackStack() }) }
             composable<EntryRoute> { back ->
                 val r = back.toRoute<EntryRoute>()

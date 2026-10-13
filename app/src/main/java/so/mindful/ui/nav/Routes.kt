@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object HabitsRoute
 @Serializable data object StatsRoute
 @Serializable data object BooksRoute
+@Serializable data object MoreRoute
 @Serializable data object SettingsRoute
 @Serializable data object PrayerRemindersRoute
 @Serializable data class HabitDetailRoute(val activityId: Long)

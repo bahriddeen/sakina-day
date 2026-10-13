@@ -168,8 +168,18 @@ fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, supp
             Switch(
                 checked = checked,
                 onCheckedChange = onChange,
-                colors = SwitchDefaults.colors(checkedTrackColor = Tokens.Selected, checkedThumbColor = Tokens.Card),
+                colors = mindfulSwitchColors(),
             )
         },
     )
 }
+
+/** Black when on; neutral grey when off (Material's default off state is lilac, which clashes with the palette). */
+@Composable
+fun mindfulSwitchColors() = SwitchDefaults.colors(
+    checkedTrackColor = Tokens.Selected,
+    checkedThumbColor = Tokens.Card,
+    uncheckedTrackColor = Tokens.Inset,
+    uncheckedThumbColor = Tokens.Label,
+    uncheckedBorderColor = Tokens.PillBorder,
+)
