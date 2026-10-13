@@ -19,7 +19,7 @@ class DemoBackupTest {
 
     @Test fun demoFileImportsCleanly() = runBlocking {
         val json = listOf(File("../docs/demo/mindful-demo-backup.json"), File("docs/demo/mindful-demo-backup.json")).first { it.exists() }.readText()
-        val backup = BackupManager(env.db, env.settings, File.createTempFile("snap", ".json").apply { delete() }, env.clock)
+        val backup = BackupManager(env.db, env.settings, File.createTempFile("snap", ".json").apply { delete() }, env.clock, emptySet())
         val parsed = backup.parse(json)
         assertThat(parsed).isInstanceOf(BackupParseResult.Valid::class.java)
         backup.import((parsed as BackupParseResult.Valid).file)

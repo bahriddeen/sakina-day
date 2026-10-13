@@ -46,7 +46,7 @@ class BackupManagerTest {
         val settings = SettingsRepository(PreferenceDataStoreFactory.create(scope = scope) { File(tmp.root, "$name.preferences_pb") })
         val planner = PlannerRepository(db)
         val books = BookRepository(db)
-        val backup = BackupManager(db, settings, File(tmp.root, "$name-snapshot.json"), clock)
+        val backup = BackupManager(db, settings, File(tmp.root, "$name-snapshot.json"), clock, emptySet())
     }
 
     @After fun tearDown() {

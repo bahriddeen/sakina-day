@@ -52,29 +52,6 @@ import so.mindful.ui.theme.Type
 
 val Flame = Color(0xFFE07B39)
 
-/** Circular progress (0..1) with an optional label in the middle. */
-@Composable
-fun ProgressRing(
-    progress: Float,
-    modifier: Modifier = Modifier,
-    size: Dp = 44.dp,
-    stroke: Dp = 5.dp,
-    color: Color = Tokens.Ink,
-    center: (@Composable () -> Unit)? = null,
-) {
-    val animated by animateFloatAsState(progress.coerceIn(0f, 1f), tween(600), label = "ring")
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(size)) {
-            val w = stroke.toPx()
-            val arc = Size(this.size.width - w, this.size.height - w)
-            val topLeft = Offset(w / 2, w / 2)
-            drawArc(Tokens.StripFaint, 0f, 360f, false, topLeft, arc, style = Stroke(w))
-            if (animated > 0f) drawArc(color, -90f, 360f * animated, false, topLeft, arc, style = Stroke(w, cap = StrokeCap.Round))
-        }
-        center?.invoke()
-    }
-}
-
 /** 🔥 current streak, grey when nothing is running. */
 @Composable
 fun StreakFlame(days: Int, modifier: Modifier = Modifier, big: Boolean = false) {

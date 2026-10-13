@@ -43,4 +43,19 @@ class MigrationTest {
             assertThat(c.isNull(1)).isTrue()
         }
     }
+
+    @Test fun v3ToV4AddsMiniAppTablesAndKeepsEverything() {
+        helper.createDatabase("m4.db", 3).use { db ->
+            db.execSQL(
+                "INSERT INTO activity (id, title, category, anchorPrayer, fixedMinuteOfDay, durationMin, ruleJson, startDate, endDate, sortOrder, createdAt, archived, seriesId) " +
+                    "VALUES (1, 'Gym', 'PHYSICAL', 'ISHA', NULL, 90, '{\"type\":\"daily\"}', '2026-10-01', NULL, 0, 0, 0, NULL)",
+            )
+            db.execSQL("INSERT INTO book (title, totalPages, currentPage, startedAt, finishedAt) VALUES ('Riyad', 500, 120, 0, NULL)")
+        }
+        val db = helper.runMigrationsAndValidate("m4.db", 4, true, MIGRATION_3_4)
+        db.query("SELECT COUNT(*) FROM activity").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(1) }
+        db.query("SELECT currentPage FROM book").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(120) }
+        db.execSQL("INSERT INTO qazo_counter (prayer, baseline) VALUES ('FAJR', 10)")
+        db.execSQL("INSERT INTO focus_session (mode, startedAt, endedAt, plannedMs, focusedMs, completed, label) VALUES ('FOCUS', 0, 1500000, 1500000, 1500000, 1, NULL)")
+    }
 }

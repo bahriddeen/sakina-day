@@ -19,4 +19,7 @@ object Type {
     val MonoStrong = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 16.sp, color = Tokens.Ink)
     val Big = TextStyle(fontSize = 34.sp, color = Tokens.Ink)
     val Number = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Medium, color = Tokens.Ink)
+    /** Counts and times in the system sans with tabular digits, so "1,604" and "16:04" don't jump or spread out. */
+    val Figures = TextStyle(fontSize = 16.sp, color = Tokens.Ink, fontFeatureSettings = "tnum")
+    val FiguresStrong = Figures.copy(fontSize = 17.sp, fontWeight = FontWeight.Medium)
 }

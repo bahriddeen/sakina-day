@@ -5,6 +5,16 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import so.mindful.focus.data.FocusDao
+import so.mindful.focus.data.FocusSessionEntity
+import so.mindful.focus.data.FocusSettingsEntity
+import so.mindful.focus.data.FocusStateEntity
+import so.mindful.qazo.data.QazoCounterEntity
+import so.mindful.qazo.data.QazoDao
+import so.mindful.qazo.data.QazoLogEntity
+import so.mindful.qazo.data.QazoPeriodEntity
+import so.mindful.qazo.data.QazoProfileEntity
+import so.mindful.qazo.data.QazoReminderEntity
 
 /** v2: remember each session's minutes so editing a task's duration never rewrites past stats. */
 val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -20,9 +30,30 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+/** v4: tables for the More hub's mini-apps (Qazo tracker, Pomodoro). Adds tables only; existing data is untouched. */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `qazo_profile` (`id` INTEGER NOT NULL, `birthDate` TEXT, `gender` TEXT, `pubertyAge` INTEGER, `startAge` INTEGER, `avgHayzDays` INTEGER, `includeWitr` INTEGER NOT NULL, `dailyGoal` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `qazo_counter` (`prayer` TEXT NOT NULL, `baseline` INTEGER NOT NULL, PRIMARY KEY(`prayer`))")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `qazo_log` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `prayer` TEXT NOT NULL, `kind` TEXT NOT NULL, `count` INTEGER NOT NULL, `at` INTEGER NOT NULL)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_qazo_log_at` ON `qazo_log` (`at`)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `qazo_period` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kind` TEXT NOT NULL, `startDate` TEXT NOT NULL, `endDate` TEXT NOT NULL)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `qazo_reminder` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `minuteOfDay` INTEGER NOT NULL, `enabled` INTEGER NOT NULL)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `focus_settings` (`id` INTEGER NOT NULL, `focusMin` INTEGER NOT NULL, `shortBreakMin` INTEGER NOT NULL, `longBreakMin` INTEGER NOT NULL, `roundsUntilLongBreak` INTEGER NOT NULL, `dailyGoal` INTEGER NOT NULL, `autoStartBreaks` INTEGER NOT NULL, `autoStartFocus` INTEGER NOT NULL, `sound` INTEGER NOT NULL, `vibrate` INTEGER NOT NULL, `keepScreenOn` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `focus_state` (`id` INTEGER NOT NULL, `status` TEXT NOT NULL, `mode` TEXT NOT NULL, `round` INTEGER NOT NULL, `startedAt` INTEGER, `endsAt` INTEGER, `remainingMs` INTEGER, `plannedMs` INTEGER, `label` TEXT, PRIMARY KEY(`id`))")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `focus_session` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `mode` TEXT NOT NULL, `startedAt` INTEGER NOT NULL, `endedAt` INTEGER NOT NULL, `plannedMs` INTEGER NOT NULL, `focusedMs` INTEGER NOT NULL, `completed` INTEGER NOT NULL, `label` TEXT)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_focus_session_startedAt` ON `focus_session` (`startedAt`)")
+    }
+}
+
 @Database(
-    entities = [ActivityEntity::class, OccurrenceOverrideEntity::class, PrayerLogEntity::class, BookEntity::class],
-    version = 3,
+    entities = [
+        ActivityEntity::class, OccurrenceOverrideEntity::class, PrayerLogEntity::class, BookEntity::class,
+        // Mini-apps (schema v4): each keeps its own tables and DAO.
+        QazoProfileEntity::class, QazoCounterEntity::class, QazoLogEntity::class, QazoPeriodEntity::class, QazoReminderEntity::class,
+        FocusSettingsEntity::class, FocusStateEntity::class, FocusSessionEntity::class,
+    ],
+    version = 4,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -31,4 +62,6 @@ abstract class MindfulDatabase : RoomDatabase() {
     abstract fun overrideDao(): OverrideDao
     abstract fun prayerLogDao(): PrayerLogDao
     abstract fun bookDao(): BookDao
+    abstract fun qazoDao(): QazoDao
+    abstract fun focusDao(): FocusDao
 }

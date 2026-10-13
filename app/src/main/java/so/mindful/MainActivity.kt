@@ -16,6 +16,9 @@ import so.mindful.ui.theme.MindfulTheme
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+    /** A mini-app id to open (from a notification), consumed by the navigation root. */
+    private val openRequest = androidx.compose.runtime.mutableStateOf<String?>(null)
+
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { askBackgroundOnce() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,8 +27,18 @@ class MainActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.light(android.graphics.Color.WHITE, android.graphics.Color.WHITE),
         )
         super.onCreate(savedInstanceState)
-        setContent { MindfulTheme { MindfulAppRoot() } }
+        openRequest.value = intent?.getStringExtra(EXTRA_OPEN)
+        setContent { MindfulTheme { MindfulAppRoot(openRequest = openRequest.value, onOpened = { openRequest.value = null }) } }
         requestNotificationsOnce()
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(EXTRA_OPEN)?.let { openRequest.value = it }
+    }
+
+    companion object {
+        const val EXTRA_OPEN = "so.mindful.OPEN"
     }
 
     /** Asks once, on first launch; afterwards Settings › Permissions offers a fix button. */

@@ -36,6 +36,8 @@ class TestEnv(now: String = "2026-10-13T23:11") {
     val settings = SettingsRepository(PreferenceDataStoreFactory.create(scope = scope) { File(dir, "s.preferences_pb") })
     val planner = PlannerRepository(db)
     val books = BookRepository(db)
+    val qazo = so.mindful.qazo.data.QazoRepository(db)
+    val focus = so.mindful.focus.data.FocusRepository(db)
     val dayState = DayStateSource(settings, clock)
     val now: Instant get() = clock.instant()
 

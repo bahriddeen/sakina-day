@@ -52,6 +52,7 @@ import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -131,7 +132,7 @@ private fun hasLocationPermission(context: Context) =
     ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
 @Composable
-fun SettingsScreen(onOpenReminders: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(onOpenReminders: () -> Unit, onBack: (() -> Unit)? = null, vm: SettingsViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -204,6 +205,7 @@ fun SettingsScreen(onOpenReminders: () -> Unit, vm: SettingsViewModel = hiltView
             ui = (ui ?: return).let { it.copy(settings = it.settings.copy(lastAutoBackupAt = lastBackup)) },
             notificationsOff = !notificationsEnabled,
             locating = locating,
+            onBack = onBack,
             cb = SettingsCallbacks(
                 update = vm::launchUpdate,
                 search = vm::search,
@@ -298,7 +300,7 @@ private val METHOD_LABELS = listOf(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean, cb: SettingsCallbacks) {
+fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean, cb: SettingsCallbacks, onBack: (() -> Unit)? = null) {
     val s = ui.settings
     var pickCity by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
@@ -306,7 +308,14 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
     val hijriMonths = stringArrayResource(R.array.hijri_months)
 
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.settings_title), stringResource(R.string.settings_subtitle))
+        ScreenHeader(stringResource(R.string.settings_title), stringResource(R.string.settings_subtitle)) {
+            if (onBack != null) {
+                Icon(
+                    Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
+                    modifier = Modifier.clip(androidx.compose.foundation.shape.CircleShape).clickable(onClick = onBack).padding(6.dp),
+                )
+            }
+        }
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
             item {
                 SettingsSection(stringResource(R.string.settings_section_location)) {
