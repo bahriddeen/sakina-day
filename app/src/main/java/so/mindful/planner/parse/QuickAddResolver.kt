@@ -12,8 +12,6 @@ data class QuickAddContext(
     val nextPrayer: Prayer?,
     val lastDurationFor: (String) -> Int?,
     val lastCategoryFor: (String) -> Category?,
-    /** Maps a typed calendar date plus anchor to the Islamic day key; identity when dates are already keys. */
-    val keyFor: (LocalDate, Anchor) -> LocalDate = { date, _ -> date },
 )
 
 data class Draft(
@@ -23,6 +21,7 @@ data class Draft(
     val durationMin: Int,
     val rule: RecurrenceRule,
     val startDate: LocalDate,
+    val endDate: LocalDate? = null,
 )
 
 class QuickAddResolver(private val classifier: CategoryClassifier) {
@@ -33,7 +32,7 @@ class QuickAddResolver(private val classifier: CategoryClassifier) {
         val anchor = parse.minuteOfDay?.let { Anchor.Fixed(it) }
             ?: parse.prayer?.let { Anchor.AfterPrayer(it) }
             ?: Anchor.AfterPrayer(ctx.nextPrayer ?: Prayer.FAJR)
-        val startDate = parse.date?.let { ctx.keyFor(it, anchor) } ?: ctx.today
+        val startDate = parse.date ?: ctx.today
         return Draft(
             title = title,
             category = parse.category
@@ -44,6 +43,7 @@ class QuickAddResolver(private val classifier: CategoryClassifier) {
             durationMin = parse.durationMin ?: ctx.lastDurationFor(title) ?: DEFAULT_DURATION_MIN,
             rule = parse.rule ?: RecurrenceRule.Once(startDate),
             startDate = startDate,
+            endDate = parse.endDate?.takeIf { parse.rule != null && it >= startDate },
         )
     }
 

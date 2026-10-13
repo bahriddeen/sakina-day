@@ -307,14 +307,14 @@ private fun NumberField(value: String, onValue: (String) -> Unit, modifier: Modi
     )
 }
 
-/** Saturday-first day toggles; the Islamic week starts at Friday's Maghrib. */
+/** Monday-first day toggles. */
 @Composable
 private fun WeekdayPicker(selected: Set<Int>, onToggle: (Int) -> Unit) {
     val names = stringArrayResource(R.array.weekdays_short)
     Column(Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Tokens.Inset).padding(12.dp)) {
         SectionLabel(stringResource(R.string.entry_weekly_hint), Modifier.padding(bottom = 10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (d in listOf(6, 7, 1, 2, 3, 4, 5)) {
+            for (d in 1..7) {
                 val on = d in selected
                 val shape = RoundedCornerShape(6.dp)
                 Box(

@@ -26,8 +26,8 @@ import so.mindful.data.settings.SettingsRepository
 import so.mindful.prayer.CalcMethod
 import so.mindful.ui.state.DayStateSource
 
-/** In-memory database, temp settings store and a fixed clock at Tashkent 2026-10-12 23:11 (Islamic day Oct 13). */
-class TestEnv(now: String = "2026-10-12T23:11") {
+/** In-memory database, temp settings store and a fixed clock at Tashkent, Tuesday 2026-10-13 23:11 (after Isha). */
+class TestEnv(now: String = "2026-10-13T23:11") {
     val zone: ZoneId = ZoneId.of("Asia/Tashkent")
     val clock: Clock = Clock.fixed(LocalDateTime.parse(now).atZone(zone).toInstant(), zone)
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())

@@ -54,6 +54,8 @@ data class EntryState(
     val customN: String = "2",
     val customUnit: IntervalUnit = IntervalUnit.DAYS,
     val category: Category? = null,
+    /** Last day of a repeat; kept from the loaded activity or the Quick add text. */
+    val endDate: LocalDate? = null,
     val preview: EntryPreview? = null,
 ) {
     val durationMin: Int? get() = duration.toIntOrNull()?.takeIf { it in 1..1440 }
@@ -97,13 +99,10 @@ class EntryViewModel @Inject constructor(
             if (existing != null) {
                 s = fromActivity(s, existing)
             } else if (!prefillText.isNullOrBlank()) {
-                val parse = SmartAddParser { if (date != null) day else ds.civilToday }.parse(prefillText)
-                val draft = QuickAddResolver(classifier).resolve(
-                    parse,
-                    QuickAddContext(day, s.prayer, { null }, { null }, keyFor = if (date != null) { d, _ -> d } else ds::keyFor),
-                )
+                val parse = SmartAddParser { day }.parse(prefillText)
+                val draft = QuickAddResolver(classifier).resolve(parse, QuickAddContext(day, s.prayer, { null }, { null }))
                 if (draft != null) {
-                    s = fromActivity(s, Activity(0, draft.title, draft.category, draft.anchor, draft.durationMin, draft.rule, draft.startDate, null, 0, clock.instant()))
+                    s = fromActivity(s, Activity(0, draft.title, draft.category, draft.anchor, draft.durationMin, draft.rule, draft.startDate, draft.endDate, 0, clock.instant()))
                         .copy(editing = null, category = parse.category ?: draft.category)
                 } else {
                     s = s.copy(title = parse.title)
@@ -123,6 +122,7 @@ class EntryViewModel @Inject constructor(
             fixedMinute = (a.anchor as? Anchor.Fixed)?.minuteOfDay ?: base.fixedMinute,
             duration = a.durationMin.toString(),
             category = a.category,
+            endDate = a.endDate,
             date = if (r is RecurrenceRule.Once) r.date else if (a.id > 0) base.day else a.startDate,
             repeat = when (r) {
                 is RecurrenceRule.Once -> RepeatKind.ONCE
@@ -188,7 +188,7 @@ class EntryViewModel @Inject constructor(
         if (!s.canSave) return false
         val editing = s.editing
         when {
-            editing == null -> planner.saveActivity(build(s, 0, startDate(s), planner.nextSortOrder()))
+            editing == null -> planner.saveActivity(build(s, 0, startDate(s), planner.nextSortOrder(), endDate = s.endDate.takeIf { s.repeat != RepeatKind.ONCE }))
             !editing.rule.isRepeating -> planner.saveActivity(
                 build(s, editing.id, startDate(s), editing.sortOrder).copy(createdAt = editing.createdAt),
             )

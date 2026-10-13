@@ -90,7 +90,7 @@ class SmartAddParserTest {
 
     @Test fun relativeAndAbsoluteDates() {
         assertThat(p("Review notes in 3 days").date).isEqualTo(LocalDate.of(2026, 10, 16))
-        assertThat(p("Meeting next week").date).isEqualTo(LocalDate.of(2026, 10, 20))
+        assertThat(p("Meeting next week").date).isEqualTo(LocalDate.of(2026, 10, 19)) // next Monday
         assertThat(p("Dentist 15 oct at 10:00").date).isEqualTo(LocalDate.of(2026, 10, 15))
         assertThat(p("Dentist 15 oct at 10:00").minuteOfDay).isEqualTo(600)
         assertThat(p("Dentist 5 oct").date).isEqualTo(LocalDate.of(2027, 10, 5))
@@ -137,5 +137,42 @@ class SmartAddParserTest {
 
     @Test fun onlyTokensGiveBlankTitle() {
         assertThat(p("after isha 20 min").title).isEmpty()
+    }
+
+    @Test fun nextWeekdayMeansTheFollowingWeekLikeTodoist() {
+        assertThat(p("Call next friday").date).isEqualTo(LocalDate.of(2026, 10, 23))
+        assertThat(p("Call next monday").date).isEqualTo(LocalDate.of(2026, 10, 19))
+        assertThat(p("Call friday").date).isEqualTo(LocalDate.of(2026, 10, 16))
+    }
+
+    @Test fun partsOfTheDayMapToPrayers() {
+        assertThat(p("Walk in the morning").prayer).isEqualTo(Prayer.FAJR)
+        assertThat(p("Walk in the afternoon").prayer).isEqualTo(Prayer.DHUHR)
+        assertThat(p("Read in the evening").prayer).isEqualTo(Prayer.MAGHRIB)
+        val tonight = p("Call mom tonight")
+        assertThat(tonight.prayer).isEqualTo(Prayer.MAGHRIB)
+        assertThat(tonight.date).isEqualTo(today)
+        assertThat(tonight.title).isEqualTo("Call mom")
+        assertThat(p("Yugurish ertalab").prayer).isEqualTo(Prayer.FAJR)
+        assertThat(p("Kitob kechqurun").prayer).isEqualTo(Prayer.MAGHRIB)
+    }
+
+    @Test fun shortFormsLikeTodoist() {
+        assertThat(p("Call tom").date).isEqualTo(LocalDate.of(2026, 10, 14))
+        assertThat(p("Call tod").date).isEqualTo(today)
+        assertThat(p("Gym ev mon, fri").rule).isEqualTo(RecurrenceRule.Weekly(setOf(1, 5)))
+    }
+
+    @Test fun startingUntilAndForDurations() {
+        val until = p("Read daily until 31 oct")
+        assertThat(until.rule).isEqualTo(RecurrenceRule.Daily)
+        assertThat(until.endDate).isEqualTo(LocalDate.of(2026, 10, 31))
+        assertThat(until.title).isEqualTo("Read")
+        val starting = p("Gym every mon starting 2 nov")
+        assertThat(starting.date).isEqualTo(LocalDate.of(2026, 11, 2))
+        assertThat(starting.rule).isEqualTo(RecurrenceRule.Weekly(setOf(1)))
+        val forWeeks = p("Walk every day for 3 weeks")
+        assertThat(forWeeks.endDate).isEqualTo(today.plusWeeks(3).minusDays(1))
+        assertThat(p("Dars har kuni 3 hafta davomida").endDate).isEqualTo(today.plusWeeks(3).minusDays(1))
     }
 }

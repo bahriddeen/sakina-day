@@ -121,7 +121,7 @@
     <string name="entry_weekly">Har hafta</string>
     <string name="entry_monthly">Har oy</string>
     <string name="entry_custom">Boshqacha</string>
-    <string name="entry_weekly_hint">Kunlarni tanlang · hafta Shanbadan boshlanadi (Shom)</string>
+    <string name="entry_weekly_hint">Kunlarni tanlang</string>
     <string name="entry_monthly_same">Oʻsha kuni</string>
     <string name="entry_monthly_first_friday">Birinchi juma</string>
     <string name="entry_monthly_last">Oxirgi kun</string>
@@ -284,4 +284,7 @@
     <string name="today_zone_title">Telefoningiz endi %1$s vaqtida</string>
     <string name="today_zone_body">Namoz vaqtlari hali ham %1$s uchun. Safarda boʻlsangiz, joylashuvni yangilang.</string>
     <string name="today_zone_cta">Joylashuvni yangilash</string>
+    <string name="today_night_group">Tun · bomdoddan oldin</string>
+    <string name="night_friday">Juma kechasi</string>
+    <string name="night_qadr">%1$d-kecha · Qadr?</string>
 </resources>

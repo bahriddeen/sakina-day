@@ -56,13 +56,15 @@ they can be unit-tested on the JVM.
 
 ## 4. Domain rules
 
-### 4.1 Islamic day
-- A day runs from Maghrib to Maghrib. Islamic date D begins at Maghrib on
-  civil date D−1. Before today's Maghrib it is still date D; at or after
-  Maghrib it is D+1.
-- The Today list is ordered Maghrib, Isha, Fajr, Dhuhr, Asr. Sunrise shows on
-  the dial but is not a list row and never notifies.
-- The week starts on Saturday (at Maghrib).
+### 4.1 Day boundary (revised 2026-10-13)
+- Days are calendar days, midnight to midnight, like Todoist and the phone's calendar.
+  (The first build used Maghrib-to-Maghrib; the owner chose calendar days because they are easier to use.)
+- The Today list is ordered Fajr, Dhuhr, Asr, Maghrib, Isha. Fixed-time tasks before Fajr appear in a
+  "Night · before Fajr" group at the top. Sunrise shows on the dial but is not a list row and never notifies.
+- Named nights keep their Islamic meaning as labels on the evening before: Thursday's Maghrib row shows
+  "Friday night"; in Ramadan, the evenings of the 20th–28th show "Night 21…29 · Qadr?".
+- The week starts on Monday. The Hijri date shown is that of the calendar date (± the user's adjustment).
+- Research behind this choice: /Users/bahriddin/project/reports/Islamic day start Maghrib or Fajr.md
 
 ### 4.2 Task placement
 - An activity is anchored either to a prayer or to a fixed clock time.

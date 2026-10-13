@@ -71,8 +71,7 @@ fun repeatText(rule: RecurrenceRule): String? = when (rule) {
     RecurrenceRule.Daily -> stringResource(R.string.repeat_daily)
     RecurrenceRule.Weekdays -> stringResource(R.string.repeat_weekdays)
     is RecurrenceRule.Weekly -> {
-        // Week starts on Saturday, as in the original app.
-        val order = listOf(6, 7, 1, 2, 3, 4, 5)
+        val order = listOf(1, 2, 3, 4, 5, 6, 7) // Monday first
         val names = stringArrayResource(R.array.weekdays_short)
         stringResource(R.string.repeat_weekly_on, order.filter { it in rule.days }.joinToString(" ") { names[it - 1] })
     }

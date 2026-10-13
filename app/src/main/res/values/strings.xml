@@ -130,7 +130,7 @@
     <string name="entry_weekly">Weekly</string>
     <string name="entry_monthly">Monthly</string>
     <string name="entry_custom">Custom</string>
-    <string name="entry_weekly_hint">Pick days · week starts Sat (Maghrib)</string>
+    <string name="entry_weekly_hint">Pick days</string>
     <string name="entry_monthly_same">Same day</string>
     <string name="entry_monthly_first_friday">1st Friday</string>
     <string name="entry_monthly_last">Last day</string>
@@ -299,4 +299,7 @@
     <string name="today_zone_title">Your phone is now on %1$s</string>
     <string name="today_zone_body">Prayer times are still for %1$s. Update your location if you have travelled.</string>
     <string name="today_zone_cta">Update location</string>
+    <string name="today_night_group">Night · before Fajr</string>
+    <string name="night_friday">Friday night</string>
+    <string name="night_qadr">Night %1$d · Qadr?</string>
 </resources>

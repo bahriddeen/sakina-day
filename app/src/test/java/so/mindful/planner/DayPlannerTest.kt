@@ -19,15 +19,15 @@ class DayPlannerTest {
 
     private val schedule = DaySchedule(
         day = oct13,
-        start = at(oct12, "17:48"),
-        end = at(oct13, "17:46"),
+        start = at(oct13, "00:00"),
+        end = at(oct13.plusDays(1), "00:00"),
         times = mapOf(
-            Prayer.MAGHRIB to at(oct12, "17:48"),
-            Prayer.ISHA to at(oct12, "19:03"),
             Prayer.FAJR to at(oct13, "05:16"),
             Prayer.SUNRISE to at(oct13, "06:32"),
             Prayer.DHUHR to at(oct13, "12:10"),
             Prayer.ASR to at(oct13, "16:02"),
+            Prayer.MAGHRIB to at(oct13, "17:46"),
+            Prayer.ISHA to at(oct13, "19:01"),
         ),
     )
 
@@ -45,18 +45,18 @@ class DayPlannerTest {
     fun blocksFollowIslamicDayOrder() {
         val plan = DayPlanner.plan(oct13, schedule, zone, emptyList(), emptyList())
         assertThat(plan.blocks.map { it.prayer }).containsExactly(
-            Prayer.MAGHRIB, Prayer.ISHA, Prayer.FAJR, Prayer.DHUHR, Prayer.ASR,
+            Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA,
         ).inOrder()
-        assertThat(plan.block(Prayer.ISHA).time).isEqualTo(at(oct12, "19:03"))
+        assertThat(plan.block(Prayer.ISHA).time).isEqualTo(at(oct13, "19:01"))
     }
 
     @Test
     fun anchoredTasksChainTwentyThenTenMinutes() {
         val tasks = DayPlanner.plan(oct13, schedule, zone, listOf(gym, dhikr), emptyList()).block(Prayer.ISHA).tasks
         assertThat(tasks.map { it.activity.title }).containsExactly("Night Dhikr", "Gym").inOrder()
-        assertThat(tasks[0].start).isEqualTo(at(oct12, "19:23"))
-        assertThat(tasks[1].start).isEqualTo(at(oct12, "20:03"))
-        assertThat(tasks[1].end).isEqualTo(at(oct12, "21:33"))
+        assertThat(tasks[0].start).isEqualTo(at(oct13, "19:21"))
+        assertThat(tasks[1].start).isEqualTo(at(oct13, "20:01"))
+        assertThat(tasks[1].end).isEqualTo(at(oct13, "21:31"))
     }
 
     @Test
@@ -67,7 +67,7 @@ class DayPlannerTest {
         )
         val tasks = DayPlanner.plan(oct13, schedule, zone, listOf(dhikr, gym), overrides).block(Prayer.ISHA).tasks
         assertThat(tasks.map { it.activity.title }).containsExactly("Gym", "Night Dhikr").inOrder()
-        assertThat(tasks[1].start).isEqualTo(at(oct12, "21:03"))
+        assertThat(tasks[1].start).isEqualTo(at(oct13, "21:01"))
     }
 
     @Test
@@ -76,9 +76,17 @@ class DayPlannerTest {
         val morning = activity(4, "Walk", Anchor.Fixed(8 * 60), 30)
         val noon = activity(5, "Lunch", Anchor.Fixed(12 * 60 + 30), 30)
         val plan = DayPlanner.plan(oct13, schedule, zone, listOf(evening, morning, noon), emptyList())
-        assertThat(plan.block(Prayer.ISHA).tasks.single().start).isEqualTo(at(oct12, "20:00"))
+        assertThat(plan.block(Prayer.ISHA).tasks.single().start).isEqualTo(at(oct13, "20:00"))
         assertThat(plan.block(Prayer.FAJR).tasks.single().start).isEqualTo(at(oct13, "08:00"))
         assertThat(plan.block(Prayer.DHUHR).tasks.single().start).isEqualTo(at(oct13, "12:30"))
+    }
+
+    @Test
+    fun tasksBeforeFajrFormTheNightGroup() {
+        val tahajjud = activity(9, "Tahajjud", Anchor.Fixed(3 * 60), 30)
+        val plan = DayPlanner.plan(oct13, schedule, zone, listOf(tahajjud), emptyList())
+        assertThat(plan.blocks.flatMap { it.tasks }).isEmpty()
+        assertThat(plan.looseTasks.single().start).isEqualTo(at(oct13, "03:00"))
     }
 
     @Test
@@ -90,7 +98,7 @@ class DayPlannerTest {
         val tasks = DayPlanner.plan(oct13, schedule, zone, listOf(dhikr, gym), overrides).block(Prayer.ISHA).tasks
         assertThat(tasks.map { it.activity.id }).containsExactly(gym.id)
         assertThat(tasks.single().isDone).isTrue()
-        assertThat(tasks.single().start).isEqualTo(at(oct12, "19:23"))
+        assertThat(tasks.single().start).isEqualTo(at(oct13, "19:21"))
     }
 
     @Test
@@ -125,15 +133,15 @@ class DayPlannerTest {
         val dst = LocalDate.of(2026, 10, 25) // clocks go back at 02:00
         val londonSchedule = DaySchedule(
             day = dst,
-            start = at(dst.minusDays(1), "18:05", london),
-            end = at(dst, "16:45", london),
+            start = dst.atStartOfDay(london).toInstant(),
+            end = dst.plusDays(1).atStartOfDay(london).toInstant(),
             times = mapOf(
-                Prayer.MAGHRIB to at(dst.minusDays(1), "18:05", london),
-                Prayer.ISHA to at(dst.minusDays(1), "19:40", london),
                 Prayer.FAJR to at(dst, "05:20", london),
                 Prayer.SUNRISE to at(dst, "06:55", london),
                 Prayer.DHUHR to at(dst, "11:50", london),
                 Prayer.ASR to at(dst, "14:30", london),
+                Prayer.MAGHRIB to at(dst, "16:45", london),
+                Prayer.ISHA to at(dst, "18:20", london),
             ),
         )
         val walk = activity(8, "Walk", Anchor.Fixed(8 * 60), 30)

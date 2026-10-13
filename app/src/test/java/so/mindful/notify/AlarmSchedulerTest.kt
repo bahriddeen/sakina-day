@@ -32,7 +32,7 @@ class AlarmSchedulerTest {
     private fun actions() = alarms.scheduledAlarms.map { shadowOf(it.operation).savedIntent.action }
 
     @Test fun doneTaskAlarmIsCancelledOnReschedule() = runBlocking {
-        val day = LocalDate.of(2026, 10, 13)
+        val day = LocalDate.of(2026, 10, 14) // tomorrow after Fajr: inside the 48 h window
         val id = env.planner.saveActivity(Activity(0, "Read", Category.EDUCATIONAL, Anchor.AfterPrayer(Prayer.FAJR), 20, RecurrenceRule.Once(day), day, null, 0, env.now))
         scheduler.reschedule()
         assertThat(actions().count { it == AlarmReceiver.ACTION_TASK }).isEqualTo(1)

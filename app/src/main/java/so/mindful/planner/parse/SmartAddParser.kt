@@ -10,7 +10,7 @@ import so.mindful.planner.RecurrenceRule
 import so.mindful.planner.normalizeApostrophes
 import so.mindful.prayer.Prayer
 
-enum class TokenKind { REPEAT, PRAYER, TIME, DURATION, DATE, CATEGORY }
+enum class TokenKind { REPEAT, PRAYER, TIME, DURATION, END, DATE, CATEGORY }
 
 data class Token(val kind: TokenKind, val range: IntRange, val text: String)
 
@@ -23,6 +23,8 @@ data class ParseResult(
     val durationMin: Int?,
     val rule: RecurrenceRule?,
     val category: Category?,
+    /** Last day of a repeat ("until 31 oct", "for 3 weeks"). */
+    val endDate: LocalDate? = null,
 )
 
 /**
@@ -48,9 +50,17 @@ class SmartAddParser(private val today: () -> LocalDate) {
             }
         }
 
-        val date = accepted.firstValue<Value.Date>()?.date
+        val prayerV = accepted.firstValue<Value.PrayerV>()
+        val date = accepted.firstValue<Value.Date>()?.date ?: prayerV?.date
         val spec = accepted.firstValue<Value.Repeat>()?.spec
         val base = date ?: now
+        val endDate = accepted.firstValue<Value.End>()?.let { e ->
+            e.date ?: when (e.unit) {
+                "day" -> base.plusDays(e.n - 1L)
+                "week" -> base.plusWeeks(e.n.toLong()).minusDays(1)
+                else -> base.plusMonths(e.n.toLong()).minusDays(1)
+            }
+        }
         val rule = when (spec) {
             null -> null
             is RuleSpec.Concrete -> spec.rule
@@ -66,11 +76,12 @@ class SmartAddParser(private val today: () -> LocalDate) {
             title = title,
             tokens = accepted.sortedBy { it.range.first }.map { Token(it.kind, it.range, input.substring(it.range)) },
             date = date,
-            prayer = accepted.firstValue<Value.PrayerV>()?.prayer,
+            prayer = prayerV?.prayer,
             minuteOfDay = accepted.firstValue<Value.Time>()?.minuteOfDay,
             durationMin = accepted.firstValue<Value.Duration>()?.minutes,
             rule = rule,
             category = accepted.firstValue<Value.Cat>()?.category,
+            endDate = endDate,
         )
     }
 
@@ -82,7 +93,10 @@ class SmartAddParser(private val today: () -> LocalDate) {
 
     private sealed interface Value {
         data class Repeat(val spec: RuleSpec) : Value
-        data class PrayerV(val prayer: Prayer) : Value
+        /** [date] is set by words like "tonight" that also imply the day. */
+        data class PrayerV(val prayer: Prayer, val date: LocalDate? = null) : Value
+        /** Either an explicit last day or a length (n days/weeks/months) counted from the start. */
+        data class End(val date: LocalDate?, val n: Int = 0, val unit: String = "") : Value
         data class Time(val minuteOfDay: Int) : Value
         data class Duration(val minutes: Int) : Value
         data class Date(val date: LocalDate) : Value
@@ -155,49 +169,59 @@ class SmartAddParser(private val today: () -> LocalDate) {
             return Value.Date(if (date < today) date.plusYears(1) else date)
         }
 
-        fun nextWeekday(today: LocalDate, iso: Int, strictlyAfter: Boolean): LocalDate {
+        /** A bare weekday is the coming one (today counts); "next X" is X in the following week, as in Todoist. */
+        fun nextWeekday(today: LocalDate, iso: Int, nextWeek: Boolean): LocalDate {
             val dow = DayOfWeek.of(iso)
-            return today.with(if (strictlyAfter) TemporalAdjusters.next(dow) else TemporalAdjusters.nextOrSame(dow))
+            return if (nextWeek) today.with(TemporalAdjusters.next(DayOfWeek.MONDAY)).with(TemporalAdjusters.nextOrSame(dow))
+            else today.with(TemporalAdjusters.nextOrSame(dow))
         }
+
+        fun absoluteOrNull(day: Int, month: Int, today: LocalDate): LocalDate? = (absoluteDate(day, month, today) as? Value.Date)?.date
+
+        const val EV = "(?:every|ev)"
 
         fun g(m: MatchResult, i: Int): String? = m.groups[i]?.value
 
         val RULES: List<Rule> = listOf(
             // REPEAT
-            Rule(TokenKind.REPEAT, "${B}(?:every\\s+(?:1st|first)\\s+($WD_EN|$WD_UZ)|har\\s+oyning\\s+birinchi\\s+($WD_UZ)(?:si)?)$E") { m, _ ->
+            Rule(TokenKind.REPEAT, "${B}(?:$EV\\s+(?:1st|first)\\s+($WD_EN|$WD_UZ)|har\\s+oyning\\s+birinchi\\s+($WD_UZ)(?:si)?)$E") { m, _ ->
                 Value.Repeat(RuleSpec.Concrete(RecurrenceRule.MonthlyFirstWeekday(weekday(g(m, 1) ?: g(m, 2)!!))))
             },
-            Rule(TokenKind.REPEAT, "${B}(?:every\\s+(?:month\\s+on\\s+the\\s+)?last\\s+day(?:\\s+of\\s+(?:the\\s+)?month)?|har\\s+oyning\\s+oxirgi\\s+kuni)$E") { _, _ ->
+            Rule(TokenKind.REPEAT, "${B}(?:$EV\\s+(?:month\\s+on\\s+the\\s+)?last\\s+day(?:\\s+of\\s+(?:the\\s+)?month)?|har\\s+oyning\\s+oxirgi\\s+kuni)$E") { _, _ ->
                 Value.Repeat(RuleSpec.Concrete(RecurrenceRule.MonthlyLastDay))
             },
-            Rule(TokenKind.REPEAT, "${B}(?:every\\s+month\\s+on\\s+the\\s+(\\d{1,2})(?:st|nd|rd|th)?|every\\s+(\\d{1,2})(?:st|nd|rd|th)\\s+of\\s+(?:the\\s+)?month|har\\s+oyning\\s+(\\d{1,2})(?:-kuni)?)$E") { m, _ ->
+            Rule(TokenKind.REPEAT, "${B}(?:$EV\\s+month\\s+on\\s+the\\s+(\\d{1,2})(?:st|nd|rd|th)?|$EV\\s+(\\d{1,2})(?:st|nd|rd|th)\\s+of\\s+(?:the\\s+)?month|har\\s+oyning\\s+(\\d{1,2})(?:-kuni)?)$E") { m, _ ->
                 val n = (g(m, 1) ?: g(m, 2) ?: g(m, 3))!!.toInt()
                 if (n in 1..31) Value.Repeat(RuleSpec.Concrete(RecurrenceRule.MonthlyDate(n))) else null
             },
-            Rule(TokenKind.REPEAT, "${B}(?:every\\s+other\\s+(day|week)|every\\s+(\\d{1,3})\\s+(days?|weeks?)|har\\s+(\\d{1,3})\\s+(kunda|haftada))$E") { m, _ ->
+            Rule(TokenKind.REPEAT, "${B}(?:$EV\\s+other\\s+(day|week)|$EV\\s+(\\d{1,3})\\s+(days?|weeks?)|har\\s+(\\d{1,3})\\s+(kunda|haftada))$E") { m, _ ->
                 val n = (g(m, 2) ?: g(m, 4))?.toInt() ?: 2
                 val unitWord = g(m, 1) ?: g(m, 3) ?: g(m, 5)!!
                 val unit = if (unitWord.startsWith("day") || unitWord == "kunda") IntervalUnit.DAYS else IntervalUnit.WEEKS
                 if (n >= 1) Value.Repeat(RuleSpec.Concrete(RecurrenceRule.EveryN(n, unit))) else null
             },
-            Rule(TokenKind.REPEAT, "${B}(?:every\\s+(?:weekday|workday)|weekdays|ish\\s+kunlari)$E") { _, _ ->
+            Rule(TokenKind.REPEAT, "${B}(?:$EV\\s+(?:weekday|workday)|weekdays|ish\\s+kunlari)$E") { _, _ ->
                 Value.Repeat(RuleSpec.Concrete(RecurrenceRule.Weekdays))
             },
-            Rule(TokenKind.REPEAT, "${B}(?:every\\s*day|daily|har\\s+kuni)$E") { _, _ ->
+            Rule(TokenKind.REPEAT, "${B}(?:every\\s*day|ev\\s+day|daily|har\\s+kuni)$E") { _, _ ->
                 Value.Repeat(RuleSpec.Concrete(RecurrenceRule.Daily))
             },
-            Rule(TokenKind.REPEAT, "${B}every\\s+($WDI_EN(?:(?:\\s*,\\s*|\\s+and\\s+|\\s+)$WDI_EN)*)") { m, _ ->
+            Rule(TokenKind.REPEAT, "${B}$EV\\s+($WDI_EN(?:(?:\\s*,\\s*|\\s+and\\s+|\\s+)$WDI_EN)*)") { m, _ ->
                 Value.Repeat(RuleSpec.Concrete(RecurrenceRule.Weekly(weekdays(g(m, 1)!!))))
             },
             Rule(TokenKind.REPEAT, "${B}har\\s+($WDI_UZ(?:(?:\\s*,\\s*|\\s+va\\s+|\\s+)$WDI_UZ)*)") { m, _ ->
                 Value.Repeat(RuleSpec.Concrete(RecurrenceRule.Weekly(weekdays(g(m, 1)!!))))
             },
-            Rule(TokenKind.REPEAT, "${B}(?:every\\s+week|weekly|har\\s+hafta)$E") { _, _ -> Value.Repeat(RuleSpec.WeeklyOnStart) },
-            Rule(TokenKind.REPEAT, "${B}(?:every\\s+month|monthly|har\\s+oy)$E") { _, _ -> Value.Repeat(RuleSpec.MonthlyOnStart) },
+            Rule(TokenKind.REPEAT, "${B}(?:$EV\\s+week|weekly|har\\s+hafta)$E") { _, _ -> Value.Repeat(RuleSpec.WeeklyOnStart) },
+            Rule(TokenKind.REPEAT, "${B}(?:$EV\\s+month|monthly|har\\s+oy)$E") { _, _ -> Value.Repeat(RuleSpec.MonthlyOnStart) },
 
             // PRAYER
             Rule(TokenKind.PRAYER, "${B}after\\s+($PR_EN)(?:\\s+prayer)?$E") { m, _ -> Value.PrayerV(prayer(g(m, 1)!!)) },
             Rule(TokenKind.PRAYER, "${B}($PR_UZ)(?:\\s+namozi)?dan\\s+keyin$E") { m, _ -> Value.PrayerV(prayer(g(m, 1)!!)) },
+            Rule(TokenKind.PRAYER, "${B}(?:tonight|bugun\\s+kechqurun)$E") { _, t -> Value.PrayerV(Prayer.MAGHRIB, t) },
+            Rule(TokenKind.PRAYER, "${B}(?:in\\s+the\\s+morning|this\\s+morning|ertalab)$E") { _, _ -> Value.PrayerV(Prayer.FAJR) },
+            Rule(TokenKind.PRAYER, "${B}(?:in\\s+the\\s+afternoon|this\\s+afternoon|tushdan\\s+keyin)$E") { _, _ -> Value.PrayerV(Prayer.DHUHR) },
+            Rule(TokenKind.PRAYER, "${B}(?:in\\s+the\\s+evening|this\\s+evening|kechqurun)$E") { _, _ -> Value.PrayerV(Prayer.MAGHRIB) },
 
             // TIME
             Rule(TokenKind.TIME, "${B}(?:at|@)\\s*(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm)?$E") { m, _ ->
@@ -225,19 +249,46 @@ class SmartAddParser(private val today: () -> LocalDate) {
                 duration(g(m, 1)!!.toInt())
             },
 
+            // END (before DATE so "until 31 oct" is not read as the start date)
+            Rule(TokenKind.END, "${B}(?:until|till|ending)\\s+(\\d{1,2})(?:st|nd|rd|th)?[\\s-]+(?:of\\s+)?($MON_EN|$MON_UZ)$E") { m, t ->
+                absoluteOrNull(g(m, 1)!!.toInt(), month(g(m, 2)!!), t)?.let { Value.End(it) }
+            },
+            Rule(TokenKind.END, "${B}(?:until|till|ending)\\s+($MON_EN|$MON_UZ)\\s+(\\d{1,2})(?:st|nd|rd|th)?$E") { m, t ->
+                absoluteOrNull(g(m, 2)!!.toInt(), month(g(m, 1)!!), t)?.let { Value.End(it) }
+            },
+            Rule(TokenKind.END, "${B}(\\d{1,2})[\\s-]+($MON_UZ)gacha$E") { m, t ->
+                absoluteOrNull(g(m, 1)!!.toInt(), month(g(m, 2)!!), t)?.let { Value.End(it) }
+            },
+            Rule(TokenKind.END, "${B}for\\s+(\\d{1,3})\\s+(days?|weeks?|months?)$E") { m, _ ->
+                Value.End(null, g(m, 1)!!.toInt(), g(m, 2)!!.removeSuffix("s"))
+            },
+            Rule(TokenKind.END, "${B}(\\d{1,3})\\s+(kun|hafta|oy)\\s+davomida$E") { m, _ ->
+                val unit = when (g(m, 2)) { "kun" -> "day"; "hafta" -> "week"; else -> "month" }
+                Value.End(null, g(m, 1)!!.toInt(), unit)
+            },
+
             // DATE
+            Rule(TokenKind.DATE, "${B}(?:starting|from)\\s+(?:on\\s+)?(\\d{1,2})(?:st|nd|rd|th)?[\\s-]+(?:of\\s+)?($MON_EN|$MON_UZ)$E") { m, t ->
+                absoluteDate(g(m, 1)!!.toInt(), month(g(m, 2)!!), t)
+            },
+            Rule(TokenKind.DATE, "${B}(?:starting|from)\\s+(?:on\\s+)?($MON_EN|$MON_UZ)\\s+(\\d{1,2})(?:st|nd|rd|th)?$E") { m, t ->
+                absoluteDate(g(m, 2)!!.toInt(), month(g(m, 1)!!), t)
+            },
             Rule(TokenKind.DATE, "${B}(?:day\\s+after\\s+tomorrow|indinga)$E") { _, t -> Value.Date(t.plusDays(2)) },
-            Rule(TokenKind.DATE, "${B}(?:today|bugun)$E") { _, t -> Value.Date(t) },
-            Rule(TokenKind.DATE, "${B}(?:tomorrow|tmrw|ertaga)$E") { _, t -> Value.Date(t.plusDays(1)) },
-            Rule(TokenKind.DATE, "${B}(?:next\\s+week|keyingi\\s+haftada|keyingi\\s+hafta)$E") { _, t -> Value.Date(t.plusDays(7)) },
+            Rule(TokenKind.DATE, "${B}(?:today|tod|bugun)$E") { _, t -> Value.Date(t) },
+            Rule(TokenKind.DATE, "${B}(?:tomorrow|tom|tmrw|ertaga)$E") { _, t -> Value.Date(t.plusDays(1)) },
+            // "next week" = next Monday, as in Todoist.
+            Rule(TokenKind.DATE, "${B}(?:next\\s+week|keyingi\\s+haftada|keyingi\\s+hafta)$E") { _, t ->
+                Value.Date(t.with(TemporalAdjusters.next(DayOfWeek.MONDAY)))
+            },
             Rule(TokenKind.DATE, "${B}(?:in\\s+(\\d{1,3})\\s+days?|(\\d{1,3})\\s+kundan\\s+keyin)$E") { m, t ->
                 Value.Date(t.plusDays((g(m, 1) ?: g(m, 2))!!.toLong()))
             },
             Rule(TokenKind.DATE, "${B}(?:on\\s+)?(next\\s+)?($WD_EN)$E") { m, t ->
-                Value.Date(nextWeekday(t, weekday(g(m, 2)!!), strictlyAfter = g(m, 1) != null))
+                Value.Date(nextWeekday(t, weekday(g(m, 2)!!), nextWeek = g(m, 1) != null))
             },
-            Rule(TokenKind.DATE, "${B}($WD_UZ)(?:\\s+kuni)?$E") { m, t ->
-                Value.Date(nextWeekday(t, weekday(g(m, 1)!!), strictlyAfter = false))
+            Rule(TokenKind.DATE, "${B}(keyingi\\s+)?($WD_UZ)(?:\\s+kuni)?$E") { m, t ->
+                Value.Date(nextWeekday(t, weekday(g(m, 2)!!), nextWeek = g(m, 1) != null))
             },
             Rule(TokenKind.DATE, "${B}(?:on\\s+)?(\\d{1,2})(?:st|nd|rd|th)?[\\s-]+(?:of\\s+)?($MON_EN|$MON_UZ)$E") { m, t ->
                 absoluteDate(g(m, 1)!!.toInt(), month(g(m, 2)!!), t)

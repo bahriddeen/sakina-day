@@ -1,5 +1,10 @@
 # Decisions made during the overnight build (2026-10-13)
 
+> **Update 2026-10-13 (afternoon):** at your request the app now uses **calendar days (midnight to midnight)**
+> instead of Maghrib-to-Maghrib, weeks start on **Monday**, and Quick add follows Todoist's conventions
+> ("next week" = next Monday, "next friday" = Friday of next week, "tonight", "in the morning", "tom", "ev",
+> "until 31 oct", "for 3 weeks", "starting 2 nov"). Items 5, 8, 9 and 15 below are superseded by this.
+
 Each line: what I decided · why · what it costs if it's wrong. Tell me any you want changed.
 
 ## Look and feel
