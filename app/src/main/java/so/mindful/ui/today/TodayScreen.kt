@@ -78,7 +78,6 @@ import so.mindful.planner.Anchor
 import so.mindful.planner.OccurrenceStatus
 import so.mindful.planner.PlannedTask
 import so.mindful.planner.PrayerBlock
-import so.mindful.prayer.NightLabel
 import so.mindful.prayer.Prayer
 import so.mindful.ui.categoryName
 import so.mindful.ui.clock
@@ -419,13 +418,6 @@ private fun PrayerRow(block: PrayerBlock, ui: TodayUi, prayed: Boolean, isNow: B
                     },
                 )
                 Text(prayerName(block.prayer), style = Type.BodyStrong.copy(fontSize = 19.sp), modifier = Modifier.padding(start = 12.dp).weight(1f))
-                if (block.prayer == Prayer.MAGHRIB) {
-                    when (val n = NightLabel.forEvening(ui.day, ui.state.hijri(ui.day))) {
-                        NightLabel.FridayNight -> Badge(stringResource(R.string.night_friday), Tokens.Inset, Tokens.Ink, Modifier.padding(end = 8.dp))
-                        is NightLabel.QadrNight -> Badge(stringResource(R.string.night_qadr, n.night), Tokens.Gold.copy(alpha = 0.25f), Tokens.Ink, Modifier.padding(end = 8.dp))
-                        null -> Unit
-                    }
-                }
                 if (block.time != null) Text(clock(block.time!!, ui.state.zone), style = Type.MonoStrong.copy(fontSize = 17.sp))
                 if (isNow) Badge(stringResource(R.string.today_now_badge), Tokens.Now, Color.White, Modifier.padding(start = 10.dp))
             }

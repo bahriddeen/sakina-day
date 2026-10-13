@@ -300,6 +300,4 @@
     <string name="today_zone_body">Prayer times are still for %1$s. Update your location if you have travelled.</string>
     <string name="today_zone_cta">Update location</string>
     <string name="today_night_group">Night · before Fajr</string>
-    <string name="night_friday">Friday night</string>
-    <string name="night_qadr">Night %1$d · Qadr?</string>
 </resources>

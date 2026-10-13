@@ -61,8 +61,7 @@ they can be unit-tested on the JVM.
   (The first build used Maghrib-to-Maghrib; the owner chose calendar days because they are easier to use.)
 - The Today list is ordered Fajr, Dhuhr, Asr, Maghrib, Isha. Fixed-time tasks before Fajr appear in a
   "Night · before Fajr" group at the top. Sunrise shows on the dial but is not a list row and never notifies.
-- Named nights keep their Islamic meaning as labels on the evening before: Thursday's Maghrib row shows
-  "Friday night"; in Ramadan, the evenings of the 20th–28th show "Night 21…29 · Qadr?".
+- No special-night labels: a plain Todoist-like day (owner's choice, 2026-10-13).
 - The week starts on Monday. The Hijri date shown is that of the calendar date (± the user's adjustment).
 - Research behind this choice: /Users/bahriddin/project/reports/Islamic day start Maghrib or Fajr.md
 

@@ -285,6 +285,4 @@
     <string name="today_zone_body">Namoz vaqtlari hali ham %1$s uchun. Safarda boʻlsangiz, joylashuvni yangilang.</string>
     <string name="today_zone_cta">Joylashuvni yangilash</string>
     <string name="today_night_group">Tun · bomdoddan oldin</string>
-    <string name="night_friday">Juma kechasi</string>
-    <string name="night_qadr">%1$d-kecha · Qadr?</string>
 </resources>
