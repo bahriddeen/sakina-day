@@ -116,9 +116,12 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
     }
 
     LaunchedEffect(openRequest) {
-        val app = miniApps.firstOrNull { it.id == openRequest } ?: return@LaunchedEffect
+        // "<mini-app id>" opens the mini-app; "<id>/<path>" opens one of its screens on top of it.
+        val request = openRequest ?: return@LaunchedEffect
+        val app = miniApps.firstOrNull { request == it.id || request.startsWith(it.id + "/") } ?: return@LaunchedEffect
         goTab(MoreRoute)
         nav.navigate(app.route) { launchSingleTop = true }
+        request.substringAfter('/', "").takeIf { it.isNotEmpty() }?.let(app::deepLink)?.let { nav.navigate(it) }
         onOpened()
     }
 

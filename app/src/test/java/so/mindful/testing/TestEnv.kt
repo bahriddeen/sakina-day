@@ -39,6 +39,7 @@ class TestEnv(now: String = "2026-10-13T23:11") {
     val notes = so.mindful.data.NoteRepository(db)
     val qazo = so.mindful.qazo.data.QazoRepository(db)
     val focus = so.mindful.focus.data.FocusRepository(db)
+    val notebook = so.mindful.notes.data.NotesRepository(db, clock, so.mindful.notes.data.NoteFiles(File(dir, "notes").apply { mkdirs() }))
     val dayState = DayStateSource(settings, clock)
     val now: Instant get() = clock.instant()
 
