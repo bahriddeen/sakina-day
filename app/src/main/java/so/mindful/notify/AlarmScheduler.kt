@@ -53,11 +53,9 @@ class AlarmScheduler @Inject constructor(
 
         // Daily maintenance keeps the 48 h window rolling even if the app is never opened.
         val maintenance = Intent(context, AlarmReceiver::class.java).setAction(AlarmReceiver.ACTION_MAINTENANCE)
-        alarms.setAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP,
-            clock.instant().plus(Duration.ofHours(12)).toEpochMilli(),
-            pendingIntent(MAINTENANCE_CODE, maintenance),
-        )
+        val nextMidnight = state.today.plusDays(1).atStartOfDay(state.zone).toInstant().plusSeconds(60)
+        val inTwelveHours = clock.instant().plus(Duration.ofHours(12))
+        setExact(minOf(nextMidnight, inTwelveHours), pendingIntent(MAINTENANCE_CODE, maintenance))
     }
 
     /** Snoozes a task reminder by [SNOOZE]; saved so a reboot does not lose it. */
