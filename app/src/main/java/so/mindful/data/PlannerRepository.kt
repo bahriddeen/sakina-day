@@ -95,7 +95,12 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
         db.withTransaction {
             val current = overrides.get(activityId, date)
                 ?: OccurrenceOverrideEntity(activityId, date, null, null, null, null)
-            val next = current.copy(status = status, doneAt = if (status == OccurrenceStatus.DONE) now else null)
+            val done = status == OccurrenceStatus.DONE
+            val next = current.copy(
+                status = status,
+                doneAt = if (done) now else null,
+                doneMinutes = if (done) activities.getById(activityId)?.durationMin else null,
+            )
             if (next.status == null && next.movedToDate == null && next.sortOrderOverride == null) {
                 overrides.delete(activityId, date)
             } else {

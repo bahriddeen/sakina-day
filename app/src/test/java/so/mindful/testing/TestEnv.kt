@@ -16,7 +16,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
 import so.mindful.data.BookRepository
@@ -41,17 +40,40 @@ class TestEnv(now: String = "2026-10-13T23:11") {
     val now: Instant get() = clock.instant()
 
     init {
-        Dispatchers.setMain(Dispatchers.Unconfined)
+        installMainOnce()
         runBlocking {
             settings.update { it.copy(city = "Tashkent", latitude = 41.31, longitude = 69.28, timezone = zone.id, method = CalcMethod.ISNA) }
         }
     }
 
+    private val viewModels = androidx.lifecycle.ViewModelStore()
+    private var vmCount = 0
+
+    /** Creates a ViewModel that is cleared (its coroutines cancelled) in [close], like leaving a screen. */
+    fun <T : androidx.lifecycle.ViewModel> vm(create: () -> T): T {
+        val vm = create()
+        viewModels.put("vm-${vmCount++}", vm)
+        return vm
+    }
+
     fun close() {
+        viewModels.clear()
         db.close()
         scope.cancel()
         dir.deleteRecursively()
-        Dispatchers.resetMain()
+        // Main stays installed: ViewModels from a finished test may still be emitting, and swapping
+        // Dispatchers.Main underneath them throws "used concurrently with setting it".
+    }
+
+    private companion object {
+        @Volatile private var mainInstalled = false
+
+        @Synchronized fun installMainOnce() {
+            if (!mainInstalled) {
+                Dispatchers.setMain(Dispatchers.Unconfined)
+                mainInstalled = true
+            }
+        }
     }
 }
 

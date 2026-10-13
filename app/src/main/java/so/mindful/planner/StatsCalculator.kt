@@ -7,7 +7,8 @@ import kotlin.math.roundToInt
 
 enum class StatsWindow(val days: Int) { WEEK(7), MONTH(30), QUARTER(90) }
 
-data class DoneOccurrence(val activityId: Long, val date: LocalDate)
+/** A completed occurrence; [minutes] is the duration it had when it was done (null = use the activity's current one). */
+data class DoneOccurrence(val activityId: Long, val date: LocalDate, val minutes: Int? = null)
 
 data class CategoryStats(
     val category: Category,
@@ -42,11 +43,12 @@ object StatsCalculator {
         val previousStart = today.minusDays(2L * n - 1)
         val previousEnd = today.minusDays(n.toLong())
 
+        fun minutesOf(o: DoneOccurrence, a: Activity) = o.minutes ?: a.durationMin
         val current = done.filter { it.date in currentStart..today }.mapNotNull { o -> activities[o.activityId]?.let { o to it } }
-        val previous = done.filter { it.date in previousStart..previousEnd }.mapNotNull { activities[it.activityId] }
+        val previous = done.filter { it.date in previousStart..previousEnd }.mapNotNull { o -> activities[o.activityId]?.let { o to it } }
 
-        val curMinutes = Category.entries.associateWith { c -> current.filter { it.second.category == c }.sumOf { it.second.durationMin } }
-        val prevMinutes = Category.entries.associateWith { c -> previous.filter { it.category == c }.sumOf { it.durationMin } }
+        val curMinutes = Category.entries.associateWith { c -> current.filter { it.second.category == c }.sumOf { (o, a) -> minutesOf(o, a) } }
+        val prevMinutes = Category.entries.associateWith { c -> previous.filter { it.second.category == c }.sumOf { (o, a) -> minutesOf(o, a) } }
         val max = (curMinutes.values + prevMinutes.values).maxOrNull() ?: 0
 
         fun score(minutes: Int) = if (max == 0) 0.0 else (minutes * 100.0 / max).roundToInt() / 10.0
@@ -56,7 +58,7 @@ object StatsCalculator {
             val prev = prevMinutes.getValue(c)
             val daily = IntArray(n)
             current.filter { it.second.category == c }.forEach { (o, a) ->
-                daily[ChronoUnit.DAYS.between(currentStart, o.date).toInt()] += a.durationMin
+                daily[ChronoUnit.DAYS.between(currentStart, o.date).toInt()] += minutesOf(o, a)
             }
             CategoryStats(
                 category = c,
@@ -79,6 +81,10 @@ object StatsCalculator {
         )
 
         val minutes = curMinutes.values.sum()
-        return StatsSummary(window, current.size, minutes, minutes / n, categories, shifts)
+        // Average over the days you've actually been tracking (since the first activity started),
+        // so a new app or new habits aren't diluted.
+        val trackingSince = activities.values.minOfOrNull { it.startDate } ?: currentStart
+        val activeDays = (ChronoUnit.DAYS.between(maxOf(currentStart, trackingSince), today) + 1).toInt().coerceIn(1, n)
+        return StatsSummary(window, current.size, minutes, minutes / activeDays, categories, shifts)
     }
 }

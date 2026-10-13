@@ -114,7 +114,7 @@ fun StatsContent(ui: StatsUi, onWindow: (StatsWindow) -> Unit, onSelect: (Catego
 private fun compactMinutes(m: Int): String = when {
     m < 60 -> "${m}m"
     m < 600 -> if (m % 60 == 0) "${m / 60}h" else "${m / 60}h${m % 60}m"
-    else -> "${m / 60}h"
+    else -> "${(m + 30) / 60}h" // rounded to the nearest hour
 }
 
 @Composable

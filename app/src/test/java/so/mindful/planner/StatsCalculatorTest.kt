@@ -59,4 +59,26 @@ class StatsCalculatorTest {
         assertThat(empty.minutes).isEqualTo(0)
         assertThat(empty.categories.all { it.score == 0.0 && it.changePercent == 0 }).isTrue()
     }
+
+    @Test fun dailyAverageCountsOnlyDaysSinceTrackingStarted() {
+        val newGym = act(9, Category.PHYSICAL, 60).copy(startDate = today.minusDays(9)) // started 10 days ago
+        val doneLast10 = (0L..9L).map { DoneOccurrence(9, today.minusDays(it)) }
+        val s = StatsCalculator.compute(StatsWindow.MONTH, today, mapOf(9L to newGym), doneLast10)
+        assertThat(s.minutes).isEqualTo(600)
+        assertThat(s.dailyAverage).isEqualTo(60) // 600 min over 10 active days, not over 30
+    }
+
+    @Test fun completedSessionsKeepTheDurationTheyHadWhenDone() {
+        val gym90 = act(10, Category.PHYSICAL, 60) // the task is 60 min now…
+        val doneAt90 = listOf(DoneOccurrence(10, today.minusDays(1), minutes = 90)) // …but was 90 when done
+        val s = StatsCalculator.compute(StatsWindow.WEEK, today, mapOf(10L to gym90), doneAt90)
+        assertThat(s.minutes).isEqualTo(90)
+    }
+
+    @Test fun aStrayTickBeforeTheHabitStartedDoesNotStretchTheAverage() {
+        val newGym = act(11, Category.PHYSICAL, 60).copy(startDate = today.minusDays(9))
+        val done = (0L..9L).map { DoneOccurrence(11, today.minusDays(it)) } + DoneOccurrence(11, today.minusDays(80))
+        val s = StatsCalculator.compute(StatsWindow.QUARTER, today, mapOf(11L to newGym), done)
+        assertThat(s.dailyAverage).isEqualTo((11 * 60) / 10)
+    }
 }

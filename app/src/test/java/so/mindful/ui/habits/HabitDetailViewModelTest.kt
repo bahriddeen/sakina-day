@@ -23,7 +23,7 @@ class HabitDetailViewModelTest {
     private val id = runBlocking {
         env.planner.saveActivity(Activity(0, "Morning Dhikr", Category.SPIRITUAL, Anchor.AfterPrayer(Prayer.FAJR), 15, RecurrenceRule.Daily, LocalDate.of(2026, 1, 1), null, 0, env.now))
     }
-    private val vm = HabitDetailViewModel(env.planner, env.dayState, env.clock)
+    private val vm = env.vm { HabitDetailViewModel(env.planner, env.dayState, env.clock) }
 
     @After fun tearDown() = env.close()
 
@@ -46,5 +46,16 @@ class HabitDetailViewModelTest {
         vm.ui.await { it != null }
         vm.toggle(today.minusDays(3))
         assertThat(vm.ui.await { it != null && today.minusDays(3) in it.doneDates }).isNotNull()
+    }
+
+    @Test fun daysBeforeTheHabitStartedOrInTheFutureCannotBeTicked() = runBlocking {
+        vm.load(id)
+        vm.ui.await { it != null }
+        vm.toggle(LocalDate.of(2025, 12, 31)) // habit starts 2026-01-01
+        vm.toggle(today.plusDays(1))
+        vm.toggle(today) // allowed, proves the calls were processed
+        vm.ui.await { it != null && today in it.doneDates }
+        assertThat(vm.ui.value!!.doneDates).containsExactly(today)
+        Unit
     }
 }

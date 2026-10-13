@@ -27,7 +27,7 @@ class TodayViewModelTest {
     private val ids = runBlocking { listOf(env.planner.saveActivity(activity("Night Dhikr", 0)), env.planner.saveActivity(activity("Gym", 1))) }
     private val undo = so.mindful.ui.state.UndoBus()
     private var phoneZone = java.time.ZoneId.of("Asia/Tashkent")
-    private val vm = TodayViewModel(env.planner, env.dayState, env.clock, undo, so.mindful.ui.settings.ZoneSource { phoneZone })
+    private val vm = env.vm { TodayViewModel(env.planner, env.dayState, env.clock, undo, so.mindful.ui.settings.ZoneSource { phoneZone }) }
 
     @After fun tearDown() = env.close()
 

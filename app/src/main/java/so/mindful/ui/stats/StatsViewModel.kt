@@ -39,15 +39,15 @@ class StatsViewModel @Inject constructor(
         dayState.state, planner.observeActivities(), planner.observeAllDone(), window, selected,
     ) { s, activities, done, w, sel ->
         val byId = activities.associateBy { it.id }
-        val occurrences = done.map { DoneOccurrence(it.activityId, it.date) }
+        val occurrences = done.map { DoneOccurrence(it.activityId, it.date, it.doneMinutes) }
         val summary = StatsCalculator.compute(w, s.today, byId, occurrences)
         val from = s.today.minusDays(w.days - 1L)
         val top = if (sel == null) emptyList() else occurrences
             .filter { it.date in from..s.today }
-            .mapNotNull { byId[it.activityId] }
-            .filter { it.category == sel }
-            .groupBy { it.id }
-            .map { (_, list) -> list.first() to list.sumOf { it.durationMin } }
+            .mapNotNull { o -> byId[o.activityId]?.let { a -> a to (o.minutes ?: a.durationMin) } }
+            .filter { it.first.category == sel }
+            .groupBy { it.first.id }
+            .map { (_, list) -> list.first().first to list.sumOf { it.second } }
             .sortedByDescending { it.second }
         StatsUi(s.today, summary, sel, top)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)

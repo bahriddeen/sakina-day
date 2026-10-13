@@ -115,4 +115,11 @@ class PlannerRepositoryTest {
         repo.deleteActivity(id)
         assertThat(repo.isOccurrenceOpen(id, day)).isFalse()
     }
+
+    @Test fun doneRemembersTheDurationAtThatTime() = runBlocking {
+        val id = repo.saveActivity(activity("Gym"))
+        repo.setStatus(id, day, OccurrenceStatus.DONE, now)
+        repo.saveActivity(repo.getActivity(id)!!.copy(durationMin = 60))
+        assertThat(repo.observeAllDone().first().single().doneMinutes).isEqualTo(90)
+    }
 }

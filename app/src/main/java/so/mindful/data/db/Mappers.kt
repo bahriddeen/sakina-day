@@ -52,7 +52,7 @@ fun Activity.toEntity() = ActivityEntity(
 )
 
 fun OccurrenceOverrideEntity.toDomain() =
-    OccurrenceOverride(activityId, date, status, doneAt, movedToDate, sortOrderOverride)
+    OccurrenceOverride(activityId, date, status, doneAt, movedToDate, sortOrderOverride, doneMinutes)
 
 fun PrayerLogEntity.toDomain() = PrayerLogEntry(date, prayer, prayedAt)
 

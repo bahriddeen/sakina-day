@@ -34,7 +34,7 @@ class StatsViewModelTest {
             env.planner.setStatus(gym, today.minusDays(20), OccurrenceStatus.DONE, env.now)
         }
     }
-    private val vm = StatsViewModel(env.planner, env.dayState)
+    private val vm = env.vm { StatsViewModel(env.planner, env.dayState) }
 
     @After fun tearDown() = env.close()
 

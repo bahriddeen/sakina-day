@@ -49,4 +49,6 @@ data class OccurrenceOverride(
     val doneAt: Instant? = null,
     val movedToDate: LocalDate? = null,
     val sortOrderOverride: Int? = null,
+    /** Minutes when it was done; null for older data (use the activity's duration). */
+    val doneMinutes: Int? = null,
 )

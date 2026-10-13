@@ -26,5 +26,18 @@ class DemoBackupTest {
         assertThat(env.planner.observeActivities().first()).hasSize(21)
         assertThat(env.books.observeBooks().first()).hasSize(5)
         assertThat(env.settings.current().city).isEqualTo("Andijon")
+
+        // Statistics on the demo data match an independent recomputation (scripted in Python).
+        val activities = env.planner.observeActivities().first().associateBy { it.id }
+        val done = env.planner.observeAllDone().first().map { so.mindful.planner.DoneOccurrence(it.activityId, it.date, it.doneMinutes) }
+        val today = java.time.LocalDate.of(2026, 10, 13)
+        val m30 = so.mindful.planner.StatsCalculator.compute(so.mindful.planner.StatsWindow.MONTH, today, activities, done)
+        assertThat(m30.sessions).isEqualTo(217)
+        assertThat(m30.minutes).isEqualTo(9625)
+        assertThat(m30.dailyAverage).isEqualTo(320)
+        val q90 = so.mindful.planner.StatsCalculator.compute(so.mindful.planner.StatsWindow.QUARTER, today, activities, done)
+        assertThat(q90.sessions).isEqualTo(451)
+        assertThat(q90.minutes).isEqualTo(19085)
+        assertThat(q90.dailyAverage).isEqualTo(19085 / 61) // tracking began 61 days ago, not 90
     }
 }

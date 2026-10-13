@@ -56,6 +56,8 @@ class HabitsViewModel @Inject constructor(
     fun toggle(activityId: Long, date: LocalDate) {
         viewModelScope.launch {
             val ui = ui.filterNotNull().first()
+            val habit = ui.habits.firstOrNull { it.activity.id == activityId }?.activity ?: return@launch
+            if (date < habit.startDate || date > ui.today) return@launch
             val isDone = date in ui.doneDates[activityId].orEmpty()
             planner.setStatus(activityId, date, if (isDone) null else OccurrenceStatus.DONE, clock.instant())
         }
