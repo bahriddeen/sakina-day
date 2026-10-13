@@ -35,7 +35,7 @@ data class HabitDetailUi(
     val today: LocalDate,
     /** Current/best streak and the 30-day completion %. */
     val summary: HabitSummary,
-    /** Up to a year of days, starting on a Monday so the heatmap columns are whole weeks. */
+    /** Up to a year of days, starting on the first day of the week so the heatmap columns are whole weeks. */
     val year: List<HabitCell>,
     /** Strength 0..1 for the last 90 days. */
     val strength: List<Pair<LocalDate, Double>>,
@@ -43,6 +43,11 @@ data class HabitDetailUi(
     val weekdays: Map<Int, Double?>,
     val week: WeekProgress,
     val doneDates: Set<LocalDate>,
+    /** Ended; the page offers Restart instead of Stop. */
+    val stopped: Boolean = false,
+    /** Last day of the habit when one is set (stopped, stopping tonight, or an "until" date). */
+    val endsOn: LocalDate? = null,
+    val weekStart: DayOfWeek = DayOfWeek.MONDAY,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -59,11 +64,11 @@ class HabitDetailViewModel @Inject constructor(
 
     private val loaded: StateFlow<Loaded?> = id.filterNotNull().flatMapLatest { activityId ->
         combine(
-            dayState.state.map { it.today }.distinctUntilChanged(),
+            dayState.state.map { it.today to it.settings.weekStart.day }.distinctUntilChanged(),
             planner.observeActivities(),
             planner.observeAllDone(),
             planner.observeAllSkipped(),
-        ) { today, activities, done, skips ->
+        ) { (today, weekStart), activities, done, skips ->
             val opened = activities.firstOrNull { it.id == activityId } ?: return@combine Loaded(null)
             // The whole habit, including parts from before a "from this day on" schedule change.
             val series = HabitSeries(activities.filter { it.seriesKey == opened.seriesKey })
@@ -71,8 +76,9 @@ class HabitDetailViewModel @Inject constructor(
             val dates = done.filter { it.activityId in ids }.map { it.date }.toSet()
             val skipped = skips.filter { it.activityId in ids }.map { it.date }.toSet()
             val a = series.current
-            val firstMonday = today.minusDays(364).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-            val yearDays = (today.toEpochDay() - firstMonday.toEpochDay() + 1).toInt()
+            // Whole weeks, so the heatmap's columns start on the user's first day of the week.
+            val firstDay = today.minusDays(364).with(TemporalAdjusters.previousOrSame(weekStart))
+            val yearDays = (today.toEpochDay() - firstDay.toEpochDay() + 1).toInt()
             Loaded(
                 HabitDetailUi(
                     activity = a,
@@ -81,8 +87,11 @@ class HabitDetailViewModel @Inject constructor(
                     year = HabitStats.summarize(a, dates, today, yearDays, skipped, schedule = series).cells,
                     strength = HabitAnalytics.strength(series, dates, maxOf(series.startDate, today.minusDays(400)), today, skipped).takeLast(90),
                     weekdays = HabitAnalytics.weekdayRates(series, dates, today, skipped = skipped),
-                    week = HabitAnalytics.weekProgress(series, dates, today, skipped),
+                    week = HabitAnalytics.weekProgress(series, dates, today, skipped, weekStart),
                     doneDates = dates,
+                    stopped = series.isStopped(today),
+                    endsOn = series.current.endDate,
+                    weekStart = weekStart,
                 ),
                 series,
             )
@@ -95,6 +104,29 @@ class HabitDetailViewModel @Inject constructor(
     val missing: StateFlow<Boolean> = loaded.map { it != null && it.ui == null }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun load(activityId: Long) { id.value = activityId }
+
+    fun stop() {
+        viewModelScope.launch {
+            val l = loaded.filterNotNull().first()
+            val ui = l.ui ?: return@launch
+            planner.stopHabit(ui.activity.id, ui.today)
+        }
+    }
+
+    fun keepGoing() {
+        viewModelScope.launch {
+            val ui = loaded.filterNotNull().first().ui ?: return@launch
+            planner.keepHabitGoing(ui.activity.id, ui.today)
+        }
+    }
+
+    fun restart() {
+        viewModelScope.launch {
+            val l = loaded.filterNotNull().first()
+            val ui = l.ui ?: return@launch
+            planner.restartHabit(ui.activity.id, ui.today)
+        }
+    }
 
     fun toggle(date: LocalDate) {
         viewModelScope.launch {

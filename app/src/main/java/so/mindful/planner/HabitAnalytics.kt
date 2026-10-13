@@ -58,9 +58,15 @@ object HabitAnalytics {
     }
 
     /** Monday-to-Sunday progress for the week containing [today]. */
-    fun weekProgress(activity: Schedulable, doneDates: Set<LocalDate>, today: LocalDate, skipped: Set<LocalDate> = emptySet()): WeekProgress {
-        val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-        val days = (0L..6L).map { monday.plusDays(it) }.filter { activity.occursOn(it) && it !in skipped }
+    fun weekProgress(
+        activity: Schedulable,
+        doneDates: Set<LocalDate>,
+        today: LocalDate,
+        skipped: Set<LocalDate> = emptySet(),
+        weekStart: DayOfWeek = DayOfWeek.MONDAY,
+    ): WeekProgress {
+        val first = today.startOfWeek(weekStart)
+        val days = (0L..6L).map { first.plusDays(it) }.filter { activity.occursOn(it) && it !in skipped }
         return WeekProgress(done = days.count { it in doneDates }, scheduled = days.size)
     }
 

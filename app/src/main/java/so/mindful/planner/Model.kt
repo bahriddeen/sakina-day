@@ -43,6 +43,8 @@ data class Activity(
     val archived: Boolean = false,
     /** Links the parts of one habit when its schedule changed "from this day on" (null = its own series). */
     val seriesId: Long? = null,
+    /** Position in the Habits list (null = after the ordered ones, by creation). */
+    val habitOrder: Int? = null,
 ) : Schedulable {
     override fun occursOn(date: LocalDate): Boolean = !archived && rule.occursOn(date, startDate, endDate)
 
@@ -58,14 +60,21 @@ data class HabitSeries(val members: List<Activity>) : Schedulable {
     /** The part a given day belongs to (for ticking a day in the past). */
     fun memberFor(date: LocalDate): Activity = members.firstOrNull { it.occursOn(date) } ?: current
 
+    /** Ended before [today]: stopped by the user, or an "until" date that passed. */
+    fun isStopped(today: LocalDate): Boolean = current.endDate?.let { it < today } ?: false
+
     companion object {
-        /** Groups repeating activities into habits; only habits still running on [today] are returned. */
+        private fun all(activities: List<Activity>): List<HabitSeries> =
+            activities.filter { it.rule.isRepeating }.groupBy { it.seriesKey }.values.map { HabitSeries(it) }
+
+        /** Habits still running on [today], in the user's order (then by creation). */
         fun group(activities: List<Activity>, today: LocalDate): List<HabitSeries> =
-            activities.filter { it.rule.isRepeating }
-                .groupBy { it.seriesKey }
-                .values.map { HabitSeries(it) }
-                .filter { it.current.endDate == null || it.current.endDate >= today }
-                .sortedWith(compareBy({ it.current.sortOrder }, { it.current.id }))
+            all(activities).filterNot { it.isStopped(today) }
+                .sortedWith(compareBy({ it.current.habitOrder ?: Int.MAX_VALUE }, { it.current.sortOrder }, { it.current.id }))
+
+        /** Habits that have ended, most recently ended first. */
+        fun stopped(activities: List<Activity>, today: LocalDate): List<HabitSeries> =
+            all(activities).filter { it.isStopped(today) }.sortedByDescending { it.current.endDate }
     }
 }
 

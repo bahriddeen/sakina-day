@@ -58,4 +58,19 @@ class MigrationTest {
         db.execSQL("INSERT INTO qazo_counter (prayer, baseline) VALUES ('FAJR', 10)")
         db.execSQL("INSERT INTO focus_session (mode, startedAt, endedAt, plannedMs, focusedMs, completed, label) VALUES ('FOCUS', 0, 1500000, 1500000, 1500000, 1, NULL)")
     }
+
+    @Test fun v4ToV5AddsHabitOrderAndKeepsActivities() {
+        helper.createDatabase("m5.db", 4).use { db ->
+            db.execSQL(
+                "INSERT INTO activity (id, title, category, anchorPrayer, fixedMinuteOfDay, durationMin, ruleJson, startDate, endDate, sortOrder, createdAt, archived, seriesId) " +
+                    "VALUES (1, 'Gym', 'PHYSICAL', 'ISHA', NULL, 90, '{\"type\":\"daily\"}', '2026-10-01', NULL, 0, 0, 0, NULL)",
+            )
+        }
+        val db = helper.runMigrationsAndValidate("m5.db", 5, true, MIGRATION_4_5)
+        db.query("SELECT title, habitOrder FROM activity").use { c ->
+            assertThat(c.moveToFirst()).isTrue()
+            assertThat(c.getString(0)).isEqualTo("Gym")
+            assertThat(c.isNull(1)).isTrue()
+        }
+    }
 }

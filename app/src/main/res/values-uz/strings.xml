@@ -482,4 +482,24 @@
         <item quantity="one">%1$d ta qazo namoz qoldi</item>
         <item quantity="other">%1$d ta qazo namoz qoldi</item>
     </plurals>
+    <!-- Habits: stop, restart, reorder -->
+    <string name="habit_stop">Odatni toʻxtatish</string>
+    <string name="habit_stop_hint">Bugundan tugaydi. Tarixi Odatlar va Statistikada qoladi.</string>
+    <string name="habit_restart">Odatni qayta boshlash</string>
+    <string name="habit_stopped_on">%1$s da toʻxtatilgan</string>
+    <string name="habits_stopped">Toʻxtatilgan</string>
+    <string name="habits_stopped_line">%1$s da toʻxtatilgan · eng yaxshi %2$d</string>
+    <string name="habits_reorder">Odatlar tartibi</string>
+    <string name="habits_reorder_title">Odatlar tartibi</string>
+    <string name="habits_reorder_subtitle">surish uchun ≡ ni torting</string>
+    <string name="habits_reorder_handle">Surish uchun torting</string>
+    <!-- Week start -->
+    <string name="settings_week_start">Hafta boshlanadi</string>
+    <string name="settings_week_start_hint">Kalendarlar, odat haftalari va “keyingi hafta”</string>
+    <string name="week_start_monday">Dushanba</string>
+    <string name="week_start_saturday">Shanba</string>
+    <string name="week_start_sunday">Yakshanba</string>
+    <string name="habit_stops_after_today">Bugundan keyin toʻxtaydi</string>
+    <string name="habit_stops_after">%1$s dan keyin toʻxtaydi</string>
+    <string name="habit_keep_going">Davom ettirish</string>
 </resources>

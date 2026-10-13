@@ -137,4 +137,82 @@ class PlannerRepositoryTest {
         repo.saveActivity(repo.getActivity(id)!!.copy(durationMin = 60))
         assertThat(repo.observeAllDone().first().single().doneMinutes).isEqualTo(90)
     }
+
+    private suspend fun daily(title: String, from: LocalDate) =
+        repo.saveActivity(activity(title).copy(rule = RecurrenceRule.Daily, startDate = from))
+
+    private suspend fun groups() = so.mindful.planner.HabitSeries.group(repo.observeActivities().first(), day)
+
+    @Test fun stoppingAHabitEndsItYesterdayAndKeepsItsHistory() = runBlocking {
+        val id = daily("Run", day.minusDays(10))
+        repo.setStatus(id, day.minusDays(1), OccurrenceStatus.DONE, now)
+        repo.setStatus(id, day.minusDays(3), OccurrenceStatus.DONE, now)
+        repo.stopHabit(id, day)
+        assertThat(repo.getActivity(id)!!.endDate).isEqualTo(day.minusDays(1))
+        assertThat(repo.observeAllDone().first()).hasSize(2) // history stays for Statistics
+        assertThat(groups()).isEmpty()
+        assertThat(so.mindful.planner.HabitSeries.stopped(repo.observeActivities().first(), day).single().current.id).isEqualTo(id)
+    }
+
+    @Test fun stoppingAfterDoingItTodayEndsItTonight() = runBlocking {
+        val id = daily("Run", day.minusDays(10))
+        repo.setStatus(id, day, OccurrenceStatus.DONE, now)
+        repo.stopHabit(id, day)
+        assertThat(repo.getActivity(id)!!.endDate).isEqualTo(day)
+    }
+
+    @Test fun restartingContinuesTheSameHabitAndTheStoppedDaysAreNotMisses() = runBlocking {
+        val id = daily("Run", day.minusDays(10))
+        repo.setStatus(id, day.minusDays(7), OccurrenceStatus.DONE, now)
+        repo.setStatus(id, day.minusDays(6), OccurrenceStatus.DONE, now)
+        repo.stopHabit(id, day.minusDays(5)) // stopped five days ago
+        val newId = repo.restartHabit(id, day)
+        val series = groups().single()
+        assertThat(series.members.map { it.id }).containsExactly(id, newId)
+        assertThat(series.current.id).isEqualTo(newId)
+        val done = repo.observeAllDone().first().map { it.date }.toSet()
+        // The two days before the pause still count as a streak: the pause itself is not "missed".
+        assertThat(so.mindful.planner.HabitStats.streak(series, done, day)).isEqualTo(2)
+    }
+
+    @Test fun restartingTheDayItWasStoppedTonightStartsTomorrow() = runBlocking {
+        val id = daily("Run", day.minusDays(10))
+        repo.setStatus(id, day, OccurrenceStatus.DONE, now)
+        repo.stopHabit(id, day)
+        val newId = repo.restartHabit(id, day)
+        assertThat(repo.getActivity(newId)!!.startDate).isEqualTo(day.plusDays(1)) // never twice on one day
+    }
+
+    @Test fun habitsKeepTheOrderYouChoseThroughScheduleChanges() = runBlocking {
+        val a = daily("Read", day.minusDays(3))
+        val b = daily("Run", day.minusDays(3))
+        val c = daily("Walk", day.minusDays(3))
+        val bNew = repo.splitActivity(repo.getActivity(b)!!, day, repo.getActivity(b)!!.copy(rule = RecurrenceRule.Weekdays))
+        repo.reorderHabits(listOf(c, bNew, a))
+        assertThat(groups().map { it.current.title }).containsExactly("Walk", "Run", "Read").inOrder()
+        // Another schedule change later keeps the position.
+        val bNewer = repo.splitActivity(repo.getActivity(bNew)!!, day.plusDays(1), repo.getActivity(bNew)!!.copy(rule = RecurrenceRule.Daily))
+        assertThat(so.mindful.planner.HabitSeries.group(repo.observeActivities().first(), day.plusDays(1)).map { it.current.id })
+            .containsExactly(c, bNewer, a).inOrder()
+    }
+
+    @Test fun newHabitsGoToTheEndOfAnOrderedList() = runBlocking {
+        val a = daily("Read", day.minusDays(3))
+        val b = daily("Run", day.minusDays(3))
+        repo.reorderHabits(listOf(b, a))
+        daily("New one", day)
+        assertThat(groups().map { it.current.title }).containsExactly("Run", "Read", "New one").inOrder()
+    }
+
+    @Test fun aStopThatHasNotHappenedYetCanBeCancelled() = runBlocking {
+        val id = daily("Run", day.minusDays(10))
+        repo.setStatus(id, day, OccurrenceStatus.DONE, now)
+        repo.stopHabit(id, day) // ends tonight
+        repo.keepHabitGoing(id, day)
+        assertThat(repo.getActivity(id)!!.endDate).isNull()
+        // A habit that already ended is restarted instead; cancelling does nothing.
+        repo.stopHabit(id, day.minusDays(3))
+        repo.keepHabitGoing(id, day)
+        assertThat(repo.getActivity(id)!!.endDate).isEqualTo(day.minusDays(4))
+    }
 }

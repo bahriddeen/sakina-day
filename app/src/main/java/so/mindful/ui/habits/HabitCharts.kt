@@ -71,7 +71,7 @@ fun StreakFlame(days: Int, modifier: Modifier = Modifier, big: Boolean = false) 
 }
 
 /**
- * GitHub-style year: columns are weeks (Monday at the top), darker = done.
+ * GitHub-style year: columns are weeks (the user's first day of the week at the top), darker = done.
  * Starts scrolled to the most recent weeks; tap a day to toggle it.
  */
 @Composable
@@ -83,9 +83,10 @@ fun YearHeatmap(cells: List<HabitCell>, today: LocalDate, onTap: (LocalDate) -> 
     val weeks = cells.chunked(7)
     Row(modifier) {
         Column(Modifier.padding(top = 18.dp, end = 6.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            val order = so.mindful.planner.weekOrder(so.mindful.ui.LocalWeekStart.current)
             for (i in 0 until 7) {
                 Box(Modifier.height(13.dp), contentAlignment = Alignment.CenterStart) {
-                    if (i % 2 == 0) Text(dayNames[i], style = Type.Label.copy(fontSize = 9.sp, letterSpacing = 0.sp))
+                    if (i % 2 == 0) Text(dayNames[order[i] - 1], style = Type.Label.copy(fontSize = 9.sp, letterSpacing = 0.sp))
                 }
             }
         }
@@ -149,12 +150,12 @@ fun StrengthChart(points: List<Pair<LocalDate, Double>>, modifier: Modifier = Mo
     }
 }
 
-/** Success rate per weekday, Monday first; empty bar for days the habit never falls on. */
+/** Success rate per weekday, in the order of the user's week; empty bar for days the habit never falls on. */
 @Composable
 fun WeekdayBars(rates: Map<Int, Double?>, modifier: Modifier = Modifier) {
     val names = stringArrayResource(R.array.weekdays_min)
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-        for (w in 1..7) {
+        for (w in so.mindful.planner.weekOrder(so.mindful.ui.LocalWeekStart.current)) {
             val r = rates[w]
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                 Text(r?.let { "${(it * 100).roundToInt()}%" } ?: "—", style = Type.Label.copy(fontSize = 10.sp, letterSpacing = 0.sp), textAlign = TextAlign.Center)

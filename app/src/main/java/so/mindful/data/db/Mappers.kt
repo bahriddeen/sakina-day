@@ -35,6 +35,7 @@ fun ActivityEntity.toDomain() = Activity(
     createdAt = createdAt,
     archived = archived,
     seriesId = seriesId,
+    habitOrder = habitOrder,
 )
 
 fun Activity.toEntity() = ActivityEntity(
@@ -51,6 +52,7 @@ fun Activity.toEntity() = ActivityEntity(
     createdAt = createdAt,
     archived = archived,
     seriesId = seriesId,
+    habitOrder = habitOrder,
 )
 
 fun OccurrenceOverrideEntity.toDomain() =

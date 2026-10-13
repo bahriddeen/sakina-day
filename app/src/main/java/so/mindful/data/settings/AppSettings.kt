@@ -14,6 +14,13 @@ import so.mindful.util.InstantSerializer
 @Serializable enum class AdhanSound { ADHAN1, ADHAN2, VIBRATE }
 @Serializable enum class LocationMode { GPS, MANUAL }
 
+/** First day of the week for calendars, habit weeks and "next week" (Monday by default, as in Uzbekistan). */
+@Serializable enum class WeekStart(val day: java.time.DayOfWeek) {
+    MONDAY(java.time.DayOfWeek.MONDAY),
+    SATURDAY(java.time.DayOfWeek.SATURDAY),
+    SUNDAY(java.time.DayOfWeek.SUNDAY),
+}
+
 @Serializable
 data class ReminderPref(
     val mode: ReminderMode = ReminderMode.ON_TIME,
@@ -37,6 +44,7 @@ data class AppSettings(
     val language: String = "en",
     val reminders: Map<Prayer, ReminderPref> = Prayer.entries.filter { it.isSalah }.associateWith { ReminderPref() },
     val taskRemindersEnabled: Boolean = true,
+    val weekStart: WeekStart = WeekStart.MONDAY,
     @Serializable(with = InstantSerializer::class) val lastAutoBackupAt: Instant? = null,
 ) {
     val zone: ZoneId get() = ZoneId.of(timezone)

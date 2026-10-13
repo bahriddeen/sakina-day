@@ -49,7 +49,7 @@ fun FocusSettingsContent(settings: FocusSettings?, onChange: ((FocusSettings) ->
         val unit = stringResource(R.string.unit_min)
         val min: (Int) -> String = { "$it $unit" }
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.verticalScroll(rememberScrollState()).padding(so.mindful.ui.components.screenPadding()),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             SettingsSection(stringResource(R.string.focus_settings_durations)) {

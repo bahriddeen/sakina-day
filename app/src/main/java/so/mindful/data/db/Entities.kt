@@ -34,6 +34,8 @@ data class ActivityEntity(
     val archived: Boolean,
     /** Links the parts of one habit after a schedule change (schema v3). */
     val seriesId: Long? = null,
+    /** Position in the Habits list, chosen by the user (schema v5); null = after the ordered ones. */
+    val habitOrder: Int? = null,
 )
 
 @Serializable

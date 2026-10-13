@@ -36,6 +36,9 @@ data class HabitsUi(
     /** The habit with the longest running streak (null when nothing is running). */
     val best: HabitSummary? = null,
     val series: Map<Long, HabitSeries> = emptyMap(),
+    val weekStart: java.time.DayOfWeek = java.time.DayOfWeek.MONDAY,
+    /** Habits that have ended, most recent first; their history is kept. */
+    val stopped: List<HabitSummary> = emptyList(),
 )
 
 @HiltViewModel
@@ -46,11 +49,11 @@ class HabitsViewModel @Inject constructor(
 ) : ViewModel() {
 
     val ui: StateFlow<HabitsUi?> = combine(
-        dayState.state.map { it.today }.distinctUntilChanged(),
+        dayState.state.map { it.today to it.settings.weekStart.day }.distinctUntilChanged(),
         planner.observeActivities(),
         planner.observeAllDone(),
         planner.observeAllSkipped(),
-    ) { today, activities, done, skips ->
+    ) { (today, weekStart), activities, done, skips ->
         val doneById = done.groupBy { it.activityId }.mapValues { (_, v) -> v.map { it.date } }
         val skippedById = skips.groupBy { it.activityId }.mapValues { (_, v) -> v.map { it.date } }
         val series = HabitSeries.group(activities, today)
@@ -66,9 +69,16 @@ class HabitsViewModel @Inject constructor(
             habits = habits,
             doneDates = doneDates,
             todayProgress = HabitAnalytics.today(series.map { it.current }, doneDates, today, skipped),
-            week = series.associate { s -> s.current.id to HabitAnalytics.weekProgress(s, doneDates.getValue(s.current.id), today, skipped.getValue(s.current.id)) },
+            week = series.associate { s -> s.current.id to HabitAnalytics.weekProgress(s, doneDates.getValue(s.current.id), today, skipped.getValue(s.current.id), weekStart) },
             best = habits.filter { it.streak > 0 }.maxByOrNull { it.streak },
             series = series.associateBy { it.current.id },
+            weekStart = weekStart,
+            stopped = HabitSeries.stopped(activities, today).map { st ->
+                val ids = st.members.map { it.id }.toSet()
+                val d = done.filter { it.activityId in ids }.map { it.date }.toSet()
+                val sk = skips.filter { it.activityId in ids }.map { it.date }.toSet()
+                HabitStats.summarize(st.current, d, today, WINDOW_DAYS, sk, schedule = st)
+            },
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -79,6 +89,11 @@ class HabitsViewModel @Inject constructor(
             val series = ui.series[activityId] ?: return@launch
             toggleHabitDay(planner, series, date, ui.today, date in ui.doneDates[activityId].orEmpty(), clock)
         }
+    }
+
+    /** [currentIds]: the habits' current activity ids in the new order. */
+    fun reorder(currentIds: List<Long>) {
+        viewModelScope.launch { planner.reorderHabits(currentIds) }
     }
 
     companion object { const val WINDOW_DAYS = 60 }

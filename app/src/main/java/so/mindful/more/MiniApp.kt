@@ -61,4 +61,5 @@ interface MiniAppBackup {
 @InstallIn(SingletonComponent::class)
 interface MiniAppsEntryPoint {
     fun miniApps(): Set<@JvmSuppressWildcards MiniApp>
+    fun settings(): so.mindful.data.settings.SettingsRepository
 }

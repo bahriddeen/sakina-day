@@ -94,7 +94,7 @@ fun QazoSettingsContent(
             )
         }
         val s = state ?: return@Column
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(so.mindful.ui.components.screenPadding()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             SettingsSection(stringResource(R.string.qazo_daily_goal)) {
                 SettingsRow(
                     stringResource(R.string.qazo_daily_goal),

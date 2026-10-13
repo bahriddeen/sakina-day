@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.SwapVert
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -48,15 +52,28 @@ import so.mindful.ui.theme.Tokens
 import so.mindful.ui.theme.Type
 
 @Composable
-fun HabitsScreen(onOpenToday: () -> Unit, onOpenHabit: (Long) -> Unit, vm: HabitsViewModel = hiltViewModel()) {
+fun HabitsScreen(onOpenToday: () -> Unit, onOpenHabit: (Long) -> Unit, onReorder: () -> Unit = {}, vm: HabitsViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
-    HabitsContent(ui ?: return, onToggle = vm::toggle, onOpenToday = onOpenToday, onOpenHabit = onOpenHabit)
+    HabitsContent(ui ?: return, onToggle = vm::toggle, onOpenToday = onOpenToday, onOpenHabit = onOpenHabit, onReorder = onReorder)
 }
 
 @Composable
-fun HabitsContent(ui: HabitsUi, onToggle: (Long, LocalDate) -> Unit, onOpenToday: () -> Unit, onOpenHabit: (Long) -> Unit = {}) {
+fun HabitsContent(
+    ui: HabitsUi,
+    onToggle: (Long, LocalDate) -> Unit,
+    onOpenToday: () -> Unit,
+    onOpenHabit: (Long) -> Unit = {},
+    onReorder: () -> Unit = {},
+) {
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.habits_title), stringResource(R.string.habits_subtitle, HabitsViewModel.WINDOW_DAYS))
+        ScreenHeader(stringResource(R.string.habits_title), stringResource(R.string.habits_subtitle, HabitsViewModel.WINDOW_DAYS)) {
+            if (ui.habits.size > 1) {
+                androidx.compose.material3.Icon(
+                    androidx.compose.material.icons.Icons.Outlined.SwapVert, stringResource(R.string.habits_reorder), tint = Tokens.Ink,
+                    modifier = Modifier.clip(androidx.compose.foundation.shape.CircleShape).clickable(onClick = onReorder).padding(6.dp),
+                )
+            }
+        }
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (ui.habits.isNotEmpty()) item { TodayCard(ui) }
             item {
@@ -82,6 +99,7 @@ fun HabitsContent(ui: HabitsUi, onToggle: (Long, LocalDate) -> Unit, onOpenToday
                     }
                 }
             }
+            if (ui.stopped.isNotEmpty()) item { StoppedCard(ui.stopped, onOpenHabit) }
         }
     }
 }
@@ -92,7 +110,7 @@ private fun cadence(rule: RecurrenceRule): String = when (rule) {
     RecurrenceRule.Weekdays -> stringResource(R.string.entry_weekdays)
     is RecurrenceRule.Weekly -> {
         val names = stringArrayResource(R.array.weekdays_short)
-        (1..7).filter { it in rule.days }.joinToString(" ") { names[it - 1] }
+        so.mindful.planner.weekOrder(so.mindful.ui.LocalWeekStart.current).filter { it in rule.days }.joinToString(" ") { names[it - 1] }
     }
     else -> repeatText(rule).orEmpty()
 }
@@ -171,6 +189,40 @@ private fun HabitStrip(cells: List<HabitCell>, today: LocalDate, onTap: (LocalDa
                         onTap(c.date)
                     },
             )
+        }
+    }
+}
+
+/** Ended habits, history kept; tap one to see it or restart it. */
+@Composable
+private fun StoppedCard(stopped: List<HabitSummary>, onOpenHabit: (Long) -> Unit) {
+    MCard(padding = 0.dp) {
+        so.mindful.ui.components.SectionLabel(stringResource(R.string.habits_stopped), Modifier.padding(start = 18.dp, top = 16.dp, bottom = 6.dp))
+        stopped.forEachIndexed { i, h ->
+            if (i > 0) HorizontalDivider(color = Tokens.Border, modifier = Modifier.padding(start = 18.dp))
+            val end = h.activity.endDate
+            Row(
+                Modifier.fillMaxWidth().clickable { onOpenHabit(h.activity.id) }.padding(horizontal = 18.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(h.activity.title, style = Type.Body.copy(color = Tokens.TextSecondary))
+                    if (end != null) {
+                        Text(
+                            stringResource(
+                                R.string.habits_stopped_line,
+                                end.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)),
+                                h.best,
+                            ),
+                            style = Type.Secondary.copy(fontSize = 12.sp),
+                        )
+                    }
+                }
+                androidx.compose.material3.Icon(
+                    androidx.compose.material.icons.Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
+                    tint = Tokens.Label, modifier = Modifier.size(20.dp),
+                )
+            }
         }
     }
 }

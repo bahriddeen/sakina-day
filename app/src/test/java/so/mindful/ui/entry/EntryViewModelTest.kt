@@ -142,4 +142,14 @@ class EntryViewModelTest {
         vm.save(EditScope.ALL_FUTURE)
         assertThat(env.planner.getActivity(onThe1st)!!.rule).isEqualTo(RecurrenceRule.MonthlyDate(1))
     }
+
+    @Test fun aRepeatingActivityCanBeStoppedKeepingItsHistory() = runBlocking {
+        val id = existing()
+        env.planner.setStatus(id, today.minusDays(5), so.mindful.planner.OccurrenceStatus.DONE, env.now)
+        vm.load(activityId = id, date = today.toString(), prefillText = null)
+        assertThat(vm.state.await { it.loaded }.canStop).isTrue()
+        vm.stop()
+        assertThat(env.planner.getActivity(id)!!.endDate).isEqualTo(today.minusDays(1))
+        assertThat(env.planner.observeAllDone().first()).hasSize(1)
+    }
 }

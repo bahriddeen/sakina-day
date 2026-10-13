@@ -555,9 +555,10 @@ fun CalendarPopup(selected: LocalDate, today: LocalDate, onPick: (LocalDate) -> 
                 Text("›", style = Type.Big.copy(fontSize = 28.sp), modifier = Modifier.clickable { month = first.plusMonths(1).toEpochDay() }.padding(horizontal = 12.dp))
             }
             Spacer(Modifier.height(12.dp))
-            val order = listOf(1, 2, 3, 4, 5, 6, 7) // Monday first
+            val weekStart = so.mindful.ui.LocalWeekStart.current
+            val order = so.mindful.planner.weekOrder(weekStart)
             Row { order.forEach { Text(dayNames[it - 1], style = Type.Secondary, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center) } }
-            val lead = first.dayOfWeek.value - 1
+            val lead = so.mindful.planner.calendarLead(first, weekStart)
             val cells = List(lead) { null } + (1..first.lengthOfMonth()).map { first.withDayOfMonth(it) }
             cells.chunked(7).forEach { week ->
                 Row(Modifier.padding(top = 6.dp)) {

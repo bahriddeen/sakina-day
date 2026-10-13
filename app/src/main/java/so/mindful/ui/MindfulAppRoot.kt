@@ -49,6 +49,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import java.time.LocalDate
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import so.mindful.R
 import so.mindful.prayer.Prayer
@@ -98,6 +99,11 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
     val miniApps = remember {
         dagger.hilt.android.EntryPointAccessors.fromApplication(appContext, MiniAppsEntryPoint::class.java).miniApps().sortedBy { it.order }
     }
+    val weekStartFlow = remember {
+        dagger.hilt.android.EntryPointAccessors.fromApplication(appContext, MiniAppsEntryPoint::class.java).settings()
+            .settings.map { it.weekStart.day }
+    }
+    val weekStart by weekStartFlow.collectAsStateWithLifecycle(java.time.DayOfWeek.MONDAY)
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
     val onTab = TABS.any { t -> destination?.hasRoute(t.route::class) == true }
@@ -116,64 +122,73 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
         onOpened()
     }
 
-    Scaffold(
-        containerColor = Tokens.Page,
-        contentWindowInsets = WindowInsets(0),
-        bottomBar = { if (onTab) BottomBar(TABS.indexOfFirst { destination?.hasRoute(it.route::class) == true }) { goTab(TABS[it].route) } },
-    ) { padding ->
-        NavHost(nav, startDestination = TodayRoute, modifier = Modifier.padding(padding).fillMaxSize()) {
-            composable<TodayRoute> {
-                TodayScreen(
-                    onAdd = { prayer, date -> quickAdd = QuickAddRequest(prayer, date) },
-                    onOpenTask = { nav.navigate(EntryRoute(activityId = it.activity.id, date = it.date.toString())) },
-                    onOpenSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
-                )
-            }
-            composable<HabitsRoute> { HabitsScreen(onOpenToday = { goTab(TodayRoute) }, onOpenHabit = { nav.navigate(HabitDetailRoute(it)) }) }
-            composable<HabitDetailRoute> { back -> HabitDetailScreen(back.toRoute<HabitDetailRoute>().activityId, onBack = { nav.popBackStack() }) }
-            composable<StatsRoute> { StatsScreen() }
-            composable<BooksRoute> { BooksScreen() }
-            composable<MoreRoute> { MoreScreen(onOpen = { nav.navigate(it.route) { launchSingleTop = true } }) }
-            composable<SettingsRoute> { SettingsScreen(onOpenReminders = { nav.navigate(PrayerRemindersRoute) }, onBack = { nav.popBackStack() }) }
-            // Each mini-app adds its own screens; nothing here changes when one is added.
-            miniApps.forEach { app -> with(app) { screens(nav) } }
-            composable<PrayerRemindersRoute> { PrayerRemindersScreen(onBack = { nav.popBackStack() }) }
-            composable<EntryRoute> { back ->
-                val r = back.toRoute<EntryRoute>()
-                EntryScreen(r.activityId, r.date, r.prefillText, onClose = { nav.popBackStack() })
+    androidx.compose.runtime.CompositionLocalProvider(so.mindful.ui.LocalWeekStart provides weekStart) {
+        Scaffold(
+            containerColor = Tokens.Page,
+            contentWindowInsets = WindowInsets(0),
+            bottomBar = { if (onTab) BottomBar(TABS.indexOfFirst { destination?.hasRoute(it.route::class) == true }) { goTab(TABS[it].route) } },
+        ) { padding ->
+            NavHost(nav, startDestination = TodayRoute, modifier = Modifier.padding(padding).fillMaxSize()) {
+                composable<TodayRoute> {
+                    TodayScreen(
+                        onAdd = { prayer, date -> quickAdd = QuickAddRequest(prayer, date) },
+                        onOpenTask = { nav.navigate(EntryRoute(activityId = it.activity.id, date = it.date.toString())) },
+                        onOpenSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
+                    )
+                }
+                composable<HabitsRoute> {
+                    HabitsScreen(
+                        onOpenToday = { goTab(TodayRoute) },
+                        onOpenHabit = { nav.navigate(HabitDetailRoute(it)) },
+                        onReorder = { nav.navigate(so.mindful.ui.habits.HabitsReorderRoute) },
+                    )
+                }
+                composable<so.mindful.ui.habits.HabitsReorderRoute> { so.mindful.ui.habits.HabitsReorderScreen(onBack = { nav.popBackStack() }) }
+                composable<HabitDetailRoute> { back -> HabitDetailScreen(back.toRoute<HabitDetailRoute>().activityId, onBack = { nav.popBackStack() }) }
+                composable<StatsRoute> { StatsScreen() }
+                composable<BooksRoute> { BooksScreen() }
+                composable<MoreRoute> { MoreScreen(onOpen = { nav.navigate(it.route) { launchSingleTop = true } }) }
+                composable<SettingsRoute> { SettingsScreen(onOpenReminders = { nav.navigate(PrayerRemindersRoute) }, onBack = { nav.popBackStack() }) }
+                // Each mini-app adds its own screens; nothing here changes when one is added.
+                miniApps.forEach { app -> with(app) { screens(nav) } }
+                composable<PrayerRemindersRoute> { PrayerRemindersScreen(onBack = { nav.popBackStack() }) }
+                composable<EntryRoute> { back ->
+                    val r = back.toRoute<EntryRoute>()
+                    EntryScreen(r.activityId, r.date, r.prefillText, onClose = { nav.popBackStack() })
+                }
             }
         }
-    }
 
-    quickAdd?.let { req ->
-        val vm: QuickAddViewModel = hiltViewModel()
-        val state by vm.state.collectAsStateWithLifecycle()
-        val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        val scope = rememberCoroutineScope()
-        val haptics = LocalHapticFeedback.current
-        LaunchedEffect(req) { vm.open(req.prayer, req.date) }
-        ModalBottomSheet(onDismissRequest = { quickAdd = null }, sheetState = sheet, containerColor = Tokens.Card) {
-            QuickAddContent(
-                state = state,
-                zone = java.time.ZoneId.systemDefault(),
-                onText = vm::onTextChange,
-                onToggleToken = vm::toggleToken,
-                onClearPreset = vm::clearPresetPrayer,
-                onLog = {
-                    scope.launch {
-                        if (vm.log()) {
-                            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-                            sheet.hide()
-                            quickAdd = null
+        quickAdd?.let { req ->
+            val vm: QuickAddViewModel = hiltViewModel()
+            val state by vm.state.collectAsStateWithLifecycle()
+            val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            val scope = rememberCoroutineScope()
+            val haptics = LocalHapticFeedback.current
+            LaunchedEffect(req) { vm.open(req.prayer, req.date) }
+            ModalBottomSheet(onDismissRequest = { quickAdd = null }, sheetState = sheet, containerColor = Tokens.Card) {
+                QuickAddContent(
+                    state = state,
+                    zone = java.time.ZoneId.systemDefault(),
+                    onText = vm::onTextChange,
+                    onToggleToken = vm::toggleToken,
+                    onClearPreset = vm::clearPresetPrayer,
+                    onLog = {
+                        scope.launch {
+                            if (vm.log()) {
+                                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                                sheet.hide()
+                                quickAdd = null
+                            }
                         }
-                    }
-                },
-                onEditDetails = {
-                    val text = state.text
-                    quickAdd = null
-                    nav.navigate(EntryRoute(date = req.date?.toString(), prefillText = text))
-                },
-            )
+                    },
+                    onEditDetails = {
+                        val text = state.text
+                        quickAdd = null
+                        nav.navigate(EntryRoute(date = req.date?.toString(), prefillText = text))
+                    },
+                )
+            }
         }
     }
 }

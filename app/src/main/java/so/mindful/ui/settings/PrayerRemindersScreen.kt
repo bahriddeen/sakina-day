@@ -67,7 +67,7 @@ fun PrayerRemindersContent(
         ScreenHeader(stringResource(R.string.reminders_title), stringResource(R.string.reminders_subtitle)) {
             Icon(Icons.AutoMirrored.Outlined.ArrowBack, null, tint = Tokens.Ink, modifier = Modifier.clickable(onClick = onBack).padding(6.dp))
         }
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        LazyColumn(contentPadding = so.mindful.ui.components.screenPadding(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             for (p in Prayer.DAY_ORDER) {
                 val r = reminders[p] ?: ReminderPref()
                 val whenValue = when (r.mode) { ReminderMode.OFF -> -1; ReminderMode.ON_TIME -> 0; ReminderMode.LEAD -> r.leadMin }

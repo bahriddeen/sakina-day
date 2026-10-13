@@ -153,7 +153,7 @@ fun QazoContent(
             )
         }
         if (ui == null) return@Column
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(contentPadding = so.mindful.ui.components.screenPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (!ui.state.started) {
                 item { WelcomeCard(onOpenProfile, onStartManual) }
                 return@LazyColumn
