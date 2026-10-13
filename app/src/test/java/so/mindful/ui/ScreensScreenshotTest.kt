@@ -36,7 +36,6 @@ import so.mindful.ui.habits.HabitsUi
 import so.mindful.ui.quickadd.QuickAddContent
 import so.mindful.ui.quickadd.QuickAddPreview
 import so.mindful.ui.quickadd.QuickAddState
-import so.mindful.ui.settings.Permissions
 import so.mindful.ui.settings.PrayerRemindersContent
 import so.mindful.ui.settings.SettingsCallbacks
 import so.mindful.ui.settings.SettingsContent
@@ -103,7 +102,7 @@ class ScreensScreenshotTest : ScreenshotTestBase() {
     @Config(qualifiers = "w360dp-h1800dp-xxhdpi")
     @Test fun settings() = snap("settings") {
         val s = AppSettings(displayName = "Bahriddin", city = "Andijon", country = "Uzbekistan", latitude = 40.78, longitude = 72.34, timezone = "Asia/Tashkent", method = CalcMethod.ISNA)
-        SettingsContent(SettingsUi(s, 5, canUndo = true), Permissions(true, true, false, true), locating = false, cb = SettingsCallbacks())
+        SettingsContent(SettingsUi(s, 5, canUndo = true), notificationsOff = true, locating = false, cb = SettingsCallbacks())
     }
 
     @Test fun reminders() = snap("reminders") {
