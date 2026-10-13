@@ -176,3 +176,58 @@ so.mindful.focus/           domain (FocusEngine: pure state machine), data (enti
   - The UI and the notification both derive the remaining time from `endsAt − now`. No interval drives the state.
   - The deadline alarm (`setAlarmClock`) runs the same `FocusEngine.finish` as the UI, and `reconcile(now)` catches up
     after a missed alarm (for example, a force-stop).
+
+---
+
+## 5. Validation (what actually ran)
+
+| Check | Result |
+|---|---|
+| Unit + Robolectric suite (`./gradlew testDebugUnitTest --rerun`) | 265 tests, 0 failures (before this work: 189) |
+| New tests | FocusEngine 17, FocusRepository 5, FocusController 7 (alarms + notifications), QazoEstimator 12, QazoRepository 13, QazoReminders 4, MoreViewModel 3, MiniAppBackup 3, migration v3→v4, 11 screenshot scenes (EN + UZ) |
+| Lint (`lintDebug`) | 0 errors; one warning in the new code (KTX `edit {}`), fixed |
+| Release build (`assembleRelease`, R8) | builds; installed over the existing demo data on the emulator (Android 16, API 37) |
+| DB upgrade on a real install | v3 → v4 with the demo data: app launched, Habits/Stats data intact, no crash |
+| More → Settings → back; Today gear → Settings | works |
+| Pomodoro in the background | 1-minute break: exact `RTC_WAKEUP` alarm (`exactAllowReason=policy_permission`), silent chronometer notification; at the deadline, with the app in the background: "Break is over · Next: Focus · 25 min", countdown removed |
+| Notification buttons | Pause from the shade → "Focus · paused · 24:25 left" with Resume/Reset; deadline alarm cancelled |
+| Force stop | Alarm pending 1 → force stop 0 → reopen app 1 (re-armed at the original end time) |
+| Qazo by hand | Enter counts → set Fajr to 10 → ✓ → 9 left, today 1/5, finish date correct; Undo restores |
+| Qazo estimate on the device | Born 13 Oct 2001, puberty 15, regular at 20 → 1,826 days, 10,956 total (matches an independent date calculation); "Recalculate, keep progress" → Fajr 1,825, the others 1,826 |
+
+**Fixed during validation:**
+- The disabled ✓ button was invisible.
+- The count dialog didn't select its text.
+- The monospace digits looked spaced out.
+- The Uzbek mode pills overflowed.
+- A focus label leaked onto breaks.
+- The timer screen ticked while in the back stack.
+- Tests raced the app's own start-up work, so Robolectric now uses a plain Application.
+
+**Not tested:**
+- Real-phone Doze over many hours.
+- A real reboot of the emulator while a timer runs (covered by a unit test, and by the force-stop check, which clears alarms the same way).
+- Qazo reminders firing on the device (covered by unit tests).
+
+## 6. Files
+
+**New**
+- `more/`: MiniApp, MoreModule, MoreScreen
+- `qazo/`: QazoEstimator, QazoModule; data: QazoStore, QazoRepository; notify: QazoReminders; ui: QazoViewModels, QazoScreen, QazoProfileScreen, QazoSettingsScreen
+- `focus/`: FocusEngine, FocusModule; data: FocusStore, FocusRepository; platform: FocusController, FocusReceiver; ui: FocusViewModel, FocusScreen, FocusSettingsScreen
+- `ui/components/`: Controls (CircleIconButton, Stepper), ProgressRing (moved from Habits)
+
+**Changed**
+- MindfulAppRoot: More tab, mini-app routes, open from a notification
+- MainActivity (`EXTRA_OPEN`), MindfulApp and BootReceiver (mini-app restore)
+- BackupManager (`extras`), MindfulDatabase v4 + `MIGRATION_3_4`, DataModule
+- SettingsScreen (back arrow), Routes (MoreRoute)
+- Type (`Figures`), Components (centred buttons), SettingsRows (neutral switch-off colours)
+- strings (EN + UZ), manifest (2 receivers)
+- Test env: robolectric.properties uses a plain Application
+
+**Build and test**
+```
+JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew testDebugUnitTest lintDebug assembleRelease
+./gradlew recordRoborazziDebug --tests 'so.mindful.ui.MiniApps*'   # screenshots → app/screenshots/
+```

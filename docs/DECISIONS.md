@@ -55,3 +55,24 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 
 ## Still open
 - Quick add accepts a fixed time that already passed today without warning.
+
+## More hub, Qazo, Pomodoro (2026-10-13)
+26. **The Settings tab became "More"** (grid icon). Settings is inside it, and the gear on Today still opens it directly. The Qazo tracker and Pomodoro are cards on the same screen.
+27. **Adding a mini-app later** means writing one new module that registers itself. The bottom bar, navigation, backup and boot handling don't change.
+28. **Qazo estimate is our own formula, shown line by line.** The reference app's calculation code wasn't in the APK you sent; that file is only part of a split APK. We follow its stated limits: hayz 3–10 days, nifas at most 40, Witr included. The screen says it's an estimate, not a fatwa, and every counter can be set by hand.
+29. **Puberty age range is 9–18** (the reference allowed 7). The default is 15, and the hint says why: the common Hanafi age when no earlier signs appeared.
+30. **Women's section** (usual hayz, nifas per birth, irregular hayz) appears only when Female is selected. Pregnancy months aren't handled automatically; set a counter by hand if needed.
+31. **Changing your details asks how to recalculate**: keep progress, start from scratch, or keep the current counts (the same three choices as the reference).
+32. **No account, cloud sync or Hilol Imzo sign-in.** Everything is on the phone and in your backups, like the rest of the app.
+33. **Qazo reminders stay quiet** once today's goal is met or nothing is left.
+34. **Pomodoro defaults are 25 / 5 / 15 min**, with a long break after 4 and a goal of 8 a day, the same as the reference.
+35. **No background service.** The timer is saved timestamps plus an exact alarm at the end, and the notification counts down by itself. It survives sleep, the app being closed or killed, and a reboot.
+36. **"Skip" was added** (the reference only had "start next"). A skipped or reset session counts as "stopped after N min" and not towards the goal. Stops under 1 minute leave no record.
+37. **Session-end sound uses the phone's notification sound and volume.** The reference can ring through Silent and Do Not Disturb like an alarm clock. We respect the phone's mode and kept only sound on/off and vibrate on/off.
+38. **No colour themes, quotes, ads or analytics** from the reference Pomodoro.
+39. **Light theme only**, as you chose for the whole app.
+40. **Importing an older backup keeps Qazo and Pomodoro data**, because older files don't contain it. "Reset all" clears it.
+
+## Still open (mini-apps)
+- No home-screen widget for Qazo yet (the reference has 1×4 and 4×2 widgets).
+- The month calendar in the date picker starts on Sunday or Monday depending on the phone's language.

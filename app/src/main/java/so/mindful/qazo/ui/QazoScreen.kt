@@ -52,6 +52,10 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -355,21 +359,24 @@ private fun AboutEstimateCard(onOpenProfile: () -> Unit) {
 
 @Composable
 fun CountDialog(title: String, initial: Int, onDismiss: () -> Unit, onConfirm: (Int) -> Unit) {
-    var text by remember { mutableStateOf(initial.toString()) }
-    val value = text.toIntOrNull()
+    // Starts selected, so typing replaces the number.
+    var field by remember { mutableStateOf(TextFieldValue(initial.toString(), selection = TextRange(0, initial.toString().length))) }
+    val value = field.text.toIntOrNull()
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Tokens.Card,
         title = { Text(title, style = Type.CardTitle) },
         text = {
             OutlinedTextField(
-                value = text,
-                onValueChange = { t -> text = t.filter(Char::isDigit).take(6) },
+                value = field,
+                onValueChange = { v -> field = v.copy(text = v.text.filter(Char::isDigit).take(6)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 textStyle = Type.FiguresStrong.copy(fontSize = 22.sp),
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Tokens.Ink, cursorColor = Tokens.Ink),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
         },
         confirmButton = {

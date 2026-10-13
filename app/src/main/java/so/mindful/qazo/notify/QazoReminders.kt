@@ -85,7 +85,7 @@ class QazoReminders @Inject constructor(
         val n = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_mindful)
             .setContentTitle(context.getString(R.string.qazo_reminder_title, doneToday, goal))
-            .setContentText(context.getString(R.string.qazo_reminder_text, state.totalRemaining))
+            .setContentText(context.resources.getQuantityString(R.plurals.qazo_reminder_text, state.totalRemaining, state.totalRemaining))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()

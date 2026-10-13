@@ -46,7 +46,7 @@ fun CircleIconButton(
 ) {
     val haptics = LocalHapticFeedback.current
     val tint = when {
-        !enabled -> Tokens.Disabled
+        !enabled -> Tokens.Label
         filled -> Tokens.Card
         else -> Tokens.Ink
     }
@@ -54,8 +54,9 @@ fun CircleIconButton(
         modifier
             .size(size)
             .clip(CircleShape)
-            .background(if (filled) (if (enabled) filledColor else Tokens.Disabled) else Tokens.Card)
-            .then(if (filled) Modifier else Modifier.border(1.dp, Tokens.PillBorder, CircleShape))
+            // A disabled main button keeps its icon readable: faint icon on a light disc.
+            .background(if (filled) (if (enabled) filledColor else Tokens.Inset) else Tokens.Card)
+            .then(if (filled && enabled) Modifier else Modifier.border(1.dp, if (enabled) Tokens.PillBorder else Tokens.Border, CircleShape))
             .clickable(enabled = enabled, role = Role.Button) {
                 haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
                 onClick()

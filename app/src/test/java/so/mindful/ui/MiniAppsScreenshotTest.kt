@@ -59,7 +59,10 @@ class MiniAppsScreenshotTest : ScreenshotTestBase() {
     private fun stubQazoRepo() = so.mindful.qazo.data.QazoRepository(inMemoryDb)
     private fun stubFocusRepo() = so.mindful.focus.data.FocusRepository(inMemoryDb)
 
-    @Test fun more() = snap("more") {
+    @Test fun more() = snap("more") { moreContent() }
+
+    @androidx.compose.runtime.Composable
+    fun moreContent() {
         MoreContent(
             listOf(
                 MoreCard(qazoApp, MiniAppStatus(0.18f, R.string.qazo_status, listOf("8,964", 3, 5))),
@@ -91,7 +94,10 @@ class MiniAppsScreenshotTest : ScreenshotTestBase() {
         recentLabels = listOf("Thesis chapter 2", "Arabic vocabulary", "Emails"),
     )
 
-    @Test fun focusRunning() = snap("focus-running") {
+    @Test fun focusRunning() = snap("focus-running") { focusRunningContent() }
+
+    @androidx.compose.runtime.Composable
+    fun focusRunningContent() {
         val t = FocusTimer.Running(FocusMode.FOCUS, 3, now.minus(Duration.ofMinutes(9)), now.plus(Duration.ofMinutes(16)).plusSeconds(4), 25 * 60_000, "Thesis chapter 2")
         FocusContent(focusUi(t), "", {}, {}, {}, {}, {}, {}, {})
     }
@@ -127,7 +133,10 @@ class MiniAppsScreenshotTest : ScreenshotTestBase() {
         ),
     )
 
-    @Test fun qazo() = snap("qazo") { QazoContent(qazoUi(true), {}, {}, {}, {}, {}, { _, _ -> }, { _, _ -> }, {}) }
+    @Test fun qazo() = snap("qazo") { qazoContent() }
+
+    @androidx.compose.runtime.Composable
+    fun qazoContent() = QazoContent(qazoUi(true), {}, {}, {}, {}, {}, { _, _ -> }, { _, _ -> }, {})
 
     @Test fun qazoWelcome() = snap("qazo-welcome") { QazoContent(qazoUi(false), {}, {}, {}, {}, {}, { _, _ -> }, { _, _ -> }, {}) }
 

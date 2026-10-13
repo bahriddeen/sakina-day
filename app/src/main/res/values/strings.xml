@@ -17,7 +17,6 @@
     <string name="nav_habits">Habits</string>
     <string name="nav_stats">Stats</string>
     <string name="nav_books">Books</string>
-    <string name="nav_settings">Settings</string>
 
     <!-- Prayers -->
     <string name="prayer_fajr">Fajr</string>
@@ -448,7 +447,6 @@
     <string name="qazo_section_prayed">Times you did pray</string>
     <string name="qazo_add_prayed">Add a period you prayed</string>
     <string name="qazo_prayed_hint">These days are not counted as missed</string>
-    <string name="qazo_days">%1$d days</string>
     <string name="qazo_estimate">Estimate</string>
     <string name="qazo_line_days">Days from %1$s to %2$s</string>
     <string name="qazo_line_prayed">Days you prayed</string>
@@ -483,9 +481,20 @@
     <string name="qazo_add_reminder">Add a reminder</string>
     <string name="qazo_reminders_hint">Quiet once today’s goal is met</string>
     <string name="qazo_reminder_title">Qazo: %1$d of %2$d today</string>
-    <string name="qazo_reminder_text">%1$d prayers left to make up</string>
     <string name="qazo_channel">Qazo reminders</string>
     <string name="qazo_reset">Delete all Qazo data</string>
     <string name="qazo_reset_title">Delete all Qazo data?</string>
     <string name="qazo_reset_body">Counts, history, periods and reminders are removed. A backup you exported keeps them.</string>
+    <!-- Short labels for the mode pills (all three must fit on one line). -->
+    <string name="focus_pill_focus">Focus</string>
+    <string name="focus_pill_short">Short break</string>
+    <string name="focus_pill_long">Long break</string>
+    <plurals name="qazo_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="qazo_reminder_text">
+        <item quantity="one">%1$d prayer left to make up</item>
+        <item quantity="other">%1$d prayers left to make up</item>
+    </plurals>
 </resources>

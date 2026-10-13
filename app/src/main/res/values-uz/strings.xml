@@ -15,7 +15,6 @@
     <string name="nav_habits">Odatlar</string>
     <string name="nav_stats">Tahlil</string>
     <string name="nav_books">Kitoblar</string>
-    <string name="nav_settings">Sozlamalar</string>
 
     <string name="prayer_fajr">Bomdod</string>
     <string name="prayer_sunrise">Quyosh chiqishi</string>
@@ -433,7 +432,6 @@
     <string name="qazo_section_prayed">Namoz oʻqigan davrlaringiz</string>
     <string name="qazo_add_prayed">Namoz oʻqigan davrni qoʻshish</string>
     <string name="qazo_prayed_hint">Bu kunlar qazo hisoblanmaydi</string>
-    <string name="qazo_days">%1$d kun</string>
     <string name="qazo_estimate">Taxminiy hisob</string>
     <string name="qazo_line_days">%1$s dan %2$s gacha kunlar</string>
     <string name="qazo_line_prayed">Namoz oʻqigan kunlar</string>
@@ -468,9 +466,20 @@
     <string name="qazo_add_reminder">Eslatma qoʻshish</string>
     <string name="qazo_reminders_hint">Bugungi maqsad bajarilsa, jim turadi</string>
     <string name="qazo_reminder_title">Qazo: bugun %1$d / %2$d</string>
-    <string name="qazo_reminder_text">%1$d ta qazo namoz qoldi</string>
     <string name="qazo_channel">Qazo eslatmalari</string>
     <string name="qazo_reset">Barcha qazo maʼlumotlarini oʻchirish</string>
     <string name="qazo_reset_title">Barcha qazo maʼlumotlari oʻchirilsinmi?</string>
     <string name="qazo_reset_body">Sonlar, tarix, davrlar va eslatmalar oʻchadi. Eksport qilingan zaxirada saqlanib qoladi.</string>
+    <!-- Short labels for the mode pills (all three must fit on one line). -->
+    <string name="focus_pill_focus">Diqqat</string>
+    <string name="focus_pill_short">Qisqa</string>
+    <string name="focus_pill_long">Uzun</string>
+    <plurals name="qazo_days">
+        <item quantity="one">%1$d kun</item>
+        <item quantity="other">%1$d kun</item>
+    </plurals>
+    <plurals name="qazo_reminder_text">
+        <item quantity="one">%1$d ta qazo namoz qoldi</item>
+        <item quantity="other">%1$d ta qazo namoz qoldi</item>
+    </plurals>
 </resources>

@@ -174,7 +174,14 @@ private fun TimerCard(
         // Mode choice, like the reference's "tap to change mode"; only while nothing is running.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             for (mode in FocusMode.entries) {
-                Pill(modeName(mode), selected = timer.mode == mode, onClick = { if (idle) onSelect(mode) })
+                val label = stringResource(
+                    when (mode) {
+                        FocusMode.FOCUS -> R.string.focus_pill_focus
+                        FocusMode.SHORT_BREAK -> R.string.focus_pill_short
+                        FocusMode.LONG_BREAK -> R.string.focus_pill_long
+                    },
+                )
+                Pill(label, selected = timer.mode == mode, onClick = { if (idle) onSelect(mode) })
             }
         }
         Spacer(Modifier.height(20.dp))
