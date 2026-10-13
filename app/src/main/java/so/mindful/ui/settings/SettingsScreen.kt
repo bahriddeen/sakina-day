@@ -48,6 +48,7 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.outlined.WbTwilight
+import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -121,6 +122,7 @@ data class SettingsCallbacks(
     val import: () -> Unit = {},
     val undo: () -> Unit = {},
     val reset: () -> Unit = {},
+    val addWidget: (() -> Unit)? = null,
 )
 
 private fun notificationsOn(context: Context) = NotificationManagerCompat.from(context).areNotificationsEnabled()
@@ -232,6 +234,7 @@ fun SettingsScreen(onOpenReminders: () -> Unit, vm: SettingsViewModel = hiltView
                 import = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
                 undo = { scope.launch { if (vm.undo()) say("undone") } },
                 reset = { scope.launch { vm.reset(); say("reset") } },
+                addWidget = requestWidgetPin(context),
             ),
         )
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
@@ -260,6 +263,13 @@ fun SettingsScreen(onOpenReminders: () -> Unit, vm: SettingsViewModel = hiltView
             containerColor = Tokens.Card,
         )
     }
+}
+
+/** Offers the system "Add to home screen" dialog for the habits widget, when the launcher supports it. */
+private fun requestWidgetPin(context: Context): (() -> Unit)? {
+    val manager = android.appwidget.AppWidgetManager.getInstance(context)
+    if (!manager.isRequestPinAppWidgetSupported) return null
+    return { manager.requestPinAppWidget(android.content.ComponentName(context, so.mindful.widget.HabitsWidgetReceiver::class.java), null, null) }
 }
 
 private fun readLastBackup(context: Context): java.time.Instant? =
@@ -408,6 +418,10 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         onSelect = cb.setLanguage,
                         icon = Icons.Outlined.Language,
                     )
+                    cb.addWidget?.let { add ->
+                        RowDivider()
+                        SettingsRow(stringResource(R.string.settings_add_widget), icon = Icons.Outlined.Widgets, onClick = add)
+                    }
                 }
             }
             item {

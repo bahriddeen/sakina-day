@@ -48,10 +48,14 @@ private fun prayerLabel(context: Context, p: Prayer): String = context.getString
 class AlarmReceiver : BroadcastReceiver() {
     @Inject lateinit var scheduler: AlarmScheduler
     @Inject lateinit var planner: PlannerRepository
+    @Inject lateinit var widget: so.mindful.widget.WidgetUpdater
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            ACTION_MAINTENANCE -> async { scheduler.reschedule() }
+            ACTION_MAINTENANCE -> async {
+                scheduler.reschedule()
+                widget.refresh()
+            }
             ACTION_PRAYER -> showPrayer(context, intent)
             // A snoozed or stale alarm may outlive its task; only notify while the occurrence is still open.
             ACTION_TASK -> async {
@@ -195,12 +199,14 @@ class ActionReceiver : BroadcastReceiver() {
 class BootReceiver : BroadcastReceiver() {
     @Inject lateinit var scheduler: AlarmScheduler
     @Inject lateinit var travel: so.mindful.ui.settings.TravelUpdater
+    @Inject lateinit var widget: so.mindful.widget.WidgetUpdater
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in HANDLED) return
         async {
             runCatching { travel.refreshIfZoneChanged() }
             scheduler.reschedule()
+            widget.refresh()
         }
     }
 

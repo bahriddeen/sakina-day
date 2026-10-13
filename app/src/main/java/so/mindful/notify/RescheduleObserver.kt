@@ -23,6 +23,7 @@ class RescheduleObserver @Inject constructor(
     private val settings: SettingsRepository,
     private val planner: PlannerRepository,
     private val clock: Clock,
+    private val widget: so.mindful.widget.WidgetUpdater,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -32,7 +33,10 @@ class RescheduleObserver @Inject constructor(
         scope.launch {
             combine(settings.settings, planner.observeActivities(), planner.observeOverrides(today.minusDays(2), today.plusDays(3))) { _, _, _ -> Unit }
                 .debounce(800)
-                .collectLatest { runCatching { scheduler.reschedule() } }
+                .collectLatest {
+                    runCatching { scheduler.reschedule() }
+                    widget.refresh()
+                }
         }
     }
 }
