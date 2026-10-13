@@ -1,0 +1,50 @@
+package so.mindful.ui.habits
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.common.truth.Truth.assertThat
+import java.time.LocalDate
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import so.mindful.planner.Activity
+import so.mindful.planner.Anchor
+import so.mindful.planner.Category
+import so.mindful.planner.OccurrenceStatus
+import so.mindful.planner.RecurrenceRule
+import so.mindful.prayer.Prayer
+import so.mindful.testing.TestEnv
+import so.mindful.testing.await
+
+@RunWith(AndroidJUnit4::class)
+class HabitDetailViewModelTest {
+    private val env = TestEnv()
+    private val today = LocalDate.of(2026, 10, 13)
+    private val id = runBlocking {
+        env.planner.saveActivity(Activity(0, "Morning Dhikr", Category.SPIRITUAL, Anchor.AfterPrayer(Prayer.FAJR), 15, RecurrenceRule.Daily, LocalDate.of(2026, 1, 1), null, 0, env.now))
+    }
+    private val vm = HabitDetailViewModel(env.planner, env.dayState, env.clock)
+
+    @After fun tearDown() = env.close()
+
+    @Test fun buildsYearHeatmapStrengthAndWeekdays() = runBlocking {
+        for (back in 1L..10L) env.planner.setStatus(id, today.minusDays(back), OccurrenceStatus.DONE, env.now)
+        vm.load(id)
+        val ui = vm.ui.await { it != null && it.summary.streak == 10 }!!
+        assertThat(ui.activity.title).isEqualTo("Morning Dhikr")
+        assertThat(ui.summary.best).isEqualTo(10)
+        // Heatmap starts on a Monday and ends today.
+        assertThat(ui.year.first().date.dayOfWeek.value).isEqualTo(1)
+        assertThat(ui.year.last().date).isEqualTo(today)
+        assertThat(ui.strength).hasSize(90)
+        assertThat(ui.strength.last().second).isGreaterThan(0.3)
+        assertThat(ui.weekdays.keys).containsExactly(1, 2, 3, 4, 5, 6, 7).inOrder()
+    }
+
+    @Test fun tappingAHeatmapDayTogglesIt() = runBlocking {
+        vm.load(id)
+        vm.ui.await { it != null }
+        vm.toggle(today.minusDays(3))
+        assertThat(vm.ui.await { it != null && today.minusDays(3) in it.doneDates }).isNotNull()
+    }
+}

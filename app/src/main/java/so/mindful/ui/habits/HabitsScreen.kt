@@ -38,6 +38,7 @@ import so.mindful.R
 import so.mindful.planner.HabitCell
 import so.mindful.planner.HabitSummary
 import so.mindful.planner.RecurrenceRule
+import so.mindful.planner.WeekProgress
 import so.mindful.ui.components.MCard
 import so.mindful.ui.components.OutlineButton
 import so.mindful.ui.components.ScreenHeader
@@ -46,16 +47,17 @@ import so.mindful.ui.theme.Tokens
 import so.mindful.ui.theme.Type
 
 @Composable
-fun HabitsScreen(onOpenToday: () -> Unit, vm: HabitsViewModel = hiltViewModel()) {
+fun HabitsScreen(onOpenToday: () -> Unit, onOpenHabit: (Long) -> Unit, vm: HabitsViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
-    HabitsContent(ui ?: return, onToggle = vm::toggle, onOpenToday = onOpenToday)
+    HabitsContent(ui ?: return, onToggle = vm::toggle, onOpenToday = onOpenToday, onOpenHabit = onOpenHabit)
 }
 
 @Composable
-fun HabitsContent(ui: HabitsUi, onToggle: (Long, LocalDate) -> Unit, onOpenToday: () -> Unit) {
+fun HabitsContent(ui: HabitsUi, onToggle: (Long, LocalDate) -> Unit, onOpenToday: () -> Unit, onOpenHabit: (Long) -> Unit = {}) {
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(R.string.habits_title), stringResource(R.string.habits_subtitle, HabitsViewModel.WINDOW_DAYS))
-        LazyColumn(contentPadding = PaddingValues(16.dp)) {
+        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (ui.habits.isNotEmpty()) item { TodayCard(ui) }
             item {
                 MCard(padding = 0.dp) {
                     Column(Modifier.padding(18.dp)) {
@@ -75,7 +77,7 @@ fun HabitsContent(ui: HabitsUi, onToggle: (Long, LocalDate) -> Unit, onOpenToday
                     }
                     ui.habits.forEachIndexed { i, h ->
                         if (i > 0) HorizontalDivider(color = Tokens.Border)
-                        HabitRow(h, ui.today, onToggle)
+                        HabitRow(h, ui.today, ui.week[h.activity.id], onToggle, onOpen = { onOpenHabit(h.activity.id) })
                     }
                 }
             }
@@ -94,19 +96,50 @@ private fun cadence(rule: RecurrenceRule): String = when (rule) {
     else -> repeatText(rule).orEmpty()
 }
 
+/** Today's ring across all habits, plus the longest running streak. */
 @Composable
-private fun HabitRow(h: HabitSummary, today: LocalDate, onToggle: (Long, LocalDate) -> Unit) {
-    Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
-        Row(verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f)) {
+private fun TodayCard(ui: HabitsUi) {
+    val p = ui.todayProgress
+    MCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ProgressRing(
+                progress = if (p.scheduled == 0) 0f else p.done.toFloat() / p.scheduled,
+                size = 72.dp,
+                stroke = 8.dp,
+                center = { Text("${p.done}/${p.scheduled}", style = Type.BodyStrong) },
+            )
+            Column(Modifier.padding(start = 16.dp).weight(1f)) {
+                Text(stringResource(R.string.habits_today), style = Type.CardTitle.copy(fontWeight = FontWeight.Normal))
+                Text(stringResource(R.string.habits_today_done, p.done, p.scheduled), style = Type.Secondary)
+            }
+            ui.best?.let { b ->
+                Column(horizontalAlignment = Alignment.End) {
+                    StreakFlame(b.streak, big = true)
+                    Text(b.activity.title, style = Type.Secondary.copy(fontSize = 12.sp), maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HabitRow(h: HabitSummary, today: LocalDate, week: WeekProgress?, onToggle: (Long, LocalDate) -> Unit, onOpen: () -> Unit) {
+    Column(Modifier.clickable(onClick = onOpen).padding(horizontal = 18.dp, vertical = 16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (week != null && week.scheduled > 0) {
+                ProgressRing(
+                    progress = week.done.toFloat() / week.scheduled,
+                    size = 40.dp,
+                    stroke = 4.dp,
+                    center = { Text("${week.done}/${week.scheduled}", style = Type.Label.copy(fontSize = 10.sp, color = Tokens.Ink, letterSpacing = 0.sp)) },
+                )
+            }
+            Column(Modifier.padding(start = 12.dp).weight(1f)) {
                 Text(h.activity.title, style = Type.CardTitle.copy(fontWeight = FontWeight.Normal))
                 Text(stringResource(R.string.habits_cadence_rate, cadence(h.activity.rule), h.percent), style = Type.Secondary)
             }
             Column(horizontalAlignment = Alignment.End) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text("${h.streak}", style = Type.Number.copy(color = if (h.streak > 0) Tokens.StreakGreen else Tokens.Ink))
-                    Text(" " + stringResource(R.string.habits_streak_unit), style = Type.Secondary, modifier = Modifier.padding(bottom = 3.dp))
-                }
+                StreakFlame(h.streak)
                 Text(stringResource(R.string.habits_best, h.best), style = Type.Secondary)
             }
         }

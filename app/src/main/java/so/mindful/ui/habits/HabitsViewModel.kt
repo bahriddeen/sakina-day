@@ -14,12 +14,23 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import so.mindful.data.PlannerRepository
+import so.mindful.planner.HabitAnalytics
 import so.mindful.planner.HabitStats
+import so.mindful.planner.TodayProgress
+import so.mindful.planner.WeekProgress
 import so.mindful.planner.HabitSummary
 import so.mindful.planner.OccurrenceStatus
 import so.mindful.ui.state.DayStateSource
 
-data class HabitsUi(val today: LocalDate, val habits: List<HabitSummary>, val doneDates: Map<Long, Set<LocalDate>>)
+data class HabitsUi(
+    val today: LocalDate,
+    val habits: List<HabitSummary>,
+    val doneDates: Map<Long, Set<LocalDate>>,
+    val todayProgress: TodayProgress = TodayProgress(0, 0),
+    val week: Map<Long, WeekProgress> = emptyMap(),
+    /** The habit with the longest running streak (null when nothing is running). */
+    val best: HabitSummary? = null,
+)
 
 @HiltViewModel
 class HabitsViewModel @Inject constructor(
@@ -30,10 +41,16 @@ class HabitsViewModel @Inject constructor(
 
     val ui: StateFlow<HabitsUi?> = combine(dayState.state, planner.observeActivities(), planner.observeAllDone()) { s, activities, done ->
         val doneDates = done.groupBy { it.activityId }.mapValues { (_, v) -> v.map { it.date }.toSet() }
-        val habits = activities
-            .filter { it.rule.isRepeating && (it.endDate == null || it.endDate >= s.today) }
-            .map { HabitStats.summarize(it, doneDates[it.id].orEmpty(), s.today, WINDOW_DAYS) }
-        HabitsUi(s.today, habits, doneDates)
+        val routines = activities.filter { it.rule.isRepeating && (it.endDate == null || it.endDate >= s.today) }
+        val habits = routines.map { HabitStats.summarize(it, doneDates[it.id].orEmpty(), s.today, WINDOW_DAYS) }
+        HabitsUi(
+            today = s.today,
+            habits = habits,
+            doneDates = doneDates,
+            todayProgress = HabitAnalytics.today(routines, doneDates, s.today),
+            week = routines.associate { it.id to HabitAnalytics.weekProgress(it, doneDates[it.id].orEmpty(), s.today) },
+            best = habits.filter { it.streak > 0 }.maxByOrNull { it.streak },
+        )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun toggle(activityId: Long, date: LocalDate) {

@@ -42,4 +42,12 @@ class HabitsViewModelTest {
         env.planner.setStatus(once, today, OccurrenceStatus.DONE, env.now)
         assertThat(vm.ui.await { it != null }!!.habits).hasSize(1)
     }
+
+    @Test fun todayRingAndWeekRings() = runBlocking {
+        env.planner.setStatus(dhikr, today, OccurrenceStatus.DONE, env.now)
+        val ui = vm.ui.await { it != null && it.todayProgress.done == 1 }!!
+        assertThat(ui.todayProgress).isEqualTo(so.mindful.planner.TodayProgress(done = 1, scheduled = 1))
+        assertThat(ui.week.getValue(dhikr).done).isEqualTo(1)
+        assertThat(ui.best?.activity?.title).isEqualTo("Morning Dhikr")
+    }
 }

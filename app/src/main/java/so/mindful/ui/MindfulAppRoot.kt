@@ -54,7 +54,9 @@ import so.mindful.R
 import so.mindful.prayer.Prayer
 import so.mindful.ui.books.BooksScreen
 import so.mindful.ui.entry.EntryScreen
+import so.mindful.ui.habits.HabitDetailScreen
 import so.mindful.ui.habits.HabitsScreen
+import so.mindful.ui.nav.HabitDetailRoute
 import so.mindful.ui.nav.BooksRoute
 import so.mindful.ui.nav.EntryRoute
 import so.mindful.ui.nav.HabitsRoute
@@ -111,7 +113,8 @@ fun MindfulAppRoot() {
                     onOpenSettings = { goTab(SettingsRoute) },
                 )
             }
-            composable<HabitsRoute> { HabitsScreen(onOpenToday = { goTab(TodayRoute) }) }
+            composable<HabitsRoute> { HabitsScreen(onOpenToday = { goTab(TodayRoute) }, onOpenHabit = { nav.navigate(HabitDetailRoute(it)) }) }
+            composable<HabitDetailRoute> { back -> HabitDetailScreen(back.toRoute<HabitDetailRoute>().activityId, onBack = { nav.popBackStack() }) }
             composable<StatsRoute> { StatsScreen() }
             composable<BooksRoute> { BooksScreen() }
             composable<SettingsRoute> { SettingsScreen(onOpenReminders = { nav.navigate(PrayerRemindersRoute) }) }

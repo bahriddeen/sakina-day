@@ -76,9 +76,36 @@ class ScreensScreenshotTest : ScreenshotTestBase() {
         val morning = act(2, "Morning Dhikr", Category.SPIRITUAL, RecurrenceRule.Daily)
         val gym = act(3, "Gym/Workout", Category.PHYSICAL, RecurrenceRule.Weekly(setOf(2, 4, 6, 7)))
         val done = mapOf(2L to setOf(today.minusDays(3), today.minusDays(1), today), 3L to setOf(today.minusDays(5)))
+        val list = listOf(dhikr, morning, gym)
+        val summaries = list.map { HabitStats.summarize(it, done[it.id].orEmpty(), today) }
         HabitsContent(
-            HabitsUi(today, listOf(dhikr, morning, gym).map { HabitStats.summarize(it, done[it.id].orEmpty(), today) }, done),
+            HabitsUi(
+                today, summaries, done,
+                todayProgress = so.mindful.planner.HabitAnalytics.today(list, done, today),
+                week = list.associate { it.id to so.mindful.planner.HabitAnalytics.weekProgress(it, done[it.id].orEmpty(), today) },
+                best = summaries.maxByOrNull { it.streak },
+            ),
             { _, _ -> }, {},
+        )
+    }
+
+    @Config(qualifiers = "w360dp-h1500dp-xxhdpi")
+    @Test fun habitDetail() = snap("habit-detail") {
+        val a = act(2, "Morning Dhikr", Category.SPIRITUAL, RecurrenceRule.Daily).copy(startDate = today.minusDays(200))
+        val rnd = java.util.Random(3)
+        val done = (1L..200L).map { today.minusDays(it) }.filter { rnd.nextDouble() < if (it.dayOfWeek.value == 7) 0.3 else 0.85 }.toSet() + today
+        val first = today.minusDays(364).with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+        so.mindful.ui.habits.HabitDetailContent(
+            so.mindful.ui.habits.HabitDetailUi(
+                activity = a, today = today,
+                summary = HabitStats.summarize(a, done, today, 30),
+                year = HabitStats.summarize(a, done, today, (today.toEpochDay() - first.toEpochDay() + 1).toInt()).cells,
+                strength = so.mindful.planner.HabitAnalytics.strength(a, done, a.startDate, today).takeLast(90),
+                weekdays = so.mindful.planner.HabitAnalytics.weekdayRates(a, done, today),
+                week = so.mindful.planner.HabitAnalytics.weekProgress(a, done, today),
+                doneDates = done,
+            ),
+            {}, {},
         )
     }
 
