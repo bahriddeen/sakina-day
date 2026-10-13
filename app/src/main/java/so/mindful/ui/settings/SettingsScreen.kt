@@ -33,7 +33,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Download
@@ -291,7 +290,6 @@ private val METHOD_LABELS = listOf(
 @Composable
 fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean, cb: SettingsCallbacks) {
     val s = ui.settings
-    var editName by remember { mutableStateOf(false) }
     var pickCity by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
     val today = LocalDate.now(runCatching { s.zone }.getOrDefault(ZoneId.systemDefault()))
@@ -300,16 +298,6 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(R.string.settings_title), stringResource(R.string.settings_subtitle))
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-            item {
-                SettingsSection(stringResource(R.string.settings_profile)) {
-                    SettingsRow(
-                        label = stringResource(R.string.settings_display_name),
-                        value = s.displayName.ifBlank { "—" },
-                        icon = Icons.Outlined.Badge,
-                        onClick = { editName = true },
-                    )
-                }
-            }
             item {
                 SettingsSection(stringResource(R.string.settings_section_location)) {
                     val coords = if (s.latitude != null && s.longitude != null) {
@@ -453,7 +441,6 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
         }
     }
 
-    if (editName) NameDialog(s.displayName, onSave = { v -> cb.update { it.copy(displayName = v.trim()) }; editName = false }, onDismiss = { editName = false })
     if (pickCity) {
         ModalBottomSheet(onDismissRequest = { pickCity = false }, containerColor = Tokens.Card) {
             CityPicker(search = cb.search, onPick = { cb.pick(it); pickCity = false }, onUseLocation = { cb.useLocation(); pickCity = false })
@@ -474,21 +461,6 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
             containerColor = Tokens.Card,
         )
     }
-}
-
-@Composable
-private fun NameDialog(initial: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
-    var value by remember { mutableStateOf(initial) }
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_display_name)) },
-        text = { Field(value, { value = it }, "", Modifier.focusRequester(focus)) },
-        confirmButton = { TextButton(onClick = { onSave(value) }) { Text(stringResource(R.string.save), color = Tokens.Ink) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = Tokens.Ink) } },
-        containerColor = Tokens.Card,
-    )
 }
 
 /** Search the offline list (and the phone's geocoder); or use the current location. */

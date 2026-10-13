@@ -197,8 +197,6 @@
 
     <string name="settings_title">Sozlamalar</string>
     <string name="settings_subtitle">afzalliklar</string>
-    <string name="settings_profile">Profil</string>
-    <string name="settings_display_name">Ismingiz</string>
     <string name="settings_location_title">Manzil va namoz</string>
     <string name="settings_city">Shahar</string>
     <string name="settings_city_placeholder">masalan, Andijon</string>

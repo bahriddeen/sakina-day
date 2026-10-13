@@ -210,8 +210,6 @@
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_subtitle">preferences</string>
-    <string name="settings_profile">Profile</string>
-    <string name="settings_display_name">Display name</string>
     <string name="settings_location_title">Location &amp; prayer</string>
     <string name="settings_city">City</string>
     <string name="settings_city_placeholder">e.g. Andijon</string>
