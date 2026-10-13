@@ -23,6 +23,12 @@ sealed interface Anchor {
     }
 }
 
+/** Anything with a start date that occurs on some days (an activity, or a habit spanning several linked activities). */
+interface Schedulable {
+    val startDate: LocalDate
+    fun occursOn(date: LocalDate): Boolean
+}
+
 data class Activity(
     val id: Long,
     val title: String,
@@ -30,13 +36,37 @@ data class Activity(
     val anchor: Anchor,
     val durationMin: Int,
     val rule: RecurrenceRule,
-    val startDate: LocalDate,
+    override val startDate: LocalDate,
     val endDate: LocalDate?,
     val sortOrder: Int,
     val createdAt: Instant,
     val archived: Boolean = false,
-) {
-    fun occursOn(date: LocalDate): Boolean = !archived && rule.occursOn(date, startDate, endDate)
+    /** Links the parts of one habit when its schedule changed "from this day on" (null = its own series). */
+    val seriesId: Long? = null,
+) : Schedulable {
+    override fun occursOn(date: LocalDate): Boolean = !archived && rule.occursOn(date, startDate, endDate)
+
+    val seriesKey: Long get() = seriesId ?: id
+}
+
+/** One habit as the user sees it: all linked parts, the newest one being [current]. */
+data class HabitSeries(val members: List<Activity>) : Schedulable {
+    val current: Activity = members.maxWith(compareBy<Activity>({ it.startDate }, { it.id }))
+    override val startDate: LocalDate = members.minOf { it.startDate }
+    override fun occursOn(date: LocalDate): Boolean = members.any { it.occursOn(date) }
+
+    /** The part a given day belongs to (for ticking a day in the past). */
+    fun memberFor(date: LocalDate): Activity = members.firstOrNull { it.occursOn(date) } ?: current
+
+    companion object {
+        /** Groups repeating activities into habits; only habits still running on [today] are returned. */
+        fun group(activities: List<Activity>, today: LocalDate): List<HabitSeries> =
+            activities.filter { it.rule.isRepeating }
+                .groupBy { it.seriesKey }
+                .values.map { HabitSeries(it) }
+                .filter { it.current.endDate == null || it.current.endDate >= today }
+                .sortedWith(compareBy({ it.current.sortOrder }, { it.current.id }))
+    }
 }
 
 enum class OccurrenceStatus { DONE, SKIPPED }

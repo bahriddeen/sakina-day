@@ -58,4 +58,20 @@ class HabitDetailViewModelTest {
         assertThat(vm.ui.value!!.doneDates).containsExactly(today)
         Unit
     }
+
+    @Test fun aDeletedHabitIsReportedMissing() = runBlocking {
+        vm.load(id)
+        vm.ui.await { it != null }
+        env.planner.deleteActivity(id)
+        assertThat(vm.missing.await { it }).isTrue()
+    }
+
+    @Test fun detailShowsTheWholeSeriesAfterAScheduleChange() = runBlocking {
+        for (back in 1L..5L) env.planner.setStatus(id, today.minusDays(back), OccurrenceStatus.DONE, env.now)
+        val original = env.planner.getActivity(id)!!
+        val newId = env.planner.splitActivity(original, today, original.copy(rule = RecurrenceRule.Weekdays))
+        vm.load(newId)
+        val ui = vm.ui.await { it != null && it.summary.streak == 5 }!!
+        assertThat(ui.doneDates).hasSize(5)
+    }
 }

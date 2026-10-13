@@ -3,6 +3,7 @@ package so.mindful.widget
 import java.time.LocalDate
 import so.mindful.planner.Activity
 import so.mindful.planner.Anchor
+import so.mindful.planner.HabitSeries
 import so.mindful.planner.HabitStats
 import so.mindful.prayer.Prayer
 
@@ -25,19 +26,24 @@ object HabitWidgetModel {
         }
     }
 
-    /** [notToday]: routines whose occurrence today was skipped or moved to another day. */
+    /**
+     * [doneDates] and [skipped] are per activity id; a habit whose schedule changed is shown once, under its
+     * current part. [notToday]: routines whose occurrence today was skipped or moved to another day.
+     */
     fun build(
         today: LocalDate,
         activities: List<Activity>,
         doneDates: Map<Long, Set<LocalDate>>,
         notToday: Set<Long> = emptySet(),
+        skipped: Map<Long, Set<LocalDate>> = emptyMap(),
     ): WidgetData {
-        val due = activities
-            .filter { it.rule.isRepeating && it.occursOn(today) && it.id !in notToday }
-            .sortedWith(compareBy({ roughMinute(it.anchor) }, { it.sortOrder }, { it.id }))
-            .map { a ->
-                val dates = doneDates[a.id].orEmpty()
-                WidgetHabit(a.id, a.title, today in dates, HabitStats.streak(a, dates, today))
+        val due = HabitSeries.group(activities, today)
+            .filter { it.current.occursOn(today) && it.current.id !in notToday }
+            .sortedWith(compareBy({ roughMinute(it.current.anchor) }, { it.current.sortOrder }, { it.current.id }))
+            .map { s ->
+                val dates = s.members.flatMap { doneDates[it.id].orEmpty() }.toSet()
+                val rest = s.members.flatMap { skipped[it.id].orEmpty() }.toSet()
+                WidgetHabit(s.current.id, s.current.title, today in dates, HabitStats.streak(s, dates, today, rest))
             }
         val ordered = due.filterNot { it.done } + due.filter { it.done }
         return WidgetData(today, done = due.count { it.done }, total = due.size, habits = ordered)

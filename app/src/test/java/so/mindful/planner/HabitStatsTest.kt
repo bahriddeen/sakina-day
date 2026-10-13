@@ -54,4 +54,14 @@ class HabitStatsTest {
         assertThat(s.streak).isEqualTo(3)
         assertThat(s.cells.single { it.date == d("2026-10-07") }.scheduled).isFalse()
     }
+
+    @Test
+    fun skippedDaysAreRestDaysNotMisses() {
+        val done = setOf(d("2026-10-10"), d("2026-10-12"))
+        val skipped = setOf(d("2026-10-11"))
+        val s = HabitStats.summarize(habit(RecurrenceRule.Daily), done, today, skipped = skipped)
+        assertThat(s.streak).isEqualTo(2) // Oct 10 + Oct 12, the skip in between doesn't break it
+        assertThat(s.best).isEqualTo(2)
+        assertThat(s.cells.single { it.date == d("2026-10-11") }.scheduled).isFalse()
+    }
 }

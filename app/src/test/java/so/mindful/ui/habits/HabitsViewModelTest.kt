@@ -60,4 +60,22 @@ class HabitsViewModelTest {
         assertThat(ui.doneDates.getValue(tueOnly)).containsExactly(today)
         Unit
     }
+
+    @Test fun aSkippedDayDoesNotBreakTheStreakOrCountToday() = runBlocking {
+        env.planner.setStatus(dhikr, today.minusDays(2), OccurrenceStatus.DONE, env.now)
+        env.planner.setStatus(dhikr, today.minusDays(1), OccurrenceStatus.SKIPPED, env.now)
+        env.planner.setStatus(dhikr, today, OccurrenceStatus.SKIPPED, env.now)
+        // Wait for all three writes: today is a rest day, and the skip yesterday didn't break the streak.
+        val ui = vm.ui.await { it != null && it.todayProgress.scheduled == 0 }!!
+        assertThat(ui.habits.single().streak).isEqualTo(1)
+    }
+
+    @Test fun changingAHabitsScheduleKeepsItsHistoryAsOneHabit() = runBlocking {
+        for (back in 1L..5L) env.planner.setStatus(dhikr, today.minusDays(back), OccurrenceStatus.DONE, env.now)
+        val original = env.planner.getActivity(dhikr)!!
+        val newId = env.planner.splitActivity(original, today, original.copy(rule = RecurrenceRule.Weekdays))
+        val ui = vm.ui.await { it != null && it.habits.any { h -> h.activity.id == newId } }!!
+        assertThat(ui.habits.map { it.activity.title }).containsExactly("Morning Dhikr")
+        assertThat(ui.habits.single().streak).isEqualTo(5)
+    }
 }

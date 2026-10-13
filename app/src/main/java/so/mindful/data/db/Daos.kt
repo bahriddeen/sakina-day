@@ -18,6 +18,10 @@ interface ActivityDao {
     @Query("SELECT * FROM activity ORDER BY id")
     suspend fun getAll(): List<ActivityEntity>
 
+    /** Every part of one habit: the first part ([key]) and the parts continued from it. */
+    @Query("SELECT * FROM activity WHERE id = :key OR seriesId = :key ORDER BY id")
+    suspend fun getSeries(key: Long): List<ActivityEntity>
+
     @Query("SELECT * FROM activity WHERE id = :id")
     suspend fun getById(id: Long): ActivityEntity?
 
@@ -48,6 +52,9 @@ interface OverrideDao {
 
     @Query("SELECT * FROM occurrence_override WHERE status = 'DONE'")
     fun observeAllDone(): Flow<List<OccurrenceOverrideEntity>>
+
+    @Query("SELECT * FROM occurrence_override WHERE status = 'SKIPPED'")
+    fun observeAllSkipped(): Flow<List<OccurrenceOverrideEntity>>
 
     @Query("SELECT * FROM occurrence_override WHERE activityId = :activityId AND date = :date")
     suspend fun get(activityId: Long, date: LocalDate): OccurrenceOverrideEntity?

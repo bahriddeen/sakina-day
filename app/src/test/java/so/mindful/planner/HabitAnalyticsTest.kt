@@ -57,4 +57,17 @@ class HabitAnalyticsTest {
         val s = HabitAnalytics.today(listOf(a, b, c), mapOf(5L to setOf(today)), today)
         assertThat(s).isEqualTo(TodayProgress(done = 1, scheduled = 2))
     }
+
+    @Test fun skippedDaysDoNotLowerStrengthOrWeekProgress() {
+        val daily = habit(8, RecurrenceRule.Daily, start = today.minusDays(9))
+        val all = (0L..9L).map { today.minusDays(it) }.toSet()
+        val skipped = setOf(today.minusDays(3))
+        val withSkip = HabitAnalytics.strength(daily, all - skipped, today.minusDays(9), today, skipped).last().second
+        val noMissAtAll = HabitAnalytics.strength(daily, all, today.minusDays(9), today).last().second
+        val withMiss = HabitAnalytics.strength(daily, all - skipped, today.minusDays(9), today).last().second
+        assertThat(withSkip).isGreaterThan(withMiss)
+        assertThat(withSkip).isLessThan(noMissAtAll)
+        assertThat(HabitAnalytics.weekProgress(daily, setOf(today), today, skipped = setOf(today.minusDays(1))))
+            .isEqualTo(WeekProgress(done = 1, scheduled = 6)) // Mon skipped (not counted), Tue done, Wed–Sun still ahead
+    }
 }

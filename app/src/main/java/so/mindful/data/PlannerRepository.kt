@@ -35,6 +35,9 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
     fun observeDone(from: LocalDate, to: LocalDate): Flow<List<OccurrenceOverride>> =
         overrides.observeDone(from, to).map { list -> list.map { it.toDomain() } }
 
+    fun observeAllSkipped(): Flow<List<OccurrenceOverride>> =
+        overrides.observeAllSkipped().map { list -> list.map { it.toDomain() } }
+
     fun observeAllDone(): Flow<List<OccurrenceOverride>> =
         overrides.observeAllDone().map { list -> list.map { it.toDomain() } }
 
@@ -55,12 +58,20 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
 
     suspend fun statusOf(activityId: Long, date: LocalDate): OccurrenceStatus? = overrides.get(activityId, date)?.status
 
-    /** Everything needed to undo a delete: the row and its per-day overrides. */
-    data class ActivitySnapshot(val activity: ActivityEntity, val overrides: List<OccurrenceOverrideEntity>)
+    /**
+     * Everything needed to undo a delete: the row, the other parts of the same habit ([linked], after a
+     * "from this day on" change) and all their per-day overrides.
+     */
+    data class ActivitySnapshot(
+        val activity: ActivityEntity,
+        val overrides: List<OccurrenceOverrideEntity>,
+        val linked: List<ActivityEntity> = emptyList(),
+    )
 
     suspend fun snapshotActivity(id: Long): ActivitySnapshot? {
         val entity = activities.getById(id) ?: return null
-        return ActivitySnapshot(entity, overrides.getForActivity(id))
+        val linked = activities.getSeries(entity.seriesId ?: entity.id).filter { it.id != id }
+        return ActivitySnapshot(entity, (listOf(entity) + linked).flatMap { overrides.getForActivity(it.id) }, linked)
     }
 
     /**
@@ -69,7 +80,7 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
      */
     suspend fun splitActivity(original: Activity, day: LocalDate, replacement: Activity): Long = db.withTransaction {
         activities.update(original.copy(endDate = day.minusDays(1)).toEntity())
-        val newId = activities.insert(replacement.copy(id = 0, startDate = day).toEntity())
+        val newId = activities.insert(replacement.copy(id = 0, startDate = day, seriesId = original.seriesKey).toEntity())
         val moved = overrides.getForActivityFrom(original.id, day)
         overrides.deleteForActivityFrom(original.id, day)
         overrides.insertAll(moved.map { it.copy(activityId = newId) })
@@ -83,13 +94,13 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
         id
     }
 
-    /** Deletes the activity and returns what is needed to undo it, in one transaction. */
+    /** Deletes the activity (every part of it, for a habit) and returns what is needed to undo it, in one transaction. */
     suspend fun deleteWithSnapshot(id: Long): ActivitySnapshot? = db.withTransaction {
-        snapshotActivity(id)?.also { activities.delete(id) }
+        snapshotActivity(id)?.also { s -> (listOf(s.activity) + s.linked).forEach { activities.delete(it.id) } }
     }
 
     suspend fun restoreActivity(snapshot: ActivitySnapshot) = db.withTransaction {
-        activities.insert(snapshot.activity)
+        (listOf(snapshot.activity) + snapshot.linked).sortedBy { it.id }.forEach { activities.insert(it) }
         overrides.insertAll(snapshot.overrides)
     }
 

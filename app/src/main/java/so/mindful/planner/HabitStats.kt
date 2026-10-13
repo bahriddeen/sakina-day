@@ -15,23 +15,32 @@ data class HabitSummary(
 
 object HabitStats {
 
-    fun summarize(activity: Activity, doneDates: Set<LocalDate>, today: LocalDate, windowDays: Int = 60): HabitSummary {
+    /** [skipped] days are rest days: they neither count nor break a streak. */
+    fun summarize(
+        activity: Activity,
+        doneDates: Set<LocalDate>,
+        today: LocalDate,
+        windowDays: Int = 60,
+        skipped: Set<LocalDate> = emptySet(),
+        schedule: Schedulable = activity,
+    ): HabitSummary {
+        fun scheduled(d: LocalDate) = schedule.occursOn(d) && d !in skipped
         val cells = (windowDays - 1 downTo 0).map { back ->
             val date = today.minusDays(back.toLong())
-            HabitCell(date, activity.occursOn(date), date in doneDates)
+            HabitCell(date, scheduled(date), date in doneDates)
         }
 
         // Today counts only once it is done, so an unfinished today never lowers the numbers.
         val counted = cells.filter { it.scheduled && (it.date != today || it.done) }
         val percent = if (counted.isEmpty()) 0 else (counted.count { it.done } * 100.0 / counted.size).roundToInt()
 
-        val streak = streak(activity, doneDates, today)
+        val streak = streak(schedule, doneDates, today, skipped)
 
         var best = 0
         var run = 0
-        var date = activity.startDate
+        var date = schedule.startDate
         while (date <= today) {
-            if (activity.occursOn(date)) {
+            if (scheduled(date)) {
                 when {
                     date in doneDates -> { run++; best = maxOf(best, run) }
                     date != today -> run = 0
@@ -44,11 +53,11 @@ object HabitStats {
     }
 
     /** Consecutive done occurrences ending today (an unfinished today doesn't break it). */
-    fun streak(activity: Activity, doneDates: Set<LocalDate>, today: LocalDate): Int {
+    fun streak(activity: Schedulable, doneDates: Set<LocalDate>, today: LocalDate, skipped: Set<LocalDate> = emptySet()): Int {
         var streak = 0
         var date = today
         while (date >= activity.startDate) {
-            if (activity.occursOn(date)) {
+            if (activity.occursOn(date) && date !in skipped) {
                 when {
                     date in doneDates -> streak++
                     date != today -> break

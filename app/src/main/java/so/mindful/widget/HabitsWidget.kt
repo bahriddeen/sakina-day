@@ -99,13 +99,19 @@ class HabitsWidget : GlanceAppWidget() {
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun widgetData(e: WidgetEntryPoint): Flow<WidgetData> =
         e.dayState().state.map { it.today }.distinctUntilChanged().flatMapLatest { today ->
-            combine(e.planner().observeActivities(), e.planner().observeAllDone(), e.planner().observeOverrides(today, today)) { activities, done, overrides ->
+            combine(
+                e.planner().observeActivities(),
+                e.planner().observeAllDone(),
+                e.planner().observeAllSkipped(),
+                e.planner().observeOverrides(today, today),
+            ) { activities, done, skips, overrides ->
                 val doneDates = done.groupBy { it.activityId }.mapValues { (_, v) -> v.map { it.date }.toSet() }
+                val skipped = skips.groupBy { it.activityId }.mapValues { (_, v) -> v.map { it.date }.toSet() }
                 val notToday = overrides
                     .filter { it.date == today && (it.status == OccurrenceStatus.SKIPPED || (it.movedToDate != null && it.movedToDate != today)) }
                     .map { it.activityId }
                     .toSet()
-                HabitWidgetModel.build(today, activities, doneDates, notToday)
+                HabitWidgetModel.build(today, activities, doneDates, notToday, skipped)
             }
         }
 

@@ -13,9 +13,16 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
+/** v3: link the parts of a habit whose schedule changed, so its history stays together. */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE activity ADD COLUMN seriesId INTEGER")
+    }
+}
+
 @Database(
     entities = [ActivityEntity::class, OccurrenceOverrideEntity::class, PrayerLogEntity::class, BookEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
