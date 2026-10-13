@@ -39,6 +39,8 @@ import so.mindful.ui.theme.Type
 fun HabitDetailScreen(activityId: Long, onBack: () -> Unit, vm: HabitDetailViewModel = hiltViewModel()) {
     LaunchedEffect(activityId) { vm.load(activityId) }
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val missing by vm.missing.collectAsStateWithLifecycle()
+    LaunchedEffect(missing) { if (missing) onBack() }
     HabitDetailContent(ui ?: return, onBack = onBack, onToggle = vm::toggle)
 }
 

@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
+import kotlin.math.roundToInt
 import so.mindful.R
 import so.mindful.planner.HabitCell
 import so.mindful.ui.theme.Tokens
@@ -179,7 +180,7 @@ fun WeekdayBars(rates: Map<Int, Double?>, modifier: Modifier = Modifier) {
         for (w in 1..7) {
             val r = rates[w]
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-                Text(r?.let { "${(it * 100).toInt()}%" } ?: "—", style = Type.Label.copy(fontSize = 10.sp, letterSpacing = 0.sp), textAlign = TextAlign.Center)
+                Text(r?.let { "${(it * 100).roundToInt()}%" } ?: "—", style = Type.Label.copy(fontSize = 10.sp, letterSpacing = 0.sp), textAlign = TextAlign.Center)
                 Box(
                     Modifier.padding(vertical = 4.dp).width(22.dp).height(90.dp).clip(RoundedCornerShape(6.dp)).background(Tokens.StripFaint),
                     contentAlignment = Alignment.BottomCenter,

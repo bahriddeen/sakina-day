@@ -37,4 +37,24 @@ class HabitWidgetModelTest {
         assertThat(data.total).isEqualTo(0)
         assertThat(data.habits).isEmpty()
     }
+
+    @Test fun leavesOutRoutinesSkippedOrMovedAwayToday() {
+        val dhikr = a(1, "Morning Dhikr", RecurrenceRule.Daily)
+        val walk = a(2, "Walk", RecurrenceRule.Daily, Anchor.Fixed(7 * 60))
+        val data = HabitWidgetModel.build(today, listOf(dhikr, walk), emptyMap(), notToday = setOf(1L))
+        assertThat(data.total).isEqualTo(1)
+        assertThat(data.habits.map { it.title }).containsExactly("Walk")
+    }
+
+    @Test fun streakCarriesAcrossAScheduleChangeAndSkippedDays() {
+        val before = a(1, "Morning Dhikr", RecurrenceRule.Daily).copy(endDate = today.minusDays(1))
+        val after = a(2, "Morning Dhikr", RecurrenceRule.Daily).copy(startDate = today, seriesId = 1)
+        val done = mapOf(1L to setOf(today.minusDays(1), today.minusDays(3)))
+        val skipped = mapOf(1L to setOf(today.minusDays(2)))
+
+        val data = HabitWidgetModel.build(today, listOf(before, after), done, skipped = skipped)
+
+        assertThat(data.habits.map { it.id }).containsExactly(2L) // one habit, ticked on today's part
+        assertThat(data.habits.single().streak).isEqualTo(2)
+    }
 }

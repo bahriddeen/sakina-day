@@ -103,6 +103,21 @@ class PlannerRepositoryTest {
         assertThat(repo.observeAllDone().first().single().activityId).isEqualTo(id)
     }
 
+    @Test fun deletingAHabitRemovesEveryPartAndUndoBringsThemAllBack() = runBlocking {
+        val id = repo.saveActivity(activity("Gym").copy(rule = RecurrenceRule.Daily))
+        repo.setStatus(id, day.minusDays(1), OccurrenceStatus.DONE, now)
+        val newId = repo.splitActivity(repo.getActivity(id)!!, day, repo.getActivity(id)!!.copy(rule = RecurrenceRule.Weekdays))
+        repo.setStatus(newId, day, OccurrenceStatus.DONE, now)
+
+        val snapshot = repo.deleteWithSnapshot(newId)!!
+        assertThat(repo.observeActivities().first()).isEmpty()
+        assertThat(repo.observeAllDone().first()).isEmpty()
+
+        repo.restoreActivity(snapshot)
+        assertThat(repo.observeActivities().first().map { it.id }).containsExactly(id, newId)
+        assertThat(repo.observeAllDone().first()).hasSize(2)
+    }
+
     @Test fun occurrenceIsOpenUntilDoneSkippedOrDeleted() = runBlocking {
         val id = repo.saveActivity(activity("Gym"))
         assertThat(repo.isOccurrenceOpen(id, day)).isTrue()

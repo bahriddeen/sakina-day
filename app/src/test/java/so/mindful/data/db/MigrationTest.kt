@@ -28,4 +28,19 @@ class MigrationTest {
             assertThat(c.isNull(1)).isTrue() // old sessions fall back to the activity's duration
         }
     }
+
+    @Test fun v1ToV3KeepsActivitiesAsTheirOwnHabit() {
+        helper.createDatabase("m3.db", 1).use { db ->
+            db.execSQL(
+                "INSERT INTO activity (id, title, category, anchorPrayer, fixedMinuteOfDay, durationMin, ruleJson, startDate, endDate, sortOrder, createdAt, archived) " +
+                    "VALUES (1, 'Gym', 'PHYSICAL', 'ISHA', NULL, 90, '{\"type\":\"daily\"}', '2026-10-01', NULL, 0, 0, 0)",
+            )
+        }
+        val db = helper.runMigrationsAndValidate("m3.db", 3, true, MIGRATION_1_2, MIGRATION_2_3)
+        db.query("SELECT title, seriesId FROM activity").use { c ->
+            assertThat(c.moveToFirst()).isTrue()
+            assertThat(c.getString(0)).isEqualTo("Gym")
+            assertThat(c.isNull(1)).isTrue()
+        }
+    }
 }

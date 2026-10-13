@@ -2,6 +2,9 @@ package so.mindful.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,13 +49,20 @@ import dagger.hilt.components.SingletonComponent
 import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import so.mindful.MainActivity
 import so.mindful.R
 import so.mindful.data.PlannerRepository
 import so.mindful.data.settings.SettingsRepository
 import so.mindful.planner.OccurrenceStatus
 import so.mindful.ui.state.DayState
+import so.mindful.ui.state.DayStateSource
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
@@ -60,6 +70,7 @@ interface WidgetEntryPoint {
     fun planner(): PlannerRepository
     fun settings(): SettingsRepository
     fun clock(): Clock
+    fun dayState(): DayStateSource
 }
 
 private fun entry(context: Context) = EntryPointAccessors.fromApplication(context.applicationContext, WidgetEntryPoint::class.java)
@@ -75,12 +86,34 @@ class HabitsWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val e = entry(context)
-        val state = DayState.from(e.settings().current(), e.clock().instant())
-        val activities = e.planner().observeActivities().first()
-        val done = e.planner().observeAllDone().first().groupBy { it.activityId }.mapValues { (_, v) -> v.map { it.date }.toSet() }
-        val data = HabitWidgetModel.build(state.today, activities, done)
-        provideContent { Content(context, data) }
+        val data = widgetData(e)
+        val initial = data.first()
+        // provideGlance runs once per session; updates must flow through composition state, or a tick
+        // (or midnight) re-composes the same stale snapshot while the session is alive.
+        provideContent {
+            val current by remember { data }.collectAsState(initial)
+            Content(context, current)
+        }
     }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun widgetData(e: WidgetEntryPoint): Flow<WidgetData> =
+        e.dayState().state.map { it.today }.distinctUntilChanged().flatMapLatest { today ->
+            combine(
+                e.planner().observeActivities(),
+                e.planner().observeAllDone(),
+                e.planner().observeAllSkipped(),
+                e.planner().observeOverrides(today, today),
+            ) { activities, done, skips, overrides ->
+                val doneDates = done.groupBy { it.activityId }.mapValues { (_, v) -> v.map { it.date }.toSet() }
+                val skipped = skips.groupBy { it.activityId }.mapValues { (_, v) -> v.map { it.date }.toSet() }
+                val notToday = overrides
+                    .filter { it.date == today && (it.status == OccurrenceStatus.SKIPPED || (it.movedToDate != null && it.movedToDate != today)) }
+                    .map { it.activityId }
+                    .toSet()
+                HabitWidgetModel.build(today, activities, doneDates, notToday, skipped)
+            }
+        }
 
     @Composable
     private fun Content(context: Context, data: WidgetData) {
@@ -147,8 +180,11 @@ class ToggleHabitAction : ActionCallback {
         val id = parameters[ID] ?: return
         val e = entry(context)
         val today = DayState.from(e.settings().current(), e.clock().instant()).today
-        val open = e.planner().isOccurrenceOpen(id, today)
-        e.planner().setStatus(id, today, if (open) OccurrenceStatus.DONE else null, e.clock().instant())
+        // The habit may have been deleted since the widget last drew; an override for it would violate the FK.
+        if (e.planner().getActivity(id) == null) return HabitsWidget().updateAll(context)
+        // Flip DONE only: "not open" also covers SKIPPED, which must not be cleared by a tick.
+        val done = e.planner().statusOf(id, today) == OccurrenceStatus.DONE
+        e.planner().setStatus(id, today, if (done) null else OccurrenceStatus.DONE, e.clock().instant())
         HabitsWidget().updateAll(context)
     }
 

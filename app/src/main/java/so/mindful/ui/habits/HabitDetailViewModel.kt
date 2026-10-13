@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -23,9 +24,9 @@ import so.mindful.data.PlannerRepository
 import so.mindful.planner.Activity
 import so.mindful.planner.HabitAnalytics
 import so.mindful.planner.HabitCell
+import so.mindful.planner.HabitSeries
 import so.mindful.planner.HabitStats
 import so.mindful.planner.HabitSummary
-import so.mindful.planner.OccurrenceStatus
 import so.mindful.planner.WeekProgress
 import so.mindful.ui.state.DayStateSource
 
@@ -53,34 +54,53 @@ class HabitDetailViewModel @Inject constructor(
 ) : ViewModel() {
     private val id = MutableStateFlow<Long?>(null)
 
-    val ui: StateFlow<HabitDetailUi?> = id.filterNotNull().flatMapLatest { activityId ->
-        combine(dayState.state, planner.observeActivities(), planner.observeAllDone()) { s, activities, done ->
-            val a = activities.firstOrNull { it.id == activityId } ?: return@combine null
-            val dates = done.filter { it.activityId == activityId }.map { it.date }.toSet()
-            val firstMonday = s.today.minusDays(364).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-            val yearDays = (s.today.toEpochDay() - firstMonday.toEpochDay() + 1).toInt()
-            HabitDetailUi(
-                activity = a,
-                today = s.today,
-                summary = HabitStats.summarize(a, dates, s.today, 30),
-                year = HabitStats.summarize(a, dates, s.today, yearDays).cells,
-                strength = HabitAnalytics.strength(a, dates, maxOf(a.startDate, s.today.minusDays(400)), s.today).takeLast(90),
-                weekdays = HabitAnalytics.weekdayRates(a, dates, s.today),
-                week = HabitAnalytics.weekProgress(a, dates, s.today),
-                doneDates = dates,
+    /** Null while loading; [Loaded.ui] is null when the habit no longer exists. */
+    private data class Loaded(val ui: HabitDetailUi?, val series: HabitSeries? = null)
+
+    private val loaded: StateFlow<Loaded?> = id.filterNotNull().flatMapLatest { activityId ->
+        combine(
+            dayState.state.map { it.today }.distinctUntilChanged(),
+            planner.observeActivities(),
+            planner.observeAllDone(),
+            planner.observeAllSkipped(),
+        ) { today, activities, done, skips ->
+            val opened = activities.firstOrNull { it.id == activityId } ?: return@combine Loaded(null)
+            // The whole habit, including parts from before a "from this day on" schedule change.
+            val series = HabitSeries(activities.filter { it.seriesKey == opened.seriesKey })
+            val ids = series.members.map { it.id }.toSet()
+            val dates = done.filter { it.activityId in ids }.map { it.date }.toSet()
+            val skipped = skips.filter { it.activityId in ids }.map { it.date }.toSet()
+            val a = series.current
+            val firstMonday = today.minusDays(364).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            val yearDays = (today.toEpochDay() - firstMonday.toEpochDay() + 1).toInt()
+            Loaded(
+                HabitDetailUi(
+                    activity = a,
+                    today = today,
+                    summary = HabitStats.summarize(a, dates, today, 30, skipped, schedule = series),
+                    year = HabitStats.summarize(a, dates, today, yearDays, skipped, schedule = series).cells,
+                    strength = HabitAnalytics.strength(series, dates, maxOf(series.startDate, today.minusDays(400)), today, skipped).takeLast(90),
+                    weekdays = HabitAnalytics.weekdayRates(series, dates, today, skipped = skipped),
+                    week = HabitAnalytics.weekProgress(series, dates, today, skipped),
+                    doneDates = dates,
+                ),
+                series,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val ui: StateFlow<HabitDetailUi?> = loaded.map { it?.ui }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** True once the opened habit has been deleted (or never existed): the screen closes itself. */
+    val missing: StateFlow<Boolean> = loaded.map { it != null && it.ui == null }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun load(activityId: Long) { id.value = activityId }
 
     fun toggle(date: LocalDate) {
         viewModelScope.launch {
-            val ui = ui.filterNotNull().first()
-            // Only days the habit existed and that have happened can be ticked.
-            if (date < ui.activity.startDate || date > ui.today) return@launch
-            val isDone = date in ui.doneDates
-            planner.setStatus(ui.activity.id, date, if (isDone) null else OccurrenceStatus.DONE, clock.instant())
+            val l = loaded.filterNotNull().first()
+            val ui = l.ui ?: return@launch
+            toggleHabitDay(planner, l.series!!, date, ui.today, date in ui.doneDates, clock)
         }
     }
 }

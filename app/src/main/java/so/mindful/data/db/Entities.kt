@@ -32,6 +32,8 @@ data class ActivityEntity(
     val sortOrder: Int,
     val createdAt: Instant,
     val archived: Boolean,
+    /** Links the parts of one habit after a schedule change (schema v3). */
+    val seriesId: Long? = null,
 )
 
 @Serializable
