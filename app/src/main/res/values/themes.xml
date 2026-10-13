@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Mindful" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="colorPrimary">#1F1E1B</item>
+        <item name="colorAccent">#1F1E1B</item>
+    </style>
+</resources>

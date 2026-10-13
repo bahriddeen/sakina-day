@@ -1,0 +1,215 @@
+package so.mindful.notify
+
+import android.app.Notification
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import androidx.core.app.NotificationCompat
+import dagger.hilt.android.AndroidEntryPoint
+import java.time.Clock
+import java.time.Duration
+import java.time.LocalDate
+import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import so.mindful.MainActivity
+import so.mindful.R
+import so.mindful.data.PlannerRepository
+import so.mindful.data.settings.AdhanSound
+import so.mindful.planner.OccurrenceStatus
+import so.mindful.prayer.Prayer
+
+private val receiverScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+/** Runs [block] off the main thread while keeping the broadcast alive until it finishes. */
+private fun BroadcastReceiver.async(block: suspend () -> Unit) {
+    val pending = goAsync()
+    receiverScope.launch {
+        try { block() } finally { pending.finish() }
+    }
+}
+
+private fun prayerLabel(context: Context, p: Prayer): String = context.getString(
+    when (p) {
+        Prayer.FAJR -> R.string.prayer_fajr
+        Prayer.SUNRISE -> R.string.prayer_sunrise
+        Prayer.DHUHR -> R.string.prayer_dhuhr
+        Prayer.ASR -> R.string.prayer_asr
+        Prayer.MAGHRIB -> R.string.prayer_maghrib
+        Prayer.ISHA -> R.string.prayer_isha
+    },
+)
+
+@AndroidEntryPoint
+class AlarmReceiver : BroadcastReceiver() {
+    @Inject lateinit var scheduler: AlarmScheduler
+    @Inject lateinit var planner: PlannerRepository
+
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            ACTION_MAINTENANCE -> async { scheduler.reschedule() }
+            ACTION_PRAYER -> showPrayer(context, intent)
+            // A snoozed or stale alarm may outlive its task; only notify while the occurrence is still open.
+            ACTION_TASK -> async {
+                if (intent.getBooleanExtra(EXTRA_SNOOZED, false)) scheduler.clearSnooze(intent.getIntExtra(EXTRA_CODE, 0))
+                val day = intent.getStringExtra(EXTRA_DAY)?.let(LocalDate::parse) ?: return@async
+                if (planner.isOccurrenceOpen(intent.getLongExtra(EXTRA_ACTIVITY, 0), day)) showTask(context, intent)
+            }
+        }
+    }
+
+    private fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
+        context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    private fun showPrayer(context: Context, intent: Intent) {
+        val prayer = Prayer.valueOf(intent.getStringExtra(EXTRA_PRAYER) ?: return)
+        val day = intent.getStringExtra(EXTRA_DAY) ?: return
+        val sound = AdhanSound.valueOf(intent.getStringExtra(EXTRA_SOUND) ?: AdhanSound.ADHAN1.name)
+        val lead = intent.getIntExtra(EXTRA_LEAD, 0)
+        val name = prayerLabel(context, prayer)
+        val id = intent.getIntExtra(EXTRA_CODE, 0)
+        val prayed = PendingIntent.getBroadcast(
+            context, id,
+            Intent(context, ActionReceiver::class.java).setAction(ActionReceiver.ACTION_PRAYED)
+                .putExtra(EXTRA_PRAYER, prayer.name).putExtra(EXTRA_DAY, day).putExtra(EXTRA_CODE, id),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val n = NotificationCompat.Builder(context, Channels.prayer(sound))
+            .setSmallIcon(R.drawable.ic_stat_mindful)
+            .setContentTitle(name)
+            .setContentText(if (lead > 0) context.getString(R.string.notif_prayer_lead, name, lead) else context.getString(R.string.notif_prayer_on_time, name))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(openApp(context))
+            .setAutoCancel(true)
+            .addAction(0, context.getString(R.string.notif_prayed), prayed)
+            .build()
+        post(context, id, n)
+    }
+
+    private fun showTask(context: Context, intent: Intent) {
+        val id = intent.getIntExtra(EXTRA_CODE, 0)
+        val title = intent.getStringExtra(EXTRA_TITLE) ?: return
+        val minutes = intent.getIntExtra(EXTRA_DURATION, 0)
+        fun action(action: String) = PendingIntent.getBroadcast(
+            context, id xor action.hashCode(),
+            Intent(context, ActionReceiver::class.java).setAction(action).putExtras(intent).putExtra(EXTRA_CODE, id),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val n = NotificationCompat.Builder(context, Channels.TASKS)
+            .setSmallIcon(R.drawable.ic_stat_mindful)
+            .setContentTitle(title)
+            .setContentText(context.getString(R.string.notif_task_body) + " · " + context.getString(R.string.duration_min, minutes))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(openApp(context))
+            .setAutoCancel(true)
+            .addAction(0, context.getString(R.string.notif_done), action(ActionReceiver.ACTION_DONE))
+            .addAction(0, context.getString(R.string.notif_snooze), action(ActionReceiver.ACTION_SNOOZE))
+            .build()
+        post(context, id, n)
+    }
+
+    private fun post(context: Context, id: Int, n: Notification) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        if (manager.areNotificationsEnabled()) manager.notify(id, n)
+    }
+
+    companion object {
+        const val ACTION_PRAYER = "so.mindful.PRAYER"
+        const val ACTION_TASK = "so.mindful.TASK"
+        const val ACTION_MAINTENANCE = "so.mindful.MAINTENANCE"
+        const val EXTRA_PRAYER = "prayer"
+        const val EXTRA_DAY = "day"
+        const val EXTRA_SOUND = "sound"
+        const val EXTRA_LEAD = "lead"
+        const val EXTRA_CODE = "code"
+        const val EXTRA_ACTIVITY = "activity"
+        const val EXTRA_TITLE = "title"
+        const val EXTRA_DURATION = "duration"
+        const val EXTRA_SNOOZED = "snoozed"
+
+        fun intentFor(context: Context, event: AlarmEvent): Intent {
+            val i = Intent(context, AlarmReceiver::class.java).putExtra(EXTRA_CODE, event.requestCode)
+            return when (event) {
+                is AlarmEvent.PrayerAlarm -> i.setAction(ACTION_PRAYER)
+                    .putExtra(EXTRA_PRAYER, event.prayer.name).putExtra(EXTRA_DAY, event.day.toString())
+                    .putExtra(EXTRA_SOUND, event.sound.name).putExtra(EXTRA_LEAD, event.leadMin)
+                is AlarmEvent.TaskAlarm -> i.setAction(ACTION_TASK)
+                    .putExtra(EXTRA_ACTIVITY, event.activityId).putExtra(EXTRA_DAY, event.day.toString())
+                    .putExtra(EXTRA_TITLE, event.title).putExtra(EXTRA_DURATION, event.durationMin)
+                is SnoozedTask -> i.setAction(ACTION_TASK)
+                    .putExtra(EXTRA_ACTIVITY, event.activityId).putExtra(EXTRA_DAY, event.day.toString())
+                    .putExtra(EXTRA_TITLE, event.title).putExtra(EXTRA_DURATION, event.durationMin)
+                    .putExtra(EXTRA_SNOOZED, true)
+            }
+        }
+    }
+}
+
+/** Notification buttons: Prayed, Done, Snooze. */
+@AndroidEntryPoint
+class ActionReceiver : BroadcastReceiver() {
+    @Inject lateinit var planner: PlannerRepository
+    @Inject lateinit var scheduler: AlarmScheduler
+    @Inject lateinit var clock: Clock
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val code = intent.getIntExtra(AlarmReceiver.EXTRA_CODE, 0)
+        context.getSystemService(NotificationManager::class.java).cancel(code)
+        val day = intent.getStringExtra(AlarmReceiver.EXTRA_DAY)?.let(LocalDate::parse) ?: return
+        when (intent.action) {
+            ACTION_PRAYED -> async {
+                val prayer = Prayer.valueOf(intent.getStringExtra(AlarmReceiver.EXTRA_PRAYER) ?: return@async)
+                planner.setPrayed(day, prayer, true, clock.instant())
+            }
+            ACTION_DONE -> async {
+                planner.setStatus(intent.getLongExtra(AlarmReceiver.EXTRA_ACTIVITY, 0), day, OccurrenceStatus.DONE, clock.instant())
+            }
+            ACTION_SNOOZE -> async {
+                scheduler.snooze(
+                    activityId = intent.getLongExtra(AlarmReceiver.EXTRA_ACTIVITY, 0),
+                    day = day,
+                    title = intent.getStringExtra(AlarmReceiver.EXTRA_TITLE).orEmpty(),
+                    durationMin = intent.getIntExtra(AlarmReceiver.EXTRA_DURATION, 0),
+                )
+            }
+        }
+    }
+
+    companion object {
+        const val ACTION_PRAYED = "so.mindful.ACTION_PRAYED"
+        const val ACTION_DONE = "so.mindful.ACTION_DONE"
+        const val ACTION_SNOOZE = "so.mindful.ACTION_SNOOZE"
+    }
+}
+
+/** Re-registers alarms after reboot, clock or timezone changes, and app updates. */
+@AndroidEntryPoint
+class BootReceiver : BroadcastReceiver() {
+    @Inject lateinit var scheduler: AlarmScheduler
+    @Inject lateinit var travel: so.mindful.ui.settings.TravelUpdater
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action !in HANDLED) return
+        async {
+            runCatching { travel.refreshIfZoneChanged() }
+            scheduler.reschedule()
+        }
+    }
+
+    private companion object {
+        val HANDLED = setOf(
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+        )
+    }
+}

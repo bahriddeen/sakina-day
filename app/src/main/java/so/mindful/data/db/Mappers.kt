@@ -1,0 +1,61 @@
+package so.mindful.data.db
+
+import java.time.Instant
+import java.time.LocalDate
+import so.mindful.planner.Activity
+import so.mindful.planner.Anchor
+import so.mindful.planner.OccurrenceOverride
+import so.mindful.planner.RuleJson
+import so.mindful.prayer.Prayer
+
+data class PrayerLogEntry(val date: LocalDate, val prayer: Prayer, val prayedAt: Instant)
+
+data class Book(
+    val id: Long,
+    val title: String,
+    val totalPages: Int,
+    val currentPage: Int,
+    val startedAt: Instant,
+    val finishedAt: Instant?,
+) {
+    val percent: Int get() = currentPage * 100 / totalPages
+    val isFinished: Boolean get() = finishedAt != null
+}
+
+fun ActivityEntity.toDomain() = Activity(
+    id = id,
+    title = title,
+    category = category,
+    anchor = anchorPrayer?.let { Anchor.AfterPrayer(it) } ?: Anchor.Fixed(fixedMinuteOfDay ?: 0),
+    durationMin = durationMin,
+    rule = RuleJson.decode(ruleJson),
+    startDate = startDate,
+    endDate = endDate,
+    sortOrder = sortOrder,
+    createdAt = createdAt,
+    archived = archived,
+)
+
+fun Activity.toEntity() = ActivityEntity(
+    id = id,
+    title = title,
+    category = category,
+    anchorPrayer = (anchor as? Anchor.AfterPrayer)?.prayer,
+    fixedMinuteOfDay = (anchor as? Anchor.Fixed)?.minuteOfDay,
+    durationMin = durationMin,
+    ruleJson = RuleJson.encode(rule),
+    startDate = startDate,
+    endDate = endDate,
+    sortOrder = sortOrder,
+    createdAt = createdAt,
+    archived = archived,
+)
+
+fun OccurrenceOverrideEntity.toDomain() =
+    OccurrenceOverride(activityId, date, status, doneAt, movedToDate, sortOrderOverride)
+
+fun PrayerLogEntity.toDomain() = PrayerLogEntry(date, prayer, prayedAt)
+
+fun BookEntity.toDomain() = Book(id, title, totalPages, currentPage, startedAt, finishedAt)
+
+fun Book.toEntity() = BookEntity(id, title, totalPages, currentPage, startedAt, finishedAt)
