@@ -23,7 +23,7 @@ class HabitDetailViewModelTest {
     private val id = runBlocking {
         env.planner.saveActivity(Activity(0, "Morning Dhikr", Category.SPIRITUAL, Anchor.AfterPrayer(Prayer.FAJR), 15, RecurrenceRule.Daily, LocalDate.of(2026, 1, 1), null, 0, env.now))
     }
-    private val vm = env.vm { HabitDetailViewModel(env.planner, env.dayState, env.clock) }
+    private val vm = env.vm { HabitDetailViewModel(env.planner, env.dayState, env.clock, env.notes) }
 
     @After fun tearDown() = env.close()
 
@@ -102,5 +102,16 @@ class HabitDetailViewModelTest {
         assertThat(ending.stopped).isFalse() // still on today's list, so it shows "Stops after today"
         vm.keepGoing()
         assertThat(vm.ui.await { it != null && it.endsOn == null }!!.stopped).isFalse()
+    }
+
+    @Test fun notesAndAStreakGoalFromTheHabitPage() = runBlocking {
+        vm.load(id)
+        vm.ui.await { it != null }
+        vm.saveNote(today.minusDays(1), "Felt calm")
+        assertThat(vm.notes.await { it.isNotEmpty() }.single().text).isEqualTo("Felt calm")
+        vm.setGoal(21)
+        assertThat(vm.ui.await { it != null && it.activity.streakGoal == 21 }!!.activity.streakGoal).isEqualTo(21)
+        vm.setGoal(null)
+        assertThat(vm.ui.await { it != null && it.activity.streakGoal == null }!!.activity.streakGoal).isNull()
     }
 }

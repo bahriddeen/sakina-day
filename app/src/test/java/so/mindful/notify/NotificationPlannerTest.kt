@@ -71,4 +71,10 @@ class NotificationPlannerTest {
         assertThat(a.map { it.requestCode }).isEqualTo(b.map { it.requestCode })
         assertThat(a.map { it.requestCode }.toSet()).hasSize(a.size)
     }
+
+    @Test fun quitHabitsGetNoReminders() {
+        val quit = gym.copy(id = 2, title = "No sugar", kind = so.mindful.planner.HabitKind.QUIT)
+        val tasks = plan(activities = listOf(quit)).filterIsInstance<AlarmEvent.TaskAlarm>()
+        assertThat(tasks).isEmpty()
+    }
 }

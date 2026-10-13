@@ -148,4 +148,11 @@ class DayPlannerTest {
         val task = DayPlanner.plan(dst, londonSchedule, london, listOf(walk), emptyList()).block(Prayer.FAJR).tasks.single()
         assertThat(task.start!!.atZone(london).toLocalTime()).isEqualTo(LocalTime.of(8, 0))
     }
+
+    @Test
+    fun quitHabitsNeverAppearOnToday() {
+        val smoking = activity(9, "No smoking", Anchor.AfterPrayer(Prayer.ISHA), 0).copy(kind = HabitKind.QUIT)
+        val plan = DayPlanner.plan(oct13, schedule, zone, listOf(dhikr, smoking), emptyList())
+        assertThat(plan.block(Prayer.ISHA).tasks.map { it.activity.id }).containsExactly(1L)
+    }
 }

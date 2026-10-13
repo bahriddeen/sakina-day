@@ -75,7 +75,14 @@ fun StreakFlame(days: Int, modifier: Modifier = Modifier, big: Boolean = false) 
  * Starts scrolled to the most recent weeks; tap a day to toggle it.
  */
 @Composable
-fun YearHeatmap(cells: List<HabitCell>, today: LocalDate, onTap: (LocalDate) -> Unit, modifier: Modifier = Modifier) {
+fun YearHeatmap(
+    cells: List<HabitCell>,
+    today: LocalDate,
+    onTap: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+    color: Color = Tokens.StripDone,
+    slips: Set<LocalDate> = emptySet(),
+) {
     val scroll = rememberScrollState()
     LaunchedEffect(cells.size) { scroll.scrollTo(scroll.maxValue) }
     val dayNames = stringArrayResource(R.array.weekdays_min)
@@ -111,7 +118,8 @@ fun YearHeatmap(cells: List<HabitCell>, today: LocalDate, onTap: (LocalDate) -> 
                             Modifier.size(13.dp).clip(shape)
                                 .background(
                                     when {
-                                        c.done -> Tokens.StripDone
+                                        c.date in slips -> Tokens.Danger.copy(alpha = 0.55f)
+                                        c.done -> color
                                         c.scheduled -> Tokens.StripMid
                                         else -> Tokens.StripFaint
                                     },
@@ -128,7 +136,7 @@ fun YearHeatmap(cells: List<HabitCell>, today: LocalDate, onTap: (LocalDate) -> 
 
 /** Strength 0..100% as a soft area line. */
 @Composable
-fun StrengthChart(points: List<Pair<LocalDate, Double>>, modifier: Modifier = Modifier) {
+fun StrengthChart(points: List<Pair<LocalDate, Double>>, modifier: Modifier = Modifier, color: Color = Tokens.Ink) {
     Canvas(modifier) {
         if (points.size < 2) return@Canvas
         val step = size.width / (points.size - 1)
@@ -144,15 +152,15 @@ fun StrengthChart(points: List<Pair<LocalDate, Double>>, modifier: Modifier = Mo
             lineTo(0f, size.height)
             close()
         }
-        drawPath(area, Brush.verticalGradient(listOf(Tokens.Ink.copy(alpha = 0.14f), Color.Transparent)))
-        drawPath(line, Tokens.Ink, style = Stroke(2.dp.toPx(), join = StrokeJoin.Round, cap = StrokeCap.Round))
+        drawPath(area, Brush.verticalGradient(listOf(color.copy(alpha = 0.14f), Color.Transparent)))
+        drawPath(line, color, style = Stroke(2.dp.toPx(), join = StrokeJoin.Round, cap = StrokeCap.Round))
         drawCircle(Flame, 4.dp.toPx(), Offset(size.width, y(points.last().second)))
     }
 }
 
 /** Success rate per weekday, in the order of the user's week; empty bar for days the habit never falls on. */
 @Composable
-fun WeekdayBars(rates: Map<Int, Double?>, modifier: Modifier = Modifier) {
+fun WeekdayBars(rates: Map<Int, Double?>, modifier: Modifier = Modifier, color: Color = Tokens.StripDone) {
     val names = stringArrayResource(R.array.weekdays_min)
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
         for (w in so.mindful.planner.weekOrder(so.mindful.ui.LocalWeekStart.current)) {
@@ -164,7 +172,7 @@ fun WeekdayBars(rates: Map<Int, Double?>, modifier: Modifier = Modifier) {
                     contentAlignment = Alignment.BottomCenter,
                 ) {
                     if (r != null && r > 0) {
-                        Box(Modifier.fillMaxWidth().fillMaxHeight(r.toFloat()).clip(RoundedCornerShape(6.dp)).background(if (r >= 0.7) Tokens.StripDone else Tokens.StripMid))
+                        Box(Modifier.fillMaxWidth().fillMaxHeight(r.toFloat()).clip(RoundedCornerShape(6.dp)).background(if (r >= 0.7) color else color.copy(alpha = 0.4f)))
                     }
                 }
                 Text(names[w - 1], style = Type.Secondary.copy(fontSize = 12.sp))

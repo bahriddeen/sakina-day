@@ -68,3 +68,21 @@ object HabitStats {
         return streak
     }
 }
+
+/** What counts as a "good" day for a habit's stats and charts. */
+object HabitDays {
+    /**
+     * BUILD habits: the days marked done. QUIT habits: every scheduled day from the start up to today that wasn't
+     * marked as a slip (today counts as clean until you mark it), so streaks become "clean days".
+     */
+    fun good(schedule: Schedulable, kind: HabitKind, done: Set<LocalDate>, slips: Set<LocalDate>, skipped: Set<LocalDate>, today: LocalDate): Set<LocalDate> {
+        if (kind == HabitKind.BUILD) return done
+        val clean = mutableSetOf<LocalDate>()
+        var d = schedule.startDate
+        while (d <= today) {
+            if (schedule.occursOn(d) && d !in slips && d !in skipped) clean += d
+            d = d.plusDays(1)
+        }
+        return clean
+    }
+}

@@ -38,7 +38,7 @@ object HabitWidgetModel {
         skipped: Map<Long, Set<LocalDate>> = emptyMap(),
     ): WidgetData {
         val due = HabitSeries.group(activities, today)
-            .filter { it.current.occursOn(today) && it.current.id !in notToday }
+            .filter { it.current.kind == so.mindful.planner.HabitKind.BUILD && it.current.occursOn(today) && it.current.id !in notToday }
             .sortedWith(compareBy({ roughMinute(it.current.anchor) }, { it.current.sortOrder }, { it.current.id }))
             .map { s ->
                 val dates = s.members.flatMap { doneDates[it.id].orEmpty() }.toSet()

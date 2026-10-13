@@ -2,6 +2,7 @@
 
 package so.mindful.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -36,6 +37,12 @@ data class ActivityEntity(
     val seriesId: Long? = null,
     /** Position in the Habits list, chosen by the user (schema v5); null = after the ordered ones. */
     val habitOrder: Int? = null,
+    // Schema v6: habit look and kind.
+    @ColumnInfo(defaultValue = "BUILD") val kind: so.mindful.planner.HabitKind = so.mindful.planner.HabitKind.BUILD,
+    val iconKey: String? = null,
+    val colorKey: String? = null,
+    val description: String? = null,
+    val streakGoal: Int? = null,
 )
 
 @Serializable
@@ -69,4 +76,31 @@ data class BookEntity(
     val currentPage: Int,
     val startedAt: Instant,
     val finishedAt: Instant?,
+    // Schema v6: book look.
+    val iconKey: String? = null,
+    val colorKey: String? = null,
+    val description: String? = null,
+)
+
+/** Pages read on one day (schema v6). Kept from v6 on; earlier days weren't recorded. */
+@Serializable
+@Entity(
+    tableName = "book_log",
+    primaryKeys = ["bookId", "date"],
+    foreignKeys = [ForeignKey(BookEntity::class, ["id"], ["bookId"], onDelete = ForeignKey.CASCADE)],
+)
+data class BookLogEntity(val bookId: Long, val date: LocalDate, val pages: Int)
+
+enum class NoteOwner { HABIT, BOOK }
+
+/** A note on one day of a habit (owner = the habit's series key) or a book (schema v6). */
+@Serializable
+@Entity(tableName = "day_note", indices = [Index("ownerType", "ownerId", "date")])
+data class NoteEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val ownerType: NoteOwner,
+    val ownerId: Long,
+    val date: LocalDate,
+    val text: String,
+    val createdAt: Instant,
 )

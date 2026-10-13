@@ -35,6 +35,9 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
     fun observeDone(from: LocalDate, to: LocalDate): Flow<List<OccurrenceOverride>> =
         overrides.observeDone(from, to).map { list -> list.map { it.toDomain() } }
 
+    fun observeAllSlipped(): Flow<List<OccurrenceOverride>> =
+        overrides.observeAllSlipped().map { list -> list.map { it.toDomain() } }
+
     fun observeAllSkipped(): Flow<List<OccurrenceOverride>> =
         overrides.observeAllSkipped().map { list -> list.map { it.toDomain() } }
 
@@ -66,12 +69,14 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
         val activity: ActivityEntity,
         val overrides: List<OccurrenceOverrideEntity>,
         val linked: List<ActivityEntity> = emptyList(),
+        val notes: List<so.mindful.data.db.NoteEntity> = emptyList(),
     )
 
     suspend fun snapshotActivity(id: Long): ActivitySnapshot? {
         val entity = activities.getById(id) ?: return null
         val linked = activities.getSeries(entity.seriesId ?: entity.id).filter { it.id != id }
-        return ActivitySnapshot(entity, (listOf(entity) + linked).flatMap { overrides.getForActivity(it.id) }, linked)
+        val notes = db.noteDao().get(so.mindful.data.db.NoteOwner.HABIT, entity.seriesId ?: entity.id)
+        return ActivitySnapshot(entity, (listOf(entity) + linked).flatMap { overrides.getForActivity(it.id) }, linked, notes)
     }
 
     /**
@@ -114,6 +119,20 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
         activities.insert(a.copy(id = 0, startDate = start, endDate = null, seriesId = a.seriesKey).toEntity())
     }
 
+    /** Changes a habit's look (title, icon, colour, description, goal, kind) on every part of it. */
+    suspend fun updateHabitLook(activityId: Long, change: (Activity) -> Activity) = db.withTransaction {
+        val a = activities.getById(activityId)?.toDomain() ?: return@withTransaction
+        val changed = change(a)
+        activities.getSeries(a.seriesKey).map { it.toDomain() }.forEach { part ->
+            activities.update(
+                part.copy(
+                    title = changed.title, iconKey = changed.iconKey, colorKey = changed.colorKey,
+                    description = changed.description, streakGoal = changed.streakGoal, kind = changed.kind, category = changed.category,
+                ).toEntity(),
+            )
+        }
+    }
+
     /** The Habits list order, by each habit's current part; every part of a habit gets the same position. */
     suspend fun reorderHabits(currentIdsInOrder: List<Long>) = db.withTransaction {
         val all = activities.getAll().map { it.toDomain() }
@@ -132,12 +151,16 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
 
     /** Deletes the activity (every part of it, for a habit) and returns what is needed to undo it, in one transaction. */
     suspend fun deleteWithSnapshot(id: Long): ActivitySnapshot? = db.withTransaction {
-        snapshotActivity(id)?.also { s -> (listOf(s.activity) + s.linked).forEach { activities.delete(it.id) } }
+        snapshotActivity(id)?.also { s ->
+            (listOf(s.activity) + s.linked).forEach { activities.delete(it.id) }
+            db.noteDao().deleteAllFor(so.mindful.data.db.NoteOwner.HABIT, s.activity.seriesId ?: s.activity.id)
+        }
     }
 
     suspend fun restoreActivity(snapshot: ActivitySnapshot) = db.withTransaction {
         (listOf(snapshot.activity) + snapshot.linked).sortedBy { it.id }.forEach { activities.insert(it) }
         overrides.insertAll(snapshot.overrides)
+        db.noteDao().insertAll(snapshot.notes)
     }
 
     suspend fun setStatus(activityId: Long, date: LocalDate, status: OccurrenceStatus?, now: Instant) =

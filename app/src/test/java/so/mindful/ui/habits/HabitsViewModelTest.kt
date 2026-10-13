@@ -105,4 +105,19 @@ class HabitsViewModelTest {
         val ui = vm.ui.await { it != null && it.week[dhikr]?.done == 1 }!! // Sunday weeks: Sun 11–Sat 17
         assertThat(ui.weekStart).isEqualTo(java.time.DayOfWeek.SUNDAY)
     }
+
+    @Test fun quitHabitsCountCleanDaysAndATapMarksASlip() = runBlocking {
+        val sugar = env.planner.saveActivity(act("No sugar", RecurrenceRule.Daily).copy(kind = so.mindful.planner.HabitKind.QUIT, startDate = today.minusDays(9)))
+        vm.ui.await { it != null && it.habits.any { h -> h.activity.id == sugar } }
+        vm.toggle(sugar, today.minusDays(3)) // slipped three days ago
+        val ui = vm.ui.await { it != null && today.minusDays(3) in it.slips[sugar].orEmpty() }!!
+        val h = ui.habits.single { it.activity.id == sugar }
+        assertThat(h.streak).isEqualTo(3) // two clean days since, plus today
+        assertThat(h.best).isEqualTo(6) // the clean run before the slip
+        assertThat(env.planner.statusOf(sugar, today.minusDays(3))).isEqualTo(OccurrenceStatus.SLIPPED)
+        // A quit habit is not something to "do" today.
+        assertThat(ui.todayProgress.scheduled).isEqualTo(1) // only Morning Dhikr
+        vm.toggle(sugar, today.minusDays(3))
+        assertThat(vm.ui.await { it != null && it.slips[sugar].isNullOrEmpty() }!!.habits.single { it.activity.id == sugar }.streak).isEqualTo(10)
+    }
 }

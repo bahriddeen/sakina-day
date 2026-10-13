@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import so.mindful.data.PlannerRepository
 import so.mindful.planner.HabitAnalytics
+import so.mindful.planner.HabitDays
+import so.mindful.planner.HabitKind
 import so.mindful.planner.HabitSeries
 import so.mindful.planner.HabitStats
 import so.mindful.planner.TodayProgress
@@ -37,6 +39,8 @@ data class HabitsUi(
     val best: HabitSummary? = null,
     val series: Map<Long, HabitSeries> = emptyMap(),
     val weekStart: java.time.DayOfWeek = java.time.DayOfWeek.MONDAY,
+    /** Slip days of quit habits, by current activity id. */
+    val slips: Map<Long, Set<LocalDate>> = emptyMap(),
     /** Habits that have ended, most recent first; their history is kept. */
     val stopped: List<HabitSummary> = emptyList(),
 )
@@ -53,13 +57,20 @@ class HabitsViewModel @Inject constructor(
         planner.observeActivities(),
         planner.observeAllDone(),
         planner.observeAllSkipped(),
-    ) { (today, weekStart), activities, done, skips ->
+        planner.observeAllSlipped(),
+    ) { (today, weekStart), activities, done, skips, slipList ->
         val doneById = done.groupBy { it.activityId }.mapValues { (_, v) -> v.map { it.date } }
         val skippedById = skips.groupBy { it.activityId }.mapValues { (_, v) -> v.map { it.date } }
+        val slipsById = slipList.groupBy { it.activityId }.mapValues { (_, v) -> v.map { it.date } }
         val series = HabitSeries.group(activities, today)
         fun datesOf(s: HabitSeries, by: Map<Long, List<LocalDate>>) = s.members.flatMap { by[it.id].orEmpty() }.toSet()
-        val doneDates = series.associate { it.current.id to datesOf(it, doneById) }
         val skipped = series.associate { it.current.id to datesOf(it, skippedById) }
+        val slips = series.associate { it.current.id to datesOf(it, slipsById) }
+        // For quit habits the "done" days are the clean ones.
+        val doneDates = series.associate { s ->
+            val id = s.current.id
+            id to HabitDays.good(s, s.current.kind, datesOf(s, doneById), slips.getValue(id), skipped.getValue(id), today)
+        }
         val habits = series.map { s ->
             val id = s.current.id
             HabitStats.summarize(s.current, doneDates.getValue(id), today, WINDOW_DAYS, skipped.getValue(id), schedule = s)
@@ -68,15 +79,15 @@ class HabitsViewModel @Inject constructor(
             today = today,
             habits = habits,
             doneDates = doneDates,
-            todayProgress = HabitAnalytics.today(series.map { it.current }, doneDates, today, skipped),
+            todayProgress = HabitAnalytics.today(series.map { it.current }.filter { it.kind == HabitKind.BUILD }, doneDates, today, skipped),
             week = series.associate { s -> s.current.id to HabitAnalytics.weekProgress(s, doneDates.getValue(s.current.id), today, skipped.getValue(s.current.id), weekStart) },
             best = habits.filter { it.streak > 0 }.maxByOrNull { it.streak },
             series = series.associateBy { it.current.id },
+            slips = slips,
             weekStart = weekStart,
             stopped = HabitSeries.stopped(activities, today).map { st ->
-                val ids = st.members.map { it.id }.toSet()
-                val d = done.filter { it.activityId in ids }.map { it.date }.toSet()
-                val sk = skips.filter { it.activityId in ids }.map { it.date }.toSet()
+                val sk = datesOf(st, skippedById)
+                val d = HabitDays.good(st, st.current.kind, datesOf(st, doneById), datesOf(st, slipsById), sk, today)
                 HabitStats.summarize(st.current, d, today, WINDOW_DAYS, sk, schedule = st)
             },
         )
@@ -87,7 +98,7 @@ class HabitsViewModel @Inject constructor(
         viewModelScope.launch {
             val ui = ui.filterNotNull().first()
             val series = ui.series[activityId] ?: return@launch
-            toggleHabitDay(planner, series, date, ui.today, date in ui.doneDates[activityId].orEmpty(), clock)
+            toggleHabitDay(planner, series, date, ui.today, date in ui.doneDates[activityId].orEmpty(), clock, date in ui.slips[activityId].orEmpty())
         }
     }
 
@@ -103,8 +114,26 @@ class HabitsViewModel @Inject constructor(
  * Ticks or clears one day of a habit, on whichever part of the habit owns that day.
  * Only days the habit existed and that have happened count; faint (not scheduled) days can be cleared but not ticked.
  */
-internal suspend fun toggleHabitDay(planner: PlannerRepository, series: HabitSeries, date: LocalDate, today: LocalDate, isDone: Boolean, clock: Clock) {
+internal suspend fun toggleHabitDay(
+    planner: PlannerRepository,
+    series: HabitSeries,
+    date: LocalDate,
+    today: LocalDate,
+    isDone: Boolean,
+    clock: Clock,
+    isSlipped: Boolean = false,
+) {
     if (date < series.startDate || date > today) return
+    if (series.current.kind == HabitKind.QUIT) {
+        // Quit habits: a tap marks (or clears) a slip on that day.
+        if (isSlipped) {
+            val owner = series.members.firstOrNull { planner.statusOf(it.id, date) == OccurrenceStatus.SLIPPED } ?: return
+            planner.setStatus(owner.id, date, null, clock.instant())
+        } else if (series.occursOn(date)) {
+            planner.setStatus(series.memberFor(date).id, date, OccurrenceStatus.SLIPPED, clock.instant())
+        }
+        return
+    }
     if (isDone) {
         val owner = series.members.firstOrNull { planner.statusOf(it.id, date) == OccurrenceStatus.DONE } ?: return
         planner.setStatus(owner.id, date, null, clock.instant())

@@ -215,4 +215,34 @@ class PlannerRepositoryTest {
         repo.keepHabitGoing(id, day)
         assertThat(repo.getActivity(id)!!.endDate).isEqualTo(day.minusDays(4))
     }
+
+    @Test fun aHabitsLookAppliesToEveryPartOfIt() = runBlocking {
+        val id = daily("Run", day.minusDays(3))
+        val newId = repo.splitActivity(repo.getActivity(id)!!, day, repo.getActivity(id)!!.copy(rule = RecurrenceRule.Weekdays))
+        repo.updateHabitLook(newId) { it.copy(title = "Morning run", iconKey = "material:run", colorKey = "orange", description = "5 km", streakGoal = 21) }
+        for (a in listOf(repo.getActivity(id)!!, repo.getActivity(newId)!!)) {
+            assertThat(listOf(a.title, a.iconKey, a.colorKey, a.description, a.streakGoal)).containsExactly("Morning run", "material:run", "orange", "5 km", 21).inOrder()
+        }
+    }
+
+    @Test fun notesBelongToTheWholeHabitAndGoWithItWhenDeleted() = runBlocking {
+        val notes = NoteRepository(db)
+        val id = daily("Run", day.minusDays(3))
+        notes.save(so.mindful.data.db.NoteOwner.HABIT, repo.getActivity(id)!!.seriesKey, day.minusDays(1), "Rained, ran anyway", now)
+        val newId = repo.splitActivity(repo.getActivity(id)!!, day, repo.getActivity(id)!!.copy(rule = RecurrenceRule.Weekdays))
+        assertThat(notes.observe(so.mindful.data.db.NoteOwner.HABIT, repo.getActivity(newId)!!.seriesKey).first()).hasSize(1)
+        val snapshot = repo.deleteWithSnapshot(newId)!!
+        assertThat(notes.observe(so.mindful.data.db.NoteOwner.HABIT, id).first()).isEmpty()
+        repo.restoreActivity(snapshot)
+        assertThat(notes.observe(so.mindful.data.db.NoteOwner.HABIT, id).first().single().text).isEqualTo("Rained, ran anyway")
+    }
+
+    @Test fun oneNotePerDayAndAnEmptyNoteRemovesIt() = runBlocking {
+        val notes = NoteRepository(db)
+        notes.save(so.mindful.data.db.NoteOwner.HABIT, 7, day, "first", now)
+        notes.save(so.mindful.data.db.NoteOwner.HABIT, 7, day, "second", now)
+        assertThat(notes.observe(so.mindful.data.db.NoteOwner.HABIT, 7).first().map { it.text }).containsExactly("second")
+        notes.save(so.mindful.data.db.NoteOwner.HABIT, 7, day, "   ", now)
+        assertThat(notes.observe(so.mindful.data.db.NoteOwner.HABIT, 7).first()).isEmpty()
+    }
 }

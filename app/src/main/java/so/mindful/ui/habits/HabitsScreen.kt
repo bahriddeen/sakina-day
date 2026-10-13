@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,9 +53,15 @@ import so.mindful.ui.theme.Tokens
 import so.mindful.ui.theme.Type
 
 @Composable
-fun HabitsScreen(onOpenToday: () -> Unit, onOpenHabit: (Long) -> Unit, onReorder: () -> Unit = {}, vm: HabitsViewModel = hiltViewModel()) {
+fun HabitsScreen(
+    onOpenToday: () -> Unit,
+    onOpenHabit: (Long) -> Unit,
+    onReorder: () -> Unit = {},
+    onNewHabit: () -> Unit = {},
+    vm: HabitsViewModel = hiltViewModel(),
+) {
     val ui by vm.ui.collectAsStateWithLifecycle()
-    HabitsContent(ui ?: return, onToggle = vm::toggle, onOpenToday = onOpenToday, onOpenHabit = onOpenHabit, onReorder = onReorder)
+    HabitsContent(ui ?: return, onToggle = vm::toggle, onOpenToday = onOpenToday, onOpenHabit = onOpenHabit, onReorder = onReorder, onNewHabit = onNewHabit)
 }
 
 @Composable
@@ -64,9 +71,15 @@ fun HabitsContent(
     onOpenToday: () -> Unit,
     onOpenHabit: (Long) -> Unit = {},
     onReorder: () -> Unit = {},
+    onNewHabit: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(R.string.habits_title), stringResource(R.string.habits_subtitle, HabitsViewModel.WINDOW_DAYS)) {
+            androidx.compose.foundation.layout.Box(
+                Modifier.size(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).background(Tokens.Selected)
+                    .clickable(onClick = onNewHabit),
+                contentAlignment = Alignment.Center,
+            ) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.Add, stringResource(R.string.habit_new_title), tint = androidx.compose.ui.graphics.Color.White) }
             if (ui.habits.size > 1) {
                 androidx.compose.material3.Icon(
                     androidx.compose.material.icons.Icons.Outlined.SwapVert, stringResource(R.string.habits_reorder), tint = Tokens.Ink,
@@ -95,7 +108,7 @@ fun HabitsContent(
                     }
                     ui.habits.forEachIndexed { i, h ->
                         if (i > 0) HorizontalDivider(color = Tokens.Border)
-                        HabitRow(h, ui.today, ui.week[h.activity.id], onToggle, onOpen = { onOpenHabit(h.activity.id) })
+                        HabitRow(h, ui.today, ui.week[h.activity.id], ui.slips[h.activity.id].orEmpty(), onToggle, onOpen = { onOpenHabit(h.activity.id) })
                     }
                 }
             }
@@ -142,32 +155,37 @@ private fun TodayCard(ui: HabitsUi) {
 }
 
 @Composable
-private fun HabitRow(h: HabitSummary, today: LocalDate, week: WeekProgress?, onToggle: (Long, LocalDate) -> Unit, onOpen: () -> Unit) {
+private fun HabitRow(h: HabitSummary, today: LocalDate, week: WeekProgress?, slips: Set<LocalDate>, onToggle: (Long, LocalDate) -> Unit, onOpen: () -> Unit) {
     Column(Modifier.clickable(onClick = onOpen).padding(horizontal = 18.dp, vertical = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (week != null && week.scheduled > 0) {
-                ProgressRing(
-                    progress = week.done.toFloat() / week.scheduled,
-                    size = 40.dp,
-                    stroke = 4.dp,
-                    center = { Text("${week.done}/${week.scheduled}", style = Type.Label.copy(fontSize = 10.sp, color = Tokens.Ink, letterSpacing = 0.sp)) },
-                )
-            }
+            // The habit's icon inside its week ring (ring in the habit's colour).
+            val color = so.mindful.ui.icons.HabitPalette.of(h.activity.colorKey)
+            ProgressRing(
+                progress = if (week != null && week.scheduled > 0) week.done.toFloat() / week.scheduled else 0f,
+                size = 46.dp,
+                stroke = 3.dp,
+                color = color,
+                center = { so.mindful.ui.icons.IconTile(h.activity.iconKey, h.activity.colorKey, h.activity.category, size = 32.dp) },
+            )
             Column(Modifier.padding(start = 12.dp).weight(1f)) {
                 Text(h.activity.title, style = Type.CardTitle.copy(fontWeight = FontWeight.Normal))
-                Text(stringResource(R.string.habits_cadence_rate, cadence(h.activity.rule), h.percent), style = Type.Secondary)
+                Text(
+                    if (h.activity.kind == so.mindful.planner.HabitKind.QUIT) stringResource(R.string.habits_quit_rate, h.percent)
+                    else stringResource(R.string.habits_cadence_rate, cadence(h.activity.rule), h.percent),
+                    style = Type.Secondary,
+                )
             }
             Column(horizontalAlignment = Alignment.End) {
                 StreakFlame(h.streak)
                 Text(stringResource(R.string.habits_best, h.best), style = Type.Secondary)
             }
         }
-        HabitStrip(h.cells, today) { onToggle(h.activity.id, it) }
+        HabitStrip(h.cells, today, so.mindful.ui.icons.HabitPalette.of(h.activity.colorKey), slips) { onToggle(h.activity.id, it) }
     }
 }
 
 @Composable
-private fun HabitStrip(cells: List<HabitCell>, today: LocalDate, onTap: (LocalDate) -> Unit) {
+private fun HabitStrip(cells: List<HabitCell>, today: LocalDate, color: androidx.compose.ui.graphics.Color, slips: Set<LocalDate>, onTap: (LocalDate) -> Unit) {
     val haptics = LocalHapticFeedback.current
     // Start scrolled to the newest days; swipe right for older ones.
     val state = rememberLazyListState(initialFirstVisibleItemIndex = maxOf(0, cells.size - 1))
@@ -178,7 +196,8 @@ private fun HabitStrip(cells: List<HabitCell>, today: LocalDate, onTap: (LocalDa
                 Modifier.width(13.dp).height(30.dp).clip(shape)
                     .background(
                         when {
-                            c.done -> Tokens.StripDone
+                            c.date in slips -> Tokens.Danger.copy(alpha = 0.55f)
+                            c.done -> color
                             c.scheduled -> Tokens.StripMid
                             else -> Tokens.StripFaint
                         },

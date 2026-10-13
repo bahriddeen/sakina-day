@@ -141,12 +141,36 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                         onOpenToday = { goTab(TodayRoute) },
                         onOpenHabit = { nav.navigate(HabitDetailRoute(it)) },
                         onReorder = { nav.navigate(so.mindful.ui.habits.HabitsReorderRoute) },
+                        onNewHabit = { nav.navigate(so.mindful.ui.habits.HabitEditorRoute()) },
                     )
                 }
                 composable<so.mindful.ui.habits.HabitsReorderRoute> { so.mindful.ui.habits.HabitsReorderScreen(onBack = { nav.popBackStack() }) }
-                composable<HabitDetailRoute> { back -> HabitDetailScreen(back.toRoute<HabitDetailRoute>().activityId, onBack = { nav.popBackStack() }) }
+                composable<HabitDetailRoute> { back ->
+                    HabitDetailScreen(
+                        back.toRoute<HabitDetailRoute>().activityId,
+                        onBack = { nav.popBackStack() },
+                        onEdit = { nav.navigate(so.mindful.ui.habits.HabitEditorRoute(it)) },
+                    )
+                }
+                composable<so.mindful.ui.habits.HabitEditorRoute> { back ->
+                    so.mindful.ui.habits.HabitEditorScreen(
+                        back.toRoute<so.mindful.ui.habits.HabitEditorRoute>().activityId,
+                        onClose = { nav.popBackStack() },
+                        onEditSchedule = { nav.navigate(EntryRoute(activityId = it)) },
+                    )
+                }
                 composable<StatsRoute> { StatsScreen() }
-                composable<BooksRoute> { BooksScreen() }
+                composable<BooksRoute> { BooksScreen(onOpenBook = { nav.navigate(so.mindful.ui.books.BookDetailRoute(it)) }) }
+                composable<so.mindful.ui.books.BookDetailRoute> { back ->
+                    so.mindful.ui.books.BookDetailScreen(
+                        back.toRoute<so.mindful.ui.books.BookDetailRoute>().bookId,
+                        onBack = { nav.popBackStack() },
+                        onEdit = { nav.navigate(so.mindful.ui.books.BookEditorRoute(it)) },
+                    )
+                }
+                composable<so.mindful.ui.books.BookEditorRoute> { back ->
+                    so.mindful.ui.books.BookEditorScreen(back.toRoute<so.mindful.ui.books.BookEditorRoute>().bookId, onClose = { nav.popBackStack() })
+                }
                 composable<MoreRoute> { MoreScreen(onOpen = { nav.navigate(it.route) { launchSingleTop = true } }) }
                 composable<SettingsRoute> { SettingsScreen(onOpenReminders = { nav.navigate(PrayerRemindersRoute) }, onBack = { nav.popBackStack() }) }
                 // Each mini-app adds its own screens; nothing here changes when one is added.

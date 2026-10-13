@@ -73,4 +73,24 @@ class MigrationTest {
             assertThat(c.isNull(1)).isTrue()
         }
     }
+
+    @Test fun v5ToV6KeepsHabitsAndBooksAsTheyWere() {
+        helper.createDatabase("m6.db", 5).use { db ->
+            db.execSQL(
+                "INSERT INTO activity (id, title, category, anchorPrayer, fixedMinuteOfDay, durationMin, ruleJson, startDate, endDate, sortOrder, createdAt, archived, seriesId, habitOrder) " +
+                    "VALUES (1, 'Gym', 'PHYSICAL', 'ISHA', NULL, 90, '{\"type\":\"daily\"}', '2026-10-01', NULL, 0, 0, 0, NULL, 2)",
+            )
+            db.execSQL("INSERT INTO book (id, title, totalPages, currentPage, startedAt, finishedAt) VALUES (1, 'Riyad', 500, 120, 0, NULL)")
+        }
+        val db = helper.runMigrationsAndValidate("m6.db", 6, true, MIGRATION_5_6)
+        db.query("SELECT kind, iconKey, habitOrder FROM activity").use { c ->
+            assertThat(c.moveToFirst()).isTrue()
+            assertThat(c.getString(0)).isEqualTo("BUILD") // existing habits are "build" habits
+            assertThat(c.isNull(1)).isTrue()
+            assertThat(c.getInt(2)).isEqualTo(2)
+        }
+        db.query("SELECT currentPage, colorKey FROM book").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(120); assertThat(c.isNull(1)).isTrue() }
+        db.execSQL("INSERT INTO book_log (bookId, date, pages) VALUES (1, '2026-10-13', 12)")
+        db.execSQL("INSERT INTO day_note (ownerType, ownerId, date, text, createdAt) VALUES ('BOOK', 1, '2026-10-13', 'Chapter on patience', 0)")
+    }
 }

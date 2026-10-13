@@ -70,12 +70,13 @@ data class BookActions(
     val onSetPage: (Book, Int) -> Unit = { _, _ -> },
     val onDelete: (Book) -> Unit = {},
     val onUndoDelete: () -> Unit = {},
+    val onOpen: (Book) -> Unit = {},
 )
 
 @Composable
-fun BooksScreen(vm: BooksViewModel = hiltViewModel()) {
+fun BooksScreen(onOpenBook: (Long) -> Unit = {}, vm: BooksViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
-    BooksContent(ui, BookActions(vm::add, vm::advance, vm::setPage, vm::delete, vm::undoDelete))
+    BooksContent(ui, BookActions(vm::add, vm::advance, vm::setPage, vm::delete, vm::undoDelete, onOpen = { onOpenBook(it.id) }))
 }
 
 @Composable
@@ -133,7 +134,7 @@ fun BooksContent(ui: BooksUi, actions: BookActions, initiallyAdding: Boolean = f
                                         haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                                         actions.onAdvance(book, n)
                                     }
-                                }, onEditPage = { editing = book })
+                                }, onEditPage = { editing = book }, onOpen = { actions.onOpen(book) })
                             }
                             HorizontalDivider(color = Tokens.Border)
                         }
@@ -145,7 +146,7 @@ fun BooksContent(ui: BooksUi, actions: BookActions, initiallyAdding: Boolean = f
                             )
                             if (showFinished) ui.finished.forEach { book ->
                                 SwipeToDelete(onDelete = { delete(book) }) {
-                                    BookRow(book, onAdvance = null, onEditPage = { editing = book })
+                                    BookRow(book, onAdvance = null, onEditPage = { editing = book }, onOpen = { actions.onOpen(book) })
                                 }
                             }
                         }
@@ -172,19 +173,27 @@ fun BooksContent(ui: BooksUi, actions: BookActions, initiallyAdding: Boolean = f
 }
 
 @Composable
-private fun BookRow(book: Book, onAdvance: ((Int) -> Unit)?, onEditPage: () -> Unit) {
+private fun BookRow(book: Book, onAdvance: ((Int) -> Unit)?, onEditPage: () -> Unit, onOpen: () -> Unit = {}) {
     val progress by animateFloatAsState(book.currentPage.toFloat() / book.totalPages, label = "progress")
+    val color = if (book.isFinished) Tokens.Label else bookColor(book)
     Row(Modifier.fillMaxWidth().background(Tokens.Card).padding(vertical = 14.dp)) {
-        Box(Modifier.width(3.dp).height(if (onAdvance != null) 112.dp else 64.dp).clip(RoundedCornerShape(2.dp)).background(if (book.isFinished) Tokens.Label else Tokens.BookPurple))
-        Column(Modifier.padding(start = 18.dp).weight(1f)) {
-            Text(book.title, style = Type.CardTitle.copy(fontWeight = FontWeight.Normal, color = if (book.isFinished) Tokens.TextSecondary else Tokens.Ink))
+        so.mindful.ui.icons.IconTile(
+            book.iconKey ?: "material:quran", book.colorKey ?: "plum", null, size = 40.dp,
+            modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onOpen),
+        )
+        Column(Modifier.padding(start = 14.dp).weight(1f)) {
+            Text(
+                book.title,
+                style = Type.CardTitle.copy(fontWeight = FontWeight.Normal, color = if (book.isFinished) Tokens.TextSecondary else Tokens.Ink),
+                modifier = Modifier.clickable(onClick = onOpen),
+            )
             Text(
                 stringResource(R.string.books_progress, book.currentPage, book.totalPages, book.percent),
                 style = Type.Secondary,
                 modifier = Modifier.padding(top = 4.dp).clickable(onClick = onEditPage),
             )
             Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Tokens.BookTrack)) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth(progress.coerceIn(0f, 1f)).clip(RoundedCornerShape(3.dp)).background(if (book.isFinished) Tokens.Label else Tokens.BookPurple))
+                Box(Modifier.fillMaxHeight().fillMaxWidth(progress.coerceIn(0f, 1f)).clip(RoundedCornerShape(3.dp)).background(color))
             }
             if (onAdvance != null) {
                 Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -1,0 +1,172 @@
+package so.mindful.ui.icons
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import so.mindful.R
+import so.mindful.planner.Category
+import so.mindful.ui.components.Pill
+import so.mindful.ui.components.SectionLabel
+import so.mindful.ui.theme.Tokens
+import so.mindful.ui.theme.Type
+
+/** A habit's or book's icon on a soft tile of its colour (ink when no colour was picked). */
+@Composable
+fun IconTile(iconKey: String?, colorKey: String?, category: Category?, modifier: Modifier = Modifier, size: Dp = 44.dp) {
+    val color = HabitPalette.of(colorKey)
+    val emoji = IconCatalog.emojiOf(iconKey)
+    Box(
+        modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(if (colorKey == null) Tokens.Inset else color.copy(alpha = 0.14f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (emoji != null) {
+            Text(emoji, fontSize = (size.value * 0.5f).sp)
+        } else {
+            Icon(IconCatalog.icon(iconKey) ?: IconCatalog.default(category), null, tint = if (colorKey == null) Tokens.Ink else color, modifier = Modifier.size(size * 0.55f))
+        }
+    }
+}
+
+/** Grid of palette colours; the selected one gets a ring and a tick. */
+@Composable
+fun ColorGrid(selected: String?, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
+    val rows = HabitPalette.colors.chunked(7)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        for (row in rows) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                for ((key, color) in row) {
+                    val on = key == (selected ?: "ink")
+                    Box(
+                        Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(10.dp))
+                            .then(if (on) Modifier.border(2.dp, color, RoundedCornerShape(10.dp)).padding(3.dp) else Modifier)
+                            .clip(RoundedCornerShape(8.dp)).background(color)
+                            .clickable(role = Role.RadioButton) { onPick(key) }
+                            .semantics { contentDescription = key },
+                        contentAlignment = Alignment.Center,
+                    ) { if (on) Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
+                }
+                repeat(7 - row.size) { Box(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+/** Icon / Emoji tabs with search; returns the picked key ("material:…" or "emoji:…"). */
+@Composable
+fun IconPicker(selected: String?, colorKey: String?, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
+    var emojiTab by remember { mutableStateOf(selected?.startsWith("emoji:") == true) }
+    var query by remember { mutableStateOf("") }
+    val tint = if (colorKey == null) Tokens.Ink else HabitPalette.of(colorKey)
+    Column(modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Pill(stringResource(R.string.icon_tab_icons), !emojiTab, { emojiTab = false })
+            Pill(stringResource(R.string.icon_tab_emoji), emojiTab, { emojiTab = true })
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(10.dp)).background(Tokens.Inset).padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Outlined.Search, null, tint = Tokens.TextSecondary, modifier = Modifier.size(18.dp))
+            Box(Modifier.padding(start = 8.dp).weight(1f)) {
+                if (query.isEmpty()) Text(stringResource(R.string.icon_search), style = Type.Body.copy(color = Tokens.TextSecondary))
+                BasicTextField(query, { query = it }, singleLine = true, textStyle = Type.Body, modifier = Modifier.fillMaxWidth())
+            }
+        }
+        val cell = 52.dp
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(cell),
+            contentPadding = PaddingValues(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            if (emojiTab) {
+                items(IconCatalog.searchEmoji(query), key = { it.first }) { (e, _) ->
+                    val key = "emoji:$e"
+                    PickCell(selected == key, { onPick(key) }) { Text(e, fontSize = 26.sp) }
+                }
+            } else {
+                val found = IconCatalog.search(query)
+                for (group in IconGroup.entries) {
+                    val inGroup = found.filter { it.group == group }
+                    if (inGroup.isEmpty()) continue
+                    if (query.isBlank()) {
+                        item(key = "g-$group", span = { GridItemSpan(maxLineSpan) }) {
+                            SectionLabel(groupName(group), Modifier.padding(top = 8.dp, bottom = 2.dp))
+                        }
+                    }
+                    items(inGroup, key = { it.key }) { e ->
+                        PickCell(selected == e.key, { onPick(e.key) }) { Icon(e.icon, e.key.removePrefix("material:"), tint = tint, modifier = Modifier.size(26.dp)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PickCell(selected: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    Box(
+        Modifier.height(52.dp).fillMaxWidth().clip(shape)
+            .background(if (selected) Tokens.Inset else Tokens.Card)
+            .border(if (selected) 2.dp else 1.dp, if (selected) Tokens.Ink else Tokens.Border, shape)
+            .clickable(role = Role.RadioButton, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { content() }
+}
+
+@Composable
+private fun groupName(g: IconGroup): String = stringResource(
+    when (g) {
+        IconGroup.FAITH -> R.string.icon_group_faith
+        IconGroup.HEALTH -> R.string.icon_group_health
+        IconGroup.SPORT -> R.string.icon_group_sport
+        IconGroup.LEARNING -> R.string.icon_group_learning
+        IconGroup.WORK -> R.string.icon_group_work
+        IconGroup.HOME -> R.string.icon_group_home
+        IconGroup.MONEY -> R.string.icon_group_money
+        IconGroup.PEOPLE -> R.string.icon_group_people
+        IconGroup.NATURE -> R.string.icon_group_nature
+        IconGroup.QUIT -> R.string.icon_group_quit
+    },
+)
+

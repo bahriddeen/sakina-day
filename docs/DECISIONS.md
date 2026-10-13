@@ -84,3 +84,15 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 43. **Habit order:** the ⇅ button in Habits opens "Order of habits", where you drag ≡ to move. The order has its own field (database v5), so it doesn't change the order of tasks on Today. New habits go to the end.
 44. **Week starts on** (Settings › App): Monday (default), Saturday or Sunday. It changes the Today calendar, habit week rings, the heatmap rows, the weekday chart, the weekday picker, and "next week" / "next Friday" in quick add (as Todoist does). The Qazo and Pomodoro "last 7 days" charts are rolling and don't change. The system date pickers (Qazo birth date) follow the phone's language.
 45. **Fixed:** on pages without the bottom bar (habit page, Qazo, Pomodoro, Settings, …) the last row could sit under the gesture bar and be hard to tap. Lists now scroll clear of it.
+
+## Habits and books: look, notes, calendar, quit (2026-10-13)
+46. **New habit** (+ in Habits): icon (≈90 icons in 10 groups, or ≈80 emoji, with search), name, description, one of 21 colours, Build or Quit. Advanced options: days, after which prayer, length, category and streak goal. Habits made from Today or quick add still work as before.
+47. **Edit habit** (✎ on its page) changes the look (name, icon, colour, description, category, goal) on every part of the habit. Schedule, time and length open the existing task editor, which already handles "this day only" and "all future".
+48. **Build or Quit is chosen when a habit is created.** Switching later would turn its history upside down.
+49. **Quit habits:** tap the days you slipped; every other day is clean. The streak counts clean days. They never appear on Today, in reminders, on the widget, in Today's ring or in Statistics. Slips show in brown on the strip, heatmap and calendar.
+50. **Habit page:** icon and description header; chips for streak, best, this week and streak goal (7, 21, 30, 40, 66 or 100 days); coloured heatmap and charts; a **month calendar** (tap = mark, press and hold = note); and **notes** listed below. One note per day. Clearing the text deletes it. Notes follow the habit through schedule changes and are deleted with it (Undo brings them back).
+51. **Existing habits keep their black look**, with a default icon for their category, until you give them a colour or icon.
+52. **Books:** each book has an icon, a colour and a description (author). Tap a book to open its page: progress with +1/+5/+10/+20, reading streak, days read, average pages a day, a reading-days heatmap, a month calendar and notes (tap a day to add or read one).
+53. **Pages per day are recorded from now on**; past reading days weren't stored, so the heatmap starts today. Going back pages corrects that day.
+54. **Database v6** adds only columns and tables. Backups now include notes and pages per day; older backup files still import.
+55. **Fixed before release:** a date call that only exists on Android 14+ would have crashed the app on older phones when reading a book. Lint caught it.
