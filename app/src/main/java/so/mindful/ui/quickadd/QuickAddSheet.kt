@@ -69,7 +69,7 @@ import so.mindful.ui.weekdayShort
 private fun tokenColor(kind: TokenKind, category: Category?): Color = when (kind) {
     TokenKind.REPEAT -> Color(0xFF76688A)
     TokenKind.PRAYER -> Color(0xFF9A6A50)
-    TokenKind.TIME, TokenKind.DATE -> Color(0xFF5F6E84)
+    TokenKind.TIME, TokenKind.DATE, TokenKind.END -> Color(0xFF5F6E84)
     TokenKind.DURATION -> Color(0xFF6E7A5C)
     TokenKind.CATEGORY -> category?.color ?: Tokens.Ink
 }

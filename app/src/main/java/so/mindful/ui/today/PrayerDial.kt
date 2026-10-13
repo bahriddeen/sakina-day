@@ -48,8 +48,8 @@ import so.mindful.ui.theme.Type
 private const val DAY_SECONDS = 24 * 3600.0
 
 /**
- * 24-hour ring for one Islamic day: Maghrib at the top, running clockwise.
- * The ring colour follows the sky (dusk brown, Isha navy, pre-dawn slate, day cream).
+ * 24-hour clock ring for one calendar day: midnight at the top, noon at the bottom, running clockwise.
+ * The ring colour follows the sky (night navy, pre-dawn slate, day cream, dusk brown).
  */
 @Composable
 fun PrayerDial(
@@ -87,18 +87,18 @@ fun PrayerDial(
             val radius = size.height * 0.31f
             val center = Offset(size.width / 2, size.height / 2)
 
-            // Ring, rotated so fraction 0 (Maghrib) sits at 12 o'clock.
-            val night = f.getValue(Prayer.ISHA) + (f.getValue(Prayer.FAJR) - f.getValue(Prayer.ISHA)) * 0.45f
+            // Ring, rotated so fraction 0 (midnight) sits at 12 o'clock.
             val stops = arrayOf(
-                0f to Tokens.DialDusk,
-                f.getValue(Prayer.ISHA) to Tokens.DialIsha,
-                night to Tokens.DialNight,
+                0f to Tokens.DialIsha,
+                f.getValue(Prayer.FAJR) * 0.7f to Tokens.DialNight,
                 f.getValue(Prayer.FAJR) to Tokens.DialPreDawn,
                 f.getValue(Prayer.SUNRISE) to Tokens.DialDawn,
                 f.getValue(Prayer.DHUHR) to Tokens.DialDay,
                 f.getValue(Prayer.ASR) to Tokens.DialAfternoon,
-                0.985f to lerp(Tokens.DialAfternoon, Tokens.DialDusk, 0.6f),
-                1f to Tokens.DialDusk,
+                (f.getValue(Prayer.MAGHRIB) - 0.01f) to lerp(Tokens.DialAfternoon, Tokens.DialDusk, 0.6f),
+                f.getValue(Prayer.MAGHRIB) to Tokens.DialDusk,
+                f.getValue(Prayer.ISHA) to Tokens.DialIsha,
+                1f to Tokens.DialIsha,
             ).sortedBy { it.first }.toTypedArray()
             rotate(-90f, center) {
                 drawCircle(

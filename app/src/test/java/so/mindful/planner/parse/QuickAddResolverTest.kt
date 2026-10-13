@@ -58,4 +58,10 @@ class QuickAddResolverTest {
         assertThat(r("after isha 20 min")).isNull()
         assertThat(r("   ")).isNull()
     }
+
+    @Test fun endDateAndStartingAreCarriedToTheDraft() {
+        val d = r("Read daily until 31 oct")!!
+        assertThat(d.endDate).isEqualTo(LocalDate.of(2026, 10, 31))
+        assertThat(r("Gym every mon starting 2 nov")!!.startDate).isEqualTo(LocalDate.of(2026, 11, 2))
+    }
 }

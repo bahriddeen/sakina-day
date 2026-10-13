@@ -82,8 +82,7 @@ class QuickAddViewModel @Inject constructor(
             val s = _state.value
             val day = dayState.state.first()
             val today = s.presetDate ?: day.today
-            // Typed dates are relative to the calendar date unless the user opened Quick add on a chosen day.
-            val parse = SmartAddParser { s.presetDate ?: day.civilToday }.parse(s.text, s.disabled)
+            val parse = SmartAddParser { today }.parse(s.text, s.disabled)
             val title = parse.title.trim()
             val lastDuration = if (title.isNotEmpty()) planner.lastDurationFor(title) else null
             val lastCategory = if (title.isNotEmpty()) planner.lastCategoryFor(title) else null
@@ -92,7 +91,6 @@ class QuickAddViewModel @Inject constructor(
                 nextPrayer = s.presetPrayer ?: day.next?.first,
                 lastDurationFor = { lastDuration },
                 lastCategoryFor = { lastCategory },
-                keyFor = if (s.presetDate != null) { d, _ -> d } else day::keyFor,
             )
             val draft = resolver.resolve(parse, ctx)
             val preview = draft?.let { preview(it, today) }
@@ -118,7 +116,7 @@ class QuickAddViewModel @Inject constructor(
         durationMin = draft.durationMin,
         rule = draft.rule,
         startDate = draft.startDate,
-        endDate = null,
+        endDate = draft.endDate,
         sortOrder = sortOrder,
         createdAt = clock.instant(),
     )

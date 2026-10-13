@@ -19,7 +19,10 @@ data class PlannedTask(
 
 data class PrayerBlock(val prayer: Prayer, val time: Instant?, val tasks: List<PlannedTask>)
 
-/** [looseTasks] holds fixed-time tasks when there is no prayer schedule (no location set). */
+/**
+ * [looseTasks]: fixed-time tasks before Fajr (the "Night" group), or every fixed-time task when there is no
+ * prayer schedule (no location set).
+ */
 data class DayPlan(val day: LocalDate, val blocks: List<PrayerBlock>, val looseTasks: List<PlannedTask>)
 
 object DayPlanner {
@@ -62,7 +65,7 @@ object DayPlanner {
         }
 
         val fixedPlaced = fixed.map { a ->
-            PlannedTask(a, day, fixedInstant(day, (a.anchor as Anchor.Fixed).minuteOfDay, schedule, zone), status(a))
+            PlannedTask(a, day, fixedInstant(day, (a.anchor as Anchor.Fixed).minuteOfDay, zone), status(a))
         }
         val blocks = Prayer.DAY_ORDER.map { p ->
             var cursor = schedule.timeOf(p).plusSeconds(PRAYER_BUFFER_MIN * 60)
@@ -74,16 +77,14 @@ object DayPlanner {
             val fixedHere = fixedPlaced.filter { blockFor(it.start!!, schedule) == p }
             PrayerBlock(p, schedule.timeOf(p), (chain + fixedHere).sortedBy { it.start })
         }
-        return DayPlan(day, blocks, emptyList())
+        val night = fixedPlaced.filter { blockFor(it.start!!, schedule) == null }.sortedBy { it.start }
+        return DayPlan(day, blocks, night)
     }
 
-    /** The instant of [minuteOfDay] inside [Maghrib of day−1, Maghrib of day). */
-    private fun fixedInstant(day: LocalDate, minuteOfDay: Int, schedule: DaySchedule, zone: ZoneId): Instant {
-        val time = LocalTime.of(minuteOfDay / 60, minuteOfDay % 60)
-        val evening = day.minusDays(1).atTime(time).atZone(zone).toInstant()
-        return if (evening >= schedule.start) evening else day.atTime(time).atZone(zone).toInstant()
-    }
+    private fun fixedInstant(day: LocalDate, minuteOfDay: Int, zone: ZoneId): Instant =
+        day.atTime(LocalTime.of(minuteOfDay / 60, minuteOfDay % 60)).atZone(zone).toInstant()
 
-    private fun blockFor(start: Instant, schedule: DaySchedule): Prayer =
-        Prayer.DAY_ORDER.lastOrNull { schedule.timeOf(it) <= start } ?: Prayer.MAGHRIB
+    /** The prayer period a time falls in; null before Fajr. */
+    private fun blockFor(start: Instant, schedule: DaySchedule): Prayer? =
+        Prayer.DAY_ORDER.lastOrNull { schedule.timeOf(it) <= start }
 }

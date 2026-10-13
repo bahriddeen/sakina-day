@@ -4,7 +4,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** One Islamic day keyed by the civil date it ends on: [Maghrib of day−1, Maghrib of day). */
+/** One calendar day, midnight to midnight, with that date's prayer times. */
 data class DaySchedule(
     val day: LocalDate,
     val start: Instant,
@@ -16,45 +16,31 @@ data class DaySchedule(
 
 class DayScheduleFactory(private val source: PrayerTimesSource, private val zone: ZoneId) {
 
-    fun dayOf(instant: Instant): LocalDate {
-        val civil = instant.atZone(zone).toLocalDate()
-        return if (instant >= source.timesOn(civil).maghrib) civil.plusDays(1) else civil
-    }
+    fun dayOf(instant: Instant): LocalDate = instant.atZone(zone).toLocalDate()
 
     fun schedule(day: LocalDate): DaySchedule {
-        val prev = source.timesOn(day.minusDays(1))
-        val cur = source.timesOn(day)
+        val t = source.timesOn(day)
         return DaySchedule(
             day = day,
-            start = prev.maghrib,
-            end = cur.maghrib,
-            times = mapOf(
-                Prayer.MAGHRIB to prev.maghrib,
-                Prayer.ISHA to prev.isha,
-                Prayer.FAJR to cur.fajr,
-                Prayer.SUNRISE to cur.sunrise,
-                Prayer.DHUHR to cur.dhuhr,
-                Prayer.ASR to cur.asr,
-            ),
+            start = day.atStartOfDay(zone).toInstant(),
+            end = day.plusDays(1).atStartOfDay(zone).toInstant(),
+            times = Prayer.entries.associateWith { t[it] },
         )
     }
 
-    /** The salah whose time has started and not been superseded; null between sunrise and Dhuhr. */
+    /** The salah whose time has started; null between midnight and Fajr and between sunrise and Dhuhr. */
     fun currentPeriod(instant: Instant): Prayer? {
-        val schedule = schedule(dayOf(instant))
-        val last = schedule.times.entries
+        val last = schedule(dayOf(instant)).times.entries
             .filter { it.value <= instant }
             .maxByOrNull { it.value }
             ?.key
         return if (last == Prayer.SUNRISE) null else last
     }
 
-    /** The next salah strictly after [instant] (Sunrise is not a salah). */
+    /** The next salah strictly after [instant]; after Isha that is tomorrow's Fajr. */
     fun next(instant: Instant): Pair<Prayer, Instant> {
-        val schedule = schedule(dayOf(instant))
-        return Prayer.DAY_ORDER
-            .map { it to schedule.timeOf(it) }
-            .firstOrNull { it.second > instant }
-            ?: (Prayer.MAGHRIB to schedule.end)
+        val today = schedule(dayOf(instant))
+        return Prayer.DAY_ORDER.map { it to today.timeOf(it) }.firstOrNull { it.second > instant }
+            ?: (Prayer.FAJR to schedule(today.day.plusDays(1)).timeOf(Prayer.FAJR))
     }
 }

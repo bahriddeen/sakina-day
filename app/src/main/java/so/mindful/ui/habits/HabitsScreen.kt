@@ -89,7 +89,7 @@ private fun cadence(rule: RecurrenceRule): String = when (rule) {
     RecurrenceRule.Weekdays -> stringResource(R.string.entry_weekdays)
     is RecurrenceRule.Weekly -> {
         val names = stringArrayResource(R.array.weekdays_short)
-        listOf(6, 7, 1, 2, 3, 4, 5).filter { it in rule.days }.joinToString(" ") { names[it - 1] }
+        (1..7).filter { it in rule.days }.joinToString(" ") { names[it - 1] }
     }
     else -> repeatText(rule).orEmpty()
 }

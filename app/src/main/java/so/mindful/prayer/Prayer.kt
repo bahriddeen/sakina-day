@@ -9,7 +9,7 @@ enum class Prayer {
     val isSalah: Boolean get() = this != SUNRISE
 
     companion object {
-        /** Salah order within one Islamic day, which runs Maghrib to Maghrib. */
-        val DAY_ORDER: List<Prayer> = listOf(MAGHRIB, ISHA, FAJR, DHUHR, ASR)
+        /** Salah order within one calendar day. */
+        val DAY_ORDER: List<Prayer> = listOf(FAJR, DHUHR, ASR, MAGHRIB, ISHA)
     }
 }

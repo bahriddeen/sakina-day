@@ -78,6 +78,7 @@ import so.mindful.planner.Anchor
 import so.mindful.planner.OccurrenceStatus
 import so.mindful.planner.PlannedTask
 import so.mindful.planner.PrayerBlock
+import so.mindful.prayer.NightLabel
 import so.mindful.prayer.Prayer
 import so.mindful.ui.categoryName
 import so.mindful.ui.clock
@@ -179,13 +180,15 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
     LaunchedEffect(ui.day) { localOrder.clear() }
 
     val hijri = ui.state.hijri(ui.day)
-    val dateLabel = stringResource(R.string.today_date_label, weekdayShort(ui.day.dayOfWeek.value), hijri.day, hijriMonth(hijri))
+    val months = stringArrayResource(R.array.months)
+    val dateLabel = stringResource(R.string.today_date_label, weekdayShort(ui.day.dayOfWeek.value), ui.day.dayOfMonth, months[ui.day.monthValue - 1].take(3))
+    val hijriLabel = "${hijri.day} ${hijriMonth(hijri)}"
 
     Box(Modifier.fillMaxSize().background(Tokens.Page)) {
         Column(Modifier.fillMaxSize()) {
             ScreenHeader(
-                title = stringResource(R.string.today_title, dateLabel),
-                subtitle = ui.state.settings.city.ifBlank { null },
+                title = if (ui.isToday) stringResource(R.string.today_title, dateLabel) else dateLabel,
+                subtitle = listOf(hijriLabel, ui.state.settings.city).filter { it.isNotBlank() }.joinToString(" · "),
             ) {
                 if (!ui.isToday) {
                     OutlineButton(stringResource(R.string.today_back_to_today), onClick = { actions.onSelectDate(null) })
@@ -237,6 +240,16 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
                     }
                 }
 
+                val hasSchedule = ui.state.schedule(ui.day) != null
+                if (hasSchedule && ui.plan.looseTasks.isNotEmpty()) {
+                    item(key = "night-label") { Text(stringResource(R.string.today_night_group), style = Type.Label, modifier = Modifier.padding(top = 4.dp, start = 4.dp)) }
+                    for (task in ui.plan.looseTasks) {
+                        item(key = "night-${task.activity.id}") {
+                            TaskCard(task, ui, handle = null, onToggle = { actions.onToggleDone(task) }, onOpen = { actions.onOpenTask(task) })
+                        }
+                    }
+                }
+
                 for ((index, block) in ui.plan.blocks.withIndex()) {
                     val nextTime = ui.plan.blocks.getOrNull(index + 1)?.time ?: ui.state.schedule(ui.day)?.end
                     val isPast = ui.isToday && nextTime != null && nextTime <= ui.state.now
@@ -266,7 +279,7 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
                     )
                 }
 
-                if (ui.plan.looseTasks.isNotEmpty()) {
+                if (!hasSchedule && ui.plan.looseTasks.isNotEmpty()) {
                     item(key = "loose-label") { Text(stringResource(R.string.unscheduled), style = Type.Label, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) }
                     for (task in ui.plan.looseTasks) {
                         item(key = "loose-${task.activity.id}") {
@@ -406,6 +419,13 @@ private fun PrayerRow(block: PrayerBlock, ui: TodayUi, prayed: Boolean, isNow: B
                     },
                 )
                 Text(prayerName(block.prayer), style = Type.BodyStrong.copy(fontSize = 19.sp), modifier = Modifier.padding(start = 12.dp).weight(1f))
+                if (block.prayer == Prayer.MAGHRIB) {
+                    when (val n = NightLabel.forEvening(ui.day, ui.state.hijri(ui.day))) {
+                        NightLabel.FridayNight -> Badge(stringResource(R.string.night_friday), Tokens.Inset, Tokens.Ink, Modifier.padding(end = 8.dp))
+                        is NightLabel.QadrNight -> Badge(stringResource(R.string.night_qadr, n.night), Tokens.Gold.copy(alpha = 0.25f), Tokens.Ink, Modifier.padding(end = 8.dp))
+                        null -> Unit
+                    }
+                }
                 if (block.time != null) Text(clock(block.time!!, ui.state.zone), style = Type.MonoStrong.copy(fontSize = 17.sp))
                 if (isNow) Badge(stringResource(R.string.today_now_badge), Tokens.Now, Color.White, Modifier.padding(start = 10.dp))
             }
@@ -543,10 +563,9 @@ fun CalendarPopup(selected: LocalDate, today: LocalDate, onPick: (LocalDate) -> 
                 Text("›", style = Type.Big.copy(fontSize = 28.sp), modifier = Modifier.clickable { month = first.plusMonths(1).toEpochDay() }.padding(horizontal = 12.dp))
             }
             Spacer(Modifier.height(12.dp))
-            // Sunday-first grid, as in the original app.
-            val order = listOf(7, 1, 2, 3, 4, 5, 6)
+            val order = listOf(1, 2, 3, 4, 5, 6, 7) // Monday first
             Row { order.forEach { Text(dayNames[it - 1], style = Type.Secondary, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center) } }
-            val lead = (first.dayOfWeek.value % 7)
+            val lead = first.dayOfWeek.value - 1
             val cells = List(lead) { null } + (1..first.lengthOfMonth()).map { first.withDayOfMonth(it) }
             cells.chunked(7).forEach { week ->
                 Row(Modifier.padding(top = 6.dp)) {
