@@ -76,3 +76,4 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 ## Still open (mini-apps)
 - No home-screen widget for Qazo yet (the reference has 1×4 and 4×2 widgets).
 - The month calendar in the date picker starts on Sunday or Monday depending on the phone's language.
+- **Fixed:** coming back to the app (icon, notification or recent apps) returns to the screen you left, such as a running Pomodoro. Before, a notification tap or the icon could stack a new copy of the app on Today. MainActivity is now `singleTask`, and the screen is also restored after Android frees memory.
