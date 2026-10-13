@@ -301,4 +301,17 @@
     <string name="settings_import_row">Import backup</string>
     <string name="reminders_before">%1$d min before</string>
     <string name="settings_hijri_today">Today: %1$s</string>
+    <string name="habits_today">Today</string>
+    <string name="habits_today_done">%1$d of %2$d habits done</string>
+    <string name="habit_detail_subtitle">habit details</string>
+    <string name="habit_detail_streak">Streak</string>
+    <string name="habit_detail_week">This week</string>
+    <string name="habit_detail_completion">Completion</string>
+    <string name="habit_detail_last_30">last 30 days</string>
+    <string name="habit_detail_strength">Strength</string>
+    <string name="habit_detail_strength_note">builds up over time</string>
+    <string name="habit_detail_year">Year</string>
+    <string name="habit_detail_strength_90">Strength · 90 days</string>
+    <string name="habit_detail_strength_explain">Rises with every check, dips slowly when you miss.</string>
+    <string name="habit_detail_weekdays">By weekday</string>
 </resources>

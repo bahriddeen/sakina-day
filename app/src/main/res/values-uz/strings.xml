@@ -286,4 +286,17 @@
     <string name="settings_import_row">Zaxirani import qilish</string>
     <string name="reminders_before">%1$d daqiqa oldin</string>
     <string name="settings_hijri_today">Bugun: %1$s</string>
+    <string name="habits_today">Bugun</string>
+    <string name="habits_today_done">%2$d ta odatdan %1$d tasi bajarildi</string>
+    <string name="habit_detail_subtitle">odat tafsilotlari</string>
+    <string name="habit_detail_streak">Ketma-ketlik</string>
+    <string name="habit_detail_week">Shu hafta</string>
+    <string name="habit_detail_completion">Bajarilish</string>
+    <string name="habit_detail_last_30">soʻnggi 30 kun</string>
+    <string name="habit_detail_strength">Kuch</string>
+    <string name="habit_detail_strength_note">vaqt oʻtishi bilan oshadi</string>
+    <string name="habit_detail_year">Yil</string>
+    <string name="habit_detail_strength_90">Kuch · 90 kun</string>
+    <string name="habit_detail_strength_explain">Har bajarilganda oshadi, oʻtkazib yuborilganda sekin pasayadi.</string>
+    <string name="habit_detail_weekdays">Hafta kunlari boʻyicha</string>
 </resources>
