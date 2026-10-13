@@ -38,6 +38,18 @@ sealed interface AlarmEvent {
     }
 }
 
+/** A snoozed task reminder; persisted so it survives a reboot. */
+@kotlinx.serialization.Serializable
+data class SnoozedTask(
+    @kotlinx.serialization.Serializable(with = so.mindful.util.InstantSerializer::class) override val at: Instant,
+    val activityId: Long,
+    @kotlinx.serialization.Serializable(with = so.mindful.util.LocalDateSerializer::class) val day: LocalDate,
+    val title: String,
+    val durationMin: Int,
+) : AlarmEvent {
+    override val requestCode: Int get() = "s:$activityId:$day".hashCode()
+}
+
 /** Decides which notifications should fire in the next [HORIZON] — pure, so it is unit-tested. */
 object NotificationPlanner {
     val HORIZON: Duration = Duration.ofHours(48)

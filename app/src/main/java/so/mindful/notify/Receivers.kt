@@ -55,6 +55,7 @@ class AlarmReceiver : BroadcastReceiver() {
             ACTION_PRAYER -> showPrayer(context, intent)
             // A snoozed or stale alarm may outlive its task; only notify while the occurrence is still open.
             ACTION_TASK -> async {
+                if (intent.getBooleanExtra(EXTRA_SNOOZED, false)) scheduler.clearSnooze(intent.getIntExtra(EXTRA_CODE, 0))
                 val day = intent.getStringExtra(EXTRA_DAY)?.let(LocalDate::parse) ?: return@async
                 if (planner.isOccurrenceOpen(intent.getLongExtra(EXTRA_ACTIVITY, 0), day)) showTask(context, intent)
             }
@@ -132,6 +133,7 @@ class AlarmReceiver : BroadcastReceiver() {
         const val EXTRA_ACTIVITY = "activity"
         const val EXTRA_TITLE = "title"
         const val EXTRA_DURATION = "duration"
+        const val EXTRA_SNOOZED = "snoozed"
 
         fun intentFor(context: Context, event: AlarmEvent): Intent {
             val i = Intent(context, AlarmReceiver::class.java).putExtra(EXTRA_CODE, event.requestCode)
@@ -142,6 +144,10 @@ class AlarmReceiver : BroadcastReceiver() {
                 is AlarmEvent.TaskAlarm -> i.setAction(ACTION_TASK)
                     .putExtra(EXTRA_ACTIVITY, event.activityId).putExtra(EXTRA_DAY, event.day.toString())
                     .putExtra(EXTRA_TITLE, event.title).putExtra(EXTRA_DURATION, event.durationMin)
+                is SnoozedTask -> i.setAction(ACTION_TASK)
+                    .putExtra(EXTRA_ACTIVITY, event.activityId).putExtra(EXTRA_DAY, event.day.toString())
+                    .putExtra(EXTRA_TITLE, event.title).putExtra(EXTRA_DURATION, event.durationMin)
+                    .putExtra(EXTRA_SNOOZED, true)
             }
         }
     }
@@ -166,9 +172,13 @@ class ActionReceiver : BroadcastReceiver() {
             ACTION_DONE -> async {
                 planner.setStatus(intent.getLongExtra(AlarmReceiver.EXTRA_ACTIVITY, 0), day, OccurrenceStatus.DONE, clock.instant())
             }
-            ACTION_SNOOZE -> {
-                val again = Intent(context, AlarmReceiver::class.java).setAction(AlarmReceiver.ACTION_TASK).putExtras(intent)
-                scheduler.scheduleAt(clock.instant().plus(Duration.ofMinutes(10)), code xor SNOOZE_SALT, again)
+            ACTION_SNOOZE -> async {
+                scheduler.snooze(
+                    activityId = intent.getLongExtra(AlarmReceiver.EXTRA_ACTIVITY, 0),
+                    day = day,
+                    title = intent.getStringExtra(AlarmReceiver.EXTRA_TITLE).orEmpty(),
+                    durationMin = intent.getIntExtra(AlarmReceiver.EXTRA_DURATION, 0),
+                )
             }
         }
     }
@@ -177,7 +187,6 @@ class ActionReceiver : BroadcastReceiver() {
         const val ACTION_PRAYED = "so.mindful.ACTION_PRAYED"
         const val ACTION_DONE = "so.mindful.ACTION_DONE"
         const val ACTION_SNOOZE = "so.mindful.ACTION_SNOOZE"
-        private const val SNOOZE_SALT = 0x5a5a
     }
 }
 
@@ -185,10 +194,14 @@ class ActionReceiver : BroadcastReceiver() {
 @AndroidEntryPoint
 class BootReceiver : BroadcastReceiver() {
     @Inject lateinit var scheduler: AlarmScheduler
+    @Inject lateinit var travel: so.mindful.ui.settings.TravelUpdater
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in HANDLED) return
-        async { scheduler.reschedule() }
+        async {
+            runCatching { travel.refreshIfZoneChanged() }
+            scheduler.reschedule()
+        }
     }
 
     private companion object {

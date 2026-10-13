@@ -9,7 +9,10 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.serialization.builtins.ListSerializer
+import so.mindful.util.MindfulJson
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -35,15 +38,17 @@ class AlarmScheduler @Inject constructor(
         val activities = planner.observeActivities().first()
         val overrides = planner.observeOverrides(state.today.minusDays(7), state.today.plusDays(3)).first()
         val events = NotificationPlanner.plan(state, activities, overrides)
+        val snoozes = liveSnoozes()
 
         // PendingIntents match on action + request code, so remember both to be able to cancel later.
         val previous = prefs.getStringSet(KEY, emptySet()).orEmpty()
-        val intents = events.associate { "${it.requestCode}|${AlarmReceiver.intentFor(context, it).action}" to it }
+        val intents = events.associate { "${it.requestCode}|${AlarmReceiver.intentFor(context, it).action}" to it } +
+            snoozes.associateBy { "${it.requestCode}|${AlarmReceiver.ACTION_TASK}" }
         for (key in previous - intents.keys) {
             val (code, action) = key.split('|', limit = 2).let { (it[0].toIntOrNull() ?: continue) to it.getOrNull(1) }
             cancel(code, action)
         }
-        for (event in events) setExact(event.at, pendingIntent(event.requestCode, AlarmReceiver.intentFor(context, event)))
+        for (event in events + snoozes) setExact(event.at, pendingIntent(event.requestCode, AlarmReceiver.intentFor(context, event)))
         prefs.edit().putStringSet(KEY, intents.keys).apply()
 
         // Daily maintenance keeps the 48 h window rolling even if the app is never opened.
@@ -55,8 +60,35 @@ class AlarmScheduler @Inject constructor(
         )
     }
 
-    /** One-off alarm, e.g. a snoozed task. */
-    fun scheduleAt(at: Instant, code: Int, intent: Intent) = setExact(at, pendingIntent(code, intent))
+    /** Snoozes a task reminder by [SNOOZE]; saved so a reboot does not lose it. */
+    suspend fun snooze(activityId: Long, day: LocalDate, title: String, durationMin: Int) = mutex.withLock {
+        val event = SnoozedTask(clock.instant().plus(SNOOZE), activityId, day, title, durationMin)
+        saveSnoozes(loadSnoozes().filterNot { it.requestCode == event.requestCode } + event)
+        setExact(event.at, pendingIntent(event.requestCode, AlarmReceiver.intentFor(context, event)))
+        val keys = prefs.getStringSet(KEY, emptySet()).orEmpty() + "${event.requestCode}|${AlarmReceiver.ACTION_TASK}"
+        prefs.edit().putStringSet(KEY, keys).apply()
+    }
+
+    /** Called when a snooze alarm fires. */
+    fun clearSnooze(requestCode: Int) {
+        saveSnoozes(loadSnoozes().filterNot { it.requestCode == requestCode })
+    }
+
+    /** Snoozes still worth ringing: open occurrences, at most [MISSED_GRACE] overdue (rung right away). */
+    private suspend fun liveSnoozes(): List<SnoozedTask> {
+        val now = clock.instant()
+        val live = loadSnoozes().filter { it.at > now.minus(MISSED_GRACE) && planner.isOccurrenceOpen(it.activityId, it.day) }
+        saveSnoozes(live)
+        return live.map { if (it.at <= now) it.copy(at = now.plusSeconds(5)) else it }
+    }
+
+    private fun loadSnoozes(): List<SnoozedTask> = runCatching {
+        MindfulJson.decodeFromString(ListSerializer(SnoozedTask.serializer()), prefs.getString(KEY_SNOOZES, "[]")!!)
+    }.getOrDefault(emptyList())
+
+    private fun saveSnoozes(list: List<SnoozedTask>) {
+        prefs.edit().putString(KEY_SNOOZES, MindfulJson.encodeToString(ListSerializer(SnoozedTask.serializer()), list)).apply()
+    }
 
     private fun setExact(at: Instant, pi: PendingIntent) {
         val ms = at.toEpochMilli()
@@ -82,6 +114,9 @@ class AlarmScheduler @Inject constructor(
 
     private companion object {
         const val KEY = "codes_v2"
+        const val KEY_SNOOZES = "snoozes"
+        val SNOOZE: Duration = Duration.ofMinutes(10)
+        val MISSED_GRACE: Duration = Duration.ofMinutes(30)
         const val MAINTENANCE_CODE = 0x6d61696e
     }
 }

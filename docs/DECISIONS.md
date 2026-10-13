@@ -41,9 +41,12 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 ## Release
 25. **Signing key** created at `~/.android/mindful-release.jks`, password in `~/.gradle/gradle.properties`. **Back both up** (e.g. to a USB drive or password manager). Every future update must be signed with this key; without it you'd have to uninstall and restore from backup.
 
-## Known small issues left for later (from the final review)
-- A snoozed reminder is lost if the phone reboots within those 10 minutes.
+## Fixed on 2026-10-13 (follow-up)
+- Snoozed reminders are saved, so they ring after a reboot (if the snooze was missed while off, it rings right away, up to 30 min late).
+- Drag-reorder keeps your new order on screen until it's saved — no flash back.
+- Travelling: in "current location" mode the app re-locates when the phone's timezone changes; with a manually picked city, Today shows a card asking you to update.
+- Deleting a task (in the editor) returns to Today with "Task deleted · Undo"; Undo works even if tapped instantly. The old confirm dialog is gone.
+- Found while fixing: two fast "+1" taps on a book could count as one — page changes are now atomic.
+
+## Still open
 - Quick add accepts a fixed time that already passed today without warning.
-- Drag-reorder can flash the old order for one frame when you drop.
-- When travelling, times follow the city you picked, not the phone's current timezone, until you re-pick location.
-- Tapping Undo within a split-second of deleting a task might not restore it.

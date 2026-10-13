@@ -30,6 +30,7 @@ import so.mindful.prayer.Prayer
 import so.mindful.ui.state.DayState
 import so.mindful.ui.state.DayStateSource
 import so.mindful.ui.state.UndoBus
+import so.mindful.ui.settings.ZoneSource
 
 data class TodayUi(
     val state: DayState,
@@ -37,6 +38,8 @@ data class TodayUi(
     val isToday: Boolean,
     val plan: DayPlan,
     val prayed: Set<Prayer>,
+    /** The phone's timezone id when it differs from the saved location's (e.g. while travelling), else null. */
+    val phoneZoneDiffers: String? = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -46,6 +49,7 @@ class TodayViewModel @Inject constructor(
     dayStateSource: DayStateSource,
     private val clock: Clock,
     private val undo: UndoBus,
+    private val phoneZone: ZoneSource,
 ) : ViewModel() {
 
     private val selected = MutableStateFlow<LocalDate?>(null)
@@ -71,6 +75,7 @@ class TodayViewModel @Inject constructor(
                 isToday = d == s.today,
                 plan = DayPlanner.plan(d, s.schedule(d), s.zone, activities, overrides),
                 prayed = log.map { it.prayer }.toSet(),
+                phoneZoneDiffers = phoneZone.current().id.takeIf { s.hasLocation && it != s.settings.timezone },
             )
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)

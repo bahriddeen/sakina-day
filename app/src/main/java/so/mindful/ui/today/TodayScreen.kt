@@ -175,6 +175,9 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
         haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
     }
 
+    LaunchedEffect(ui.plan) { settledReorders(localOrder.toMap(), ui.plan).forEach { localOrder.remove(it) } }
+    LaunchedEffect(ui.day) { localOrder.clear() }
+
     val hijri = ui.state.hijri(ui.day)
     val dateLabel = stringResource(R.string.today_date_label, weekdayShort(ui.day.dayOfWeek.value), hijri.day, hijriMonth(hijri))
 
@@ -200,6 +203,18 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                ui.phoneZoneDiffers?.let { zone ->
+                    item(key = "zone") {
+                        MCard {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Outlined.LocationOn, null, tint = Tokens.Now)
+                                Text(stringResource(R.string.today_zone_title, zone), style = Type.BodyStrong, modifier = Modifier.padding(start = 8.dp))
+                            }
+                            Text(stringResource(R.string.today_zone_body, ui.state.settings.city.ifBlank { ui.state.settings.timezone }), style = Type.Secondary, modifier = Modifier.padding(vertical = 8.dp))
+                            OutlineButton(stringResource(R.string.today_zone_cta), onClick = actions.onOpenSettings)
+                        }
+                    }
+                }
                 item(key = "dial") { DialCard(ui, actions) }
                 item(key = "calendar") {
                     MCard(Modifier.clickable { showCalendar = true }, padding = 14.dp) {
@@ -236,10 +251,8 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
                         order = localOrder[block.prayer],
                         reorderState = reorderState,
                         actions = actions,
-                        onDragStopped = {
-                            localOrder[block.prayer]?.let(actions.onReorder)
-                            localOrder.remove(block.prayer)
-                        },
+                        // Keep the dragged order on screen until the database emits it (see settledReorders).
+                        onDragStopped = { localOrder[block.prayer]?.let(actions.onReorder) },
                         onDone = { task ->
                             haptics.performHapticFeedback(HapticFeedbackType.ToggleOn)
                             if (!task.isDone) announce(doneText, task, task.status)

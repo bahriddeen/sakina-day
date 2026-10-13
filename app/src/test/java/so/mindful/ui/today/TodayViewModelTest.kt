@@ -26,7 +26,8 @@ class TodayViewModelTest {
     )
     private val ids = runBlocking { listOf(env.planner.saveActivity(activity("Night Dhikr", 0)), env.planner.saveActivity(activity("Gym", 1))) }
     private val undo = so.mindful.ui.state.UndoBus()
-    private val vm = TodayViewModel(env.planner, env.dayState, env.clock, undo)
+    private var phoneZone = java.time.ZoneId.of("Asia/Tashkent")
+    private val vm = TodayViewModel(env.planner, env.dayState, env.clock, undo, so.mindful.ui.settings.ZoneSource { phoneZone })
 
     @After fun tearDown() = env.close()
 
@@ -93,5 +94,12 @@ class TodayViewModelTest {
         vm.undoDelete()
         vm.ui.await { it != null && it.plan.blocks.flatMap { b -> b.tasks }.size == 2 }
         assertThat(vm.pendingUndo.value).isNull()
+    }
+
+    @Test fun travellingShowsATimezoneNotice() {
+        assertThat(vm.ui.await { it != null }!!.phoneZoneDiffers).isNull()
+        phoneZone = java.time.ZoneId.of("Europe/London")
+        vm.selectDate(day.plusDays(1)) // any new emission re-reads the phone zone
+        assertThat(vm.ui.await { it?.phoneZoneDiffers != null }!!.phoneZoneDiffers).isEqualTo("Europe/London")
     }
 }
