@@ -9,8 +9,10 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import so.mindful.data.PlannerRepository
@@ -39,16 +41,16 @@ class HabitsViewModel @Inject constructor(
     private val clock: Clock,
 ) : ViewModel() {
 
-    val ui: StateFlow<HabitsUi?> = combine(dayState.state, planner.observeActivities(), planner.observeAllDone()) { s, activities, done ->
+    val ui: StateFlow<HabitsUi?> = combine(dayState.state.map { it.today }.distinctUntilChanged(), planner.observeActivities(), planner.observeAllDone()) { today, activities, done ->
         val doneDates = done.groupBy { it.activityId }.mapValues { (_, v) -> v.map { it.date }.toSet() }
-        val routines = activities.filter { it.rule.isRepeating && (it.endDate == null || it.endDate >= s.today) }
-        val habits = routines.map { HabitStats.summarize(it, doneDates[it.id].orEmpty(), s.today, WINDOW_DAYS) }
+        val routines = activities.filter { it.rule.isRepeating && (it.endDate == null || it.endDate >= today) }
+        val habits = routines.map { HabitStats.summarize(it, doneDates[it.id].orEmpty(), today, WINDOW_DAYS) }
         HabitsUi(
-            today = s.today,
+            today = today,
             habits = habits,
             doneDates = doneDates,
-            todayProgress = HabitAnalytics.today(routines, doneDates, s.today),
-            week = routines.associate { it.id to HabitAnalytics.weekProgress(it, doneDates[it.id].orEmpty(), s.today) },
+            todayProgress = HabitAnalytics.today(routines, doneDates, today),
+            week = routines.associate { it.id to HabitAnalytics.weekProgress(it, doneDates[it.id].orEmpty(), today) },
             best = habits.filter { it.streak > 0 }.maxByOrNull { it.streak },
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -59,6 +61,8 @@ class HabitsViewModel @Inject constructor(
             val habit = ui.habits.firstOrNull { it.activity.id == activityId }?.activity ?: return@launch
             if (date < habit.startDate || date > ui.today) return@launch
             val isDone = date in ui.doneDates[activityId].orEmpty()
+            // Faint cells mean "not scheduled": they can be cleared but not ticked.
+            if (!isDone && !habit.occursOn(date)) return@launch
             planner.setStatus(activityId, date, if (isDone) null else OccurrenceStatus.DONE, clock.instant())
         }
     }

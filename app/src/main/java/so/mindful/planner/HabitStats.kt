@@ -25,21 +25,11 @@ object HabitStats {
         val counted = cells.filter { it.scheduled && (it.date != today || it.done) }
         val percent = if (counted.isEmpty()) 0 else (counted.count { it.done } * 100.0 / counted.size).roundToInt()
 
-        var streak = 0
-        var date = today
-        while (date >= activity.startDate) {
-            if (activity.occursOn(date)) {
-                when {
-                    date in doneDates -> streak++
-                    date != today -> break
-                }
-            }
-            date = date.minusDays(1)
-        }
+        val streak = streak(activity, doneDates, today)
 
         var best = 0
         var run = 0
-        date = activity.startDate
+        var date = activity.startDate
         while (date <= today) {
             if (activity.occursOn(date)) {
                 when {
@@ -51,5 +41,21 @@ object HabitStats {
         }
 
         return HabitSummary(activity, cells, percent, streak, best)
+    }
+
+    /** Consecutive done occurrences ending today (an unfinished today doesn't break it). */
+    fun streak(activity: Activity, doneDates: Set<LocalDate>, today: LocalDate): Int {
+        var streak = 0
+        var date = today
+        while (date >= activity.startDate) {
+            if (activity.occursOn(date)) {
+                when {
+                    date in doneDates -> streak++
+                    date != today -> break
+                }
+            }
+            date = date.minusDays(1)
+        }
+        return streak
     }
 }

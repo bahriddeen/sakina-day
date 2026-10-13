@@ -53,6 +53,8 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
         return overrides.get(activityId, date)?.status == null
     }
 
+    suspend fun statusOf(activityId: Long, date: LocalDate): OccurrenceStatus? = overrides.get(activityId, date)?.status
+
     /** Everything needed to undo a delete: the row and its per-day overrides. */
     data class ActivitySnapshot(val activity: ActivityEntity, val overrides: List<OccurrenceOverrideEntity>)
 

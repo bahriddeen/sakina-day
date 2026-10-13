@@ -37,4 +37,12 @@ class HabitWidgetModelTest {
         assertThat(data.total).isEqualTo(0)
         assertThat(data.habits).isEmpty()
     }
+
+    @Test fun leavesOutRoutinesSkippedOrMovedAwayToday() {
+        val dhikr = a(1, "Morning Dhikr", RecurrenceRule.Daily)
+        val walk = a(2, "Walk", RecurrenceRule.Daily, Anchor.Fixed(7 * 60))
+        val data = HabitWidgetModel.build(today, listOf(dhikr, walk), emptyMap(), notToday = setOf(1L))
+        assertThat(data.total).isEqualTo(1)
+        assertThat(data.habits.map { it.title }).containsExactly("Walk")
+    }
 }

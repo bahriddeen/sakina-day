@@ -50,4 +50,14 @@ class HabitsViewModelTest {
         assertThat(ui.week.getValue(dhikr).done).isEqualTo(1)
         assertThat(ui.best?.activity?.title).isEqualTo("Morning Dhikr")
     }
+
+    @Test fun notScheduledDaysCannotBeTicked() = runBlocking {
+        val tueOnly = env.planner.saveActivity(act("Class", RecurrenceRule.Weekly(setOf(2))))
+        vm.ui.await { it != null && it.habits.size == 2 }
+        vm.toggle(tueOnly, today.minusDays(1)) // Monday: not scheduled
+        vm.toggle(tueOnly, today) // Tuesday: allowed
+        val ui = vm.ui.await { it != null && today in it.doneDates[tueOnly].orEmpty() }!!
+        assertThat(ui.doneDates.getValue(tueOnly)).containsExactly(today)
+        Unit
+    }
 }

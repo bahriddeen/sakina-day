@@ -25,13 +25,19 @@ object HabitWidgetModel {
         }
     }
 
-    fun build(today: LocalDate, activities: List<Activity>, doneDates: Map<Long, Set<LocalDate>>): WidgetData {
+    /** [notToday]: routines whose occurrence today was skipped or moved to another day. */
+    fun build(
+        today: LocalDate,
+        activities: List<Activity>,
+        doneDates: Map<Long, Set<LocalDate>>,
+        notToday: Set<Long> = emptySet(),
+    ): WidgetData {
         val due = activities
-            .filter { it.rule.isRepeating && it.occursOn(today) }
+            .filter { it.rule.isRepeating && it.occursOn(today) && it.id !in notToday }
             .sortedWith(compareBy({ roughMinute(it.anchor) }, { it.sortOrder }, { it.id }))
             .map { a ->
                 val dates = doneDates[a.id].orEmpty()
-                WidgetHabit(a.id, a.title, today in dates, HabitStats.summarize(a, dates, today, 1).streak)
+                WidgetHabit(a.id, a.title, today in dates, HabitStats.streak(a, dates, today))
             }
         val ordered = due.filterNot { it.done } + due.filter { it.done }
         return WidgetData(today, done = due.count { it.done }, total = due.size, habits = ordered)
