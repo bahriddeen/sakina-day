@@ -16,7 +16,7 @@ import so.mindful.ui.theme.MindfulTheme
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
-    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { askBackgroundOnce() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
@@ -30,12 +30,30 @@ class MainActivity : AppCompatActivity() {
 
     /** Asks once, on first launch; afterwards Settings › Permissions offers a fix button. */
     private fun requestNotificationsOnce() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) { askBackgroundOnce(); return }
         val prefs = getSharedPreferences("first_run", MODE_PRIVATE)
         if (prefs.getBoolean("asked_notifications", false)) return
         prefs.edit().putBoolean("asked_notifications", true).apply()
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            askBackgroundOnce()
+        }
+    }
+
+    /** Once, right after the notification prompt: let reminders run when the phone saves battery. */
+    @android.annotation.SuppressLint("BatteryLife")
+    private fun askBackgroundOnce() {
+        val prefs = getSharedPreferences("first_run", MODE_PRIVATE)
+        if (prefs.getBoolean("asked_battery", false)) return
+        prefs.edit().putBoolean("asked_battery", true).apply()
+        val power = getSystemService(android.os.PowerManager::class.java)
+        if (power.isIgnoringBatteryOptimizations(packageName)) return
+        runCatching {
+            startActivity(
+                android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                    .setData(android.net.Uri.parse("package:$packageName")),
+            )
         }
     }
 }

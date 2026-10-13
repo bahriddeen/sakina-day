@@ -222,7 +222,7 @@
     <string name="settings_coordinates">%1$s · %2$s · %3$s</string>
     <string name="settings_timezone">Timezone</string>
     <string name="settings_method">Method</string>
-    <string name="settings_high_lat">High-latitude rule</string>
+    <string name="settings_high_lat">High latitudes</string>
     <string name="settings_high_lat_middle">Middle of night</string>
     <string name="settings_high_lat_seventh">One-seventh</string>
     <string name="settings_high_lat_angle">Angle-based</string>
@@ -230,7 +230,7 @@
     <string name="settings_madhhab_note">affects Asr time</string>
     <string name="settings_hanafi">Hanafi</string>
     <string name="settings_shafii">Shafi\'i / Maliki / Hanbali</string>
-    <string name="settings_hijri_adjust">Hijri date adjustment</string>
+    <string name="settings_hijri_adjust">Hijri date</string>
     <string name="settings_hijri_note">match your local moon sighting</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_note">applies to this device only</string>
@@ -240,14 +240,6 @@
     <string name="settings_all_silent">All prayers silent</string>
     <string name="settings_task_reminders">Task reminders</string>
     <string name="settings_task_reminders_note">a notification when each task starts</string>
-    <string name="settings_permissions">Permissions</string>
-    <string name="settings_perm_notifications">Notifications</string>
-    <string name="settings_perm_alarms">Exact alarms</string>
-    <string name="settings_perm_battery">Unrestricted battery use</string>
-    <string name="settings_perm_location">Location</string>
-    <string name="settings_perm_on">on</string>
-    <string name="settings_perm_off">off</string>
-    <string name="settings_perm_fix">Fix</string>
     <string name="settings_backup">Backup</string>
     <string name="settings_backup_auto">Automatic backup to your Google account: %1$s</string>
     <string name="settings_backup_auto_unknown">Automatic backup to your Google account is on</string>
@@ -300,4 +292,15 @@
     <string name="today_zone_body">Prayer times are still for %1$s. Update your location if you have travelled.</string>
     <string name="today_zone_cta">Update location</string>
     <string name="today_night_group">Night · before Fajr</string>
+    <string name="settings_section_location">Location</string>
+    <string name="settings_section_app">App</string>
+    <string name="settings_city_not_set">Not set</string>
+    <string name="settings_choose_city">Choose city</string>
+    <string name="settings_notifications_off">Notifications are off</string>
+    <string name="settings_turn_on">Turn on</string>
+    <string name="settings_prayer_reminders">Prayer reminders</string>
+    <string name="settings_export_row">Export backup</string>
+    <string name="settings_import_row">Import backup</string>
+    <string name="reminders_before">%1$d min before</string>
+    <string name="settings_hijri_today">Today: %1$s</string>
 </resources>

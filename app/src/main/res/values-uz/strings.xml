@@ -209,7 +209,7 @@
     <string name="settings_coordinates">%1$s · %2$s · %3$s</string>
     <string name="settings_timezone">Vaqt mintaqasi</string>
     <string name="settings_method">Hisoblash usuli</string>
-    <string name="settings_high_lat">Yuqori kenglik qoidasi</string>
+    <string name="settings_high_lat">Yuqori kengliklar</string>
     <string name="settings_high_lat_middle">Tun yarmi</string>
     <string name="settings_high_lat_seventh">Tunning yettidan biri</string>
     <string name="settings_high_lat_angle">Burchak asosida</string>
@@ -217,7 +217,7 @@
     <string name="settings_madhhab_note">Asr namozi vaqtiga taʼsir qiladi</string>
     <string name="settings_hanafi">Hanafiy</string>
     <string name="settings_shafii">Shofiiy / Molikiy / Hanbaliy</string>
-    <string name="settings_hijri_adjust">Hijriy sanani tuzatish</string>
+    <string name="settings_hijri_adjust">Hijriy sana</string>
     <string name="settings_hijri_note">mahalliy oy koʻrinishiga moslang</string>
     <string name="settings_language">Til</string>
     <string name="settings_language_note">faqat shu qurilmaga tegishli</string>
@@ -227,14 +227,6 @@
     <string name="settings_all_silent">Barcha namozlar ovozsiz</string>
     <string name="settings_task_reminders">Vazifa eslatmalari</string>
     <string name="settings_task_reminders_note">har bir vazifa boshlanganda bildirishnoma</string>
-    <string name="settings_permissions">Ruxsatlar</string>
-    <string name="settings_perm_notifications">Bildirishnomalar</string>
-    <string name="settings_perm_alarms">Aniq signallar</string>
-    <string name="settings_perm_battery">Cheklanmagan batareya</string>
-    <string name="settings_perm_location">Joylashuv</string>
-    <string name="settings_perm_on">yoqilgan</string>
-    <string name="settings_perm_off">oʻchiq</string>
-    <string name="settings_perm_fix">Tuzatish</string>
     <string name="settings_backup">Zaxira nusxa</string>
     <string name="settings_backup_auto">Google hisobingizga avtomatik zaxira: %1$s</string>
     <string name="settings_backup_auto_unknown">Google hisobingizga avtomatik zaxira yoqilgan</string>
@@ -285,4 +277,15 @@
     <string name="today_zone_body">Namoz vaqtlari hali ham %1$s uchun. Safarda boʻlsangiz, joylashuvni yangilang.</string>
     <string name="today_zone_cta">Joylashuvni yangilash</string>
     <string name="today_night_group">Tun · bomdoddan oldin</string>
+    <string name="settings_section_location">Joylashuv</string>
+    <string name="settings_section_app">Ilova</string>
+    <string name="settings_city_not_set">Tanlanmagan</string>
+    <string name="settings_choose_city">Shaharni tanlang</string>
+    <string name="settings_notifications_off">Bildirishnomalar oʻchiq</string>
+    <string name="settings_turn_on">Yoqish</string>
+    <string name="settings_prayer_reminders">Namoz eslatmalari</string>
+    <string name="settings_export_row">Zaxirani eksport qilish</string>
+    <string name="settings_import_row">Zaxirani import qilish</string>
+    <string name="reminders_before">%1$d daqiqa oldin</string>
+    <string name="settings_hijri_today">Bugun: %1$s</string>
 </resources>
