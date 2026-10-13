@@ -74,4 +74,33 @@ class HabitDetailViewModelTest {
         val ui = vm.ui.await { it != null && it.summary.streak == 5 }!!
         assertThat(ui.doneDates).hasSize(5)
     }
+
+    @Test fun stoppingAndRestartingFromTheHabitPage() = runBlocking {
+        vm.load(id)
+        vm.ui.await { it != null }
+        vm.stop()
+        assertThat(vm.ui.await { it != null && it.stopped }!!.stopped).isTrue()
+        vm.restart()
+        val ui = vm.ui.await { it != null && !it.stopped }!!
+        assertThat(ui.activity.startDate).isEqualTo(today) // a new part of the same habit
+    }
+
+    @Test fun heatmapColumnsStartOnTheChosenFirstDayOfWeek() = runBlocking {
+        env.settings.update { it.copy(weekStart = so.mindful.data.settings.WeekStart.SUNDAY) }
+        vm.load(id)
+        val ui = vm.ui.await { it != null && it.year.first().date.dayOfWeek == java.time.DayOfWeek.SUNDAY }!!
+        assertThat(ui.year.last().date).isEqualTo(today)
+        assertThat(ui.weekStart).isEqualTo(java.time.DayOfWeek.SUNDAY)
+    }
+
+    @Test fun stoppingAfterDoingItTodaySaysItEndsTonightAndCanBeUndone() = runBlocking {
+        env.planner.setStatus(id, today, OccurrenceStatus.DONE, env.now)
+        vm.load(id)
+        vm.ui.await { it != null }
+        vm.stop()
+        val ending = vm.ui.await { it != null && it.endsOn == today }!!
+        assertThat(ending.stopped).isFalse() // still on today's list, so it shows "Stops after today"
+        vm.keepGoing()
+        assertThat(vm.ui.await { it != null && it.endsOn == null }!!.stopped).isFalse()
+    }
 }

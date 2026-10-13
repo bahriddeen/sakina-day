@@ -93,6 +93,7 @@ fun EntryScreen(
         onChange = vm::update,
         onSave = { s -> scope.launch { if (vm.save(s)) onClose() } },
         onDelete = { scope.launch { vm.delete(); onClose() } },
+        onStop = { scope.launch { vm.stop(); onClose() } },
         onCancel = onClose,
     )
 }
@@ -105,6 +106,7 @@ fun EntryContent(
     onSave: (EditScope) -> Unit,
     onDelete: () -> Unit,
     onCancel: () -> Unit,
+    onStop: () -> Unit = {},
 ) {
     var askScope by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
@@ -235,6 +237,10 @@ fun EntryContent(
                 }
             }
 
+            if (state.canStop) {
+                OutlineButton(stringResource(R.string.habit_stop), onClick = onStop)
+                Text(stringResource(R.string.habit_stop_hint), style = Type.Secondary.copy(fontSize = 12.sp), modifier = Modifier.padding(top = 6.dp, bottom = 12.dp))
+            }
             if (editing) {
                 DangerButton(
                     stringResource(R.string.delete),
@@ -307,14 +313,14 @@ private fun NumberField(value: String, onValue: (String) -> Unit, modifier: Modi
     )
 }
 
-/** Monday-first day toggles. */
+/** Day toggles, in the order of the user's week. */
 @Composable
 private fun WeekdayPicker(selected: Set<Int>, onToggle: (Int) -> Unit) {
     val names = stringArrayResource(R.array.weekdays_short)
     Column(Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Tokens.Inset).padding(12.dp)) {
         SectionLabel(stringResource(R.string.entry_weekly_hint), Modifier.padding(bottom = 10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (d in 1..7) {
+            for (d in so.mindful.planner.weekOrder(so.mindful.ui.LocalWeekStart.current)) {
                 val on = d in selected
                 val shape = RoundedCornerShape(6.dp)
                 Box(

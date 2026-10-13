@@ -61,6 +61,9 @@ data class EntryState(
     val durationMin: Int? get() = duration.toIntOrNull()?.takeIf { it in 1..1440 }
     val isRepeatingEdit: Boolean get() = editing?.rule?.isRepeating == true
 
+    /** A running habit can be stopped (ended, history kept) instead of deleted. */
+    val canStop: Boolean get() = isRepeatingEdit && editing?.endDate == null
+
     fun rule(): RecurrenceRule? = when (repeat) {
         RepeatKind.ONCE -> RecurrenceRule.Once(date)
         RepeatKind.DAILY -> RecurrenceRule.Daily
@@ -99,7 +102,7 @@ class EntryViewModel @Inject constructor(
             if (existing != null) {
                 s = fromActivity(s, existing)
             } else if (!prefillText.isNullOrBlank()) {
-                val parse = SmartAddParser { day }.parse(prefillText)
+                val parse = SmartAddParser({ ds.settings.weekStart.day }) { day }.parse(prefillText)
                 val draft = QuickAddResolver(classifier).resolve(parse, QuickAddContext(day, s.prayer, { null }, { null }))
                 if (draft != null) {
                     s = fromActivity(s, Activity(0, draft.title, draft.category, draft.anchor, draft.durationMin, draft.rule, draft.startDate, draft.endDate, 0, clock.instant()))
@@ -204,6 +207,12 @@ class EntryViewModel @Inject constructor(
             else -> planner.splitActivity(editing, s.day, build(s, 0, s.day, editing.sortOrder))
         }
         return true
+    }
+
+    /** Ends the habit as of today; its history stays in Habits (under Stopped) and Statistics. */
+    suspend fun stop() {
+        val id = _state.value.editing?.id ?: return
+        planner.stopHabit(id, dayState.state.first().today)
     }
 
     /** Deletes and hands the snapshot to Today, which shows "Task deleted · Undo". */

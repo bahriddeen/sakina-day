@@ -77,3 +77,10 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 - No home-screen widget for Qazo yet (the reference has 1×4 and 4×2 widgets).
 - The month calendar in the date picker starts on Sunday or Monday depending on the phone's language.
 - **Fixed:** coming back to the app (icon, notification or recent apps) returns to the screen you left, such as a running Pomodoro. Before, a notification tap or the icon could stack a new copy of the app on Today. MainActivity is now `singleTask`, and the screen is also restored after Android frees memory.
+
+## Habits: stop, restart, order · Week start (2026-10-13)
+41. **Stop habit** (on the habit's page and in the editor) ends a habit and keeps its history in Statistics, streaks and the heatmap. **Delete** still removes everything. If today's occurrence is already done, the habit stops *after today* and the page offers **Keep it going** to undo. Otherwise it stops at once.
+42. **Stopped habits** are listed under "Stopped" at the bottom of Habits. **Restart** continues the same habit as a new part, so the days it was stopped don't count as missed.
+43. **Habit order:** the ⇅ button in Habits opens "Order of habits", where you drag ≡ to move. The order has its own field (database v5), so it doesn't change the order of tasks on Today. New habits go to the end.
+44. **Week starts on** (Settings › App): Monday (default), Saturday or Sunday. It changes the Today calendar, habit week rings, the heatmap rows, the weekday chart, the weekday picker, and "next week" / "next Friday" in quick add (as Todoist does). The Qazo and Pomodoro "last 7 days" charts are rolling and don't change. The system date pickers (Qazo birth date) follow the phone's language.
+45. **Fixed:** on pages without the bottom bar (habit page, Qazo, Pomodoro, Settings, …) the last row could sit under the gesture bar and be hard to tap. Lists now scroll clear of it.

@@ -1,5 +1,9 @@
 package so.mindful.ui.components
 
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -199,4 +203,14 @@ fun Badge(text: String, background: Color, textColor: Color, modifier: Modifier 
         style = Type.Label.copy(color = textColor, letterSpacing = 0.5.sp, fontSize = 11.sp),
         modifier = modifier.clip(RoundedCornerShape(4.dp)).background(background).padding(horizontal = 6.dp, vertical = 2.dp),
     )
+}
+
+/**
+ * Padding for scrolling content on screens without the bottom bar: the last item scrolls clear of the
+ * system navigation (gesture) bar instead of sitting underneath it.
+ */
+@Composable
+fun screenPadding(all: Dp = 16.dp): PaddingValues {
+    val nav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    return PaddingValues(start = all, top = all, end = all, bottom = all + nav)
 }

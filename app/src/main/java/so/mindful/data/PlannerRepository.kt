@@ -87,6 +87,42 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
         newId
     }
 
+    /**
+     * Ends a habit as of [today], keeping its history (Statistics, streaks, heatmap). If today's occurrence is already
+     * done the habit ends tonight; otherwise it ends yesterday, so today shows nothing more.
+     */
+    suspend fun stopHabit(activityId: Long, today: LocalDate) = db.withTransaction {
+        val a = activities.getById(activityId)?.toDomain() ?: return@withTransaction
+        val doneToday = overrides.get(activityId, today)?.status == OccurrenceStatus.DONE
+        activities.update(a.copy(endDate = if (doneToday) today else today.minusDays(1)).toEntity())
+    }
+
+    /** Cancels a stop (or an "until" date) that hasn't been reached yet. A habit that already ended is restarted instead. */
+    suspend fun keepHabitGoing(activityId: Long, today: LocalDate) = db.withTransaction {
+        val a = activities.getById(activityId)?.toDomain() ?: return@withTransaction
+        val end = a.endDate ?: return@withTransaction
+        if (end >= today) activities.update(a.copy(endDate = null).toEntity())
+    }
+
+    /**
+     * Starts a stopped habit again as a new part of the same habit, so the days it was stopped are not counted as
+     * missed. Starts tomorrow if it only ended tonight, so a day never has it twice. Returns the new part's id.
+     */
+    suspend fun restartHabit(activityId: Long, today: LocalDate): Long = db.withTransaction {
+        val a = activities.getById(activityId)?.toDomain() ?: return@withTransaction activityId
+        val start = maxOf(today, (a.endDate ?: today.minusDays(1)).plusDays(1))
+        activities.insert(a.copy(id = 0, startDate = start, endDate = null, seriesId = a.seriesKey).toEntity())
+    }
+
+    /** The Habits list order, by each habit's current part; every part of a habit gets the same position. */
+    suspend fun reorderHabits(currentIdsInOrder: List<Long>) = db.withTransaction {
+        val all = activities.getAll().map { it.toDomain() }
+        currentIdsInOrder.forEachIndexed { index, id ->
+            val key = all.firstOrNull { it.id == id }?.seriesKey ?: return@forEachIndexed
+            all.filter { it.seriesKey == key }.forEach { activities.update(it.copy(habitOrder = index).toEntity()) }
+        }
+    }
+
     /** "This day only" edit: a one-off replaces the routine's occurrence on [day], atomically. */
     suspend fun replaceOccurrence(originalId: Long, day: LocalDate, oneOff: Activity, now: Instant): Long = db.withTransaction {
         val id = activities.insert(oneOff.copy(id = 0).toEntity())

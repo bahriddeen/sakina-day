@@ -497,4 +497,24 @@
         <item quantity="one">%1$d prayer left to make up</item>
         <item quantity="other">%1$d prayers left to make up</item>
     </plurals>
+    <!-- Habits: stop, restart, reorder -->
+    <string name="habit_stop">Stop habit</string>
+    <string name="habit_stop_hint">Ends it from today. Its history stays in Habits and Statistics.</string>
+    <string name="habit_restart">Restart habit</string>
+    <string name="habit_stopped_on">Stopped on %1$s</string>
+    <string name="habits_stopped">Stopped</string>
+    <string name="habits_stopped_line">Stopped %1$s · best %2$d</string>
+    <string name="habits_reorder">Reorder habits</string>
+    <string name="habits_reorder_title">Order of habits</string>
+    <string name="habits_reorder_subtitle">drag ≡ to move</string>
+    <string name="habits_reorder_handle">Drag to move</string>
+    <!-- Week start -->
+    <string name="settings_week_start">Week starts on</string>
+    <string name="settings_week_start_hint">Calendars, habit weeks and “next week”</string>
+    <string name="week_start_monday">Monday</string>
+    <string name="week_start_saturday">Saturday</string>
+    <string name="week_start_sunday">Sunday</string>
+    <string name="habit_stops_after_today">Stops after today</string>
+    <string name="habit_stops_after">Stops after %1$s</string>
+    <string name="habit_keep_going">Keep it going</string>
 </resources>

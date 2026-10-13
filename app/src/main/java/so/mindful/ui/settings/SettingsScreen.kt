@@ -36,6 +36,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.CalendarViewWeek
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LocationCity
 import androidx.compose.material.icons.outlined.MyLocation
@@ -316,7 +317,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                 )
             }
         }
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+        LazyColumn(contentPadding = so.mindful.ui.components.screenPadding(), verticalArrangement = Arrangement.spacedBy(22.dp)) {
             item {
                 SettingsSection(stringResource(R.string.settings_section_location)) {
                     val coords = if (s.latitude != null && s.longitude != null) {
@@ -426,6 +427,19 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         options = listOf("en" to "English", "uz" to "Oʻzbekcha"),
                         onSelect = cb.setLanguage,
                         icon = Icons.Outlined.Language,
+                    )
+                    RowDivider()
+                    DropdownRow(
+                        label = stringResource(R.string.settings_week_start),
+                        selected = s.weekStart,
+                        options = listOf(
+                            so.mindful.data.settings.WeekStart.MONDAY to stringResource(R.string.week_start_monday),
+                            so.mindful.data.settings.WeekStart.SATURDAY to stringResource(R.string.week_start_saturday),
+                            so.mindful.data.settings.WeekStart.SUNDAY to stringResource(R.string.week_start_sunday),
+                        ),
+                        onSelect = { ws -> cb.update { it.copy(weekStart = ws) } },
+                        supporting = stringResource(R.string.settings_week_start_hint),
+                        icon = Icons.Outlined.CalendarViewWeek,
                     )
                     cb.addWidget?.let { add ->
                         RowDivider()

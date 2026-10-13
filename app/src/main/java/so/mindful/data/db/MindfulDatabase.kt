@@ -46,6 +46,13 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
     }
 }
 
+/** v5: the user's own order for the Habits list. */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE activity ADD COLUMN habitOrder INTEGER")
+    }
+}
+
 @Database(
     entities = [
         ActivityEntity::class, OccurrenceOverrideEntity::class, PrayerLogEntity::class, BookEntity::class,
@@ -53,7 +60,7 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         QazoProfileEntity::class, QazoCounterEntity::class, QazoLogEntity::class, QazoPeriodEntity::class, QazoReminderEntity::class,
         FocusSettingsEntity::class, FocusStateEntity::class, FocusSessionEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

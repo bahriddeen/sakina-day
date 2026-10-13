@@ -32,11 +32,12 @@ data class ParseResult(
  * Each kind is recognised at most once; rules are tried in [RULES] order and the
  * first non-overlapping, non-disabled, valid match of a kind wins.
  */
-class SmartAddParser(private val today: () -> LocalDate) {
+class SmartAddParser(private val weekStart: () -> DayOfWeek = { DayOfWeek.MONDAY }, private val today: () -> LocalDate) {
 
     fun parse(input: String, disabled: Set<IntRange> = emptySet()): ParseResult {
         val text = normalizeApostrophes(input)
         val now = today()
+        val firstDay = weekStart()
         val accepted = mutableListOf<Accepted>()
         for (rule in RULES) {
             if (accepted.any { it.kind == rule.kind }) continue
@@ -44,7 +45,7 @@ class SmartAddParser(private val today: () -> LocalDate) {
                 val range = match.range
                 if (range in disabled) continue
                 if (accepted.any { it.range.first <= range.last && range.first <= it.range.last }) continue
-                val value = rule.build(match, now) ?: continue
+                val value = (rule.weekBuild?.invoke(match, now, firstDay) ?: rule.build(match, now)) ?: continue
                 accepted += Accepted(rule.kind, range, value)
                 break
             }
@@ -108,7 +109,13 @@ class SmartAddParser(private val today: () -> LocalDate) {
     private inline fun <reified T : Value> List<Accepted>.firstValue(): T? =
         firstNotNullOfOrNull { it.value as? T }
 
-    private class Rule(val kind: TokenKind, pattern: String, val build: (MatchResult, LocalDate) -> Value?) {
+    /** [weekBuild], when set, is used instead of [build] for rules that depend on the first day of the week. */
+    private class Rule(
+        val kind: TokenKind,
+        pattern: String,
+        val weekBuild: ((MatchResult, LocalDate, DayOfWeek) -> Value?)? = null,
+        val build: (MatchResult, LocalDate) -> Value?,
+    ) {
         val regex = Regex(pattern)
     }
 
@@ -170,9 +177,9 @@ class SmartAddParser(private val today: () -> LocalDate) {
         }
 
         /** A bare weekday is the coming one (today counts); "next X" is X in the following week, as in Todoist. */
-        fun nextWeekday(today: LocalDate, iso: Int, nextWeek: Boolean): LocalDate {
+        fun nextWeekday(today: LocalDate, iso: Int, nextWeek: Boolean, weekStart: DayOfWeek = DayOfWeek.MONDAY): LocalDate {
             val dow = DayOfWeek.of(iso)
-            return if (nextWeek) today.with(TemporalAdjusters.next(DayOfWeek.MONDAY)).with(TemporalAdjusters.nextOrSame(dow))
+            return if (nextWeek) today.with(TemporalAdjusters.next(weekStart)).with(TemporalAdjusters.nextOrSame(dow))
             else today.with(TemporalAdjusters.nextOrSame(dow))
         }
 
@@ -277,19 +284,19 @@ class SmartAddParser(private val today: () -> LocalDate) {
             Rule(TokenKind.DATE, "${B}(?:day\\s+after\\s+tomorrow|indinga)$E") { _, t -> Value.Date(t.plusDays(2)) },
             Rule(TokenKind.DATE, "${B}(?:today|tod|bugun)$E") { _, t -> Value.Date(t) },
             Rule(TokenKind.DATE, "${B}(?:tomorrow|tom|tmrw|ertaga)$E") { _, t -> Value.Date(t.plusDays(1)) },
-            // "next week" = next Monday, as in Todoist.
-            Rule(TokenKind.DATE, "${B}(?:next\\s+week|keyingi\\s+haftada|keyingi\\s+hafta)$E") { _, t ->
-                Value.Date(t.with(TemporalAdjusters.next(DayOfWeek.MONDAY)))
-            },
+            // "next week" = the start of next week (your week-start setting), as in Todoist.
+            Rule(TokenKind.DATE, "${B}(?:next\\s+week|keyingi\\s+haftada|keyingi\\s+hafta)$E", weekBuild = { _, t, ws ->
+                Value.Date(t.with(TemporalAdjusters.next(ws)))
+            }) { _, _ -> null },
             Rule(TokenKind.DATE, "${B}(?:in\\s+(\\d{1,3})\\s+days?|(\\d{1,3})\\s+kundan\\s+keyin)$E") { m, t ->
                 Value.Date(t.plusDays((g(m, 1) ?: g(m, 2))!!.toLong()))
             },
-            Rule(TokenKind.DATE, "${B}(?:on\\s+)?(next\\s+)?($WD_EN)$E") { m, t ->
-                Value.Date(nextWeekday(t, weekday(g(m, 2)!!), nextWeek = g(m, 1) != null))
-            },
-            Rule(TokenKind.DATE, "${B}(keyingi\\s+)?($WD_UZ)(?:\\s+kuni)?$E") { m, t ->
-                Value.Date(nextWeekday(t, weekday(g(m, 2)!!), nextWeek = g(m, 1) != null))
-            },
+            Rule(TokenKind.DATE, "${B}(?:on\\s+)?(next\\s+)?($WD_EN)$E", weekBuild = { m, t, ws ->
+                Value.Date(nextWeekday(t, weekday(g(m, 2)!!), nextWeek = g(m, 1) != null, weekStart = ws))
+            }) { _, _ -> null },
+            Rule(TokenKind.DATE, "${B}(keyingi\\s+)?($WD_UZ)(?:\\s+kuni)?$E", weekBuild = { m, t, ws ->
+                Value.Date(nextWeekday(t, weekday(g(m, 2)!!), nextWeek = g(m, 1) != null, weekStart = ws))
+            }) { _, _ -> null },
             Rule(TokenKind.DATE, "${B}(?:on\\s+)?(\\d{1,2})(?:st|nd|rd|th)?[\\s-]+(?:of\\s+)?($MON_EN|$MON_UZ)$E") { m, t ->
                 absoluteDate(g(m, 1)!!.toInt(), month(g(m, 2)!!), t)
             },

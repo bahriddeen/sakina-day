@@ -78,4 +78,31 @@ class HabitsViewModelTest {
         assertThat(ui.habits.map { it.activity.title }).containsExactly("Morning Dhikr")
         assertThat(ui.habits.single().streak).isEqualTo(5)
     }
+
+    @Test fun stoppedHabitsLeaveTheListButStayUnderStopped() = runBlocking {
+        env.planner.setStatus(dhikr, today.minusDays(1), OccurrenceStatus.DONE, env.now)
+        vm.ui.await { it != null && it.habits.size == 1 }
+        env.planner.stopHabit(dhikr, today)
+        val ui = vm.ui.await { it != null && it.habits.isEmpty() }!!
+        assertThat(ui.stopped.map { it.activity.id }).containsExactly(dhikr)
+        assertThat(ui.stopped.single().best).isEqualTo(1)
+        assertThat(ui.todayProgress.scheduled).isEqualTo(0)
+    }
+
+    @Test fun reorderingSavesTheOrder() = runBlocking {
+        val walk = env.planner.saveActivity(act("Walk", RecurrenceRule.Daily))
+        vm.ui.await { it != null && it.habits.size == 2 }
+        vm.reorder(listOf(walk, dhikr))
+        val ui = vm.ui.await { it != null && it.habits.first().activity.id == walk }!!
+        assertThat(ui.habits.map { it.activity.title }).containsExactly("Walk", "Morning Dhikr").inOrder()
+    }
+
+    @Test fun weekRingsFollowTheChosenWeek() = runBlocking {
+        env.planner.setStatus(dhikr, LocalDate.of(2026, 10, 11), OccurrenceStatus.DONE, env.now) // the Sunday before
+        vm.ui.await { it != null && it.week.isNotEmpty() }
+        assertThat(vm.ui.value!!.week.getValue(dhikr).done).isEqualTo(0) // Monday weeks: Mon 12–Sun 18
+        env.settings.update { it.copy(weekStart = so.mindful.data.settings.WeekStart.SUNDAY) }
+        val ui = vm.ui.await { it != null && it.week[dhikr]?.done == 1 }!! // Sunday weeks: Sun 11–Sat 17
+        assertThat(ui.weekStart).isEqualTo(java.time.DayOfWeek.SUNDAY)
+    }
 }
