@@ -107,7 +107,6 @@ fun EntryContent(
     onCancel: () -> Unit,
 ) {
     var askScope by remember { mutableStateOf(false) }
-    var askDelete by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
     var pickDate by remember { mutableStateOf(false) }
     var categoryOpen by remember { mutableStateOf(false) }
@@ -239,7 +238,7 @@ fun EntryContent(
             if (editing) {
                 DangerButton(
                     stringResource(R.string.delete),
-                    onClick = { askDelete = true },
+                    onClick = onDelete,
                     leading = { Icon(Icons.Outlined.DeleteOutline, null, tint = Tokens.Card) },
                 )
             }
@@ -253,15 +252,6 @@ fun EntryContent(
             title = { Text(stringResource(R.string.entry_scope_title)) },
             confirmButton = { TextButton(onClick = { askScope = false; onSave(EditScope.ALL_FUTURE) }) { Text(stringResource(R.string.entry_scope_future), color = Tokens.Ink) } },
             dismissButton = { TextButton(onClick = { askScope = false; onSave(EditScope.THIS_DAY) }) { Text(stringResource(R.string.entry_scope_this_day), color = Tokens.Ink) } },
-            containerColor = Tokens.Card,
-        )
-    }
-    if (askDelete) {
-        AlertDialog(
-            onDismissRequest = { askDelete = false },
-            text = { Text(stringResource(R.string.entry_delete_confirm)) },
-            confirmButton = { TextButton(onClick = { askDelete = false; onDelete() }) { Text(stringResource(R.string.delete), color = Tokens.Danger) } },
-            dismissButton = { TextButton(onClick = { askDelete = false }) { Text(stringResource(R.string.cancel), color = Tokens.Ink) } },
             containerColor = Tokens.Card,
         )
     }

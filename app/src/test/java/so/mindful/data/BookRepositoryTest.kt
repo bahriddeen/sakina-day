@@ -6,6 +6,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import java.time.Instant
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -52,4 +55,10 @@ class BookRepositoryTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun rejectsZeroPages(): Unit = runBlocking { repo.addBook("Empty", 0, now); Unit }
+
+    @Test fun rapidAdvancesAreNeverLost() = runBlocking {
+        val id = repo.addBook("Fotimaning bolasi", 176, now)
+        (1..20).map { async(Dispatchers.IO) { repo.advance(id, 1, now); Unit } }.awaitAll()
+        assertThat(repo.observeBooks().first().single().currentPage).isEqualTo(20)
+    }
 }

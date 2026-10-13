@@ -81,6 +81,11 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
         id
     }
 
+    /** Deletes the activity and returns what is needed to undo it, in one transaction. */
+    suspend fun deleteWithSnapshot(id: Long): ActivitySnapshot? = db.withTransaction {
+        snapshotActivity(id)?.also { activities.delete(id) }
+    }
+
     suspend fun restoreActivity(snapshot: ActivitySnapshot) = db.withTransaction {
         activities.insert(snapshot.activity)
         overrides.insertAll(snapshot.overrides)

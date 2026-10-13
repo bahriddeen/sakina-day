@@ -128,7 +128,12 @@ fun BooksContent(ui: BooksUi, actions: BookActions, initiallyAdding: Boolean = f
                         }
                         ui.reading.forEach { book ->
                             SwipeToDelete(onDelete = { delete(book) }) {
-                                BookRow(book, onAdvance = { setPage(book, book.currentPage + it) }, onEditPage = { editing = book })
+                                BookRow(book, onAdvance = { n ->
+                                    if (book.currentPage + n >= book.totalPages) setPage(book, book.totalPages) else {
+                                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                        actions.onAdvance(book, n)
+                                    }
+                                }, onEditPage = { editing = book })
                             }
                             HorizontalDivider(color = Tokens.Border)
                         }

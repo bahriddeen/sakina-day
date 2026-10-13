@@ -22,7 +22,8 @@ import so.mindful.testing.await
 class EntryViewModelTest {
     private val env = TestEnv()
     private val today = LocalDate.of(2026, 10, 13)
-    private val vm = EntryViewModel(env.planner, env.dayState, CategoryClassifier.load(), env.clock)
+    private val undo = so.mindful.ui.state.UndoBus()
+    private val vm = EntryViewModel(env.planner, env.dayState, CategoryClassifier.load(), env.clock, undo)
 
     @After fun tearDown() = env.close()
 
@@ -123,6 +124,7 @@ class EntryViewModelTest {
         vm.state.await { it.loaded }
         vm.delete()
         assertThat(env.planner.observeActivities().first()).isEmpty()
+        assertThat(undo.pending.value!!.activity.id).isEqualTo(id)
     }
 
     @Test fun editingAMonthlyTaskKeepsItsWeekdayAndDayOfMonth() = runBlocking {

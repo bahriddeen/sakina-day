@@ -6,7 +6,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +29,7 @@ import so.mindful.planner.PlannedTask
 import so.mindful.prayer.Prayer
 import so.mindful.ui.state.DayState
 import so.mindful.ui.state.DayStateSource
+import so.mindful.ui.state.UndoBus
 
 data class TodayUi(
     val state: DayState,
@@ -41,10 +45,14 @@ class TodayViewModel @Inject constructor(
     private val planner: PlannerRepository,
     dayStateSource: DayStateSource,
     private val clock: Clock,
+    private val undo: UndoBus,
 ) : ViewModel() {
 
     private val selected = MutableStateFlow<LocalDate?>(null)
-    private var lastDeleted: PlannerRepository.ActivitySnapshot? = null
+    private var inFlightDelete: Deferred<PlannerRepository.ActivitySnapshot?>? = null
+
+    /** A deleted activity that can still be restored (shown as "Task deleted · Undo"). */
+    val pendingUndo: StateFlow<PlannerRepository.ActivitySnapshot?> = undo.pending
 
     private val state = dayStateSource.state
     private val day = combine(state.map { it.today }.distinctUntilChanged(), selected) { today, sel -> sel ?: today }
@@ -96,15 +104,18 @@ class TodayViewModel @Inject constructor(
     }
 
     fun delete(activityId: Long) {
-        viewModelScope.launch {
-            lastDeleted = planner.snapshotActivity(activityId)
-            planner.deleteActivity(activityId)
+        inFlightDelete = viewModelScope.async { planner.deleteWithSnapshot(activityId)?.also(undo::post) }
+    }
+
+    /** Waits for a delete still being written, so an instant Undo is never lost. */
+    fun undoDelete(): Job {
+        val inFlight = inFlightDelete
+        inFlightDelete = null
+        return viewModelScope.launch {
+            inFlight?.await()
+            undo.take()?.let { planner.restoreActivity(it) }
         }
     }
 
-    fun undoDelete() {
-        val snapshot = lastDeleted ?: return
-        lastDeleted = null
-        viewModelScope.launch { planner.restoreActivity(snapshot) }
-    }
+    fun dismissUndo() = undo.dismiss()
 }

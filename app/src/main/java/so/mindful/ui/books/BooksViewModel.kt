@@ -34,7 +34,9 @@ class BooksViewModel @Inject constructor(
         return true
     }
 
-    fun advance(book: Book, delta: Int) = setPage(book, book.currentPage + delta)
+    fun advance(book: Book, delta: Int) {
+        viewModelScope.launch { books.advance(book.id, delta, clock.instant()) }
+    }
 
     fun setPage(book: Book, page: Int) {
         viewModelScope.launch { books.setPage(book.id, page, clock.instant()) }

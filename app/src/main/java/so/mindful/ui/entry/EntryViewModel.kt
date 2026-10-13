@@ -26,6 +26,7 @@ import so.mindful.planner.parse.QuickAddResolver
 import so.mindful.planner.parse.SmartAddParser
 import so.mindful.prayer.Prayer
 import so.mindful.ui.state.DayStateSource
+import so.mindful.ui.state.UndoBus
 
 enum class AnchorKind { PRAYER, FIXED }
 enum class RepeatKind { ONCE, DAILY, WEEKDAYS, WEEKLY, MONTHLY, CUSTOM }
@@ -82,6 +83,7 @@ class EntryViewModel @Inject constructor(
     private val dayState: DayStateSource,
     private val classifier: CategoryClassifier,
     private val clock: Clock,
+    private val undo: UndoBus,
 ) : ViewModel() {
     private val _state = MutableStateFlow(EntryState())
     val state: StateFlow<EntryState> = _state.asStateFlow()
@@ -204,7 +206,9 @@ class EntryViewModel @Inject constructor(
         return true
     }
 
+    /** Deletes and hands the snapshot to Today, which shows "Task deleted · Undo". */
     suspend fun delete() {
-        _state.value.editing?.let { planner.deleteActivity(it.id) }
+        val id = _state.value.editing?.id ?: return
+        planner.deleteWithSnapshot(id)?.let(undo::post)
     }
 }

@@ -25,7 +25,8 @@ class TodayViewModelTest {
         LocalDate.of(2026, 10, 1), null, sort, env.now,
     )
     private val ids = runBlocking { listOf(env.planner.saveActivity(activity("Night Dhikr", 0)), env.planner.saveActivity(activity("Gym", 1))) }
-    private val vm = TodayViewModel(env.planner, env.dayState, env.clock)
+    private val undo = so.mindful.ui.state.UndoBus()
+    private val vm = TodayViewModel(env.planner, env.dayState, env.clock, undo)
 
     @After fun tearDown() = env.close()
 
@@ -76,5 +77,21 @@ class TodayViewModelTest {
         assertThat(ui.isToday).isFalse()
         assertThat(ui.plan.blocks.single { it.prayer == Prayer.ISHA }.tasks).hasSize(2)
         assertThat(OccurrenceStatus.DONE).isNotNull()
+    }
+
+    @Test fun undoImmediatelyAfterDeleteStillRestores() {
+        vm.ui.await { it != null && it.plan.blocks.flatMap { b -> b.tasks }.size == 2 }
+        vm.delete(ids[0])
+        val job = vm.undoDelete() // tapped before the delete has finished writing
+        runBlocking { job.join() }
+        assertThat(runBlocking { env.planner.getActivity(ids[0]) }).isNotNull()
+    }
+
+    @Test fun deleteFromElsewhereOffersUndoHere() {
+        runBlocking { undo.post(env.planner.deleteWithSnapshot(ids[1])!!) }
+        assertThat(vm.pendingUndo.await { it != null }!!.activity.title).isEqualTo("Gym")
+        vm.undoDelete()
+        vm.ui.await { it != null && it.plan.blocks.flatMap { b -> b.tasks }.size == 2 }
+        assertThat(vm.pendingUndo.value).isNull()
     }
 }

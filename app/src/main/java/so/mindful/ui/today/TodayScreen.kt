@@ -41,6 +41,7 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -100,6 +101,8 @@ data class TodayActions(
     val onReorder: (List<Long>) -> Unit = {},
     val onSelectDate: (LocalDate?) -> Unit = {},
     val onOpenSettings: () -> Unit = {},
+    val onUndoDelete: () -> Unit = {},
+    val onDismissUndo: () -> Unit = {},
 )
 
 @Composable
@@ -110,10 +113,12 @@ fun TodayScreen(
     vm: TodayViewModel = hiltViewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val pendingUndo by vm.pendingUndo.collectAsStateWithLifecycle()
     val current = ui ?: return
     TodayContent(
         current,
-        TodayActions(
+        deletedTitle = pendingUndo?.activity?.title,
+        actions = TodayActions(
             onAdd = { onAdd(it, if (current.isToday) null else current.day) },
             onOpenTask = onOpenTask,
             onTogglePrayer = vm::togglePrayer,
@@ -123,12 +128,14 @@ fun TodayScreen(
             onReorder = vm::reorder,
             onSelectDate = vm::selectDate,
             onOpenSettings = onOpenSettings,
+            onUndoDelete = vm::undoDelete,
+            onDismissUndo = vm::dismissUndo,
         ),
     )
 }
 
 @Composable
-fun TodayContent(ui: TodayUi, actions: TodayActions) {
+fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = null) {
     val haptics = LocalHapticFeedback.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -138,6 +145,13 @@ fun TodayContent(ui: TodayUi, actions: TodayActions) {
     val skippedText = stringResource(R.string.task_skipped_snack)
     val doneText = stringResource(R.string.task_done_snack)
     val undoText = stringResource(R.string.undo)
+    val deletedText = stringResource(R.string.task_deleted_snack)
+    LaunchedEffect(deletedTitle) {
+        if (deletedTitle == null) return@LaunchedEffect
+        snackbar.currentSnackbarData?.dismiss()
+        val r = snackbar.showSnackbar("$deletedText · $deletedTitle", actionLabel = undoText, duration = SnackbarDuration.Long)
+        if (r == SnackbarResult.ActionPerformed) actions.onUndoDelete() else actions.onDismissUndo()
+    }
 
     fun announce(message: String, task: PlannedTask, previous: OccurrenceStatus?) {
         scope.launch {

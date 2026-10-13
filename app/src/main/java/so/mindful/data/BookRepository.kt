@@ -1,6 +1,7 @@
 package so.mindful.data
 
 import java.time.Instant
+import androidx.room.withTransaction
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -12,7 +13,7 @@ import so.mindful.data.db.toDomain
 import so.mindful.data.db.toEntity
 
 @Singleton
-class BookRepository @Inject constructor(db: MindfulDatabase) {
+class BookRepository @Inject constructor(private val db: MindfulDatabase) {
     private val books = db.bookDao()
 
     fun observeBooks(): Flow<List<Book>> = books.observeAll().map { list -> list.map { it.toDomain() } }
@@ -24,9 +25,14 @@ class BookRepository @Inject constructor(db: MindfulDatabase) {
     }
 
     /** Clamps to 0..totalPages; reaching the last page finishes the book, going back reopens it. */
-    suspend fun setPage(id: Long, page: Int, now: Instant) {
-        val book = books.getById(id) ?: return
-        val clamped = page.coerceIn(0, book.totalPages)
+    suspend fun setPage(id: Long, page: Int, now: Instant) = update(id, now) { page }
+
+    /** Adds [delta] pages to what is stored right now, so rapid taps never overwrite each other. */
+    suspend fun advance(id: Long, delta: Int, now: Instant) = update(id, now) { it + delta }
+
+    private suspend fun update(id: Long, now: Instant, page: (Int) -> Int) = db.withTransaction {
+        val book = books.getById(id) ?: return@withTransaction
+        val clamped = page(book.currentPage).coerceIn(0, book.totalPages)
         val finishedAt = if (clamped == book.totalPages) book.finishedAt ?: now else null
         books.update(book.copy(currentPage = clamped, finishedAt = finishedAt))
     }
