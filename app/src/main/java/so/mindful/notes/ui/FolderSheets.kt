@@ -63,7 +63,9 @@ fun FolderEditorSheet(draft: FolderDraft, onSave: suspend (FolderDraft) -> Boole
     var taken by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { if (draft.id == null) runCatching { focus.requestFocus() } }
+    // The name is ready to type in, new or edited, with the caret after the current name.
+    var nameField by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(draft.name, androidx.compose.ui.text.TextRange(draft.name.length))) }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = NotesColors.Page, dragHandle = null) {
         Column(Modifier.fillMaxHeight(0.94f).imePadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -85,7 +87,7 @@ fun FolderEditorSheet(draft: FolderDraft, onSave: suspend (FolderDraft) -> Boole
                 Box(Modifier.weight(1f)) {
                     if (d.name.isEmpty()) Text(stringResource(R.string.notes_name), style = NotesType.Body.copy(color = NotesColors.Secondary))
                     BasicTextField(
-                        d.name, { d = d.copy(name = it.take(80)); taken = false }, singleLine = true, textStyle = NotesType.Body,
+                        nameField, { v -> nameField = v.copy(text = v.text.take(80)); d = d.copy(name = nameField.text); taken = false }, singleLine = true, textStyle = NotesType.Body,
                         cursorBrush = SolidColor(NotesColors.Accent),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                         modifier = Modifier.fillMaxWidth().focusRequester(focus),
