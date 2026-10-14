@@ -216,7 +216,7 @@ private fun TimerCard(
 @Composable
 private fun Dial(ui: FocusUi, onPrimary: () -> Unit) {
     val timer = ui.timer
-    val ink by animateColorAsState(if (timer.mode == FocusMode.FOCUS) Tokens.Ink else Tokens.StreakGreen, label = "dial")
+    val ink by animateColorAsState(if (timer.mode == FocusMode.FOCUS) Tokens.Selected else Tokens.StreakGreen, label = "dial")
     val sweep by animateFloatAsState(ui.fractionLeft, tween(if (timer is FocusTimer.Running) 900 else 400), label = "sweep")
     val secs = (ui.remaining.toMillis() + 999) / 1000
     val time = "%02d:%02d".format(secs / 60, secs % 60)
@@ -231,11 +231,12 @@ private fun Dial(ui: FocusUi, onPrimary: () -> Unit) {
             .semantics { contentDescription = "$time, $status" },
         contentAlignment = Alignment.Center,
     ) {
+        val track = Tokens.StripFaint
         Canvas(Modifier.fillMaxSize()) {
             val w = 10.dp.toPx()
             val arc = Size(size.width - w, size.height - w)
             val tl = Offset(w / 2, w / 2)
-            drawArc(Tokens.StripFaint, 0f, 360f, false, tl, arc, style = Stroke(w))
+            drawArc(track, 0f, 360f, false, tl, arc, style = Stroke(w))
             if (sweep > 0f) drawArc(ink, -90f, 360f * sweep, false, tl, arc, style = Stroke(w, cap = StrokeCap.Round))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -260,8 +261,8 @@ private fun RoundDots(ui: FocusUi) {
                 val current = i == done && ui.timer.mode == FocusMode.FOCUS && ui.timer !is FocusTimer.Idle
                 Box(
                     Modifier.size(9.dp).clip(CircleShape)
-                        .background(if (i < done) Tokens.Ink else Tokens.Card)
-                        .border(1.dp, if (i < done || current) Tokens.Ink else Tokens.PillBorder, CircleShape),
+                        .background(if (i < done) Tokens.Selected else Tokens.Card)
+                        .border(1.dp, if (i < done || current) Tokens.Selected else Tokens.PillBorder, CircleShape),
                 )
             }
         }

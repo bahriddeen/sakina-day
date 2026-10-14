@@ -54,6 +54,7 @@ import so.mindful.ui.components.ScreenHeader
 import so.mindful.ui.components.SectionLabel
 import so.mindful.ui.durationText
 import so.mindful.ui.theme.Tokens
+import so.mindful.ui.theme.readable
 import so.mindful.ui.theme.Type
 import so.mindful.ui.theme.color
 
@@ -150,7 +151,10 @@ private fun Radar(categories: List<CategoryStats>, modifier: Modifier) {
     val names = Category.entries.associateWith { axisName(it) }
     val current = categories.map { c -> animateFloatAsState(c.score.toFloat(), tween(450), label = "r${c.category}").value }
     val previous = categories.map { c -> animateFloatAsState(c.previousScore.toFloat(), tween(450), label = "p${c.category}").value }
-    val grid = remember { Color(0xFFE6E6E1) }
+    val grid = Tokens.Hairline
+    val ink = Tokens.Ink
+    val faded = Tokens.TextSecondary
+    val labelColors = Category.entries.associateWith { it.color.readable }
     Canvas(modifier) {
         val center = Offset(size.width / 2, size.height / 2 + 6.dp.toPx())
         val r = size.minDimension * 0.36f
@@ -167,13 +171,13 @@ private fun Radar(categories: List<CategoryStats>, modifier: Modifier) {
             drawPath(path, grid, style = Stroke(1.dp.toPx()))
         }
         for (i in 0 until 5) drawLine(grid, center, at(i, 1f), 1.dp.toPx())
-        drawPath(polygon(previous), Tokens.TextSecondary, style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)), join = StrokeJoin.Round))
-        drawPath(polygon(current), Tokens.Ink.copy(alpha = 0.06f))
-        drawPath(polygon(current), Tokens.Ink, style = Stroke(1.8.dp.toPx(), join = StrokeJoin.Round))
+        drawPath(polygon(previous), faded, style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)), join = StrokeJoin.Round))
+        drawPath(polygon(current), ink.copy(alpha = 0.06f))
+        drawPath(polygon(current), ink, style = Stroke(1.8.dp.toPx(), join = StrokeJoin.Round))
         Category.entries.forEachIndexed { i, c ->
             val tip = at(i, 1f)
             drawCircle(c.color, 3.5.dp.toPx(), tip)
-            val label = measurer.measure(names.getValue(c), TextStyle(fontSize = 12.sp, color = if (c == Category.SPIRITUAL) Tokens.Ink else c.color))
+            val label = measurer.measure(names.getValue(c), TextStyle(fontSize = 12.sp, color = if (c == Category.SPIRITUAL) ink else labelColors.getValue(c)))
             val out = at(i, 1.16f)
             val dx = when {
                 out.x < center.x - 4 -> -label.size.width.toFloat()
@@ -212,6 +216,7 @@ private fun CategoryCard(c: CategoryStats, selected: Boolean, top: List<Pair<so.
 
 @Composable
 private fun Sparkline(values: List<Int>, color: Color, modifier: Modifier) {
+    val ink = Tokens.Ink
     Box(modifier) {
         Canvas(Modifier.fillMaxSize()) {
             if (values.isEmpty()) return@Canvas
@@ -223,7 +228,7 @@ private fun Sparkline(values: List<Int>, color: Color, modifier: Modifier) {
                 val y = size.height - (v.toFloat() / max) * size.height
                 if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
-            drawPath(path, if (values.all { it == 0 }) color else Tokens.Ink, style = Stroke(1.6.dp.toPx(), join = StrokeJoin.Round))
+            drawPath(path, if (values.all { it == 0 }) color else ink, style = Stroke(1.6.dp.toPx(), join = StrokeJoin.Round))
         }
     }
 }

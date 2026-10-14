@@ -6,13 +6,25 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toDrawable
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.toArgb
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+import kotlinx.coroutines.runBlocking
+import so.mindful.data.settings.SettingsRepository
 import so.mindful.ui.MindfulAppRoot
+import so.mindful.ui.theme.MindfulColors
 import so.mindful.ui.theme.MindfulTheme
+import so.mindful.ui.theme.ThemeCatalog
+import so.mindful.ui.theme.isDark
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -21,15 +33,36 @@ class MainActivity : AppCompatActivity() {
 
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { askBackgroundOnce() }
 
+    @Inject lateinit var settings: SettingsRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.WHITE, android.graphics.Color.WHITE),
-        )
         super.onCreate(savedInstanceState)
+        // One small read before the first frame, so the app opens in its theme instead of flashing the default.
+        val initial = runBlocking { settings.current() }
+        val systemDark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        applySystemBars(ThemeCatalog.colors(ThemeCatalog.byKey(initial.theme), initial.appearance.isDark(systemDark)))
         openRequest.value = intent?.getStringExtra(EXTRA_OPEN)
-        setContent { MindfulTheme { MindfulAppRoot(openRequest = openRequest.value, onOpened = { openRequest.value = null }) } }
+        setContent {
+            // Settings › Theme writes here; every screen recolours at once, no restart.
+            val s by settings.settings.collectAsStateWithLifecycle(initial)
+            val dark = s.appearance.isDark()
+            val colors = remember(s.theme, dark) { ThemeCatalog.colors(ThemeCatalog.byKey(s.theme), dark) }
+            LaunchedEffect(colors) { applySystemBars(colors) }
+            MindfulTheme(colors) { MindfulAppRoot(openRequest = openRequest.value, onOpened = { openRequest.value = null }) }
+        }
         requestNotificationsOnce()
+    }
+
+    /** Edge to edge: transparent status bar, navigation bar on the card colour, icons dark or light to match. */
+    private fun applySystemBars(colors: MindfulColors) {
+        val clear = android.graphics.Color.TRANSPARENT
+        val nav = colors.surface.toArgb()
+        enableEdgeToEdge(
+            statusBarStyle = if (colors.isDark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear),
+            navigationBarStyle = if (colors.isDark) SystemBarStyle.dark(nav) else SystemBarStyle.light(nav, nav),
+        )
+        window.setBackgroundDrawable(colors.background.toArgb().toDrawable())
     }
 
     override fun onNewIntent(intent: android.content.Intent) {

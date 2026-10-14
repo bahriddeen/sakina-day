@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.sp
 import so.mindful.ui.theme.Tokens
 import so.mindful.ui.theme.Type
 
-/** A titled group of rows on one white card, like a system settings screen. */
+/** A titled group of rows on one card, like a system settings screen. */
 @Composable
 fun SettingsSection(title: String?, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth()) {
@@ -174,11 +174,11 @@ fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, supp
     )
 }
 
-/** Black when on; neutral grey when off (Material's default off state is lilac, which clashes with the palette). */
+/** The accent when on; neutral grey when off (Material's default off state is lilac, which clashes with the palette). */
 @Composable
 fun mindfulSwitchColors() = SwitchDefaults.colors(
     checkedTrackColor = Tokens.Selected,
-    checkedThumbColor = Tokens.Card,
+    checkedThumbColor = Tokens.OnSelected,
     uncheckedTrackColor = Tokens.Inset,
     uncheckedThumbColor = Tokens.Label,
     uncheckedBorderColor = Tokens.PillBorder,

@@ -79,7 +79,7 @@ fun HabitsContent(
                 Modifier.size(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).background(Tokens.Selected)
                     .clickable(onClick = onNewHabit),
                 contentAlignment = Alignment.Center,
-            ) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.Add, stringResource(R.string.habit_new_title), tint = androidx.compose.ui.graphics.Color.White) }
+            ) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.Add, stringResource(R.string.habit_new_title), tint = Tokens.OnSelected) }
             if (ui.habits.size > 1) {
                 androidx.compose.material3.Icon(
                     androidx.compose.material.icons.Icons.Outlined.SwapVert, stringResource(R.string.habits_reorder), tint = Tokens.Ink,
@@ -159,7 +159,7 @@ private fun HabitRow(h: HabitSummary, today: LocalDate, week: WeekProgress?, sli
     Column(Modifier.clickable(onClick = onOpen).padding(horizontal = 18.dp, vertical = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // The habit's icon inside its week ring (ring in the habit's colour).
-            val color = so.mindful.ui.icons.HabitPalette.of(h.activity.colorKey)
+            val color = so.mindful.ui.icons.HabitPalette.color(h.activity.colorKey)
             ProgressRing(
                 progress = if (week != null && week.scheduled > 0) week.done.toFloat() / week.scheduled else 0f,
                 size = 46.dp,
@@ -180,7 +180,7 @@ private fun HabitRow(h: HabitSummary, today: LocalDate, week: WeekProgress?, sli
                 Text(stringResource(R.string.habits_best, h.best), style = Type.Secondary)
             }
         }
-        HabitStrip(h.cells, today, so.mindful.ui.icons.HabitPalette.of(h.activity.colorKey), slips) { onToggle(h.activity.id, it) }
+        HabitStrip(h.cells, today, so.mindful.ui.icons.HabitPalette.color(h.activity.colorKey), slips) { onToggle(h.activity.id, it) }
     }
 }
 

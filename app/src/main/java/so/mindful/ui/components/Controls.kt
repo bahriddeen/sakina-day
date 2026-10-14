@@ -32,7 +32,7 @@ import so.mindful.R
 import so.mindful.ui.theme.Tokens
 import so.mindful.ui.theme.Type
 
-/** Round icon button: filled black for the main action, outlined for secondary ones. */
+/** Round icon button: filled with the accent for the main action, outlined for secondary ones. */
 @Composable
 fun CircleIconButton(
     icon: ImageVector,
@@ -43,11 +43,13 @@ fun CircleIconButton(
     filled: Boolean = false,
     enabled: Boolean = true,
     filledColor: Color = Tokens.Selected,
+    /** The icon on [filledColor]. */
+    contentColor: Color = Tokens.OnSelected,
 ) {
     val haptics = LocalHapticFeedback.current
     val tint = when {
         !enabled -> Tokens.Label
-        filled -> Tokens.Card
+        filled -> contentColor
         else -> Tokens.Ink
     }
     Box(

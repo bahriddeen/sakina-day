@@ -315,7 +315,7 @@ private fun DayToggles(selected: Set<Int>, onToggle: (Int) -> Unit) {
                     .background(if (on) Tokens.Selected else Tokens.Card)
                     .clickable { onToggle(d) },
                 contentAlignment = Alignment.Center,
-            ) { Text(names[d - 1], style = Type.Body.copy(fontSize = 14.sp, color = if (on) Tokens.Card else Tokens.Ink)) }
+            ) { Text(names[d - 1], style = Type.Body.copy(fontSize = 14.sp, color = if (on) Tokens.OnSelected else Tokens.Ink)) }
         }
     }
 }

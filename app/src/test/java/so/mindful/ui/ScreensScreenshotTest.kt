@@ -44,7 +44,7 @@ import so.mindful.ui.stats.StatsContent
 import so.mindful.ui.stats.StatsUi
 
 @RunWith(AndroidJUnit4::class)
-class ScreensScreenshotTest : ScreenshotTestBase() {
+open class ScreensScreenshotTest : ScreenshotTestBase() {
     private val today = LocalDate.of(2026, 10, 13)
     private val zone = ZoneId.of("Asia/Tashkent")
     private fun act(id: Long, title: String, cat: Category, rule: RecurrenceRule, min: Int = 30) =

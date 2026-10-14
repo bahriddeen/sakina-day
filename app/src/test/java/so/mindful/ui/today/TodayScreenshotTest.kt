@@ -21,7 +21,7 @@ import so.mindful.ui.ScreenshotTestBase
 import so.mindful.ui.state.DayState
 
 @RunWith(AndroidJUnit4::class)
-class TodayScreenshotTest : ScreenshotTestBase() {
+open class TodayScreenshotTest : ScreenshotTestBase() {
     private val zone = ZoneId.of("Asia/Tashkent")
     private val now: Instant = LocalDateTime.parse("2026-10-12T23:11").atZone(zone).toInstant()
     private val settings = AppSettings(city = "Andijon", latitude = 41.31, longitude = 69.28, timezone = zone.id, method = CalcMethod.ISNA, hijriOffset = -1)

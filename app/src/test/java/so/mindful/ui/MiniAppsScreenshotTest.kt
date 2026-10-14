@@ -43,7 +43,7 @@ import so.mindful.qazo.ui.QazoUi
 /** The More hub and its mini-apps, tall enough to show whole screens. */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w360dp-h1500dp-xxhdpi")
-class MiniAppsScreenshotTest : ScreenshotTestBase() {
+open class MiniAppsScreenshotTest : ScreenshotTestBase() {
     private val zone = ZoneId.of("Asia/Tashkent")
     private val now: Instant = LocalDateTime.parse("2026-10-13T14:10").atZone(zone).toInstant()
     private val today = LocalDate.of(2026, 10, 13)

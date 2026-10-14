@@ -90,9 +90,12 @@ import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material.icons.outlined.Yard
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import so.mindful.planner.Category
+import so.mindful.ui.theme.Tokens
 
 /** One picker icon: a stable [key] ("material:run"), its group and English + Uzbek search words. */
 data class IconEntry(val key: String, val icon: ImageVector, val group: IconGroup, val words: String)
@@ -268,6 +271,17 @@ object HabitPalette {
     )
     private val byKey = colors.toMap()
 
-    /** The picked colour, or the app's ink when none. */
+    /** The picked colour, or the app's ink when none (light theme values; screens use [color]). */
     fun of(key: String?): Color = key?.let { byKey[it] } ?: Color(0xFF2A2722)
+
+    /**
+     * The colour to draw with in the current theme. "ink" follows the theme's text colour, so it stays visible
+     * in dark mode; no colour at all follows the theme's accent (black in Ink, the accent elsewhere).
+     */
+    @Composable @ReadOnlyComposable
+    fun color(key: String?): Color = when (key) {
+        null -> Tokens.StripDone
+        "ink" -> Tokens.Ink
+        else -> byKey[key] ?: Tokens.StripDone
+    }
 }

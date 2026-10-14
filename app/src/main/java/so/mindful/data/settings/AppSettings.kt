@@ -21,6 +21,9 @@ import so.mindful.util.InstantSerializer
     SUNDAY(java.time.DayOfWeek.SUNDAY),
 }
 
+/** Light or dark surfaces; SYSTEM follows the phone. Light by default, the look the app has always had. */
+@Serializable enum class Appearance { SYSTEM, LIGHT, DARK }
+
 @Serializable
 data class ReminderPref(
     val mode: ReminderMode = ReminderMode.ON_TIME,
@@ -45,6 +48,9 @@ data class AppSettings(
     val reminders: Map<Prayer, ReminderPref> = Prayer.entries.filter { it.isSalah }.associateWith { ReminderPref() },
     val taskRemindersEnabled: Boolean = true,
     val weekStart: WeekStart = WeekStart.MONDAY,
+    /** A [so.mindful.ui.theme.ThemeCatalog] key, kept as text so a key this build doesn't know falls back to the default. */
+    val theme: String = "ink",
+    val appearance: Appearance = Appearance.LIGHT,
     @Serializable(with = InstantSerializer::class) val lastAutoBackupAt: Instant? = null,
 ) {
     val zone: ZoneId get() = ZoneId.of(timezone)

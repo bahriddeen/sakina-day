@@ -592,4 +592,29 @@
         <item quantity="other">Read on %1$d days</item>
     </plurals>
     <string name="calendar_hint_notes">Tap or press and hold a day to add a note</string>
+    <!-- Themes -->
+    <string name="settings_theme">Theme</string>
+    <string name="theme_title">Theme</string>
+    <string name="theme_subtitle">Colour, light and dark</string>
+    <string name="theme_appearance">Appearance</string>
+    <string name="theme_appearance_system">System</string>
+    <string name="theme_appearance_light">Light</string>
+    <string name="theme_appearance_dark">Dark</string>
+    <string name="theme_appearance_hint">System follows your phone’s dark theme setting</string>
+    <string name="theme_colors">Colour</string>
+    <string name="theme_preview">Preview</string>
+    <string name="theme_preview_task">Read for 20 minutes</string>
+    <string name="theme_preview_task_done">Morning walk</string>
+    <string name="theme_preview_after">after Fajr</string>
+    <string name="theme_preview_button">Add</string>
+    <string name="theme_preview_reminder">Remind me</string>
+    <string name="theme_ink">Ink</string>
+    <string name="theme_raspberry">Raspberry</string>
+    <string name="theme_lavender">Lavender</string>
+    <string name="theme_blueberry">Blueberry</string>
+    <string name="theme_kale">Kale</string>
+    <string name="theme_tangerine">Tangerine</string>
+    <string name="theme_moonstone">Moonstone</string>
+    <string name="theme_lagoon">Lagoon</string>
+    <string name="theme_clay">Clay</string>
 </resources>

@@ -245,7 +245,7 @@ fun EntryContent(
                 DangerButton(
                     stringResource(R.string.delete),
                     onClick = onDelete,
-                    leading = { Icon(Icons.Outlined.DeleteOutline, null, tint = Tokens.Card) },
+                    leading = { Icon(Icons.Outlined.DeleteOutline, null, tint = Tokens.OnDanger) },
                 )
             }
             Spacer(Modifier.height(24.dp))
@@ -330,7 +330,7 @@ private fun WeekdayPicker(selected: Set<Int>, onToggle: (Int) -> Unit) {
                         .clickable { onToggle(d) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(names[d - 1], style = Type.MonoStrong.copy(fontSize = 13.sp, color = if (on) Tokens.Card else Tokens.Ink))
+                    Text(names[d - 1], style = Type.MonoStrong.copy(fontSize = 13.sp, color = if (on) Tokens.OnSelected else Tokens.Ink))
                 }
             }
         }

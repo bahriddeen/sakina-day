@@ -98,7 +98,7 @@ fun HabitDetailContent(
     val s = ui.summary
     val a = ui.activity
     val quit = a.kind == HabitKind.QUIT
-    val color = HabitPalette.of(a.colorKey)
+    val color = HabitPalette.color(a.colorKey)
     val strengthNow = ((ui.strength.lastOrNull()?.second ?: 0.0) * 100).roundToInt()
     var noteDay by remember { mutableStateOf<LocalDate?>(null) }
     var pickGoal by remember { mutableStateOf(false) }

@@ -96,3 +96,12 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 53. **Pages per day are recorded from now on**; past reading days weren't stored, so the heatmap starts today. Going back pages corrects that day.
 54. **Database v6** adds only columns and tables. Backups now include notes and pages per day; older backup files still import.
 55. **Fixed before release:** a date call that only exists on Android 14+ would have crashed the app on older phones when reading a book. Lint caught it.
+
+## Colour themes and dark mode (2026-10-14)
+59. **Settings › App › Theme** offers nine colour themes, each in light and dark: Ink (the original black-on-cream look, default), Raspberry, Lavender, Blueberry, Kale, Tangerine and Moonstone (named after Todoist's themes), plus Lagoon (teal) and Clay (terracotta). **Appearance** is System, Light or Dark. A pick applies at once and is saved, including in backups.
+60. **All theme colours are our own.** Todoist doesn't publish its theme hex values, so ours are approximations that borrow the names. Nothing is copied from Todoist's branding, and every theme is free. Sources and the full palette are in `docs/THEMES.md`.
+61. **The accent changes only actions and progress:** add buttons, primary buttons, selected chips and tabs, switches, ticks, rings, habit strips and heatmaps. Text and surfaces stay neutral. Prayer-dial colours, category colours, the gold "now" sun and the streak flame keep their meaning in every theme.
+62. **Appearance defaults to Light**, so nothing changes for existing users until they choose otherwise. Dark mode uses warm near-blacks rather than Material's blue-grey.
+63. **Grey text is darker in every theme, including Ink.** The original greys measured 2.8:1 and 2.2:1 against white, below the WCAG AA minimum. They're now 5.0:1 and 3.4:1, which slightly changes the look of every screen.
+64. **Habits and books without a colour follow the theme's accent**, and the "ink" colour follows the text colour, so both stay visible in dark mode. The other 20 habit colours are fixed.
+65. **The home-screen widget stays light** for now. Notifications follow the system style.

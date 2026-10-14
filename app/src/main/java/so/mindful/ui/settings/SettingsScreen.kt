@@ -42,6 +42,7 @@ import androidx.compose.material.icons.outlined.LocationCity
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Schedule
@@ -118,6 +119,7 @@ data class SettingsCallbacks(
     val pick: (Place) -> Unit = {},
     val useLocation: () -> Unit = {},
     val openReminders: () -> Unit = {},
+    val openTheme: () -> Unit = {},
     val setLanguage: (String) -> Unit = {},
     val turnOnNotifications: () -> Unit = {},
     val export: () -> Unit = {},
@@ -133,7 +135,7 @@ private fun hasLocationPermission(context: Context) =
     ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
 @Composable
-fun SettingsScreen(onOpenReminders: () -> Unit, onBack: (() -> Unit)? = null, vm: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(onOpenReminders: () -> Unit, onOpenTheme: () -> Unit = {}, onBack: (() -> Unit)? = null, vm: SettingsViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -216,6 +218,7 @@ fun SettingsScreen(onOpenReminders: () -> Unit, onBack: (() -> Unit)? = null, vm
                     else locationPermission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
                 },
                 openReminders = onOpenReminders,
+                openTheme = onOpenTheme,
                 setLanguage = { code ->
                     vm.launchUpdate { it.copy(language = code) }
                     AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(code))
@@ -399,7 +402,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                             icon = Icons.Outlined.NotificationsOff,
                             labelColor = Tokens.Now,
                             onClick = cb.turnOnNotifications,
-                            trailing = { Text(stringResource(R.string.settings_turn_on), style = Type.Body.copy(color = Tokens.Ink, fontSize = 15.sp)) },
+                            trailing = { Text(stringResource(R.string.settings_turn_on), style = Type.Body.copy(color = Tokens.Accent, fontSize = 15.sp)) },
                         )
                         RowDivider()
                     }
@@ -427,6 +430,19 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         options = listOf("en" to "English", "uz" to "Oʻzbekcha"),
                         onSelect = cb.setLanguage,
                         icon = Icons.Outlined.Language,
+                    )
+                    RowDivider()
+                    val themeName = stringResource(so.mindful.ui.theme.ThemeCatalog.byKey(s.theme).name)
+                    val appearanceName = when (s.appearance) {
+                        so.mindful.data.settings.Appearance.SYSTEM -> stringResource(R.string.theme_appearance_system)
+                        so.mindful.data.settings.Appearance.LIGHT -> stringResource(R.string.theme_appearance_light)
+                        so.mindful.data.settings.Appearance.DARK -> stringResource(R.string.theme_appearance_dark)
+                    }
+                    SettingsRow(
+                        label = stringResource(R.string.settings_theme),
+                        value = "$themeName · $appearanceName",
+                        icon = Icons.Outlined.Palette,
+                        onClick = cb.openTheme,
                     )
                     RowDivider()
                     DropdownRow(
@@ -579,6 +595,6 @@ private fun HoldToConfirm(label: String, onConfirm: () -> Unit) {
             },
     ) {
         Box(Modifier.fillMaxHeight().fillMaxWidth(progress.value).background(Tokens.Danger))
-        Text(label, style = Type.Body.copy(color = if (progress.value > 0.5f) Tokens.Card else Tokens.Danger), modifier = Modifier.align(Alignment.Center))
+        Text(label, style = Type.Body.copy(color = if (progress.value > 0.5f) Tokens.OnDanger else Tokens.Danger), modifier = Modifier.align(Alignment.Center))
     }
 }

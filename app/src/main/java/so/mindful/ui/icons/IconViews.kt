@@ -51,7 +51,7 @@ import so.mindful.ui.theme.Type
 /** A habit's or book's icon on a soft tile of its colour (ink when no colour was picked). */
 @Composable
 fun IconTile(iconKey: String?, colorKey: String?, category: Category?, modifier: Modifier = Modifier, size: Dp = 44.dp) {
-    val color = HabitPalette.of(colorKey)
+    val color = HabitPalette.color(colorKey)
     val emoji = IconCatalog.emojiOf(iconKey)
     Box(
         modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(if (colorKey == null) Tokens.Inset else color.copy(alpha = 0.14f)),
@@ -72,7 +72,8 @@ fun ColorGrid(selected: String?, onPick: (String) -> Unit, modifier: Modifier = 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         for (row in rows) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for ((key, color) in row) {
+                for ((key, _) in row) {
+                    val color = HabitPalette.color(key)
                     val on = key == (selected ?: "ink")
                     Box(
                         Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(10.dp))
@@ -81,7 +82,7 @@ fun ColorGrid(selected: String?, onPick: (String) -> Unit, modifier: Modifier = 
                             .clickable(role = Role.RadioButton) { onPick(key) }
                             .semantics { contentDescription = key },
                         contentAlignment = Alignment.Center,
-                    ) { if (on) Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
+                    ) { if (on) Icon(Icons.Outlined.Check, null, tint = if (key == "ink") Tokens.Card else Color.White, modifier = Modifier.size(18.dp)) }
                 }
                 repeat(7 - row.size) { Box(Modifier.weight(1f)) }
             }
@@ -94,7 +95,7 @@ fun ColorGrid(selected: String?, onPick: (String) -> Unit, modifier: Modifier = 
 fun IconPicker(selected: String?, colorKey: String?, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
     var emojiTab by remember { mutableStateOf(selected?.startsWith("emoji:") == true) }
     var query by remember { mutableStateOf("") }
-    val tint = if (colorKey == null) Tokens.Ink else HabitPalette.of(colorKey)
+    val tint = if (colorKey == null) Tokens.Ink else HabitPalette.color(colorKey)
     Column(modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Pill(stringResource(R.string.icon_tab_icons), !emojiTab, { emojiTab = false })

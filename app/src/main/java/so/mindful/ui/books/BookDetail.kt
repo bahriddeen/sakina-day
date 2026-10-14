@@ -31,6 +31,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -100,7 +101,8 @@ import so.mindful.ui.theme.Type
 @Serializable data class BookEditorRoute(val bookId: Long)
 
 /** A book's colour: its own, or the original purple. */
-fun bookColor(book: Book): Color = if (book.colorKey == null) Tokens.BookPurple else HabitPalette.of(book.colorKey)
+@Composable @ReadOnlyComposable
+fun bookColor(book: Book): Color = if (book.colorKey == null) Tokens.BookPurple else HabitPalette.color(book.colorKey)
 
 data class BookDetailUi(
     val book: Book,

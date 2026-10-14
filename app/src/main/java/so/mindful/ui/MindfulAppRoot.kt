@@ -172,7 +172,14 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                     so.mindful.ui.books.BookEditorScreen(back.toRoute<so.mindful.ui.books.BookEditorRoute>().bookId, onClose = { nav.popBackStack() })
                 }
                 composable<MoreRoute> { MoreScreen(onOpen = { nav.navigate(it.route) { launchSingleTop = true } }) }
-                composable<SettingsRoute> { SettingsScreen(onOpenReminders = { nav.navigate(PrayerRemindersRoute) }, onBack = { nav.popBackStack() }) }
+                composable<SettingsRoute> {
+                    SettingsScreen(
+                        onOpenReminders = { nav.navigate(PrayerRemindersRoute) },
+                        onOpenTheme = { nav.navigate(so.mindful.ui.settings.ThemeRoute) { launchSingleTop = true } },
+                        onBack = { nav.popBackStack() },
+                    )
+                }
+                composable<so.mindful.ui.settings.ThemeRoute> { so.mindful.ui.settings.ThemeScreen(onBack = { nav.popBackStack() }) }
                 // Each mini-app adds its own screens; nothing here changes when one is added.
                 miniApps.forEach { app -> with(app) { screens(nav) } }
                 composable<PrayerRemindersRoute> { PrayerRemindersScreen(onBack = { nav.popBackStack() }) }
@@ -223,7 +230,7 @@ private fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
         HorizontalDivider(color = Tokens.Hairline)
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceAround) {
             TABS.forEachIndexed { i, tab ->
-                val color = if (i == selected) Tokens.Ink else Tokens.TextSecondary
+                val color = if (i == selected) Tokens.NavSelected else Tokens.TextSecondary
                 Column(
                     Modifier.weight(1f).clickable { onSelect(i) }.padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,

@@ -44,6 +44,26 @@ class SettingsRepositoryTest {
         assertThat(s.prayerSettings()!!.zone.id).isEqualTo("Asia/Tashkent")
     }
 
+    @Test fun themeDefaultsToInkLightAndPersistsAcrossRestarts() = runBlocking {
+        assertThat(repo.current().theme).isEqualTo("ink")
+        assertThat(repo.current().appearance).isEqualTo(Appearance.LIGHT)
+        repo.update { it.copy(theme = "kale", appearance = Appearance.DARK) }
+        // A new repository over the same file, as after the app restarts.
+        val reopened = SettingsRepository(store)
+        assertThat(reopened.current().theme).isEqualTo("kale")
+        assertThat(reopened.current().appearance).isEqualTo(Appearance.DARK)
+    }
+
+    /** Settings saved before themes existed, or by a newer build with a theme this one doesn't know. */
+    @Test fun olderOrUnknownThemeKeepsTheOtherSettings() = runBlocking {
+        store.edit { it[stringPreferencesKey("app_settings")] = """{"city":"Andijon"}""" }
+        assertThat(repo.current().city).isEqualTo("Andijon")
+        assertThat(repo.current().theme).isEqualTo("ink")
+        store.edit { it[stringPreferencesKey("app_settings")] = """{"city":"Andijon","theme":"aurora"}""" }
+        assertThat(repo.current().city).isEqualTo("Andijon")
+        assertThat(so.mindful.ui.theme.ThemeCatalog.byKey(repo.current().theme)).isEqualTo(so.mindful.ui.theme.ThemeCatalog.Ink)
+    }
+
     @Test fun corruptStoredValueFallsBackToDefaults() = runBlocking {
         store.edit { it[stringPreferencesKey("app_settings")] = "{not json" }
         assertThat(repo.current().city).isEmpty()

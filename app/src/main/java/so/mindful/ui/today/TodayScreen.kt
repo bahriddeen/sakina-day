@@ -196,7 +196,7 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
                     Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).background(Tokens.Selected)
                         .clickable(role = Role.Button) { actions.onAdd(null) },
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Outlined.Add, stringResource(R.string.add), tint = Color.White) }
+                ) { Icon(Icons.Outlined.Add, stringResource(R.string.add), tint = Tokens.OnSelected) }
             }
 
             LazyColumn(
@@ -419,7 +419,7 @@ private fun PrayerRow(block: PrayerBlock, ui: TodayUi, prayed: Boolean, isNow: B
                 )
                 Text(prayerName(block.prayer), style = Type.BodyStrong.copy(fontSize = 19.sp), modifier = Modifier.padding(start = 12.dp).weight(1f))
                 if (block.time != null) Text(clock(block.time!!, ui.state.zone), style = Type.MonoStrong.copy(fontSize = 17.sp))
-                if (isNow) Badge(stringResource(R.string.today_now_badge), Tokens.Now, Color.White, Modifier.padding(start = 10.dp))
+                if (isNow) Badge(stringResource(R.string.today_now_badge), Tokens.Now, Tokens.OnNow, Modifier.padding(start = 10.dp))
             }
         }
     }
@@ -430,12 +430,12 @@ private fun CheckCircle(checked: Boolean, onClick: () -> Unit) {
     val scale by animateFloatAsState(if (checked) 1f else 0.6f, label = "check")
     Box(
         Modifier.size(28.dp).clip(CircleShape)
-            .background(if (checked) Tokens.Selected else Color.Transparent)
-            .border(1.5.dp, Tokens.Selected, CircleShape)
+            .background(if (checked) Tokens.CheckboxChecked else Color.Transparent)
+            .border(1.5.dp, Tokens.CheckboxChecked, CircleShape)
             .clickable(role = Role.Checkbox, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        if (checked) Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(18.dp).scale(scale))
+        if (checked) Icon(Icons.Outlined.Check, null, tint = Tokens.OnSelected, modifier = Modifier.size(18.dp).scale(scale))
     }
 }
 
@@ -460,11 +460,11 @@ private fun SwipeTask(task: PlannedTask, onDone: (PlannedTask) -> Unit, onSkip: 
                 Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(color).padding(horizontal = 18.dp),
                 contentAlignment = if (dir == SwipeToDismissBoxValue.EndToStart) Alignment.CenterEnd else Alignment.CenterStart,
             ) {
-                if (dir == SwipeToDismissBoxValue.StartToEnd) Icon(Icons.Outlined.Check, null, tint = Color.White)
+                if (dir == SwipeToDismissBoxValue.StartToEnd) Icon(Icons.Outlined.Check, null, tint = Tokens.OnSelected)
                 if (dir == SwipeToDismissBoxValue.EndToStart) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Outlined.EventBusy, null, tint = Color.White)
-                        Text(stringResource(R.string.task_skip_today), color = Color.White, modifier = Modifier.padding(start = 6.dp))
+                        Icon(Icons.Outlined.EventBusy, null, tint = Tokens.OnDanger)
+                        Text(stringResource(R.string.task_skip_today), color = Tokens.OnDanger, modifier = Modifier.padding(start = 6.dp))
                     }
                 }
             }
@@ -503,11 +503,11 @@ private fun TaskCard(
         }
         Box(
             Modifier.padding(start = 6.dp).size(22.dp).clip(RoundedCornerShape(5.dp))
-                .background(if (task.isDone) Tokens.Selected else Color.Transparent)
-                .border(1.5.dp, if (task.isDone) Tokens.Selected else Tokens.TextSecondary, RoundedCornerShape(5.dp))
+                .background(if (task.isDone) Tokens.CheckboxChecked else Color.Transparent)
+                .border(1.5.dp, if (task.isDone) Tokens.CheckboxChecked else Tokens.TextSecondary, RoundedCornerShape(5.dp))
                 .clickable(role = Role.Checkbox, onClick = onToggle),
             contentAlignment = Alignment.Center,
-        ) { if (task.isDone) Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
+        ) { if (task.isDone) Icon(Icons.Outlined.Check, null, tint = Tokens.OnSelected, modifier = Modifier.size(16.dp)) }
         Column(Modifier.padding(start = 12.dp).weight(1f)) {
             Text(
                 task.activity.title,
@@ -524,11 +524,12 @@ private fun TaskCard(
 
 @Composable
 private fun AddAfterRow(prayer: String, onClick: () -> Unit) {
+    val dashes = Tokens.PillBorder
     Box(
         Modifier.padding(start = 20.dp).fillMaxWidth().height(40.dp)
             .drawBehind {
                 drawRoundRect(
-                    color = Tokens.PillBorder,
+                    color = dashes,
                     cornerRadius = CornerRadius(10.dp.toPx()),
                     style = Stroke(width = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f))),
                 )
@@ -548,7 +549,7 @@ fun CalendarPopup(selected: LocalDate, today: LocalDate, onPick: (LocalDate) -> 
     val months = stringArrayResource(R.array.months)
     val dayNames = stringArrayResource(R.array.weekdays_min)
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.clip(RoundedCornerShape(20.dp)).background(Color.White).padding(20.dp)) {
+        Column(Modifier.clip(RoundedCornerShape(20.dp)).background(Tokens.Card).padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("‹", style = Type.Big.copy(fontSize = 28.sp), modifier = Modifier.clickable { month = first.minusMonths(1).toEpochDay() }.padding(horizontal = 12.dp))
                 Text("${months[first.monthValue - 1]} ${first.year}", style = Type.CardTitle, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -575,7 +576,7 @@ fun CalendarPopup(selected: LocalDate, today: LocalDate, onPick: (LocalDate) -> 
                                     Text(
                                         "${d.dayOfMonth}",
                                         style = Type.Body.copy(
-                                            color = if (isSel) Color.White else Tokens.Ink,
+                                            color = if (isSel) Tokens.OnSelected else Tokens.Ink,
                                             fontWeight = if (d == today) androidx.compose.ui.text.font.FontWeight.Bold else null,
                                         ),
                                     )

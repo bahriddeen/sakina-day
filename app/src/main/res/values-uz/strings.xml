@@ -577,4 +577,29 @@
         <item quantity="other">%1$d kun oʻqildi</item>
     </plurals>
     <string name="calendar_hint_notes">Izoh qoʻshish uchun kunni bosing</string>
+    <!-- Mavzular -->
+    <string name="settings_theme">Mavzu</string>
+    <string name="theme_title">Mavzu</string>
+    <string name="theme_subtitle">Rang, yorugʻ va qorongʻi</string>
+    <string name="theme_appearance">Koʻrinish</string>
+    <string name="theme_appearance_system">Tizim</string>
+    <string name="theme_appearance_light">Yorugʻ</string>
+    <string name="theme_appearance_dark">Qorongʻi</string>
+    <string name="theme_appearance_hint">Tizim — telefondagi qorongʻi mavzu sozlamasiga ergashadi</string>
+    <string name="theme_colors">Rang</string>
+    <string name="theme_preview">Koʻrib chiqish</string>
+    <string name="theme_preview_task">20 daqiqa kitob oʻqish</string>
+    <string name="theme_preview_task_done">Ertalabki sayr</string>
+    <string name="theme_preview_after">Bomdoddan keyin</string>
+    <string name="theme_preview_button">Qoʻshish</string>
+    <string name="theme_preview_reminder">Eslatish</string>
+    <string name="theme_ink">Siyoh</string>
+    <string name="theme_raspberry">Malina</string>
+    <string name="theme_lavender">Lavanda</string>
+    <string name="theme_blueberry">Chernika</string>
+    <string name="theme_kale">Karam</string>
+    <string name="theme_tangerine">Mandarin</string>
+    <string name="theme_moonstone">Oy toshi</string>
+    <string name="theme_lagoon">Laguna</string>
+    <string name="theme_clay">Sopol</string>
 </resources>

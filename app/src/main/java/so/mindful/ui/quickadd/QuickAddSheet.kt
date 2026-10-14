@@ -64,24 +64,26 @@ import so.mindful.ui.repeatText
 import so.mindful.ui.theme.Tokens
 import so.mindful.ui.theme.Type
 import so.mindful.ui.theme.color
+import so.mindful.ui.theme.readable
 import so.mindful.ui.weekdayShort
 
+@Composable
 private fun tokenColor(kind: TokenKind, category: Category?): Color = when (kind) {
     TokenKind.REPEAT -> Color(0xFF76688A)
     TokenKind.PRAYER -> Color(0xFF9A6A50)
     TokenKind.TIME, TokenKind.DATE, TokenKind.END -> Color(0xFF5F6E84)
     TokenKind.DURATION -> Color(0xFF6E7A5C)
     TokenKind.CATEGORY -> category?.color ?: Tokens.Ink
-}
+}.readable
 
 /** Colours recognised tokens inside the text field, Todoist-style. */
-private class TokenHighlight(private val tokens: List<Token>, private val category: Category?) : VisualTransformation {
+private class TokenHighlight(private val tokens: List<Token>, private val colors: Map<TokenKind, Color>) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val styled = buildAnnotatedString {
             append(text.text)
             for (t in tokens) {
                 if (t.range.last < text.length) {
-                    val c = tokenColor(t.kind, category)
+                    val c = colors.getValue(t.kind)
                     addStyle(SpanStyle(color = c, background = c.copy(alpha = 0.12f)), t.range.first, t.range.last + 1)
                 }
             }
@@ -142,7 +144,7 @@ fun QuickAddContent(
             },
             textStyle = Type.Body.copy(fontSize = 17.sp),
             cursorBrush = SolidColor(Tokens.Ink),
-            visualTransformation = TokenHighlight(enabledTokens, state.parse.category),
+            visualTransformation = TokenHighlight(enabledTokens, TokenKind.entries.associateWith { tokenColor(it, state.parse.category) }),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { if (state.canLog) onLog() }),
             modifier = Modifier.fillMaxWidth().focusRequester(focus),

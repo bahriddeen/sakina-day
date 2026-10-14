@@ -42,6 +42,7 @@ import kotlin.math.sin
 import so.mindful.prayer.DaySchedule
 import so.mindful.prayer.Prayer
 import so.mindful.ui.prayerShort
+import so.mindful.ui.theme.LocalMindfulColors
 import so.mindful.ui.theme.Tokens
 import so.mindful.ui.theme.Type
 
@@ -71,7 +72,8 @@ fun PrayerDial(
     )
     val nowPainter = rememberVectorPainter(Icons.Outlined.LightMode)
     val measurer = rememberTextMeasurer()
-    val labelStyle = remember { TextStyle(fontSize = 12.sp, color = Tokens.TextSecondary) }
+    val labelStyle = TextStyle(fontSize = 12.sp, color = Tokens.TextSecondary)
+    val c = LocalMindfulColors.current
 
     fun fraction(t: Instant) =
         (Duration.between(schedule.start, t).seconds / DAY_SECONDS).coerceIn(0.0, 1.0).toFloat()
@@ -89,16 +91,16 @@ fun PrayerDial(
 
             // Ring, rotated so fraction 0 (midnight) sits at 12 o'clock.
             val stops = arrayOf(
-                0f to Tokens.DialIsha,
-                f.getValue(Prayer.FAJR) * 0.7f to Tokens.DialNight,
-                f.getValue(Prayer.FAJR) to Tokens.DialPreDawn,
-                f.getValue(Prayer.SUNRISE) to Tokens.DialDawn,
-                f.getValue(Prayer.DHUHR) to Tokens.DialDay,
-                f.getValue(Prayer.ASR) to Tokens.DialAfternoon,
-                (f.getValue(Prayer.MAGHRIB) - 0.01f) to lerp(Tokens.DialAfternoon, Tokens.DialDusk, 0.6f),
-                f.getValue(Prayer.MAGHRIB) to Tokens.DialDusk,
-                f.getValue(Prayer.ISHA) to Tokens.DialIsha,
-                1f to Tokens.DialIsha,
+                0f to c.dialIsha,
+                f.getValue(Prayer.FAJR) * 0.7f to c.dialNight,
+                f.getValue(Prayer.FAJR) to c.dialPreDawn,
+                f.getValue(Prayer.SUNRISE) to c.dialDawn,
+                f.getValue(Prayer.DHUHR) to c.dialDay,
+                f.getValue(Prayer.ASR) to c.dialAfternoon,
+                (f.getValue(Prayer.MAGHRIB) - 0.01f) to lerp(c.dialAfternoon, c.dialDusk, 0.6f),
+                f.getValue(Prayer.MAGHRIB) to c.dialDusk,
+                f.getValue(Prayer.ISHA) to c.dialIsha,
+                1f to c.dialIsha,
             ).sortedBy { it.first }.toTypedArray()
             rotate(-90f, center) {
                 drawCircle(
@@ -118,25 +120,25 @@ fun PrayerDial(
             for (p in Prayer.entries) {
                 val fr = f.getValue(p)
                 val at = point(fr, radius)
-                drawCircle(Color.White, 10.dp.toPx(), at)
-                drawCircle(Color(0xFF6B6B66), 10.dp.toPx(), at, style = Stroke(1.5.dp.toPx()))
-                drawCircle(Tokens.Gold, 3.6.dp.toPx(), at)
+                drawCircle(c.surface, 10.dp.toPx(), at)
+                drawCircle(c.onSurfaceVariant, 10.dp.toPx(), at, style = Stroke(1.5.dp.toPx()))
+                drawCircle(c.gold, 3.6.dp.toPx(), at)
 
                 val labelAt = point(fr, radius + 30.dp.toPx())
                 val text = measurer.measure(labels.getValue(p), labelStyle)
                 val iconSize = 15.dp.toPx()
                 val blockHeight = iconSize + 2.dp.toPx() + text.size.height
                 val top = labelAt.y - blockHeight / 2
-                drawIcon(painters.getValue(p), Offset(labelAt.x - iconSize / 2, top), iconSize, Tokens.TextSecondary)
+                drawIcon(painters.getValue(p), Offset(labelAt.x - iconSize / 2, top), iconSize, c.onSurfaceVariant)
                 drawText(text, topLeft = Offset(labelAt.x - text.size.width / 2, top + iconSize + 2.dp.toPx()))
             }
 
             // "Now" marker: gold sun with a soft halo.
             if (now != null && now >= schedule.start && now < schedule.end) {
                 val at = point(fraction(now), radius)
-                drawCircle(Tokens.Gold.copy(alpha = 0.16f), 24.dp.toPx(), at)
-                drawCircle(Color.White, 17.dp.toPx(), at)
-                drawCircle(Tokens.Gold, 13.dp.toPx(), at)
+                drawCircle(c.gold.copy(alpha = 0.16f), 24.dp.toPx(), at)
+                drawCircle(c.surface, 17.dp.toPx(), at)
+                drawCircle(c.gold, 13.dp.toPx(), at)
                 val s = 13.dp.toPx()
                 drawIcon(nowPainter, Offset(at.x - s / 2, at.y - s / 2), s, Color.White)
             }

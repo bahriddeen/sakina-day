@@ -35,7 +35,7 @@ import so.mindful.ui.icons.IconPicker
 
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w360dp-h1500dp-xxhdpi")
-class RichHabitsBooksScreenshotTest : ScreenshotTestBase() {
+open class RichHabitsBooksScreenshotTest : ScreenshotTestBase() {
     private val today = LocalDate.of(2026, 10, 13)
     private fun a(id: Long, title: String, icon: String?, color: String?, kind: HabitKind = HabitKind.BUILD, cat: Category = Category.SPIRITUAL, desc: String? = null, goal: Int? = null) =
         Activity(id, title, cat, Anchor.AfterPrayer(so.mindful.prayer.Prayer.FAJR), 15, RecurrenceRule.Daily, LocalDate.of(2026, 6, 1), null, 0, Instant.EPOCH,

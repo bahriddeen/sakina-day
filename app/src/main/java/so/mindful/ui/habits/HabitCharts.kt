@@ -137,12 +137,13 @@ fun YearHeatmap(
 /** Strength 0..100% as a soft area line. */
 @Composable
 fun StrengthChart(points: List<Pair<LocalDate, Double>>, modifier: Modifier = Modifier, color: Color = Tokens.Ink) {
+    val grid = Tokens.Border
     Canvas(modifier) {
         if (points.size < 2) return@Canvas
         val step = size.width / (points.size - 1)
         fun y(v: Double) = (size.height - v * size.height).toFloat()
         for (level in listOf(0.25, 0.5, 0.75)) {
-            drawLine(Tokens.Border, Offset(0f, y(level)), Offset(size.width, y(level)), 1.dp.toPx())
+            drawLine(grid, Offset(0f, y(level)), Offset(size.width, y(level)), 1.dp.toPx())
         }
         val line = Path()
         points.forEachIndexed { i, (_, v) -> if (i == 0) line.moveTo(0f, y(v)) else line.lineTo(i * step, y(v)) }

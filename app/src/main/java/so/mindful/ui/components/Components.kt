@@ -42,7 +42,7 @@ import so.mindful.ui.theme.color
 
 val CardShape = RoundedCornerShape(12.dp)
 
-/** White card with the thin warm border used on every screen. */
+/** Card (white in light themes) with the thin warm border used on every screen. */
 @Composable
 fun MCard(
     modifier: Modifier = Modifier,
@@ -60,7 +60,7 @@ fun MCard(
     )
 }
 
-/** White top bar: title, grey subtitle, optional trailing actions, hairline below. */
+/** Top bar on the card colour: title, grey subtitle, optional trailing actions, hairline below. */
 @Composable
 fun ScreenHeader(
     title: String,
@@ -83,7 +83,7 @@ fun ScreenHeader(
     }
 }
 
-/** Rounded choice chip: black when selected, outlined otherwise. */
+/** Rounded choice chip: filled with the accent when selected, outlined otherwise. */
 @Composable
 fun Pill(
     text: String,
@@ -107,7 +107,7 @@ fun Pill(
         contentAlignment = Alignment.Center,
     ) {
         val base = if (mono) Type.MonoStrong.copy(fontSize = 15.sp) else Type.Body.copy(fontSize = 15.sp)
-        Text(text, style = base.copy(color = if (selected) Tokens.Card else Tokens.Ink))
+        Text(text, style = base.copy(color = if (selected) Tokens.OnSelected else Tokens.Ink))
     }
 }
 
@@ -161,7 +161,7 @@ fun PrimaryButton(
     text, onClick,
     background = if (enabled) Tokens.Selected else Tokens.Disabled,
     border = null,
-    textStyle = Type.Body.copy(color = Tokens.Card),
+    textStyle = Type.Body.copy(color = if (enabled) Tokens.OnSelected else Tokens.Card),
     modifier = modifier, enabled = enabled, leading = leading,
 )
 
@@ -191,7 +191,7 @@ fun DangerButton(
     text, onClick,
     background = Tokens.Danger,
     border = null,
-    textStyle = Type.Body.copy(color = Tokens.Card),
+    textStyle = Type.Body.copy(color = Tokens.OnDanger),
     modifier = modifier, enabled = true, leading = leading,
 )
 

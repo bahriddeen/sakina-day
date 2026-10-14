@@ -220,7 +220,7 @@ private fun SwipeToDelete(onDelete: () -> Unit, content: @Composable () -> Unit)
         enableDismissFromStartToEnd = false,
         backgroundContent = {
             Box(Modifier.fillMaxSize().background(Tokens.Danger).padding(horizontal = 18.dp), contentAlignment = Alignment.CenterEnd) {
-                Icon(Icons.Outlined.DeleteOutline, null, tint = Color.White)
+                Icon(Icons.Outlined.DeleteOutline, null, tint = Tokens.OnDanger)
             }
         },
         onDismiss = {
