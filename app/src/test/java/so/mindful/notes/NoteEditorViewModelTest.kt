@@ -205,4 +205,23 @@ class NoteEditorViewModelTest {
         vm.type(second, "two")
         assertThat(vm.texts).containsExactly("Bread", "two").inOrder()
     }
+
+    @Test fun aWholeChecklistTypedFasterThanTheScreenStillComesOutRight() {
+        val vm = editor()
+        val title = vm.doc.blocks.single().id
+        // Every key below reaches the title field: the keyboard never caught up with the new lines.
+        var typed = "Shopping"
+        vm.type(title, typed)
+        for (k in listOf("\n", "[", "]", " ", "M", "i", "l", "k", "\n", "B", "r", "e", "a", "d", "\n", "\n", "-", " ", "o", "n", "e", "\n", "t", "w", "o")) {
+            typed += k
+            vm.type(title, typed)
+        }
+        assertThat(vm.doc.blocks.map { it.type to it.text }).containsExactly(
+            BlockType.TITLE to "Shopping",
+            BlockType.CHECK to "Milk",
+            BlockType.CHECK to "Bread",
+            BlockType.BULLET to "one",
+            BlockType.BULLET to "two",
+        ).inOrder()
+    }
 }

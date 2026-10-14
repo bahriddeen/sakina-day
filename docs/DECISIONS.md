@@ -96,3 +96,19 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 53. **Pages per day are recorded from now on**; past reading days weren't stored, so the heatmap starts today. Going back pages corrects that day.
 54. **Database v6** adds only columns and tables. Backups now include notes and pages per day; older backup files still import.
 55. **Fixed before release:** a date call that only exists on Android 14+ would have crashed the app on older phones when reading a book. Lint caught it.
+
+## Notes mini-app (2026-10-14)
+59. **Notes is a fourth mini-app in More**, rebuilt from the "Notes" APK (an Apple Notes copy). It keeps that app's look: grouped grey pages, white cards, large titles, yellow accent. The rest of the app is unchanged. Analysis and the full kept/left-out list: `docs/mini-apps/2026-10-14-notes-analysis.md`.
+60. **Left out:** paywall, purchases and ads; sign-in, sync and Google Drive; document scanning (needs Google ML Kit); the whole-app passcode, biometrics and recovery e-mail; page covers, background photos and link previews; units, exchange rates and dates in Math Results; links to a heading; PDF/HTML export and ZIP import; the onboarding and user guide. Everything stays on the phone.
+61. **One notes password** locks notes (Note Lock). A locked note's text and pictures stay hidden until it's entered, and its text is stored encrypted (AES-GCM, key from the password); only the title stays visible. **A forgotten password can't be recovered**, because there's no server to send a reset code. Removing the password unlocks every note. Attachment files of locked notes are hidden in the app but not encrypted on disk.
+62. **Locked notes close again** when you choose Lock Now, or when you've been out of the app longer than "Lock After" (when leaving, 30 s, 1 min or 5 min).
+63. **Folders** can hold subfolders. Names must differ only among folders in the same place. Deleting a folder sends it, its subfolders and their notes to Recently Deleted together. Recovering it brings back only what was deleted with it.
+64. **Recently Deleted keeps notes and folders for 30 days**, then removes them, along with their pictures and recordings.
+65. **Quick Notes** are notes made from the Quick Settings tile or shared from another app. Moving one into a folder makes it an ordinary note.
+66. **Nesting lists** uses the indent and outdent buttons in the Aa panel (and Backspace at the start of a line lifts it). The reference app's "swipe the line right" wasn't copied, because it fights with text selection.
+67. **Math Results** default to "Suggest Result": end a sum with "=" and the answer appears in grey, and Enter keeps it. Written answers update when the numbers above them change. It understands +, −, ×, ÷, ^, brackets, %, sqrt/round/sin…, pi, variables (`rent = 400`), list totals (`total =`) and currency symbols.
+68. **Pictures** are saved at most 2048 px on the long side (JPEG). Recordings are AAC (.m4a). Both go into the JSON backup with the notes, so a backup with many pictures is larger.
+69. **A new note that's left empty is thrown away**; leaving a note always saves it.
+70. **Sharing into Notes** accepts text only (not pictures). It adds the text to the end of a note you pick, or starts a Quick Note.
+71. **Database v7** adds three tables only. Older backup files still import and leave existing notes as they are.
+72. **Known limit:** each line of a note is its own text field, which is what makes checkboxes, numbering and pictures simple. When Enter starts a new line, keys pressed within the same instant (about 1–2 screen frames) can be dropped while the keyboard moves to the new line. Normal typing, even fast, is fine. Machine-speed input on the emulator showed it.

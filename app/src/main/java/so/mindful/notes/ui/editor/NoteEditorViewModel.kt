@@ -219,17 +219,19 @@ class NoteEditorViewModel @Inject constructor(
      * that now has the caret instead of being lost or doubled.
      */
     private data class Stale(val blockId: Long, val text: String, val caret: Int, val at: Long)
-    private var stale: Stale? = null
+    /** One per rewritten line: several lines can be behind at once when keys come fast. */
+    private val stale = HashMap<Long, Stale>()
 
     fun onFieldChange(blockId: Long, v: TextFieldValue) {
         if (readOnly) return
-        val s = stale
+        val now = System.nanoTime()
+        stale.values.removeAll { now - it.at > 1_000_000_000L }
+        val s = stale[blockId]
         if (s != null) {
             when {
-                System.nanoTime() - s.at > 1_000_000_000L || blockId != s.blockId -> stale = null
-                v.text == fields[blockId]?.text -> stale = null // the field has caught up
+                v.text == fields[blockId]?.text -> stale.remove(blockId) // the field has caught up
                 replayStale(s, v) -> return
-                else -> stale = null
+                else -> stale.remove(blockId)
             }
         }
         applyFieldChange(blockId, v)
@@ -246,15 +248,16 @@ class NoteEditorViewModel @Inject constructor(
         return when {
             t.length > s.text.length && t.startsWith(before) && t.endsWith(after) -> {
                 val typed = t.substring(before.length, t.length - after.length)
-                stale = s.copy(text = t, caret = s.caret + typed.length)
                 applyFieldChange(target, TextFieldValue(cur.text.substring(0, c) + typed + cur.text.substring(c), TextRange(c + typed.length)))
+                // The keyboard still holds this, whatever the replayed key did to the line.
+                stale[s.blockId] = s.copy(text = t, caret = s.caret + typed.length)
                 true
             }
             t.length < s.text.length && t.endsWith(after) && before.startsWith(t.substring(0, t.length - after.length)) -> {
                 val removed = s.text.length - t.length
-                stale = s.copy(text = t, caret = s.caret - removed)
                 val from = (c - removed).coerceAtLeast(0)
                 applyFieldChange(target, TextFieldValue(cur.text.substring(0, from) + cur.text.substring(c), TextRange(from)))
+                stale[s.blockId] = s.copy(text = t, caret = s.caret - removed)
                 true
             }
             else -> false
@@ -267,7 +270,7 @@ class NoteEditorViewModel @Inject constructor(
         if (!raw.startsWith(SENTINEL)) {
             if (raw == b.text) {
                 applyStructural(DocEditor.backspaceAtStart(doc, blockId))
-                stale = Stale(blockId, raw, v.selection.end, System.nanoTime())
+                stale[blockId] = Stale(blockId, raw, v.selection.end, System.nanoTime())
                 return
             }
             edit(b, raw, TextRange(v.selection.start.coerceIn(0, raw.length), v.selection.end.coerceIn(0, raw.length)), v.copy(text = SENTINEL + raw, selection = TextRange(v.selection.start + 1, v.selection.end + 1), composition = null))
@@ -304,7 +307,7 @@ class NoteEditorViewModel @Inject constructor(
         } else {
             setDoc(refreshed, rebuild = true)
             requestFocus(r.caret.blockId, r.caret.offset)
-            stale = Stale(b.id, value.text, value.selection.end, System.nanoTime())
+            stale[b.id] = Stale(b.id, value.text, value.selection.end, System.nanoTime())
         }
         r.linkTrigger?.let { linkRequest = it }
         changed()

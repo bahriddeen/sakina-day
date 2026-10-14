@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Mindful is a personal, offline-only Android planner (Kotlin, Jetpack Compose, Room, Hilt). It is a rebuild of the mindful.so Expo app. Days are organised around the five daily prayers. It also has habits, books, statistics, and a "More" hub of mini-apps (Qazo tracker, Pomodoro). The app has no backend: data lives on the phone, in Google Auto Backup and in JSON export/import. UI languages are English and Uzbek (Latin script), and the app is light theme only.
+Mindful is a personal, offline-only Android planner (Kotlin, Jetpack Compose, Room, Hilt). It is a rebuild of the mindful.so Expo app. Days are organised around the five daily prayers. It also has habits, books, statistics, and a "More" hub of mini-apps (Qazo tracker, Pomodoro, Notes). The app has no backend: data lives on the phone, in Google Auto Backup and in JSON export/import. UI languages are English and Uzbek (Latin script), and the app is light theme only.
 
 ## Commands
 
@@ -38,6 +38,7 @@ Package root: `app/src/main/java/so/mindful/`.
   - `HabitStats` / `HabitAnalytics` / `StatsCalculator`;
   - `parse/SmartAddParser`, the Todoist-style quick-add parser for English and Uzbek.
 - `focus/FocusEngine` and `qazo/QazoEstimator`: pure state machines and calculations behind the mini-apps.
+- `notes/doc/`: the Notes document model (`NoteDoc` = blocks with inline `Span`s) and all editing rules (`DocEditor`), plus `Markdown`, `NoteMath`, `Find`/`NoteOverview` and `NoteCrypto`.
 
 **Habits are repeating Activities, not a separate table**
 - **Series:** a "from this day on" edit splits an activity. The new part gets `seriesId` pointing at the original, and `HabitSeries` groups the parts back into one habit. History, notes, order and look (`updateHabitLook`) follow the series key; delete and restore operate on the whole series.
@@ -62,6 +63,13 @@ Package root: `app/src/main/java/so/mindful/`.
   - `MiniAppLifecycle`: channels on app start; `restore()` on app start, boot and app update;
   - `MiniAppBackup`: its own JSON section.
 - Adding a mini-app touches none of the bottom bar, NavHost, boot receiver or BackupManager. See `qazo/QazoModule.kt` and `focus/FocusModule.kt`.
+- `MiniApp.deepLink(path)` maps an `EXTRA_OPEN` of `"<id>/<path>"` to a screen (Notes uses `notes/quick` from its Quick Settings tile and `notes/share/<text>` for text shared into the app).
+
+**Notes editor (`notes/ui/editor`)**
+- One `BasicTextField` per line, not a single field. Each field's text starts with an invisible `SENTINEL` so Backspace at the start of a line reaches `onFieldChange` and can join lines. Never store or count the sentinel.
+- Every rule lives in `DocEditor`; the view model only applies `EditResult`s. A `structural` result rebuilds the fields and moves focus.
+- Keys typed into a field the view model just rewrote are replayed through the `stale` map. Keys typed while focus is moving to a new line can still be lost, a known limit of the one-field-per-line design.
+- Locked notes keep only their title readable; the content is in `sealed`, and the key exists only in `NoteLockSession` (memory).
 
 **Notifications**
 - `notify/AlarmScheduler` keeps 48 hours of exact alarms (`USE_EXACT_ALARM`), driven by `NotificationPlanner`.
