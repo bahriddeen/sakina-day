@@ -1,0 +1,114 @@
+package uz.sakina.data.backup
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.common.truth.Truth.assertThat
+import java.io.File
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import uz.sakina.data.BookRepository
+import uz.sakina.data.PlannerRepository
+import uz.sakina.data.db.MindfulDatabase
+import uz.sakina.data.settings.SettingsRepository
+import uz.sakina.planner.Activity
+import uz.sakina.planner.Anchor
+import uz.sakina.planner.Category
+import uz.sakina.planner.OccurrenceStatus
+import uz.sakina.planner.RecurrenceRule
+import uz.sakina.prayer.Prayer
+
+@RunWith(AndroidJUnit4::class)
+class BackupManagerTest {
+    @get:Rule val tmp = TemporaryFolder()
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val clock = Clock.fixed(Instant.ofEpochMilli(1_791_900_000_000), ZoneOffset.UTC)
+    private val day = LocalDate.of(2026, 10, 13)
+    private val opened = mutableListOf<MindfulDatabase>()
+
+    private inner class Env(name: String) {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), MindfulDatabase::class.java)
+            .allowMainThreadQueries().build().also { opened += it }
+        val settings = SettingsRepository(PreferenceDataStoreFactory.create(scope = scope) { File(tmp.root, "$name.preferences_pb") })
+        val planner = PlannerRepository(db)
+        val books = BookRepository(db)
+        val backup = BackupManager(db, settings, File(tmp.root, "$name-snapshot.json"), clock, emptySet())
+    }
+
+    @After fun tearDown() {
+        opened.forEach { it.close() }
+        scope.cancel()
+    }
+
+    private suspend fun Env.seed() {
+        val id = planner.saveActivity(
+            Activity(0, "Gym", Category.PHYSICAL, Anchor.AfterPrayer(Prayer.ISHA), 90, RecurrenceRule.Weekly(setOf(2, 4)), day, null, 0, clock.instant()),
+        )
+        planner.setStatus(id, day, OccurrenceStatus.DONE, clock.instant())
+        planner.setPrayed(day, Prayer.FAJR, true, clock.instant())
+        val bookId = books.addBook("Fotimaning bolasi", 176, clock.instant())
+        books.advance(bookId, 12, clock.instant(), day)
+        uz.sakina.data.NoteRepository(db).save(uz.sakina.data.db.NoteOwner.BOOK, bookId, day, "Chapter 2", clock.instant())
+        uz.sakina.data.NoteRepository(db).save(uz.sakina.data.db.NoteOwner.HABIT, id, day, "Felt strong", clock.instant())
+        settings.update { it.copy(city = "Andijon", latitude = 40.78, longitude = 72.34) }
+    }
+
+    @Test fun roundTripReproducesIdenticalData() = runBlocking {
+        val a = Env("a").apply { seed() }
+        val json = a.backup.exportJson()
+        val parsed = a.backup.parse(json) as BackupParseResult.Valid
+        assertThat(parsed.summary.activities).isEqualTo(1)
+        assertThat(parsed.summary.books).isEqualTo(1)
+
+        val b = Env("b")
+        b.backup.import(parsed.file)
+        assertThat(b.backup.exportJson()).isEqualTo(json)
+        assertThat(b.settings.current().city).isEqualTo("Andijon")
+        // Notes and pages per day travel too.
+        val bookId = b.books.observeBooks().first().single().id
+        assertThat(b.books.observeLog(bookId).first().single().pages).isEqualTo(12)
+        assertThat(uz.sakina.data.NoteRepository(b.db).observe(uz.sakina.data.db.NoteOwner.BOOK, bookId).first().single().text).isEqualTo("Chapter 2")
+        assertThat(uz.sakina.data.NoteRepository(b.db).observe(uz.sakina.data.db.NoteOwner.HABIT, 1).first().single().text).isEqualTo("Felt strong")
+    }
+
+    @Test fun rejectsTruncatedNewerAndInconsistentFiles() = runBlocking {
+        val a = Env("a").apply { seed() }
+        val json = a.backup.exportJson()
+        assertThat((a.backup.parse("hello") as BackupParseResult.Invalid).error).isEqualTo(BackupError.NOT_A_BACKUP)
+        assertThat((a.backup.parse(json.dropLast(40)) as BackupParseResult.Invalid).error).isEqualTo(BackupError.NOT_A_BACKUP)
+        val newer = json.replace("\"schemaVersion\":1", "\"schemaVersion\":99")
+        assertThat((a.backup.parse(newer) as BackupParseResult.Invalid).error).isEqualTo(BackupError.NEWER_VERSION)
+        val orphan = json.replace("\"activityId\":1", "\"activityId\":777")
+        assertThat((a.backup.parse(orphan) as BackupParseResult.Invalid).error).isEqualTo(BackupError.CORRUPT_DATA)
+        // Parsing never touches stored data.
+        assertThat(a.planner.observeActivities().first()).hasSize(1)
+        assertThat(a.backup.hasUndo()).isFalse()
+    }
+
+    @Test fun resetThenUndoRestoresEverything() = runBlocking {
+        val a = Env("a").apply { seed() }
+        val before = a.backup.exportJson()
+        a.backup.resetAll()
+        assertThat(a.planner.observeActivities().first()).isEmpty()
+        assertThat(a.settings.current().city).isEmpty()
+        assertThat(a.backup.hasUndo()).isTrue()
+        assertThat(a.backup.undoLast()).isTrue()
+        assertThat(a.backup.exportJson()).isEqualTo(before)
+        assertThat(a.backup.hasUndo()).isFalse()
+        assertThat(a.backup.undoLast()).isFalse()
+    }
+}

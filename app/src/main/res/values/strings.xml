@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copy follows the original mindful.so app (recovered from its bundle) where it existed. -->
 <resources>
-    <string name="app_name">Mindful</string>
+    <string name="app_name">Sakina Day</string>
 
     <!-- Common -->
     <string name="cancel">Cancel</string>
@@ -246,8 +246,8 @@
     <string name="settings_import_confirm">Replace all data with this backup from %1$s? (%2$d activities, %3$d books)</string>
     <string name="settings_import_done">Backup imported</string>
     <string name="settings_export_done">Backup saved</string>
-    <string name="settings_import_invalid">This file is not a Mindful backup.</string>
-    <string name="settings_import_newer">This backup is from a newer version of Mindful.</string>
+    <string name="settings_import_invalid">This file is not a Sakina Day backup.</string>
+    <string name="settings_import_newer">This backup is from a newer version of Sakina Day.</string>
     <string name="settings_import_corrupt">This backup file is damaged.</string>
     <string name="settings_undo_done">Restored your previous data</string>
     <string name="settings_reset">Reset all data</string>

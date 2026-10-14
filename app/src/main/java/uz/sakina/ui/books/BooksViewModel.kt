@@ -1,0 +1,57 @@
+package uz.sakina.ui.books
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import javax.inject.Inject
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
+import uz.sakina.data.BookRepository
+import uz.sakina.data.db.Book
+
+data class BooksUi(val reading: List<Book> = emptyList(), val finished: List<Book> = emptyList())
+
+@HiltViewModel
+class BooksViewModel @Inject constructor(
+    private val books: BookRepository,
+    private val clock: Clock,
+) : ViewModel() {
+    /** The delete in flight (or done); Undo waits for it, so even an instant Undo restores everything. */
+    private var lastDeleted: kotlinx.coroutines.Deferred<BookRepository.BookSnapshot?>? = null
+
+    val ui: StateFlow<BooksUi> = books.observeBooks()
+        .map { list -> BooksUi(list.filterNot { it.isFinished }, list.filter { it.isFinished }.sortedByDescending { it.finishedAt }) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, BooksUi())
+
+    /** Returns false (and saves nothing) when the title is blank or the page count is not a positive number. */
+    fun add(title: String, pages: String): Boolean {
+        val total = pages.trim().toIntOrNull() ?: return false
+        if (title.isBlank() || total <= 0 || total > 100_000) return false
+        viewModelScope.launch { books.addBook(title, total, clock.instant()) }
+        return true
+    }
+
+    fun advance(book: Book, delta: Int) {
+        viewModelScope.launch { books.advance(book.id, delta, clock.instant(), java.time.LocalDate.now(clock)) }
+    }
+
+    fun setPage(book: Book, page: Int) {
+        viewModelScope.launch { books.setPage(book.id, page, clock.instant(), java.time.LocalDate.now(clock)) }
+    }
+
+    /** Deletes with its reading log and notes, kept for Undo. */
+    fun delete(book: Book) {
+        lastDeleted = viewModelScope.async { books.deleteWithSnapshot(book.id) }
+    }
+
+    fun undoDelete() {
+        val pending = lastDeleted ?: return
+        lastDeleted = null
+        viewModelScope.launch { pending.await()?.let { books.restore(it) } }
+    }
+}
