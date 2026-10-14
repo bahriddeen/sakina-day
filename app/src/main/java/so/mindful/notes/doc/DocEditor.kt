@@ -204,6 +204,23 @@ object DocEditor {
         return doc.copy(blocks = blocks)
     }
 
+    /**
+     * "Sort Checked Items: Automatically" for items ticked before it was turned on: in every checklist, ticked items
+     * go below the unticked ones, each group keeping its order. Returns the same instance when nothing moves.
+     */
+    fun sortCheckedRuns(doc: NoteDoc): NoteDoc {
+        val out = ArrayList<Block>(doc.blocks.size)
+        var i = 0
+        while (i < doc.blocks.size) {
+            if (doc.blocks[i].type != BlockType.CHECK) { out += doc.blocks[i]; i++; continue }
+            val end = (i until doc.blocks.size).firstOrNull { doc.blocks[it].type != BlockType.CHECK } ?: doc.blocks.size
+            val run = doc.blocks.subList(i, end)
+            out += run.filter { !it.checked } + run.filter { it.checked }
+            i = end
+        }
+        return if (out == doc.blocks) doc else doc.copy(blocks = out)
+    }
+
     /** Bold, italic, underline, strikethrough and highlight on/off over a selection in one line. */
     fun toggleSpan(doc: NoteDoc, blockId: Long, start: Int, end: Int, kind: SpanKind): NoteDoc {
         val idx = doc.indexOf(blockId)

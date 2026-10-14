@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -196,7 +197,7 @@ fun TextBlock(
             }
             // The line box carries more room below the letters than above, so the circle sits a little high to line up with them.
             BlockType.CHECK -> Box(Modifier.width(32.dp).height(lineHeight), contentAlignment = Alignment.CenterStart) {
-                Box(Modifier.offset(y = (-3).dp * scale)) { CheckCircle(block.checked, onToggleCheck) }
+                Box(Modifier.offset(y = (-3).dp * scale)) { CheckCircle(block.checked, block.text, onToggleCheck) }
             }
             BlockType.QUOTE -> Box(Modifier.padding(end = 12.dp).width(3.dp).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(NotesColors.Tertiary))
             else -> {}
@@ -215,12 +216,13 @@ fun TextBlock(
 }
 
 @Composable
-private fun CheckCircle(checked: Boolean, onClick: () -> Unit) {
-    val desc = stringResource(R.string.notes_cd_checkbox)
+private fun CheckCircle(checked: Boolean, label: String, onClick: () -> Unit) {
+    val desc = label.ifBlank { stringResource(R.string.notes_cd_checkbox) }
     Box(
         Modifier.size(22.dp).clip(CircleShape)
             .then(if (checked) Modifier.background(NotesColors.Accent) else Modifier.border(1.6.dp, NotesColors.Tertiary, CircleShape))
-            .clickable(role = Role.Checkbox, onClick = onClick)
+            // A checkbox named after its item, so TalkBack reads "Milk, checkbox, checked".
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onClick() })
             .semantics { contentDescription = desc },
         contentAlignment = Alignment.Center,
     ) { if (checked) Icon(Icons.Outlined.Check, null, tint = NotesColors.OnAccent, modifier = Modifier.size(16.dp)) }

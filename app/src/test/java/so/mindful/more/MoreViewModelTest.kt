@@ -35,13 +35,14 @@ class MoreViewModelTest {
         env.qazo.startManual()
         env.qazo.setRemaining(QazoPrayer.FAJR, 3)
         env.qazo.madeUp(QazoPrayer.FAJR, env.now)
-        val q = vm.cards.await { it.first().status?.args?.firstOrNull() == "2" }.first().status!!
+        // Wait for the final state: "2 left" can show before the "1 of 5 today" count catches up.
+        val q = vm.cards.await { it.first().status?.args == listOf("2", 1, 5) }.first().status!!
         assertThat(q.args).containsExactly("2", 1, 5).inOrder() // 2 left, 1 of 5 today
         assertThat(q.progress).isWithin(0.001f).of(1f / 5) // today against the goal, like Pomodoro
 
         env.focus.update { t, s -> FocusEngine.start(t, s, env.now) }
         env.focus.update { t, s -> FocusEngine.finish(t, s, env.now.plus(Duration.ofMinutes(25))) }
-        val f = vm.cards.await { cards -> cards[1].status?.args?.firstOrNull() == 1 }[1].status!!
+        val f = vm.cards.await { cards -> cards[1].status?.args == listOf(1, 8, 25) }[1].status!!
         assertThat(f.args).containsExactly(1, 8, 25).inOrder()
         assertThat(f.progress).isWithin(0.001f).of(1f / 8)
     }

@@ -2,6 +2,9 @@ package so.mindful.notes.ui.editor
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.selection.selectable
 import so.mindful.notes.ui.NotesAppIcon
 import so.mindful.notes.ui.MenuItem
 import so.mindful.notes.ui.IosMenu
@@ -381,12 +384,13 @@ fun FindBar(state: FindState, count: Int, onChange: (FindState) -> Unit, onStep:
 }
 
 @Composable
-fun FieldBox(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, capitalize: Boolean = false) {
+fun FieldBox(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier, capitalize: Boolean = false, onDone: (() -> Unit)? = null) {
     Box(modifier.clip(RoundedCornerShape(10.dp)).background(NotesColors.Fill).padding(horizontal = 12.dp, vertical = 9.dp)) {
         if (value.isEmpty()) Text(placeholder, style = NotesType.Body.copy(color = NotesColors.Secondary), maxLines = 1)
         BasicTextField(
             value, onChange, singleLine = true, textStyle = NotesType.Body, cursorBrush = SolidColor(NotesColors.Accent),
             keyboardOptions = KeyboardOptions(capitalization = if (capitalize) KeyboardCapitalization.Sentences else KeyboardCapitalization.None, imeAction = ImeAction.Done),
+            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { onDone?.invoke() }),
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -429,8 +433,19 @@ fun LinkSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = NotesColors.Page) {
         Column(Modifier.fillMaxHeight(0.85f).imePadding()) {
             Text(stringResource(R.string.notes_link_to), style = NotesType.Headline, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp), textAlign = TextAlign.Center)
-            FieldBox(query, { query = it }, stringResource(if (allowUrl) R.string.notes_link_url_or_title else R.string.notes_select_note), Modifier.padding(horizontal = 16.dp).fillMaxWidth().focusRequester(focus))
-            if (allowUrl) FieldBox(name, { name = it }, stringResource(R.string.notes_link_name), Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth(), capitalize = true)
+            // Enter does what the first row below offers: link the address, link the matching note, or create it.
+            val submit = {
+                val q = query.trim()
+                val exact = found.firstOrNull { it.title.equals(q, ignoreCase = true) }
+                when {
+                    q.isEmpty() -> {}
+                    looksLikeUrl -> onUrl(q, name)
+                    exact != null -> onNote(exact.id, name.ifBlank { exact.title })
+                    else -> onCreate(q)
+                }
+            }
+            FieldBox(query, { query = it }, stringResource(if (allowUrl) R.string.notes_link_url_or_title else R.string.notes_select_note), Modifier.padding(horizontal = 16.dp).fillMaxWidth().focusRequester(focus), onDone = submit)
+            if (allowUrl) FieldBox(name, { name = it }, stringResource(R.string.notes_link_name), Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth(), capitalize = true, onDone = submit)
             LazyColumn(Modifier.weight(1f).padding(top = 8.dp)) {
                 item {
                     GroupCard {
@@ -539,8 +554,8 @@ fun NoteOptionsSheet(
             Text(stringResource(R.string.notes_note_options), style = NotesType.Headline, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             GroupHeader(stringResource(R.string.notes_background))
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Swatch(NotesColors.Card, background == null) { onBackground(null) }
-                for (k in pageColors) Swatch(NotesColors.page(k), background == k) { onBackground(k) }
+                Swatch(NotesColors.Card, background == null, stringResource(R.string.notes_default)) { onBackground(null) }
+                for (k in pageColors) Swatch(NotesColors.page(k), background == k, k.replaceFirstChar { it.uppercase() }) { onBackground(k) }
             }
             Spacer(Modifier.height(16.dp))
             GroupCard {
@@ -570,11 +585,12 @@ fun NoteOptionsSheet(
 }
 
 @Composable
-private fun Swatch(color: Color, selected: Boolean, onClick: () -> Unit) {
+private fun Swatch(color: Color, selected: Boolean, label: String, onClick: () -> Unit) {
     Box(
         Modifier.size(44.dp).clip(CircleShape).background(color)
             .border(if (selected) 2.5.dp else 1.dp, if (selected) NotesColors.Accent else NotesColors.Tertiary, CircleShape)
-            .clickable(role = Role.RadioButton, onClick = onClick),
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .semantics { contentDescription = label },
     )
 }
 

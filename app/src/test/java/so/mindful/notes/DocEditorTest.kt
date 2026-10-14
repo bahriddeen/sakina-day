@@ -273,4 +273,17 @@ class DocEditorTest {
         assertThat(s.preview).isEqualTo("Pack light")
         assertThat(s.thumb).isEqualTo("p.jpg")
     }
+
+    @Test fun sortingCheckedItemsMovesItemsTickedEarlierDownAndKeepsTheirOrder() {
+        val d = doc(
+            body(1, "Shopping"),
+            body(2, "a", BlockType.CHECK, checked = true), body(3, "b", BlockType.CHECK), body(4, "c", BlockType.CHECK, checked = true), body(5, "d", BlockType.CHECK),
+            body(6, "text"),
+            body(7, "x", BlockType.CHECK, checked = true), body(8, "y", BlockType.CHECK),
+        )
+        val sorted = DocEditor.sortCheckedRuns(d)
+        assertThat(sorted.blocks.map { it.id }).containsExactly(1L, 3L, 5L, 2L, 4L, 6L, 8L, 7L).inOrder()
+        // Already sorted: the same instance, so nothing is marked as changed.
+        assertThat(DocEditor.sortCheckedRuns(sorted)).isSameInstanceAs(sorted)
+    }
 }

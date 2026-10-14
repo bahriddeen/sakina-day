@@ -81,7 +81,8 @@
     <string name="notes_cd_new_note">New note</string>
     <string name="notes_cd_new_folder">New folder</string>
     <string name="notes_cd_subfolders">Show or hide subfolders</string>
-    <string name="notes_cd_checkbox">Done</string>
+    <string name="notes_cd_checkbox">Checklist item</string>
+    <string name="notes_text_size">Text size</string>
     <string name="notes_cd_format">Text style</string>
     <string name="notes_cd_list">Lists and more</string>
     <string name="notes_cd_attach">Attach</string>

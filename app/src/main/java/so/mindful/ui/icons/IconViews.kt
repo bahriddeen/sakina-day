@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -81,7 +82,7 @@ fun ColorGrid(selected: String?, onPick: (String) -> Unit, modifier: Modifier = 
                             .then(if (on) Modifier.border(2.dp, color, RoundedCornerShape(10.dp)).padding(3.dp) else Modifier)
                             .clip(RoundedCornerShape(8.dp)).background(color)
                             .clickable(role = Role.RadioButton) { onPick(key) }
-                            .semantics { contentDescription = key },
+                            .semantics { contentDescription = key; this.selected = on },
                         contentAlignment = Alignment.Center,
                     ) { if (on) Icon(Icons.Outlined.Check, null, tint = if (key == "ink") Tokens.Card else Color.White, modifier = Modifier.size(18.dp)) }
                 }

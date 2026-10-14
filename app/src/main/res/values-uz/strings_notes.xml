@@ -81,7 +81,8 @@
     <string name="notes_cd_new_note">Yangi qayd</string>
     <string name="notes_cd_new_folder">Yangi papka</string>
     <string name="notes_cd_subfolders">Ichki papkalarni ko‘rsatish yoki yashirish</string>
-    <string name="notes_cd_checkbox">Bajarildi</string>
+    <string name="notes_cd_checkbox">Ro‘yxat bandi</string>
+    <string name="notes_text_size">Matn o‘lchami</string>
     <string name="notes_cd_format">Matn uslubi</string>
     <string name="notes_cd_list">Ro‘yxatlar va boshqalar</string>
     <string name="notes_cd_attach">Biriktirish</string>

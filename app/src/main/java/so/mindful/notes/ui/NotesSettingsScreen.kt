@@ -31,6 +31,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -124,20 +126,22 @@ fun NotesSettingsContent(
                 ChoiceRow(stringResource(R.string.notes_font), s.serif, listOf(false to R.string.notes_font_default, true to R.string.notes_font_serif)) { v -> onUpdate { it.copy(serif = v) } }
                 RowSeparator(16.dp)
                 var scale by remember(s.textScale) { mutableFloatStateOf(s.textScale) }
+                val sizeLabel = stringResource(R.string.notes_text_size)
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                     val family = if (s.serif) FontFamily.Serif else FontFamily.Default
-                    Text(stringResource(R.string.notes_sample_title), style = NotesType.Body.copy(fontSize = (22 * scale).sp, fontWeight = FontWeight.Bold, fontFamily = family))
-                    Text(stringResource(R.string.notes_sample_body), style = NotesType.Body.copy(fontSize = (17 * scale).sp, lineHeight = (25 * scale).sp, fontFamily = family), modifier = Modifier.padding(top = 6.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                    // The slider sits above the sample, so the sample growing as you drag can't move it away.
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
                         Text("A", style = NotesType.Body.copy(fontSize = 13.sp))
                         Slider(
                             scale, { scale = it }, valueRange = 0.85f..1.45f, steps = 5,
                             onValueChangeFinished = { onUpdate { it.copy(textScale = scale) } },
                             colors = SliderDefaults.colors(thumbColor = NotesColors.Card, activeTrackColor = NotesColors.Accent, inactiveTrackColor = NotesColors.Fill, activeTickColor = NotesColors.Accent, inactiveTickColor = NotesColors.Tertiary),
-                            modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
+                            modifier = Modifier.weight(1f).padding(horizontal = 10.dp).semantics { contentDescription = sizeLabel },
                         )
                         Text("A", style = NotesType.Body.copy(fontSize = 22.sp))
                     }
+                    Text(stringResource(R.string.notes_sample_title), style = NotesType.Body.copy(fontSize = (22 * scale).sp, fontWeight = FontWeight.Bold, fontFamily = family))
+                    Text(stringResource(R.string.notes_sample_body), style = NotesType.Body.copy(fontSize = (17 * scale).sp, lineHeight = (25 * scale).sp, fontFamily = family), modifier = Modifier.padding(top = 6.dp))
                 }
             }
             GroupFooter(stringResource(R.string.notes_font_size_desc))

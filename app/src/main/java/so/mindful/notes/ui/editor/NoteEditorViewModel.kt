@@ -138,7 +138,10 @@ class NoteEditorViewModel @Inject constructor(
             if (n == null) {
                 setDoc(NoteDoc.empty(s.startWith), rebuild = true)
             } else {
-                setDoc(DocEditor.normalize(repo.docOf(n) ?: NoteDoc.empty(s.startWith)).ensureText(), rebuild = true)
+                val opened = DocEditor.normalize(repo.docOf(n) ?: NoteDoc.empty(s.startWith)).ensureText()
+                // With "Sort Checked Items: Automatically", items ticked before it was turned on move down too.
+                // Only shown this way; the note is saved in this order once it's edited.
+                setDoc(if (s.sortChecked) DocEditor.sortCheckedRuns(opened) else opened, rebuild = true)
             }
         }
         loaded = true

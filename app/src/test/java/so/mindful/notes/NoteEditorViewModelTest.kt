@@ -227,4 +227,16 @@ class NoteEditorViewModelTest {
             BlockType.BULLET to "two",
         ).inOrder()
     }
+
+    @Test fun withSortCheckedItemsOnItemsTickedEarlierShowBelowTheOthers(): Unit = runBlocking {
+        val d = NoteDoc(listOf(
+            so.mindful.notes.doc.Block(1, BlockType.TITLE, "List"),
+            so.mindful.notes.doc.Block(2, BlockType.CHECK, "done", checked = true),
+            so.mindful.notes.doc.Block(3, BlockType.CHECK, "todo"),
+        ))
+        val n = repo.createNote(d, null)
+        repo.updateSettings { it.copy(sortChecked = true) }
+        val vm = editor(noteId = n)
+        assertThat(vm.texts).containsExactly("List", "todo", "done").inOrder()
+    }
 }

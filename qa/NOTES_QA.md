@@ -23,6 +23,18 @@ Not covered: larger text scale / serif font / ticked-circle alignment re-check; 
 - **Edge case to know about:** if the screen's focus request ever fails, the line stays "pending", so the toolbars would show as editing with no focused field until the user taps a line or Done. `requestFocus` is already wrapped in `runCatching`, and tapping a line or Done clears it.
 - **Other observations:** the page also shifts a few pixels when Enter adds a line near the bottom; very fast injected input (about 10 keys/s) drops characters (known limit in CLAUDE.md).
 
+## Fixed after this pass (branch qa-open-items)
+| ID | Fix | Check |
+|---|---|---|
+| A11Y-1 | The checklist circle is a toggle named after its item ("Milk, checkbox, checked"); the fallback label is "Checklist item", not "Done" | Code; TalkBack not run |
+| A11Y-2 | Background swatches are named radio buttons ("Default", "Amber" …) that report which is selected; the shared colour grid reports its selected colour; the text-size slider is labelled "Text size" | Code; TalkBack not run |
+| UX-1 | Edit Folder puts the caret at the end of the current name, as New Folder does | Emulator |
+| UX-2 | In the Link sheet, the keyboard's Enter links the web address, links the note with exactly that title, or creates it | Code |
+| UX-3 | The text-size slider sits above the sample text, so the sample growing can't move it | Emulator |
+| UX-4 | With "Sort Checked Items: Automatically", items ticked before it was turned on show below the others when a note opens (`DocEditor.sortCheckedRuns`) | Unit tests |
+| TEST-1 | `MoreViewModelTest` waits for the final status, not the first "2 left"; 10/10 reruns pass | 10 reruns |
+| OBS-1 | Not a bug: Appearance defaults to Light (decision 75); choosing System follows the phone's dark mode (`isSystemInDarkTheme`) | Code |
+
 ## Open observations (not fixed)
 - **A11Y-1:** The checklist circle's accessibility label is "Done", the same as the top-bar Done button, and its ticked state is not exposed.
 - **A11Y-2:** The note background swatches are unlabeled radio buttons, and the selected one is not reported as checked. The Notes font-size slider has no label either.

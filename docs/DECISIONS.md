@@ -135,3 +135,5 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 73. **Share Note works like the reference app's:** Share, Share Screenshot (the whole note as a picture), Copy, Copy Markdown, and Export Markdown, PDF or HTML (pictures included). **Import Markdown** adds a .md file to the end of the note.
 74. **Notes uses the reference app's font, Pretendard** (SIL Open Font License; `docs/licenses/Pretendard-OFL.txt`). The rest of the app keeps the system font. It adds 0.9 MB to the app.
 
+80. **"Sort Checked Items: Automatically" also applies to items ticked earlier:** when a note opens, ticked items show below the unticked ones in each checklist, each group keeping its order. Opening a note doesn't change its edit date; the new order is saved the next time the note is edited.
+81. **In the Link sheet, Enter does what the first row offers:** it links a web address, links the note with exactly that title, or creates a note with that title.
