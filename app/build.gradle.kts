@@ -11,11 +11,11 @@ plugins {
 }
 
 android {
-    namespace = "so.mindful"
+    namespace = "uz.sakina"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "so.mindful.app"
+        applicationId = "uz.sakina.app"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Oʻzbekcha matnlar asl mindful.so ilovasidan olingan (mavjud boʻlgan joylarda). -->
 <resources>
-    <string name="app_name">Mindful</string>
+    <string name="app_name">Sakina Day</string>
 
     <string name="cancel">Bekor qilish</string>
     <string name="save">Saqlash</string>
@@ -233,8 +233,8 @@
     <string name="settings_import_confirm">Barcha maʼlumotlar %1$s sanasidagi zaxira bilan almashtirilsinmi? (%2$d faoliyat, %3$d kitob)</string>
     <string name="settings_import_done">Zaxira tiklandi</string>
     <string name="settings_export_done">Zaxira saqlandi</string>
-    <string name="settings_import_invalid">Bu fayl Mindful zaxirasi emas.</string>
-    <string name="settings_import_newer">Bu zaxira Mindfulning yangiroq versiyasidan.</string>
+    <string name="settings_import_invalid">Bu fayl Sakina Day zaxirasi emas.</string>
+    <string name="settings_import_newer">Bu zaxira Sakina Dayning yangiroq versiyasidan.</string>
     <string name="settings_import_corrupt">Zaxira fayli buzilgan.</string>
     <string name="settings_undo_done">Oldingi maʼlumotlar tiklandi</string>
     <string name="settings_reset">Barcha maʼlumotlarni tozalash</string>

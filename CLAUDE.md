@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Mindful is a personal, offline-only Android planner (Kotlin, Jetpack Compose, Room, Hilt). It is a rebuild of the mindful.so Expo app. Days are organised around the five daily prayers. It also has habits, books, statistics, and a "More" hub of mini-apps (Qazo tracker, Pomodoro, Notes). The app has no backend: data lives on the phone, in Google Auto Backup and in JSON export/import. UI languages are English and Uzbek (Latin script). There are nine colour themes, each in light and dark (see `docs/THEMES.md`).
+Sakina Day (formerly "Mindful"; package `uz.sakina.app`) is a personal, offline-only Android planner (Kotlin, Jetpack Compose, Room, Hilt). It is a rebuild of the mindful.so Expo app. Days are organised around the five daily prayers. It also has habits, books, statistics, and a "More" hub of mini-apps (Qazo tracker, Pomodoro, Notes). The app has no backend: data lives on the phone, in Google Auto Backup and in JSON export/import. UI languages are English and Uzbek (Latin script). There are nine colour themes, each in light and dark (see `docs/THEMES.md`).
 
 ## Commands
 
@@ -15,11 +15,11 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 | Task | Command |
 |---|---|
 | All unit tests (JVM + Robolectric) | `./gradlew testDebugUnitTest` |
-| One class or method | `./gradlew testDebugUnitTest --tests 'so.mindful.qazo.QazoEstimatorTest'` (wildcards work: `'so.mindful.ui.habits.*'`) |
+| One class or method | `./gradlew testDebugUnitTest --tests 'uz.sakina.qazo.QazoEstimatorTest'` (wildcards work: `'uz.sakina.ui.habits.*'`) |
 | Force a real rerun (no cache) | `./gradlew testDebugUnitTest --rerun` |
 | Lint | `./gradlew lintDebug` (report: `app/build/reports/lint-results-debug.xml`) |
 | Release APK (R8 minified) | `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk` |
-| Record screenshot tests | `./gradlew recordRoborazziDebug --tests 'so.mindful.ui.MiniAppsScreenshotTest'` → PNGs in `app/screenshots/` |
+| Record screenshot tests | `./gradlew recordRoborazziDebug --tests 'uz.sakina.ui.MiniAppsScreenshotTest'` → PNGs in `app/screenshots/` |
 
 Notes:
 - **Screenshots** are written only by `recordRoborazziDebug`; a plain test run just executes the scenes.
@@ -30,13 +30,13 @@ Notes:
 ### Checking on a device
 
 - The emulator AVD is `Medium_Phone_API_37.0`. It has the **release**-signed app installed, so install `app-release.apk` (`adb install -r`). A debug APK fails with a signature mismatch.
-- Open a mini-app directly with `adb shell am start -n so.mindful.app/so.mindful.MainActivity --es so.mindful.OPEN notes` (or `notes/quick`, `qazo`, …).
+- Open a mini-app directly with `adb shell am start -n uz.sakina.app/uz.sakina.MainActivity --es uz.sakina.OPEN notes` (or `notes/quick`, `qazo`, …).
 - Right after `adb install`, System UI relaunches the app and drops the extras. Wait a few seconds before `am start`, or the deep link lands on Today.
 - `adb shell input text` types faster than any person; editor glitches that only show up that way are expected (see the Notes editor notes below).
 
 ## Architecture
 
-Package root: `app/src/main/java/so/mindful/`.
+Package root: `app/src/main/java/uz/sakina/`.
 
 **Pure domain, kept free of Android types and unit-tested on the JVM**
 - `prayer/`: prayer times (adhan library behind `PrayerTimesSource`) and the Hijri date. `DaySchedule` covers one calendar day, midnight to midnight.
