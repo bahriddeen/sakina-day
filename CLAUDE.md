@@ -25,7 +25,7 @@ Notes:
 - **Screenshots** are written only by `recordRoborazziDebug`; a plain test run just executes the scenes.
 - **Release signing** reads `MINDFUL_STORE_FILE`, `MINDFUL_STORE_PASSWORD`, `MINDFUL_KEY_ALIAS` and `MINDFUL_KEY_PASSWORD` from `~/.gradle/gradle.properties`. Without them the release build is unsigned. Updates must be signed with the same key.
 - **Lint errors are real bugs.** Treat `NewApi` especially seriously: minSdk is 26, so for example `LocalDate.ofInstant` (API 34) crashes older phones.
-- **Git:** the remote is the private GitHub repo `bahriddeen/mindful-android`. Work on a feature branch, merge it into `main` with `--no-ff`, run the full suite and lint on the merged tip, then push `main`. Other Claude sessions sometimes work in this same checkout: stage files by name and leave changes you didn't make alone.
+- **Git:** the remote is the private GitHub repo `bahriddeen/sakina-day` (renamed from mindful-android; the local folder keeps the old name). Work on a feature branch, merge it into `main` with `--no-ff`, run the full suite and lint on the merged tip, then push `main`. Other Claude sessions sometimes work in this same checkout: stage files by name and leave changes you didn't make alone.
 
 ### Checking on a device
 
