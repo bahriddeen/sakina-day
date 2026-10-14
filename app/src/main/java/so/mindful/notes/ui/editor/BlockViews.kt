@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -186,15 +187,16 @@ fun TextBlock(
             .then(if (block.type == BlockType.MONO) Modifier.background(NotesColors.Fill.copy(alpha = 0.6f)).padding(horizontal = 8.dp) else Modifier),
     ) {
         when (block.type) {
-            BlockType.BULLET, BlockType.DASHED, BlockType.NUMBERED -> Box(Modifier.width(28.dp * scale.coerceAtLeast(1f)).height(lineHeight), contentAlignment = Alignment.CenterStart) {
+            BlockType.BULLET, BlockType.DASHED, BlockType.NUMBERED -> Box(Modifier.width(28.dp * scale.coerceAtLeast(1f)).height(lineHeight).offset(y = (-3).dp * scale), contentAlignment = Alignment.CenterStart) {
                 Text(
                     when (block.type) { BlockType.BULLET -> "•"; BlockType.DASHED -> "–"; else -> "${number ?: 1}." },
                     style = style.copy(fontWeight = FontWeight.Normal, color = NotesColors.Ink),
                     maxLines = 1,
                 )
             }
+            // The line box carries more room below the letters than above, so the circle sits a little high to line up with them.
             BlockType.CHECK -> Box(Modifier.width(32.dp).height(lineHeight), contentAlignment = Alignment.CenterStart) {
-                CheckCircle(block.checked, onToggleCheck)
+                Box(Modifier.offset(y = (-3).dp * scale)) { CheckCircle(block.checked, onToggleCheck) }
             }
             BlockType.QUOTE -> Box(Modifier.padding(end = 12.dp).width(3.dp).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(NotesColors.Tertiary))
             else -> {}
@@ -216,7 +218,7 @@ fun TextBlock(
 private fun CheckCircle(checked: Boolean, onClick: () -> Unit) {
     val desc = stringResource(R.string.notes_cd_checkbox)
     Box(
-        Modifier.size(24.dp).clip(CircleShape)
+        Modifier.size(22.dp).clip(CircleShape)
             .then(if (checked) Modifier.background(NotesColors.Accent) else Modifier.border(1.6.dp, NotesColors.Tertiary, CircleShape))
             .clickable(role = Role.Checkbox, onClick = onClick)
             .semantics { contentDescription = desc },

@@ -70,6 +70,30 @@ class NoteEditorViewModelTest {
         assertThat(vm.fields[second.id]?.text).isEqualTo(SENTINEL.toString())
     }
 
+    @Test fun aNewLineReportingNoFocusBeforeItGetsFocusKeepsTheEditorInEditingMode() {
+        val vm = editor()
+        val id = vm.doc.blocks.single().id
+        vm.onFocus(id, true)
+        vm.type(id, "Trip")
+        vm.type(id, "Trip\n")
+        val second = vm.doc.blocks[1].id
+        // A field says "not focused" when it first appears, a frame before the screen moves focus to it.
+        vm.onFocus(id, false)
+        vm.onFocus(second, false)
+        assertThat(vm.focused).isEqualTo(second)
+        vm.onFocus(second, true)
+        assertThat(vm.focused).isEqualTo(second)
+    }
+
+    @Test fun aLineThatHadFocusAndLosesItEndsEditing() {
+        val vm = editor()
+        val id = vm.doc.blocks.single().id
+        vm.onFocus(id, true)
+        assertThat(vm.focused).isEqualTo(id)
+        vm.onFocus(id, false)
+        assertThat(vm.focused).isNull()
+    }
+
     @Test fun deletingTheHiddenCharacterJoinsTheLineWithTheOneAbove() {
         val vm = editor()
         val id = vm.doc.blocks.single().id
