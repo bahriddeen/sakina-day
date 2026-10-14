@@ -103,8 +103,8 @@
     <string name="notes_list_check">Bajariladiganlar ro‘yxati</string>
     <string name="notes_quote">Iqtibos</string>
     <string name="notes_divider">Ajratuvchi chiziq</string>
-    <string name="notes_indent">Ichkariga surish</string>
-    <string name="notes_outdent">Tashqariga surish</string>
+    <string name="notes_text_color">Matn rangi</string>
+    <string name="notes_no_color">Rangsiz</string>
     <string name="notes_take_photo">Suratga olish</string>
     <string name="notes_choose_photo">Rasm tanlash</string>
     <string name="notes_record_audio">Ovozli qayd</string>

@@ -1,8 +1,8 @@
 package so.mindful.notes
 
+import so.mindful.notes.ui.Cupertino
 import android.content.Context
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -65,7 +65,7 @@ class NotesMiniApp @Inject constructor(private val repo: NotesRepository) : Mini
     override val order = 30
     override val title = R.string.notes_app_title
     override val description = R.string.notes_description
-    override val icon: ImageVector = Icons.Outlined.EditNote
+    override val icon: ImageVector = Cupertino.SquarePencil
     override val route: Any = NotesRoute
 
     override fun status(): Flow<MiniAppStatus?> = combine(repo.rows, repo.folders) { rows, folders ->

@@ -80,11 +80,12 @@ Package root: `app/src/main/java/so/mindful/`.
 - `MiniApp.deepLink(path)` maps an `EXTRA_OPEN` of `"<id>/<path>"` to a screen (Notes uses `notes/quick` from its Quick Settings tile and `notes/share/<text>` for text shared into the app).
 
 **Notes UI (`notes/ui`)**
-- Notes deliberately copies the reference app (an Apple Notes clone) button for button, not the rest of Mindful's look. Before changing a Notes screen, check the owner's screenshots and DECISIONS 59–74.
+- Notes deliberately copies the reference app (an Apple Notes clone) button for button, not the rest of Mindful's look. Before changing a Notes screen, check the owner's screenshots and DECISIONS 59–74 and 85–88.
 - Build Notes screens from its own kit in `NotesUi.kt`:
   - `NotesColors` / `NotesType`, in the `NotesFont` (Pretendard, OFL, `res/font/pretendard_std_variable.ttf`);
   - `NotesTopBar`, `BarIcon` / `CircleBarIcon` / `BarText`, `GroupCard` / `NotesRow`, `NotesBottomBar`;
   - `IosMenu` with `MenuTile` / `MenuItem` (items with `children` open in place), and `ComposeIcon`.
+  - Icons come from `Cupertino` (`CupertinoIcons.kt`, iOS glyphs generated from Flutter's Cupertino Icons font, the set the reference app uses) or Material `Icons.Rounded` for the text-format keys. Don't use `Icons.Outlined` in Notes. To add a glyph, regenerate the file from the font rather than hand-writing paths.
 - Notes strings live in `res/values/strings_notes.xml` and `res/values-uz/strings_notes.xml`. Every key must be in both files.
 - Exports (`notes/platform/NoteExport`, `doc/NoteHtml`) write to `cacheDir/exports` and share through the FileProvider `${applicationId}.notes.files` (`res/xml/notes_file_paths.xml`). A new shared folder needs a path entry there.
 

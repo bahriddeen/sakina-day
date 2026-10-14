@@ -1,5 +1,13 @@
 package so.mindful.ui
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.navigation.NavBackStackEntry
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -90,6 +98,15 @@ private val TABS = listOf(
 /** [date] is set only when the user is viewing a day other than today. */
 private data class QuickAddRequest(val prayer: Prayer?, val date: LocalDate?)
 
+private const val SLIDE_MS = 320
+private const val TAB_FADE_MS = 160
+
+private fun <T> slideSpec() = tween<T>(SLIDE_MS, easing = FastOutSlowInEasing)
+
+/** Both ends of the transition are bottom-bar tabs. */
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boolean =
+    TABS.any { initialState.destination.hasRoute(it.route::class) } && TABS.any { targetState.destination.hasRoute(it.route::class) }
+
 /** [openRequest]: a mini-app id to open (from a notification); [onOpened] marks it handled. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -131,7 +148,15 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
             contentWindowInsets = WindowInsets(0),
             bottomBar = { if (onTab) BottomBar(TABS.indexOfFirst { destination?.hasRoute(it.route::class) == true }) { goTab(TABS[it].route) } },
         ) { padding ->
-            NavHost(nav, startDestination = TodayRoute, modifier = Modifier.padding(padding).fillMaxSize()) {
+            NavHost(
+                nav, startDestination = TodayRoute, modifier = Modifier.padding(padding).fillMaxSize(),
+                // Pushed screens slide in from the right over the one behind, which drifts left; back reverses it
+                // (and follows the back gesture as it's dragged). Switching tabs just cross-fades.
+                enterTransition = { if (isTabSwitch()) fadeIn(tween(TAB_FADE_MS)) else slideInHorizontally(slideSpec()) { it } },
+                exitTransition = { if (isTabSwitch()) fadeOut(tween(TAB_FADE_MS)) else slideOutHorizontally(slideSpec()) { -it / 4 } + fadeOut(tween(SLIDE_MS), targetAlpha = 0.6f) },
+                popEnterTransition = { if (isTabSwitch()) fadeIn(tween(TAB_FADE_MS)) else slideInHorizontally(slideSpec()) { -it / 4 } + fadeIn(tween(SLIDE_MS), initialAlpha = 0.6f) },
+                popExitTransition = { if (isTabSwitch()) fadeOut(tween(TAB_FADE_MS)) else slideOutHorizontally(slideSpec()) { it } },
+            ) {
                 composable<TodayRoute> {
                     TodayScreen(
                         onAdd = { prayer, date -> quickAdd = QuickAddRequest(prayer, date) },

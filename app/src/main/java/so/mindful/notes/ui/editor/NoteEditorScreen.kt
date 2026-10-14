@@ -1,5 +1,6 @@
 package so.mindful.notes.ui.editor
 
+import so.mindful.notes.ui.Cupertino
 import android.Manifest
 import android.content.ClipData
 import android.content.Intent
@@ -17,12 +18,6 @@ import so.mindful.notes.ui.MenuItem
 import so.mindful.notes.ui.IosMenu
 import so.mindful.notes.ui.CircleBarIcon
 import so.mindful.notes.platform.NoteExport
-import androidx.compose.material.icons.outlined.FileOpen
-import androidx.compose.material.icons.outlined.Calculate
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.automirrored.outlined.ListAlt
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -44,21 +39,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
-import androidx.compose.material.icons.automirrored.outlined.Redo
-import androidx.compose.material.icons.automirrored.outlined.Undo
-import androidx.compose.material.icons.outlined.ArrowDownward
-import androidx.compose.material.icons.outlined.ArrowUpward
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.DriveFileRenameOutline
-import androidx.compose.material.icons.outlined.MoreHoriz
-import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.Summarize
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -233,12 +213,12 @@ fun NoteEditorScreen(
                 BarText(stringResource(R.string.notes_recover), { vm.recover() }, bold = true)
             } else {
                 if (editing) {
-                    CircleBarIcon(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.notes_undo), { vm.undo() }, enabled = vm.canUndo)
-                    CircleBarIcon(Icons.AutoMirrored.Outlined.Redo, stringResource(R.string.notes_redo), { vm.redo() }, enabled = vm.canRedo)
+                    CircleBarIcon(Cupertino.ArrowUturnLeftCircle, stringResource(R.string.notes_undo), { vm.undo() }, enabled = vm.canUndo)
+                    CircleBarIcon(Cupertino.ArrowUturnRightCircle, stringResource(R.string.notes_redo), { vm.redo() }, enabled = vm.canRedo)
                 }
-                BarIcon(Icons.Outlined.IosShare, stringResource(R.string.notes_share), { shareSheet = true })
+                BarIcon(Cupertino.SquareArrowUp, stringResource(R.string.notes_share), { shareSheet = true })
                 Box {
-                    CircleBarIcon(Icons.Outlined.MoreHoriz, stringResource(R.string.notes_cd_more), { menu = true })
+                    CircleBarIcon(Cupertino.EllipsisCircle, stringResource(R.string.notes_cd_more), { menu = true })
                     val mathLabel = stringResource(
                         when (n?.math) {
                             null -> R.string.notes_math_default; MathMode.OFF -> R.string.notes_math_off
@@ -248,23 +228,23 @@ fun NoteEditorScreen(
                     IosMenu(
                         menu, { menu = false },
                         tiles = listOf(
-                            MenuTile(stringResource(R.string.notes_find), Icons.Outlined.Search) { vm.openFind() },
-                            MenuTile(stringResource(if (n?.pinned == true) R.string.notes_unpin else R.string.notes_pin), Icons.Outlined.PushPin) { vm.setPinned(n?.pinned != true) },
-                            MenuTile(stringResource(R.string.notes_duplicate_short), Icons.Outlined.ContentCopy) { vm.duplicate(onOpenNote) },
+                            MenuTile(stringResource(R.string.notes_find), Cupertino.Search) { vm.openFind() },
+                            MenuTile(stringResource(if (n?.pinned == true) R.string.notes_unpin else R.string.notes_pin), if (n?.pinned == true) Cupertino.PinSlash else Cupertino.Pin) { vm.setPinned(n?.pinned != true) },
+                            MenuTile(stringResource(R.string.notes_duplicate_short), Cupertino.DocOnDoc) { vm.duplicate(onOpenNote) },
                         ),
                         groups = listOf(
                             listOf(
-                                MenuItem(stringResource(R.string.notes_move_note), Icons.Outlined.Folder) { moving = true },
-                                MenuItem(stringResource(R.string.notes_summarize), Icons.AutoMirrored.Outlined.ListAlt) { overview = true },
+                                MenuItem(stringResource(R.string.notes_move_note), Cupertino.Folder) { moving = true },
+                                MenuItem(stringResource(R.string.notes_summarize), Cupertino.DocText) { overview = true },
                                 MenuItem(
-                                    stringResource(R.string.notes_note_options), Icons.Outlined.Tune,
+                                    stringResource(R.string.notes_note_options), Cupertino.SliderHorizontal3,
                                     children = listOf(
-                                        MenuItem(stringResource(R.string.notes_background), Icons.Outlined.Palette) { options = true },
+                                        MenuItem(stringResource(R.string.notes_background), Cupertino.Paintbrush) { options = true },
                                         MenuItem(stringResource(R.string.notes_read_only), checked = n?.readOnly == true) { vm.setReadOnly(n?.readOnly != true) },
                                     ),
                                 ),
                                 MenuItem(
-                                    stringResource(R.string.notes_math_results), Icons.Outlined.Calculate, subtitle = mathLabel,
+                                    stringResource(R.string.notes_math_results), Cupertino.EqualCircle, subtitle = mathLabel,
                                     children = listOf(
                                         MenuItem(stringResource(R.string.notes_math_default), checked = n?.math == null) { vm.setMath(null) },
                                         MenuItem(stringResource(R.string.notes_math_off), checked = n?.math == MathMode.OFF) { vm.setMath(MathMode.OFF) },
@@ -273,11 +253,11 @@ fun NoteEditorScreen(
                                         MenuItem(stringResource(R.string.notes_math_examples)) { onOpenMathGuide() },
                                     ),
                                 ),
-                                MenuItem(stringResource(R.string.notes_import_markdown), Icons.Outlined.FileOpen) {
+                                MenuItem(stringResource(R.string.notes_import_markdown), Cupertino.ArrowDownDoc) {
                                     importMarkdown.launch(arrayOf("text/markdown", "text/x-markdown", "text/plain", "application/octet-stream"))
                                 },
                             ),
-                            listOf(MenuItem(stringResource(R.string.notes_delete), Icons.Outlined.Delete, danger = true) { deleting = true }),
+                            listOf(MenuItem(stringResource(R.string.notes_delete), Cupertino.Trash, danger = true) { deleting = true }),
                         ),
                     )
                 }
@@ -370,6 +350,7 @@ fun NoteEditorScreen(
                 onMode = { barMode = it },
                 lineType = focusedBlock?.type,
                 active = vm.activeStyles(),
+                activeColor = vm.activeColor(),
                 onList = vm::toggleList,
                 onChecklist = { vm.toggleList(BlockType.CHECK) },
                 onStyle = vm::setStyle,
@@ -377,7 +358,6 @@ fun NoteEditorScreen(
                 onColor = vm::setColor,
                 onLink = { linkSheet = true },
                 onDivider = vm::insertDivider,
-                onIndent = vm::indent,
                 onTakePhoto = takePhoto,
                 onChoosePhoto = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 onRecord = startRecording,
@@ -468,12 +448,12 @@ fun NoteEditorScreen(
     blockMenu?.let { b ->
         val a = b.attachment
         val actions = buildList {
-            if (a != null) add(SheetAction(stringResource(R.string.notes_share), Icons.Outlined.Share) { NoteMedia.share(context, vm.file(a.id), a.kind, a.name) })
-            if (a?.kind == AttachmentKind.AUDIO && !readOnly) add(SheetAction(stringResource(R.string.notes_rename), Icons.Outlined.DriveFileRenameOutline) { renaming = b })
+            if (a != null) add(SheetAction(stringResource(R.string.notes_share), Cupertino.SquareArrowUp) { NoteMedia.share(context, vm.file(a.id), a.kind, a.name) })
+            if (a?.kind == AttachmentKind.AUDIO && !readOnly) add(SheetAction(stringResource(R.string.notes_rename), Cupertino.Pencil) { renaming = b })
             if (!readOnly) {
-                add(SheetAction(stringResource(R.string.notes_move_up), Icons.Outlined.ArrowUpward) { vm.moveBlock(b.id, -1) })
-                add(SheetAction(stringResource(R.string.notes_move_down), Icons.Outlined.ArrowDownward) { vm.moveBlock(b.id, +1) })
-                add(SheetAction(stringResource(R.string.notes_delete), Icons.Outlined.Delete, destructive = true) {
+                add(SheetAction(stringResource(R.string.notes_move_up), Cupertino.ArrowUp) { vm.moveBlock(b.id, -1) })
+                add(SheetAction(stringResource(R.string.notes_move_down), Cupertino.ArrowDown) { vm.moveBlock(b.id, +1) })
+                add(SheetAction(stringResource(R.string.notes_delete), Cupertino.Trash, destructive = true) {
                     if (a?.id == playing) { player.stop(); playing = null }
                     vm.removeBlock(b.id)
                 })

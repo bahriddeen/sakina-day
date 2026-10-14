@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -165,7 +164,7 @@ fun <T> ChoiceRow(label: String, value: T, options: List<Pair<T, Int>>, onPick: 
             for ((v, l) in options) {
                 DropdownMenuItem(
                     text = { Text(stringResource(l), style = NotesType.Body) },
-                    trailingIcon = if (v == value) ({ Icon(Icons.Outlined.Check, null, tint = NotesColors.Accent, modifier = Modifier.size(20.dp)) }) else null,
+                    trailingIcon = if (v == value) ({ Icon(Cupertino.Checkmark, null, tint = NotesColors.Accent, modifier = Modifier.size(20.dp)) }) else null,
                     onClick = { open = false; onPick(v) },
                 )
             }

@@ -8,14 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.produceState
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.CreateNewFolder
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.SwapVert
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,17 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.MoreHoriz
-import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material.icons.outlined.RestoreFromTrash
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -275,8 +256,8 @@ fun NoteListScreen(
             ActionSheet(
                 r.title.ifBlank { null },
                 listOf(
-                    SheetAction(stringResource(R.string.notes_recover), Icons.Outlined.RestoreFromTrash) { vm.recover(listOf(r.id)) },
-                    SheetAction(stringResource(R.string.notes_delete_forever), Icons.Outlined.DeleteForever, destructive = true) { deleting = listOf(r.id) },
+                    SheetAction(stringResource(R.string.notes_recover), Cupertino.ArrowUturnLeft) { vm.recover(listOf(r.id)) },
+                    SheetAction(stringResource(R.string.notes_delete_forever), Cupertino.Trash, destructive = true) { deleting = listOf(r.id) },
                 ),
                 onDismiss = { menuFor = null },
             )
@@ -286,13 +267,13 @@ fun NoteListScreen(
             NotePreviewMenu(
                 row = r, doc = doc, fileFor = vm::file,
                 tiles = listOf(
-                    MenuTile(stringResource(R.string.notes_share), Icons.Outlined.IosShare) { share(r.id) },
-                    MenuTile(stringResource(R.string.notes_move), Icons.Outlined.Folder) { moving = listOf(r.id) },
-                    MenuTile(stringResource(R.string.notes_delete), Icons.Outlined.Delete, danger = true) { vm.trash(listOf(r.id)) },
+                    MenuTile(stringResource(R.string.notes_share), Cupertino.SquareArrowUp) { share(r.id) },
+                    MenuTile(stringResource(R.string.notes_move), Cupertino.Folder) { moving = listOf(r.id) },
+                    MenuTile(stringResource(R.string.notes_delete), Cupertino.Trash, danger = true) { vm.trash(listOf(r.id)) },
                 ),
                 items = listOf(
-                    MenuItem(stringResource(if (r.pinned) R.string.notes_unpin_note else R.string.notes_pin_note), if (r.pinned) Icons.Outlined.PushPin else Icons.Outlined.PushPin) { vm.pin(listOf(r.id), !r.pinned) },
-                    MenuItem(stringResource(R.string.notes_duplicate), Icons.Outlined.ContentCopy) { vm.duplicate(r.id) },
+                    MenuItem(stringResource(if (r.pinned) R.string.notes_unpin_note else R.string.notes_pin_note), if (r.pinned) Cupertino.PinSlash else Cupertino.Pin) { vm.pin(listOf(r.id), !r.pinned) },
+                    MenuItem(stringResource(R.string.notes_duplicate), Cupertino.DocOnDoc) { vm.duplicate(r.id) },
                 ),
                 onDismiss = { menuFor = null },
             )
@@ -302,8 +283,8 @@ fun NoteListScreen(
         ActionSheet(
             f.name,
             listOf(
-                SheetAction(stringResource(R.string.notes_recover), Icons.Outlined.RestoreFromTrash) { vm.recoverFolder(f.id) },
-                SheetAction(stringResource(R.string.notes_delete_forever), Icons.Outlined.DeleteForever, destructive = true) { vm.deleteFolderForever(f.id) },
+                SheetAction(stringResource(R.string.notes_recover), Cupertino.ArrowUturnLeft) { vm.recoverFolder(f.id) },
+                SheetAction(stringResource(R.string.notes_delete_forever), Cupertino.Trash, destructive = true) { vm.deleteFolderForever(f.id) },
             ),
             onDismiss = { folderMenuFor = null },
         )
@@ -390,7 +371,7 @@ fun NoteListContent(
                 // Recently Deleted has "Edit" (select, recover, delete) instead of a menu, like the reference app.
                 trash -> BarText(stringResource(R.string.notes_edit), onSelect, enabled = ui.count > 0)
                 else -> Box {
-                    CircleBarIcon(Icons.Outlined.MoreHoriz, stringResource(R.string.notes_cd_more), { menu = true })
+                    CircleBarIcon(Cupertino.EllipsisCircle, stringResource(R.string.notes_cd_more), { menu = true })
                     IosMenu(menu, { menu = false }, groups = listMenu(ui, onSelect, onSort, onDefaultSort, onAddFolder, onEditFolder, onDeleteFolder, onOpenSettings))
                 }
             }
@@ -406,7 +387,7 @@ fun NoteListContent(
                     GroupCard(Modifier.padding(bottom = 8.dp)) {
                         ui.subfolders.forEachIndexed { i, f ->
                             if (i > 0) RowSeparator()
-                            NotesRow(f.name, leading = { FolderGlyph(f.iconKey, f.colorKey, fallback = Icons.Outlined.Folder) }) { onOpenFolder(f.id) }
+                            NotesRow(f.name, leading = { FolderGlyph(f.iconKey, f.colorKey, fallback = Cupertino.Folder) }) { onOpenFolder(f.id) }
                         }
                     }
                 }
@@ -417,7 +398,7 @@ fun NoteListContent(
                         ui.deletedFolders.forEachIndexed { i, (f, n) ->
                             if (i > 0) RowSeparator()
                             NotesRow(
-                                f.name, leading = { FolderGlyph(f.iconKey, f.colorKey, fallback = Icons.Outlined.Folder) },
+                                f.name, leading = { FolderGlyph(f.iconKey, f.colorKey, fallback = Cupertino.Folder) },
                                 trailing = pluralStringResource(R.plurals.notes_count, n, n), chevron = false,
                             ) { onDeletedFolder(f) }
                         }
@@ -439,7 +420,7 @@ fun NoteListContent(
                         Row(Modifier.fillMaxWidth().clickable { pinnedOpen = !pinnedOpen }, verticalAlignment = Alignment.CenterVertically) {
                             GroupHeader(sectionTitle(section), Modifier.weight(1f))
                             Icon(
-                                if (pinnedOpen) Icons.Outlined.KeyboardArrowDown else Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
+                                if (pinnedOpen) Cupertino.ChevronDown else Cupertino.ChevronForward, null,
                                 tint = NotesColors.Accent, modifier = Modifier.padding(end = 26.dp, top = 10.dp).size(22.dp),
                             )
                         }
@@ -452,13 +433,13 @@ fun NoteListContent(
                     GroupCard {
                         section.notes.forEachIndexed { i, r ->
                             if (i > 0) RowSeparator(16.dp)
-                            val swipeStart = if (trash) listOf(SwipeButton(Icons.Outlined.RestoreFromTrash, stringResource(R.string.notes_recover), NotesColors.Recover) { onRecover(r) })
-                            else listOf(SwipeButton(Icons.Outlined.PushPin, stringResource(if (r.pinned) R.string.notes_unpin else R.string.notes_pin), NotesColors.Pin) { onPin(r) })
-                            val swipeEnd = if (trash) listOf(SwipeButton(Icons.Outlined.DeleteForever, stringResource(R.string.notes_delete), NotesColors.Danger) { onDelete(r) })
+                            val swipeStart = if (trash) listOf(SwipeButton(Cupertino.ArrowUturnLeft, stringResource(R.string.notes_recover), NotesColors.Recover) { onRecover(r) })
+                            else listOf(SwipeButton(if (r.pinned) Cupertino.PinSlash else Cupertino.Pin, stringResource(if (r.pinned) R.string.notes_unpin else R.string.notes_pin), NotesColors.Pin) { onPin(r) })
+                            val swipeEnd = if (trash) listOf(SwipeButton(Cupertino.Trash, stringResource(R.string.notes_delete), NotesColors.Danger) { onDelete(r) })
                             else listOfNotNull(
-                                SwipeButton(Icons.Outlined.Delete, stringResource(R.string.notes_delete), NotesColors.Danger) { onDelete(r) },
-                                SwipeButton(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.notes_move), NotesColors.Move) { onMove(r) },
-                                SwipeButton(Icons.Outlined.Share, stringResource(R.string.notes_share), NotesColors.Share) { onShare(r) },
+                                SwipeButton(Cupertino.Trash, stringResource(R.string.notes_delete), NotesColors.Danger) { onDelete(r) },
+                                SwipeButton(Cupertino.Folder, stringResource(R.string.notes_move), NotesColors.Move) { onMove(r) },
+                                SwipeButton(Cupertino.SquareArrowUp, stringResource(R.string.notes_share), NotesColors.Share) { onShare(r) },
                             )
                             SwipeRow(swipeStart, swipeEnd, enabled = !selecting) {
                                 NoteRowItem(
@@ -546,17 +527,17 @@ private fun listMenu(
         if (ui.ownSort) add(MenuItem(stringResource(R.string.notes_sort_default)) { onDefaultSort() })
     }
     val main = listOf(
-        MenuItem(stringResource(R.string.notes_select), Icons.Outlined.CheckCircle, enabled = ui.count > 0) { onSelect() },
-        MenuItem(stringResource(R.string.notes_sort_by), Icons.Outlined.SwapVert, subtitle = sortName, children = sortChildren),
-        MenuItem(stringResource(R.string.notes_settings_row), Icons.Outlined.Settings) { onOpenSettings() },
+        MenuItem(stringResource(R.string.notes_select), Cupertino.CheckmarkCircleFill, enabled = ui.count > 0) { onSelect() },
+        MenuItem(stringResource(R.string.notes_sort_by), Cupertino.ArrowUpArrowDown, subtitle = sortName, children = sortChildren),
+        MenuItem(stringResource(R.string.notes_settings_row), Cupertino.Settings) { onOpenSettings() },
     )
     if (ui.scope != NoteScope.FOLDER) return listOf(main)
     return listOf(
         main,
         listOf(
-            MenuItem(stringResource(R.string.notes_add_subfolder), Icons.Outlined.CreateNewFolder) { onAddFolder() },
-            MenuItem(stringResource(R.string.notes_edit_folder), Icons.Outlined.Edit) { onEditFolder() },
-            MenuItem(stringResource(R.string.notes_delete_folder), Icons.Outlined.Delete, danger = true) { onDeleteFolder() },
+            MenuItem(stringResource(R.string.notes_add_subfolder), Cupertino.FolderBadgePlus) { onAddFolder() },
+            MenuItem(stringResource(R.string.notes_edit_folder), Cupertino.Pencil) { onEditFolder() },
+            MenuItem(stringResource(R.string.notes_delete_folder), Cupertino.Trash, danger = true) { onDeleteFolder() },
         ),
     )
 }
