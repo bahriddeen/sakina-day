@@ -496,6 +496,8 @@
     <!-- Week start -->
     <string name="settings_week_start">Hafta boshlanadi</string>
     <string name="settings_week_start_hint">Kalendarlar, odat haftalari va “keyingi hafta”</string>
+    <string name="settings_completion_sound">Bajarilganda ovoz</string>
+    <string name="settings_completion_sound_note">biror narsani bajarilgan deb belgilaganda qisqa jiringlash</string>
     <string name="week_start_monday">Dushanba</string>
     <string name="week_start_saturday">Shanba</string>
     <string name="week_start_sunday">Yakshanba</string>

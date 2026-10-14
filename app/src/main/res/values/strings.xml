@@ -511,6 +511,8 @@
     <!-- Week start -->
     <string name="settings_week_start">Week starts on</string>
     <string name="settings_week_start_hint">Calendars, habit weeks and “next week”</string>
+    <string name="settings_completion_sound">Completion sound</string>
+    <string name="settings_completion_sound_note">a short chime when you mark something done</string>
     <string name="week_start_monday">Monday</string>
     <string name="week_start_saturday">Saturday</string>
     <string name="week_start_sunday">Sunday</string>

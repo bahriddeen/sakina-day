@@ -25,6 +25,7 @@ import so.mindful.planner.TodayProgress
 import so.mindful.planner.WeekProgress
 import so.mindful.planner.HabitSummary
 import so.mindful.planner.OccurrenceStatus
+import so.mindful.sound.DoneSound
 import so.mindful.ui.state.DayStateSource
 
 data class HabitsUi(
@@ -50,6 +51,7 @@ class HabitsViewModel @Inject constructor(
     private val planner: PlannerRepository,
     dayState: DayStateSource,
     private val clock: Clock,
+    private val doneSound: DoneSound = DoneSound.None,
 ) : ViewModel() {
 
     val ui: StateFlow<HabitsUi?> = combine(
@@ -98,7 +100,8 @@ class HabitsViewModel @Inject constructor(
         viewModelScope.launch {
             val ui = ui.filterNotNull().first()
             val series = ui.series[activityId] ?: return@launch
-            toggleHabitDay(planner, series, date, ui.today, date in ui.doneDates[activityId].orEmpty(), clock, date in ui.slips[activityId].orEmpty())
+            val ticked = toggleHabitDay(planner, series, date, ui.today, date in ui.doneDates[activityId].orEmpty(), clock, date in ui.slips[activityId].orEmpty())
+            if (ticked) doneSound.play()
         }
     }
 
@@ -113,6 +116,7 @@ class HabitsViewModel @Inject constructor(
 /**
  * Ticks or clears one day of a habit, on whichever part of the habit owns that day.
  * Only days the habit existed and that have happened count; faint (not scheduled) days can be cleared but not ticked.
+ * Returns true when the day was ticked done.
  */
 internal suspend fun toggleHabitDay(
     planner: PlannerRepository,
@@ -122,23 +126,24 @@ internal suspend fun toggleHabitDay(
     isDone: Boolean,
     clock: Clock,
     isSlipped: Boolean = false,
-) {
-    if (date < series.startDate || date > today) return
+): Boolean {
+    if (date < series.startDate || date > today) return false
     if (series.current.kind == HabitKind.QUIT) {
         // Quit habits: a tap marks (or clears) a slip on that day.
         if (isSlipped) {
-            val owner = series.members.firstOrNull { planner.statusOf(it.id, date) == OccurrenceStatus.SLIPPED } ?: return
+            val owner = series.members.firstOrNull { planner.statusOf(it.id, date) == OccurrenceStatus.SLIPPED } ?: return false
             planner.setStatus(owner.id, date, null, clock.instant())
         } else if (series.occursOn(date)) {
             planner.setStatus(series.memberFor(date).id, date, OccurrenceStatus.SLIPPED, clock.instant())
         }
-        return
+        return false
     }
     if (isDone) {
-        val owner = series.members.firstOrNull { planner.statusOf(it.id, date) == OccurrenceStatus.DONE } ?: return
+        val owner = series.members.firstOrNull { planner.statusOf(it.id, date) == OccurrenceStatus.DONE } ?: return false
         planner.setStatus(owner.id, date, null, clock.instant())
-    } else {
-        if (!series.occursOn(date)) return
-        planner.setStatus(series.memberFor(date).id, date, OccurrenceStatus.DONE, clock.instant())
+        return false
     }
+    if (!series.occursOn(date)) return false
+    planner.setStatus(series.memberFor(date).id, date, OccurrenceStatus.DONE, clock.instant())
+    return true
 }

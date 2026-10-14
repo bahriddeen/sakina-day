@@ -33,6 +33,7 @@ import so.mindful.planner.HabitSeries
 import so.mindful.planner.HabitStats
 import so.mindful.planner.HabitSummary
 import so.mindful.planner.WeekProgress
+import so.mindful.sound.DoneSound
 import so.mindful.ui.state.DayStateSource
 
 data class HabitDetailUi(
@@ -64,6 +65,7 @@ class HabitDetailViewModel @Inject constructor(
     dayState: DayStateSource,
     private val clock: Clock,
     private val noteRepo: NoteRepository,
+    private val doneSound: DoneSound = DoneSound.None,
 ) : ViewModel() {
     private val id = MutableStateFlow<Long?>(null)
 
@@ -164,7 +166,7 @@ class HabitDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val l = loaded.filterNotNull().first()
             val ui = l.ui ?: return@launch
-            toggleHabitDay(planner, l.series!!, date, ui.today, date in ui.doneDates, clock, date in ui.slips)
+            if (toggleHabitDay(planner, l.series!!, date, ui.today, date in ui.doneDates, clock, date in ui.slips)) doneSound.play()
         }
     }
 }

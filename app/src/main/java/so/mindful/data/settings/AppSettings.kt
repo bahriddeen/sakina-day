@@ -44,6 +44,8 @@ data class AppSettings(
     val language: String = "en",
     val reminders: Map<Prayer, ReminderPref> = Prayer.entries.filter { it.isSalah }.associateWith { ReminderPref() },
     val taskRemindersEnabled: Boolean = true,
+    /** Plays a short chime when something is marked done. */
+    val completionSound: Boolean = true,
     val weekStart: WeekStart = WeekStart.MONDAY,
     @Serializable(with = InstantSerializer::class) val lastAutoBackupAt: Instant? = null,
 ) {

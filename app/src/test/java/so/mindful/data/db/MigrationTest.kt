@@ -93,4 +93,16 @@ class MigrationTest {
         db.execSQL("INSERT INTO book_log (bookId, date, pages) VALUES (1, '2026-10-13', 12)")
         db.execSQL("INSERT INTO day_note (ownerType, ownerId, date, text, createdAt) VALUES ('BOOK', 1, '2026-10-13', 'Chapter on patience', 0)")
     }
+
+    @Test fun v6ToV7AddsNotesTablesAndKeepsEverything() {
+        helper.createDatabase("m7.db", 6).use { db ->
+            db.execSQL("INSERT INTO book (id, title, totalPages, currentPage, startedAt, finishedAt) VALUES (1, 'Riyad', 500, 120, 0, NULL)")
+            db.execSQL("INSERT INTO day_note (ownerType, ownerId, date, text, createdAt) VALUES ('BOOK', 1, '2026-10-13', 'Chapter on patience', 0)")
+        }
+        val db = helper.runMigrationsAndValidate("m7.db", 7, true, MIGRATION_6_7)
+        db.query("SELECT text FROM day_note").use { c -> c.moveToFirst(); assertThat(c.getString(0)).isEqualTo("Chapter on patience") }
+        db.execSQL("INSERT INTO notes_folder (name, createdAt) VALUES ('Ideas', 0)")
+        db.execSQL("INSERT INTO notes_note (folderId, quick, title, preview, plain, body, files, pinned, locked, createdAt, editedAt, readOnly) VALUES (1, 0, 'Plan', '', '', '', '', 0, 0, 0, 0, 0)")
+        db.query("SELECT COUNT(*) FROM notes_note").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(1) }
+    }
 }

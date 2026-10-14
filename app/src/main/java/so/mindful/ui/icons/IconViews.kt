@@ -67,13 +67,14 @@ fun IconTile(iconKey: String?, colorKey: String?, category: Category?, modifier:
 
 /** Grid of palette colours; the selected one gets a ring and a tick. */
 @Composable
-fun ColorGrid(selected: String?, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
+/** [noneKey] is the colour shown as picked when [selected] is null (null: none). */
+fun ColorGrid(selected: String?, onPick: (String) -> Unit, modifier: Modifier = Modifier, noneKey: String? = "ink") {
     val rows = HabitPalette.colors.chunked(7)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         for (row in rows) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for ((key, color) in row) {
-                    val on = key == (selected ?: "ink")
+                    val on = key == (selected ?: noneKey)
                     Box(
                         Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(10.dp))
                             .then(if (on) Modifier.border(2.dp, color, RoundedCornerShape(10.dp)).padding(3.dp) else Modifier)

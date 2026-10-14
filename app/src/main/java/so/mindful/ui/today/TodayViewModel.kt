@@ -27,6 +27,7 @@ import so.mindful.planner.DayPlanner
 import so.mindful.planner.OccurrenceStatus
 import so.mindful.planner.PlannedTask
 import so.mindful.prayer.Prayer
+import so.mindful.sound.DoneSound
 import so.mindful.ui.state.DayState
 import so.mindful.ui.state.DayStateSource
 import so.mindful.ui.state.UndoBus
@@ -50,6 +51,7 @@ class TodayViewModel @Inject constructor(
     private val clock: Clock,
     private val undo: UndoBus,
     private val phoneZone: ZoneSource,
+    private val doneSound: DoneSound = DoneSound.None,
 ) : ViewModel() {
 
     private val selected = MutableStateFlow<LocalDate?>(null)
@@ -90,12 +92,16 @@ class TodayViewModel @Inject constructor(
     fun togglePrayer(prayer: Prayer) {
         viewModelScope.launch {
             val ui = loaded()
-            planner.setPrayed(ui.day, prayer, prayer !in ui.prayed, clock.instant())
+            val prayed = prayer !in ui.prayed
+            if (prayed) doneSound.play()
+            planner.setPrayed(ui.day, prayer, prayed, clock.instant())
         }
     }
 
-    fun setDone(task: PlannedTask, done: Boolean) =
+    fun setDone(task: PlannedTask, done: Boolean) {
+        if (done) doneSound.play()
         setStatus(task, if (done) OccurrenceStatus.DONE else null)
+    }
 
     fun skip(task: PlannedTask) = setStatus(task, OccurrenceStatus.SKIPPED)
 
