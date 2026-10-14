@@ -127,21 +127,15 @@ class NotesRepositoryTest {
         assertThat(repo.note(n)!!.folderId).isEqualTo(f)
     }
 
-    @Test fun aLockedNoteLeavesTheListPreviewAndSearchButKeepsItsTitle(): Unit = runBlocking {
+    @Test fun notesLockedInAnEarlyBuildBecomeOrdinaryNotesAgain(): Unit = runBlocking {
         val n = repo.createNote(doc("Bank", "PIN 4321"), null)
-        repo.lockNote(n)
-        val row = repo.rows.first().single()
-        assertThat(row.title).isEqualTo("Bank")
-        assertThat(row.locked).isTrue()
-        assertThat(row.preview).isEmpty()
+        env.db.notesDao().updateNote(repo.note(n)!!.copy(locked = true, preview = "", plain = ""))
         assertThat(repo.search("4321").first()).isEmpty()
-        // Edits keep it out of the preview and search too.
-        repo.saveNote(n, doc("Bank", "PIN 9999"))
-        assertThat(repo.rows.first().single().preview).isEmpty()
-        assertThat(repo.docOf(repo.note(n)!!)!!.blocks[1].text).isEqualTo("PIN 9999")
-        repo.removeLock(n)
-        assertThat(repo.rows.first().single().preview).isEqualTo("PIN 9999")
-        assertThat(repo.search("9999").first()).hasSize(1)
+        repo.clearLocks()
+        val row = repo.rows.first().single()
+        assertThat(row.locked).isFalse()
+        assertThat(row.preview).isEqualTo("PIN 4321")
+        assertThat(repo.search("4321").first()).hasSize(1)
     }
 
     @Test fun backupIdsThatAreNotPlainFileNamesAreRefused() {

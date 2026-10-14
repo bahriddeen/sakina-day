@@ -181,7 +181,7 @@ class NoteListViewModel @Inject constructor(
         return true
     }
 
-    /** The note as text to share; null when it's locked. */
+    /** The note as text to share. */
     suspend fun shareText(id: Long, markdown: Boolean = false): String? {
         val n = repo.note(id) ?: return null
         val doc = repo.docOf(n) ?: return null
@@ -257,9 +257,9 @@ fun NoteListScreen(
             SheetAction(stringResource(R.string.notes_delete_forever), Icons.Outlined.DeleteForever, destructive = true) { deleting = listOf(r.id) },
         ) else listOfNotNull(
             SheetAction(stringResource(if (r.pinned) R.string.notes_unpin_note else R.string.notes_pin_note), Icons.Outlined.PushPin) { vm.pin(listOf(r.id), !r.pinned) },
-            if (r.locked) null else SheetAction(stringResource(R.string.notes_duplicate), Icons.Outlined.ContentCopy) { vm.duplicate(r.id) },
+            SheetAction(stringResource(R.string.notes_duplicate), Icons.Outlined.ContentCopy) { vm.duplicate(r.id) },
             SheetAction(stringResource(R.string.notes_move_note), Icons.AutoMirrored.Outlined.DriveFileMove) { moving = listOf(r.id) },
-            if (r.locked) null else SheetAction(stringResource(R.string.notes_share), Icons.Outlined.Share) { share(r.id) },
+            SheetAction(stringResource(R.string.notes_share), Icons.Outlined.Share) { share(r.id) },
             SheetAction(stringResource(R.string.notes_delete), Icons.Outlined.Delete, destructive = true) { vm.trash(listOf(r.id)) },
         )
         ActionSheet(r.title.ifBlank { null }, actions, onDismiss = { menuFor = null })
@@ -406,7 +406,7 @@ fun NoteListContent(
                             else listOfNotNull(
                                 SwipeButton(Icons.Outlined.Delete, stringResource(R.string.notes_delete), NotesColors.Danger) { onDelete(r) },
                                 SwipeButton(Icons.AutoMirrored.Outlined.DriveFileMove, stringResource(R.string.notes_move), NotesColors.Move) { onMove(r) },
-                                if (r.locked) null else SwipeButton(Icons.Outlined.Share, stringResource(R.string.notes_share), NotesColors.Share) { onShare(r) },
+                                SwipeButton(Icons.Outlined.Share, stringResource(R.string.notes_share), NotesColors.Share) { onShare(r) },
                             )
                             SwipeRow(swipeStart, swipeEnd, enabled = !selecting) {
                                 NoteRowItem(

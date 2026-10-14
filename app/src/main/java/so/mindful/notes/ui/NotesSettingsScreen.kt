@@ -62,8 +62,7 @@ class NotesSettingsViewModel @Inject constructor(private val repo: NotesReposito
 @Composable
 fun NotesSettingsScreen(onBack: () -> Unit, onOpenMathGuide: () -> Unit, vm: NotesSettingsViewModel = hiltViewModel()) {
     val s by vm.settings.collectAsStateWithLifecycle()
-    val context = androidx.compose.ui.platform.LocalContext.current
-    NotesSettingsContent(s, onBack, vm::update, onOpenMathGuide, deviceLock = so.mindful.notes.platform.DeviceLock.isAvailable(context))
+    NotesSettingsContent(s, onBack, vm::update, onOpenMathGuide)
 }
 
 @Composable
@@ -72,7 +71,6 @@ fun NotesSettingsContent(
     onBack: () -> Unit,
     onUpdate: ((NotesSettingsEntity) -> NotesSettingsEntity) -> Unit,
     onOpenMathGuide: () -> Unit,
-    deviceLock: Boolean,
 ) {
     Column(Modifier.fillMaxSize().background(NotesColors.Page)) {
         NotesTopBar(stringResource(R.string.notes_folders), onBack)
@@ -144,17 +142,6 @@ fun NotesSettingsContent(
             }
             GroupFooter(stringResource(R.string.notes_font_size_desc))
 
-            // Locking uses the phone's screen lock; without one there is nothing to set here.
-            if (deviceLock) {
-                GroupHeader(stringResource(R.string.notes_note_lock))
-                GroupCard {
-                    ChoiceRow(
-                        stringResource(R.string.notes_lock_timeout), s.lockTimeoutSec,
-                        listOf(0 to R.string.notes_timeout_immediately, 30 to R.string.notes_timeout_30s, 60 to R.string.notes_timeout_1m, 300 to R.string.notes_timeout_5m),
-                    ) { v -> onUpdate { it.copy(lockTimeoutSec = v) } }
-                }
-                GroupFooter(stringResource(R.string.notes_lock_footer))
-            }
             Spacer(Modifier.height(16.dp))
         }
     }

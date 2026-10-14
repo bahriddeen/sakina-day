@@ -24,7 +24,6 @@ androidxTestExtJunit = "1.3.0"
 roborazzi = "1.76.0"
 reorderable = "3.1.0"
 glance = "1.2.0"
-biometric = "1.1.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -48,7 +47,6 @@ roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose"
 roborazzi-junit-rule = { module = "io.github.takahirom.roborazzi:roborazzi-junit-rule", version.ref = "roborazzi" }
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
 glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
-androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }

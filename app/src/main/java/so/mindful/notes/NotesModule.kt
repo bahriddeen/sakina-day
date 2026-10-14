@@ -1,9 +1,6 @@
 package so.mindful.notes
 
-import android.app.Activity
-import android.app.Application
 import android.content.Context
-import android.os.Bundle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -28,7 +25,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -39,11 +35,11 @@ import so.mindful.more.MiniAppBackup
 import so.mindful.more.MiniAppLifecycle
 import so.mindful.more.MiniAppStatus
 import so.mindful.notes.data.NoteFiles
-import so.mindful.notes.data.NoteLockSession
 import so.mindful.notes.data.NotesFolderEntity
 import so.mindful.notes.data.NotesNoteEntity
 import so.mindful.notes.data.NotesRepository
 import so.mindful.notes.data.NotesSettingsEntity
+import so.mindful.notes.data.withoutLock
 import so.mindful.notes.ui.AddToNoteRoute
 import so.mindful.notes.ui.AddToNoteScreen
 import so.mindful.notes.ui.FoldersScreen
@@ -131,32 +127,12 @@ class NotesMiniApp @Inject constructor(private val repo: NotesRepository) : Mini
     }
 }
 
-/** Empties Recently Deleted after 30 days, and locks open notes after the app has been away too long. */
-class NotesLifecycle @Inject constructor(
-    @param:ApplicationContext private val context: Context,
-    private val repo: NotesRepository,
-    private val session: NoteLockSession,
-    private val writer: NotesWriter,
-) : MiniAppLifecycle {
-    override fun onCreate() {
-        val app = context as? Application ?: return
-        app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
-            private var started = 0
-            override fun onActivityStarted(activity: Activity) {
-                if (started++ == 0) writer.scope.launch { session.onForeground(repo.currentSettings().lockTimeoutSec) }
-            }
-            override fun onActivityStopped(activity: Activity) {
-                if (--started == 0) session.onBackground()
-            }
-            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
-            override fun onActivityResumed(activity: Activity) {}
-            override fun onActivityPaused(activity: Activity) {}
-            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
-            override fun onActivityDestroyed(activity: Activity) {}
-        })
+/** Empties Recently Deleted after 30 days (on app start, boot and update). */
+class NotesLifecycle @Inject constructor(private val repo: NotesRepository) : MiniAppLifecycle {
+    override suspend fun restore() {
+        repo.clearLocks()
+        repo.purgeExpired()
     }
-
-    override suspend fun restore() = repo.purgeExpired()
 }
 
 @Serializable
@@ -203,7 +179,7 @@ class NotesBackup @Inject constructor(private val db: MindfulDatabase, private v
         val d = data?.let { MindfulJson.decodeFromJsonElement(NotesBackupData.serializer(), it) } ?: return@withTransaction
         d.settings?.let { dao.upsertSettings(it) }
         d.folders.forEach { dao.insertFolder(it) }
-        dao.insertNotes(d.notes)
+        dao.insertNotes(d.notes.map { it.withoutLock() })
         val dec = Base64.getDecoder()
         withContext(Dispatchers.IO) {
             files.dir.mkdirs()

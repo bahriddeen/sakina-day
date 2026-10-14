@@ -106,7 +106,7 @@ fun MathGuideScreen(onBack: () -> Unit) {
 
 @HiltViewModel
 class AddToNoteViewModel @Inject constructor(private val repo: NotesRepository, private val clock: Clock) : ViewModel() {
-    val notes: StateFlow<List<NoteRow>> = repo.rows.map { rows -> NoteLists.sorted(rows.filterNot { it.locked }, NoteSort.EDITED, true).take(60) }
+    val notes: StateFlow<List<NoteRow>> = repo.rows.map { rows -> NoteLists.sorted(rows, NoteSort.EDITED, true).take(60) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val zone get() = clock.zone
     fun today(): LocalDate = LocalDate.now(clock)

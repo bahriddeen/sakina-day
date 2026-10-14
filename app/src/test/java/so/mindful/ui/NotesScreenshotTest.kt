@@ -41,7 +41,7 @@ class NotesScreenshotTest : ScreenshotTestBase() {
         row(1, "Samarkand trip", "Registan at sunrise, then Shah-i-Zinda", at("2026-10-14", "10:42"), 1, pinned = true),
         row(2, "Groceries", "Milk, bread, eggs", at("2026-10-14", "08:15")),
         row(3, "Standup notes", "Ship the Notes mini-app", at("2026-10-13"), 3),
-        row(4, "Bank", "", at("2026-10-12"), locked = true),
+        row(4, "Bank", "Open on weekdays until 17:00", at("2026-10-12")),
         row(5, "Plov", "Rice 1 kg, carrots 1 kg, lamb", at("2026-10-02"), 4),
         row(6, "Books to read", "The Forty Rules of Love", at("2026-08-20")),
     )
@@ -74,7 +74,7 @@ class NotesScreenshotTest : ScreenshotTestBase() {
     }
 
     @Test fun settings() = snap("notes_settings") {
-        NotesSettingsContent(NotesSettingsEntity(), onBack = {}, onUpdate = {}, onOpenMathGuide = {}, deviceLock = true)
+        NotesSettingsContent(NotesSettingsEntity(), onBack = {}, onUpdate = {}, onOpenMathGuide = {})
     }
 
 }

@@ -39,9 +39,8 @@ data class NotesFolderEntity(
 
 /**
  * A note. [body] is the [so.mindful.notes.doc.NoteDoc] as JSON; [title], [preview], [plain] and [thumb] are kept
- * from it for lists and search. A locked note (opened with the phone's screen lock) keeps its preview, search text and
- * thumbnail empty. [sealed] is unused; it held password-encrypted content in an early build. [files] lists its attachment ids, so their files can be
- * cleaned up even while the note is locked.
+ * from it for lists and search. [files] lists its attachment ids, for cleaning up their files. [locked] and
+ * [sealed] are unused (an early build's note lock), kept so the table doesn't change.
  */
 @Serializable
 @Entity(tableName = "notes_note", indices = [Index("folderId"), Index("deletedAt")])
@@ -98,10 +97,9 @@ data class NotesSettingsEntity(
     val mathMode: MathMode = MathMode.SUGGEST,
     val serif: Boolean = false,
     val textScale: Float = 1f,
-    /** Unused (an early build's notes password); kept so the table doesn't change. */
+    /** These three are unused (an early build's note lock); kept so the table doesn't change. */
     val lockSalt: String? = null,
     val lockCheck: String? = null,
-    /** Seconds the app may stay in the background before unlocked notes lock again. */
     val lockTimeoutSec: Int = 0,
 ) {
 }
@@ -135,7 +133,7 @@ interface NotesDao {
     @Query("SELECT $ROW FROM notes_note WHERE deletedAt IS NOT NULL")
     fun observeDeletedRows(): Flow<List<NoteRow>>
 
-    /** [query] is a LIKE pattern; locked notes match on their title only (their text is empty). */
+    /** [query] is a LIKE pattern over the title and text. */
     @Query("SELECT $ROW FROM notes_note WHERE deletedAt IS NULL AND (title LIKE :query ESCAPE '\\' OR plain LIKE :query ESCAPE '\\')")
     fun search(query: String): Flow<List<NoteRow>>
 

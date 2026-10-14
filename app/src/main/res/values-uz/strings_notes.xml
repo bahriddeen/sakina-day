@@ -49,7 +49,6 @@
     <string name="notes_recover">Tiklash</string>
     <string name="notes_recover_all">Hammasini tiklash</string>
     <string name="notes_select">Qaydlarni tanlash</string>
-    <string name="notes_locked">Qulflangan</string>
     <string name="notes_no_text">Boshqa matn yo‘q</string>
     <string name="notes_today">Bugun</string>
     <string name="notes_yesterday">Kecha</string>
@@ -137,9 +136,6 @@
     <string name="notes_next">Keyingi</string>
     <string name="notes_undo">Bekor qilish</string>
     <string name="notes_redo">Qaytarish</string>
-    <string name="notes_lock_note">Qaydni qulflash</string>
-    <string name="notes_lock_now">Hozir qulflash</string>
-    <string name="notes_remove_lock">Qulfni olib tashlash</string>
     <string name="notes_note_options">Qayd sozlamalari</string>
     <string name="notes_background">Fon</string>
     <string name="notes_read_only">Faqat o‘qish</string>
@@ -180,17 +176,6 @@
     <string name="notes_delete_note">Qaydni o‘chirish</string>
     <string name="notes_delete_note_desc">Qayd “Yaqinda o‘chirilgan”ga o‘tadi.</string>
     <string name="notes_deleted_banner">O‘chirilgan qaydni tahrirlab bo‘lmaydi. O‘zgartirish uchun uni tiklang.</string>
-    <string name="notes_note_lock">Qayd qulfi</string>
-    <string name="notes_note_locked">Bu qayd qulflangan.</string>
-    <string name="notes_note_locked_desc">Ko‘rish uchun barmoq izi, yuz yoki ekran qulfidan foydalaning.</string>
-    <string name="notes_unlock_title">Qaydni ochish</string>
-    <string name="notes_view_note">Qaydni ko‘rish</string>
-    <string name="notes_lock_timeout">Qulflanish vaqti</string>
-    <string name="notes_timeout_immediately">Ilovadan chiqqanda</string>
-    <string name="notes_timeout_30s">30 soniya</string>
-    <string name="notes_timeout_1m">1 daqiqa</string>
-    <string name="notes_timeout_5m">5 daqiqa</string>
-    <string name="notes_lock_footer">Qaydni ••• menyusidan qulflang. Qulflangan qaydlar barmoq izi, yuz yoki ekran qulfi bilan ochiladi va ilovadan shuncha vaqt chiqib turganingizdan keyin yana yopiladi.</string>
     <string name="notes_settings">Qaydlar sozlamalari</string>
     <string name="notes_start_with">Qayd boshlanishi</string>
     <string name="notes_sort_notes">Qaydlarni saralash</string>

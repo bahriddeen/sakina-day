@@ -50,7 +50,6 @@ import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.KeyboardHide
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.LinkOff
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PhotoLibrary
@@ -593,16 +592,3 @@ fun ImageViewer(file: File, onDismiss: () -> Unit) {
         }
     }
 }
-
-// ---- Locked ----
-
-@Composable
-fun LockedGate(onView: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Icon(Icons.Outlined.Lock, null, tint = NotesColors.Secondary, modifier = Modifier.size(56.dp))
-        Text(stringResource(R.string.notes_note_locked), style = NotesType.Headline, modifier = Modifier.padding(top = 16.dp))
-        Text(stringResource(R.string.notes_note_locked_desc), style = NotesType.Subhead, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
-        so.mindful.notes.ui.BarText(stringResource(R.string.notes_view_note), onView, bold = true, modifier = Modifier.padding(top = 12.dp))
-    }
-}
-

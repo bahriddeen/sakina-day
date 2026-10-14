@@ -152,16 +152,12 @@ class NotesRepository @Inject constructor(
         )
     }
 
-    /** Saves the note's content. A locked note keeps its text out of lists and search. */
+    /** Saves the note's content and the title, preview, search text and thumbnail kept from it. */
     suspend fun saveNote(id: Long, doc: NoteDoc) = db.withTransaction {
         val n = dao.getNote(id) ?: return@withTransaction
         val s = NoteText.summary(doc)
         val json = MindfulJson.encodeToString(NoteDoc.serializer(), doc)
-        val updated = if (n.locked) {
-            n.copy(title = s.title, body = json, files = filesOf(doc), editedAt = now())
-        } else {
-            n.copy(title = s.title, preview = s.preview, plain = s.plain, body = json, thumb = s.thumb, files = filesOf(doc), editedAt = now())
-        }
+        val updated = n.copy(title = s.title, preview = s.preview, plain = s.plain, body = json, thumb = s.thumb, files = filesOf(doc), editedAt = now())
         if (updated.copy(editedAt = n.editedAt) != n) dao.updateNote(updated)
     }
 
@@ -196,7 +192,7 @@ class NotesRepository @Inject constructor(
             n.copy(
                 id = 0, createdAt = at, editedAt = at, pinned = false, files = filesOf(copied),
                 body = MindfulJson.encodeToString(NoteDoc.serializer(), copied),
-                thumb = if (n.locked) null else NoteText.summary(copied).thumb,
+                thumb = NoteText.summary(copied).thumb,
             ),
         )
     }
@@ -232,26 +228,23 @@ class NotesRepository @Inject constructor(
         files.delete(notes.flatMap { it.files.split(',') }.filter { it.isNotEmpty() })
     }
 
-    // ---- Note lock ----
-
     /**
-     * Locks a note: it opens only after the phone's screen lock (fingerprint, face, PIN …), and its text leaves
-     * the list preview and search. The title stays visible.
+     * Notes have no lock any more. Notes locked in an early build come back as ordinary notes: preview, search
+     * text and thumbnail are filled in again. Runs on app start and after a backup import.
      */
-    suspend fun lockNote(id: Long) = db.withTransaction {
-        val n = dao.getNote(id) ?: return@withTransaction
-        if (!n.locked) dao.updateNote(n.copy(locked = true, plain = "", preview = "", thumb = null))
-    }
-
-    /** Remove Lock: the note shows in lists and search again. */
-    suspend fun removeLock(id: Long) = db.withTransaction {
-        val n = dao.getNote(id) ?: return@withTransaction
-        val doc = docOf(n) ?: return@withTransaction
-        val s = NoteText.summary(doc)
-        dao.updateNote(n.copy(locked = false, preview = s.preview, plain = s.plain, thumb = s.thumb))
+    suspend fun clearLocks() = db.withTransaction {
+        dao.updateNotes(dao.getLockedNotes().map { it.withoutLock() })
     }
 
     companion object {
         const val TRASH_DAYS = 30L
     }
+}
+
+/** An early build's locked note as an ordinary note, with its preview, search text and thumbnail back. */
+fun NotesNoteEntity.withoutLock(): NotesNoteEntity {
+    if (!locked) return this
+    val doc = body.takeIf { it.isNotBlank() }?.let { runCatching { MindfulJson.decodeFromString(NoteDoc.serializer(), it) }.getOrNull() }
+    val s = doc?.let(NoteText::summary)
+    return copy(locked = false, preview = s?.preview ?: preview, plain = s?.plain ?: plain, thumb = s?.thumb ?: thumb)
 }

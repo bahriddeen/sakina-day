@@ -30,7 +30,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import so.mindful.notes.NotesWriter
-import so.mindful.notes.data.NoteLockSession
 import so.mindful.notes.data.NoteTitle
 import so.mindful.notes.data.NotesFolderEntity
 import so.mindful.notes.data.NotesNoteEntity
@@ -86,7 +85,6 @@ private data class Snapshot(val doc: NoteDoc, val caret: Caret?)
 class NoteEditorViewModel @Inject constructor(
     saved: SavedStateHandle,
     private val repo: NotesRepository,
-    private val lock: NoteLockSession,
     private val writer: NotesWriter,
     @param:ApplicationContext private val context: Context,
 ) : ViewModel() {
@@ -96,7 +94,6 @@ class NoteEditorViewModel @Inject constructor(
     private var createdHere = false
 
     var loaded by mutableStateOf(false); private set
-    var lockedOut by mutableStateOf(false); private set
     var doc by mutableStateOf(NoteDoc()); private set
     var fields by mutableStateOf<Map<Long, TextFieldValue>>(emptyMap()); private set
     /** The focused line and its selection (in the line's text, without the hidden first character). */
@@ -128,20 +125,7 @@ class NoteEditorViewModel @Inject constructor(
 
     init {
         viewModelScope.launch { load() }
-        // "Lock Now" or the timeout: save, then hide the content again.
-        viewModelScope.launch {
-            lock.open.drop(1).collect { open ->
-                if (!open && note.value?.locked == true && !lockedOut && deviceLockAvailable) {
-                    saveNow()
-                    lockedOut = true
-                    setDoc(NoteDoc(), rebuild = true)
-                }
-            }
-        }
     }
-
-    /** The phone has a screen lock, so notes can be locked (and locked notes ask for it). */
-    val deviceLockAvailable: Boolean get() = so.mindful.notes.platform.DeviceLock.isAvailable(context)
 
     private suspend fun load() {
         val s = repo.currentSettings()
@@ -153,8 +137,6 @@ class NoteEditorViewModel @Inject constructor(
             val n = repo.note(id)
             if (n == null) {
                 setDoc(NoteDoc.empty(s.startWith), rebuild = true)
-            } else if (n.locked && !lock.open.value && deviceLockAvailable) {
-                lockedOut = true
             } else {
                 setDoc(DocEditor.normalize(repo.docOf(n) ?: NoteDoc.empty(s.startWith)).ensureText(), rebuild = true)
             }
@@ -163,14 +145,6 @@ class NoteEditorViewModel @Inject constructor(
     }
 
     private fun NoteDoc.ensureText() = if (blocks.isEmpty()) NoteDoc.empty() else this
-
-    /** The phone's screen lock confirmed the owner: locked notes are open until locked again. */
-    fun unlocked() = viewModelScope.launch {
-        lock.unlock()
-        val n = noteId.value?.let { repo.note(it) }
-        if (n != null) setDoc(DocEditor.normalize(repo.docOf(n) ?: NoteDoc.empty()), rebuild = true)
-        lockedOut = false
-    }
 
     // ---- Fields ----
 
@@ -525,16 +499,6 @@ class NoteEditorViewModel @Inject constructor(
     fun markdown(): String = Markdown.export(doc)
     fun title(): String = NoteText.summary(doc).title
 
-    /** Locks this note; it stays open now (the owner is here) and asks for the screen lock next time. */
-    fun lockNote() = withNote {
-        repo.lockNote(it)
-        lock.unlock()
-    }
-
-    fun lockNow() = viewModelScope.launch { saveNow(); lock.lock() }
-
-    fun removeLock() = withNote { repo.removeLock(it) }
-
     // ---- Saving ----
 
     private fun changed() {
@@ -542,9 +506,9 @@ class NoteEditorViewModel @Inject constructor(
         saveJob = viewModelScope.launch { delay(600); saveNow() }
     }
 
-    /** Writes the note now: creates it on its first content, re-seals a locked one. */
+    /** Writes the note now; a new note is created on its first content. */
     suspend fun saveNow() = saveLock.withLock {
-        if (!loaded || lockedOut) return@withLock
+        if (!loaded) return@withLock
         val d = doc
         val id = noteId.value
         if (id == null) {

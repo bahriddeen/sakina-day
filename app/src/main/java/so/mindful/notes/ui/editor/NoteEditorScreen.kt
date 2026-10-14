@@ -38,8 +38,6 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.DriveFileRenameOutline
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Search
@@ -88,7 +86,6 @@ import so.mindful.notes.doc.NoteMath
 import so.mindful.notes.doc.NoteOverview
 import so.mindful.notes.doc.NoteText
 import so.mindful.notes.doc.SpanKind
-import so.mindful.notes.platform.DeviceLock
 import so.mindful.notes.platform.NoteMedia
 import so.mindful.notes.platform.NotePlayer
 import so.mindful.notes.ui.ActionSheet
@@ -198,18 +195,12 @@ fun NoteEditorScreen(
     val scale = settings.textScale
     val serif = settings.serif
     val noteNotFound = stringResource(R.string.notes_note_not_found)
-    val promptTitle = stringResource(R.string.notes_unlock_title)
-    val promptSubtitle = n?.title?.takeIf { it.isNotBlank() }
-    // Locked notes open with the phone's own screen lock: fingerprint, face, PIN, pattern or password.
-    val unlock = { DeviceLock.authenticate(context, promptTitle, promptSubtitle) { ok -> if (ok) vm.unlocked() } }
-    // Opening a locked note asks straight away; after "Lock Now" it waits for "View Note".
-    LaunchedEffect(vm.loaded) { if (vm.loaded && vm.lockedOut) unlock() }
 
     Column(Modifier.fillMaxSize().background(NotesColors.page(n?.background)).navigationBarsPadding().imePadding()) {
         NotesTopBar(folderName ?: stringResource(if (deleted) R.string.notes_trash else R.string.notes_notes), onBack) {
             if (deleted) {
                 BarText(stringResource(R.string.notes_recover), { vm.recover() }, bold = true)
-            } else if (!vm.lockedOut) {
+            } else {
                 BarIcon(Icons.Outlined.Share, stringResource(R.string.notes_share), {
                     shareNote(context, vm.plainText(), vm.title())
                 })
@@ -219,7 +210,6 @@ fun NoteEditorScreen(
                         open = menu,
                         onDismiss = { menu = false },
                         pinned = n?.pinned == true,
-                        locked = n?.locked == true,
                         canUndo = vm.canUndo,
                         canRedo = vm.canRedo,
                         exists = vm.currentId != null || !doc.isBlank,
@@ -227,10 +217,6 @@ fun NoteEditorScreen(
                         onUndo = { vm.undo() },
                         onRedo = { vm.redo() },
                         onPin = { vm.setPinned(n?.pinned != true) },
-                        canLock = vm.deviceLockAvailable,
-                        onLock = { vm.lockNote() },
-                        onLockNow = { focusManager.clearFocus(); vm.lockNow() },
-                        onRemoveLock = { vm.removeLock() },
                         onMove = { moving = true },
                         onDuplicate = { vm.duplicate(onOpenNote) },
                         onOptions = { options = true },
@@ -247,12 +233,11 @@ fun NoteEditorScreen(
                 BarText(stringResource(R.string.notes_done), { panel = false; focusManager.clearFocus(); vm.clearFocus() }, bold = true)
             }
         }
-        if (find != null && !vm.lockedOut) {
+        if (find != null) {
             FindBar(find, matches.size, vm::updateFind, vm::stepFind, vm::replaceCurrent, { vm.replaceAll() }, vm::closeFind)
         }
         when {
             !vm.loaded -> Spacer(Modifier.weight(1f))
-            vm.lockedOut -> Box(Modifier.weight(1f).fillMaxWidth()) { LockedGate(onView = unlock, Modifier.padding(top = 80.dp)) }
             else -> Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                 if (deleted) Text(stringResource(R.string.notes_deleted_banner), style = NotesType.Footnote, modifier = Modifier.padding(bottom = 8.dp))
                 for (b in doc.blocks) key(b.id) {
@@ -293,7 +278,7 @@ fun NoteEditorScreen(
                 )
             }
         }
-        if (!vm.lockedOut && vm.loaded) {
+        if (vm.loaded) {
             vm.linkAtCaret()?.let { (kind, value) ->
                 val label = if (kind == SpanKind.NOTE_LINK) {
                     val t = titles.firstOrNull { it.id.toString() == value }?.title
@@ -314,7 +299,7 @@ fun NoteEditorScreen(
                 )
             }
         }
-        if (!vm.lockedOut && vm.loaded && !readOnly) {
+        if (vm.loaded && !readOnly) {
             if (panel && !imeVisible) {
                 FormatPanel(
                     lineType = focusedBlock?.type,
@@ -443,18 +428,13 @@ private fun EditorMenu(
     open: Boolean,
     onDismiss: () -> Unit,
     pinned: Boolean,
-    locked: Boolean,
     canUndo: Boolean,
     canRedo: Boolean,
     exists: Boolean,
-    canLock: Boolean,
     onFind: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onPin: () -> Unit,
-    onLock: () -> Unit,
-    onLockNow: () -> Unit,
-    onRemoveLock: () -> Unit,
     onMove: () -> Unit,
     onDuplicate: () -> Unit,
     onOptions: () -> Unit,
@@ -469,13 +449,6 @@ private fun EditorMenu(
         MenuLine(R.string.notes_redo, Icons.AutoMirrored.Outlined.Redo, enabled = canRedo, onClick = act(onRedo))
         HorizontalDivider(color = NotesColors.Separator)
         MenuLine(if (pinned) R.string.notes_unpin_note else R.string.notes_pin_note, Icons.Outlined.PushPin, enabled = exists, onClick = act(onPin))
-        // Without a screen lock on the phone there is nothing to lock with, so only "Remove Lock" can show.
-        if (locked) {
-            if (canLock) MenuLine(R.string.notes_lock_now, Icons.Outlined.Lock, onClick = act(onLockNow))
-            MenuLine(R.string.notes_remove_lock, Icons.Outlined.LockOpen, onClick = act(onRemoveLock))
-        } else if (canLock) {
-            MenuLine(R.string.notes_lock_note, Icons.Outlined.Lock, enabled = exists, onClick = act(onLock))
-        }
         MenuLine(R.string.notes_move_note, Icons.AutoMirrored.Outlined.DriveFileMove, enabled = exists, onClick = act(onMove))
         MenuLine(R.string.notes_duplicate, Icons.Outlined.ContentCopy, enabled = exists, onClick = act(onDuplicate))
         HorizontalDivider(color = NotesColors.Separator)

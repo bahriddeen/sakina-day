@@ -27,7 +27,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -146,7 +145,6 @@ fun NoteRowItem(
         }
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (row.locked) Icon(Icons.Outlined.Lock, null, tint = NotesColors.Secondary, modifier = Modifier.padding(end = 4.dp).size(15.dp))
                 Text(
                     row.title.ifBlank { stringResource(R.string.notes_new_note) },
                     style = NotesType.Headline, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -155,10 +153,7 @@ fun NoteRowItem(
             Row(Modifier.padding(top = 2.dp)) {
                 Text(date, style = NotesType.Subhead.copy(color = NotesColors.Ink), maxLines = 1)
                 Text(
-                    when {
-                        row.locked -> stringResource(R.string.notes_locked)
-                        else -> row.preview.ifBlank { stringResource(R.string.notes_no_text) }
-                    },
+                    row.preview.ifBlank { stringResource(R.string.notes_no_text) },
                     style = NotesType.Subhead, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp),
                 )
             }

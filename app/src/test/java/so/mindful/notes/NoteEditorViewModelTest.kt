@@ -12,7 +12,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
-import so.mindful.notes.data.NoteLockSession
 import so.mindful.notes.doc.BlockType
 import so.mindful.notes.doc.MathMode
 import so.mindful.notes.doc.NoteDoc
@@ -25,14 +24,13 @@ import so.mindful.testing.await
 class NoteEditorViewModelTest {
     private val env = TestEnv()
     private val repo = env.notebook
-    private val session = NoteLockSession(env.clock)
     private val writer = NotesWriter()
 
     @After fun tearDown() = env.close()
 
     private fun editor(noteId: Long? = null, folderId: Long? = null, quick: Boolean = false, store: ViewModelStore? = null): NoteEditorViewModel {
         val handle = SavedStateHandle(mapOf("noteId" to noteId, "folderId" to folderId, "quick" to quick))
-        val make = { NoteEditorViewModel(handle, repo, session, writer, ApplicationProvider.getApplicationContext()) }
+        val make = { NoteEditorViewModel(handle, repo, writer, ApplicationProvider.getApplicationContext()) }
         val vm = if (store != null) make().also { store.put("e", it) } else env.vm(make)
         waitUntil { vm.loaded }
         return vm
@@ -144,36 +142,6 @@ class NoteEditorViewModelTest {
         vm.type(vm.doc.blocks.single().id, "Idea")
         vm.saveNow()
         assertThat(repo.rows.first().single().quick).isTrue()
-    }
-
-    private fun phoneLock(secure: Boolean) {
-        val keyguard = ApplicationProvider.getApplicationContext<android.content.Context>().getSystemService(android.app.KeyguardManager::class.java)
-        org.robolectric.Shadows.shadowOf(keyguard).setIsDeviceSecure(secure)
-    }
-
-    @Test fun aLockedNoteStaysHiddenUntilThePhonesScreenLockConfirmsTheOwner(): Unit = runBlocking {
-        phoneLock(true)
-        val n = repo.createNote(NoteDoc.ofText("Bank\nPIN 1234"), null)
-        repo.lockNote(n)
-        val vm = editor(noteId = n)
-        assertThat(vm.lockedOut).isTrue()
-        assertThat(vm.texts.joinToString()).doesNotContain("1234")
-        vm.unlocked().join()
-        assertThat(vm.lockedOut).isFalse()
-        assertThat(vm.texts).contains("PIN 1234")
-        // Lock Now hides it again.
-        vm.lockNow().join()
-        waitUntil { vm.lockedOut }
-    }
-
-    @Test fun withoutAScreenLockOnThePhoneALockedNoteSimplyOpens(): Unit = runBlocking {
-        phoneLock(false)
-        val n = repo.createNote(NoteDoc.ofText("Bank\nPIN 1234"), null)
-        repo.lockNote(n)
-        val vm = editor(noteId = n)
-        assertThat(vm.deviceLockAvailable).isFalse()
-        assertThat(vm.lockedOut).isFalse()
-        assertThat(vm.texts).contains("PIN 1234")
     }
 
     @Test fun tickingAChecklistItemWorksInReadOnlyNotes(): Unit = runBlocking {
