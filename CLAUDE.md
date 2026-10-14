@@ -25,6 +25,14 @@ Notes:
 - **Screenshots** are written only by `recordRoborazziDebug`; a plain test run just executes the scenes.
 - **Release signing** reads `MINDFUL_STORE_FILE`, `MINDFUL_STORE_PASSWORD`, `MINDFUL_KEY_ALIAS` and `MINDFUL_KEY_PASSWORD` from `~/.gradle/gradle.properties`. Without them the release build is unsigned. Updates must be signed with the same key.
 - **Lint errors are real bugs.** Treat `NewApi` especially seriously: minSdk is 26, so for example `LocalDate.ofInstant` (API 34) crashes older phones.
+- **Git:** the remote is the private GitHub repo `bahriddeen/mindful-android`. Work on a feature branch, merge it into `main` with `--no-ff`, run the full suite and lint on the merged tip, then push `main`. Other Claude sessions sometimes work in this same checkout: stage files by name and leave changes you didn't make alone.
+
+### Checking on a device
+
+- The emulator AVD is `Medium_Phone_API_37.0`. It has the **release**-signed app installed, so install `app-release.apk` (`adb install -r`). A debug APK fails with a signature mismatch.
+- Open a mini-app directly with `adb shell am start -n so.mindful.app/so.mindful.MainActivity --es so.mindful.OPEN notes` (or `notes/quick`, `qazo`, …).
+- Right after `adb install`, System UI relaunches the app and drops the extras. Wait a few seconds before `am start`, or the deep link lands on Today.
+- `adb shell input text` types faster than any person; editor glitches that only show up that way are expected (see the Notes editor notes below).
 
 ## Architecture
 
@@ -70,6 +78,15 @@ Package root: `app/src/main/java/so/mindful/`.
   - `MiniAppBackup`: its own JSON section.
 - Adding a mini-app touches none of the bottom bar, NavHost, boot receiver or BackupManager. See `qazo/QazoModule.kt` and `focus/FocusModule.kt`.
 - `MiniApp.deepLink(path)` maps an `EXTRA_OPEN` of `"<id>/<path>"` to a screen (Notes uses `notes/quick` from its Quick Settings tile and `notes/share/<text>` for text shared into the app).
+
+**Notes UI (`notes/ui`)**
+- Notes deliberately copies the reference app (an Apple Notes clone) button for button, not the rest of Mindful's look. Before changing a Notes screen, check the owner's screenshots and DECISIONS 59–74.
+- Build Notes screens from its own kit in `NotesUi.kt`:
+  - `NotesColors` / `NotesType`, in the `NotesFont` (Pretendard, OFL, `res/font/pretendard_std_variable.ttf`);
+  - `NotesTopBar`, `BarIcon` / `CircleBarIcon` / `BarText`, `GroupCard` / `NotesRow`, `NotesBottomBar`;
+  - `IosMenu` with `MenuTile` / `MenuItem` (items with `children` open in place), and `ComposeIcon`.
+- Notes strings live in `res/values/strings_notes.xml` and `res/values-uz/strings_notes.xml`. Every key must be in both files.
+- Exports (`notes/platform/NoteExport`, `doc/NoteHtml`) write to `cacheDir/exports` and share through the FileProvider `${applicationId}.notes.files` (`res/xml/notes_file_paths.xml`). A new shared folder needs a path entry there.
 
 **Notes editor (`notes/ui/editor`)**
 - One `BasicTextField` per line, not a single field. Each field's text starts with an invisible `SENTINEL` so Backspace at the start of a line reaches `onFieldChange` and can join lines. Never store or count the sentinel.
