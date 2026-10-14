@@ -30,7 +30,7 @@ class MiniAppBackupTest {
     private val controller = FocusController(context, env.focus, env.clock)
     private val backup = BackupManager(
         env.db, env.settings, File.createTempFile("snap", ".json").apply { delete() }, env.clock,
-        setOf(QazoBackup(env.db, reminders), FocusBackup(env.db, controller)),
+        setOf(QazoBackup(env.db, reminders), FocusBackup(env.db, controller), so.mindful.notes.NotesBackup(env.db, env.notebook.files)),
     )
 
     @After fun tearDown() = env.close()
@@ -77,5 +77,38 @@ class MiniAppBackupTest {
         // The same file with a sound count is accepted, so the rejection above is about the count.
         val sound = file.copy(extras = file.extras + ("qazo" to MindfulJson.encodeToJsonElement(QazoBackupData.serializer(), bad.copy(log = listOf(bad.log.single().copy(count = 1))))))
         assertThat(backup.parse(MindfulJson.encodeToString(BackupFile.serializer(), sound))).isInstanceOf(BackupParseResult.Valid::class.java)
+    }
+
+    @Test fun notesTheirFoldersFilesAndLockedNotesTravelInTheBackupFile(): Unit = runBlocking {
+        val repo = env.notebook
+        val folder = repo.createFolder("Trips", null, "emoji:✈️", "sky")
+        val pic = repo.files.file(repo.files.newId("jpg")).apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        val doc = so.mindful.notes.doc.NoteDoc(listOf(
+            so.mindful.notes.doc.Block(1, so.mindful.notes.doc.BlockType.TITLE, "Samarkand"),
+            so.mindful.notes.doc.Block(2, so.mindful.notes.doc.BlockType.IMAGE, attachment = so.mindful.notes.doc.Attachment(pic.name, so.mindful.notes.doc.AttachmentKind.IMAGE)),
+        ))
+        repo.createNote(doc, folder)
+        val key = repo.setPassword("secret1").getOrThrow()
+        val secret = repo.createNote(so.mindful.notes.doc.NoteDoc.ofText("Diary\ndear diary"), null)
+        repo.lockNote(secret, key)
+        val json = backup.exportJson()
+
+        backup.resetAll()
+        assertThat(repo.rows.first()).isEmpty()
+        assertThat(pic.exists()).isFalse()
+
+        backup.import((backup.parse(json) as BackupParseResult.Valid).file)
+        assertThat(repo.folders.first().single().iconKey).isEqualTo("emoji:✈️")
+        assertThat(repo.rows.first().map { it.title }).containsExactly("Samarkand", "Diary")
+        assertThat(pic.readBytes()).isEqualTo(byteArrayOf(1, 2, 3))
+        val restoredKey = repo.unlock("secret1")!!
+        assertThat(repo.docOf(repo.note(secret)!!, restoredKey)!!.blocks[1].text).isEqualTo("dear diary")
+    }
+
+    @Test fun aNotesSectionWithAPathForAFileNameIsRejected(): Unit = runBlocking {
+        val file = (backup.parse(backup.exportJson()) as BackupParseResult.Valid).file
+        val bad = so.mindful.notes.NotesBackupData(files = mapOf("../../databases/mindful.db" to "AAAA"))
+        val damaged = file.copy(extras = file.extras + ("notes" to MindfulJson.encodeToJsonElement(so.mindful.notes.NotesBackupData.serializer(), bad)))
+        assertThat(backup.parse(MindfulJson.encodeToString(BackupFile.serializer(), damaged))).isEqualTo(BackupParseResult.Invalid(BackupError.CORRUPT_DATA))
     }
 }

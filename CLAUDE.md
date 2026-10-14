@@ -1,0 +1,84 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Mindful is a personal, offline-only Android planner (Kotlin, Jetpack Compose, Room, Hilt). It is a rebuild of the mindful.so Expo app. Days are organised around the five daily prayers. It also has habits, books, statistics, and a "More" hub of mini-apps (Qazo tracker, Pomodoro). The app has no backend: data lives on the phone, in Google Auto Backup and in JSON export/import. UI languages are English and Uzbek (Latin script), and the app is light theme only.
+
+## Commands
+
+Gradle needs Android Studio's JDK:
+
+```bash
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+```
+
+| Task | Command |
+|---|---|
+| All unit tests (JVM + Robolectric) | `./gradlew testDebugUnitTest` |
+| One class or method | `./gradlew testDebugUnitTest --tests 'so.mindful.qazo.QazoEstimatorTest'` (wildcards work: `'so.mindful.ui.habits.*'`) |
+| Force a real rerun (no cache) | `./gradlew testDebugUnitTest --rerun` |
+| Lint | `./gradlew lintDebug` (report: `app/build/reports/lint-results-debug.xml`) |
+| Release APK (R8 minified) | `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk` |
+| Record screenshot tests | `./gradlew recordRoborazziDebug --tests 'so.mindful.ui.MiniAppsScreenshotTest'` → PNGs in `app/screenshots/` |
+
+Notes:
+- **Screenshots** are written only by `recordRoborazziDebug`; a plain test run just executes the scenes.
+- **Release signing** reads `MINDFUL_STORE_FILE`, `MINDFUL_STORE_PASSWORD`, `MINDFUL_KEY_ALIAS` and `MINDFUL_KEY_PASSWORD` from `~/.gradle/gradle.properties`. Without them the release build is unsigned. Updates must be signed with the same key.
+- **Lint errors are real bugs.** Treat `NewApi` especially seriously: minSdk is 26, so for example `LocalDate.ofInstant` (API 34) crashes older phones.
+
+## Architecture
+
+Package root: `app/src/main/java/so/mindful/`.
+
+**Pure domain, kept free of Android types and unit-tested on the JVM**
+- `prayer/`: prayer times (adhan library behind `PrayerTimesSource`) and the Hijri date. `DaySchedule` covers one calendar day, midnight to midnight.
+- `planner/`:
+  - `Activity`, `RecurrenceRule`, `Anchor` (after a prayer, or a fixed minute), `OccurrenceOverride` (per-day DONE / SKIPPED / SLIPPED / moved / reordered);
+  - `DayPlanner`, which builds Today's blocks;
+  - `HabitStats` / `HabitAnalytics` / `StatsCalculator`;
+  - `parse/SmartAddParser`, the Todoist-style quick-add parser for English and Uzbek.
+- `focus/FocusEngine` and `qazo/QazoEstimator`: pure state machines and calculations behind the mini-apps.
+
+**Habits are repeating Activities, not a separate table**
+- **Series:** a "from this day on" edit splits an activity. The new part gets `seriesId` pointing at the original, and `HabitSeries` groups the parts back into one habit. History, notes, order and look (`updateHabitLook`) follow the series key; delete and restore operate on the whole series.
+- **Kinds:** `HabitKind.QUIT` habits record slips (`OccurrenceStatus.SLIPPED`), and `HabitDays.good()` turns them into "clean days" for the stats code. QUIT activities are filtered out of `DayPlanner`, `NotificationPlanner`, the widget and Today's progress ring.
+- **Stopping:** stopping a habit sets `endDate`. Restarting inserts a new linked part, so the gap doesn't count as missed.
+
+**Data**
+- One Room database, `data/db/MindfulDatabase`, with an exported schema in `app/schemas/`. Every version bump needs a `MIGRATION_x_y` that only adds things, registered in `di/DataModule`, plus a case in `MigrationTest`.
+- Repositories in `data/` are the only writers. Multi-step writes use `db.withTransaction`.
+- Settings are a single JSON blob in DataStore (`data/settings/AppSettings`), and new fields need defaults.
+- `data/backup/BackupManager` exports and imports all tables plus `extras` (mini-app data). New fields need defaults so older backup files still import.
+
+**UI**
+- **Navigation:** `ui/MindfulAppRoot` is the single NavHost with type-safe `@Serializable` routes. Four bottom tabs (Today, Habits, Stats, Books) plus More. Screens without the tab bar must pad lists with `screenPadding()` so the last row clears the gesture bar.
+- **ViewModels** expose `StateFlow`s built by combining repository flows with `DayStateSource` (today in the settings timezone, plus the week start). Composables come in pairs: `XScreen` (wired to a hiltViewModel) and a stateless `XContent`, which the screenshot tests render.
+- **Shared values:** the user's first day of the week is `LocalWeekStart`, provided at the root (use `weekOrder()` / `startOfWeek()` from `planner/WeekStart.kt`). Design tokens are in `ui/theme/Tokens` and `Type`. Icons and colours for habits and books are in `ui/icons/IconCatalog` and `HabitPalette`. Their stored keys must never be renamed.
+- **Single activity:** `MainActivity` is `singleTask`. Notifications open mini-apps through `EXTRA_OPEN`.
+
+**More hub / mini-apps (`more/`)**
+- A mini-app is a module that binds `@IntoSet` implementations of:
+  - `MiniApp`: the card, the status flow, and its own nav screens via `NavGraphBuilder.screens`;
+  - `MiniAppLifecycle`: channels on app start; `restore()` on app start, boot and app update;
+  - `MiniAppBackup`: its own JSON section.
+- Adding a mini-app touches none of the bottom bar, NavHost, boot receiver or BackupManager. See `qazo/QazoModule.kt` and `focus/FocusModule.kt`.
+
+**Notifications**
+- `notify/AlarmScheduler` keeps 48 hours of exact alarms (`USE_EXACT_ALARM`), driven by `NotificationPlanner`.
+- Cancelling a PendingIntent requires the same action and request code, so the scheduler stores both as `"code|action"`.
+- Pomodoro (`focus/platform/FocusController`) has no foreground service. It uses an exact alarm at `endsAt` and a chronometer notification, and the UI derives remaining time from timestamps. Every action goes through `FocusRepository.update`.
+
+## Tests
+
+- `testing/TestEnv` provides an in-memory DB, a temp DataStore, repositories, and a fixed clock (Tashkent, Tue 2026-10-13 23:11). Create ViewModels through `env.vm { … }` so they are cleared at teardown, and wait on flows with `flow.await { predicate }`. The predicate must describe the final state; awaiting an intermediate value makes tests flaky.
+- Robolectric runs a plain `Application` (`app/src/test/resources/robolectric.properties`) so `MindfulApp` start-up work can't race tests.
+- `@Test` functions written as `= runBlocking { … }` must end in `Unit` (or a non-assert expression), or JUnit rejects the class.
+- R8 keep rules in `app/proguard-rules.pro` (WorkManager, Glance `ActionCallback`) exist because the widget broke in release builds without them. Check the release build when touching the widget or reflection.
+
+## Docs
+
+- `docs/DECISIONS.md`: the running list of product decisions made on the owner's behalf. Append to it when making new ones.
+- `docs/superpowers/specs` and `docs/superpowers/plans`: the original design spec and implementation plans.
+- `docs/mini-apps/`: APK analysis and architecture for the More hub.
+- `docs/demo/mindful-demo-backup.json`: demo data that can be imported, used by `DemoBackupTest`.
+- `docs/reference/`: screenshots of the original app.

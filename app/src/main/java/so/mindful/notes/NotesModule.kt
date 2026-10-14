@@ -67,7 +67,7 @@ class NotesWriter @Inject constructor() {
 class NotesMiniApp @Inject constructor(private val repo: NotesRepository) : MiniApp {
     override val id = NOTES_ID
     override val order = 30
-    override val title = R.string.notes_title
+    override val title = R.string.notes_app_title
     override val description = R.string.notes_description
     override val icon: ImageVector = Icons.Outlined.EditNote
     override val route: Any = NotesRoute
@@ -102,7 +102,7 @@ class NotesMiniApp @Inject constructor(private val repo: NotesRepository) : Mini
                 onBack = { nav.popBackStack() },
                 onOpenNote = { nav.navigate(NoteEditorRoute(noteId = it)) },
                 onNewNote = { folderId, quick -> nav.navigate(NoteEditorRoute(folderId = folderId, quick = quick)) },
-                onOpenFolder = { nav.navigate(NoteListRoute(so.mindful.notes.ui.NoteScope.FOLDER.name, it)) },
+                onOpenFolder = { nav.navigate(NoteListRoute(NoteScope.FOLDER.name, it)) },
                 key = r,
             )
         }

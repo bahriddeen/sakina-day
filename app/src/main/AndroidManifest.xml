@@ -9,6 +9,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Notes: voice notes. Asked for only when recording starts. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
         android:name=".MindfulApp"
@@ -32,6 +36,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Notes: "Add to Note" for text shared from other apps. -->
+            <intent-filter android:label="@string/notes_add_to_note">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
 
         <receiver android:name=".notify.AlarmReceiver" android:exported="false" />
@@ -48,6 +58,25 @@
         <!-- Mini-apps: Pomodoro deadline + notification buttons, Qazo reminders. -->
         <receiver android:name=".focus.platform.FocusReceiver" android:exported="false" />
         <receiver android:name=".qazo.notify.QazoReminderReceiver" android:exported="false" />
+
+        <!-- Notes: the Quick Note tile and the files shared with the camera and other apps. -->
+        <service
+            android:name=".notes.platform.QuickNoteTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_note"
+            android:label="@string/notes_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.notes.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/notes_file_paths" />
+        </provider>
 
         <receiver android:name=".widget.HabitsWidgetReceiver" android:exported="true" android:label="@string/widget_name">
             <intent-filter>

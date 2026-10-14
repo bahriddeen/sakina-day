@@ -27,14 +27,25 @@ class MainActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.light(android.graphics.Color.WHITE, android.graphics.Color.WHITE),
         )
         super.onCreate(savedInstanceState)
-        openRequest.value = intent?.getStringExtra(EXTRA_OPEN)
+        openRequest.value = requestOf(intent)
         setContent { MindfulTheme { MindfulAppRoot(openRequest = openRequest.value, onOpened = { openRequest.value = null }) } }
         requestNotificationsOnce()
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra(EXTRA_OPEN)?.let { openRequest.value = it }
+        requestOf(intent)?.let { openRequest.value = it }
+    }
+
+    /** A mini-app screen to open: from a notification or tile ([EXTRA_OPEN]), or text shared into Notes. */
+    private fun requestOf(intent: android.content.Intent?): String? {
+        intent ?: return null
+        if (intent.action == android.content.Intent.ACTION_SEND && intent.type?.startsWith("text/") == true) {
+            val text = intent.getStringExtra(android.content.Intent.EXTRA_TEXT)?.take(20_000)?.takeIf { it.isNotBlank() } ?: return null
+            intent.action = null // handled once, not again on recreation
+            return "notes/share/$text"
+        }
+        return intent.getStringExtra(EXTRA_OPEN)
     }
 
     companion object {

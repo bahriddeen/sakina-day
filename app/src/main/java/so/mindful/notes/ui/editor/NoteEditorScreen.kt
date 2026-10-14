@@ -1,0 +1,502 @@
+package so.mindful.notes.ui.editor
+
+import android.Manifest
+import android.content.ClipData
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
+import androidx.compose.material.icons.automirrored.outlined.Redo
+import androidx.compose.material.icons.automirrored.outlined.Undo
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.DriveFileRenameOutline
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Summarize
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.io.File
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import so.mindful.R
+import so.mindful.notes.doc.AttachmentKind
+import so.mindful.notes.doc.Block
+import so.mindful.notes.doc.BlockType
+import so.mindful.notes.doc.MathMode
+import so.mindful.notes.doc.NoteMath
+import so.mindful.notes.doc.NoteOverview
+import so.mindful.notes.doc.NoteText
+import so.mindful.notes.doc.SpanKind
+import so.mindful.notes.platform.NoteMedia
+import so.mindful.notes.platform.NotePlayer
+import so.mindful.notes.ui.ActionSheet
+import so.mindful.notes.ui.BarIcon
+import so.mindful.notes.ui.BarText
+import so.mindful.notes.ui.FolderPickerSheet
+import so.mindful.notes.ui.NotesColors
+import so.mindful.notes.ui.NotesConfirm
+import so.mindful.notes.ui.NotesTopBar
+import so.mindful.notes.ui.NotesType
+import so.mindful.notes.ui.PasswordAsk
+import so.mindful.notes.ui.PasswordDialog
+import so.mindful.notes.ui.SheetAction
+import so.mindful.notes.ui.TextPromptDialog
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
+@Composable
+fun NoteEditorScreen(
+    onBack: () -> Unit,
+    onOpenNote: (Long) -> Unit,
+    onNewNote: (Long?) -> Unit,
+    onOpenMathGuide: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") key: NoteEditorRoute,
+    vm: NoteEditorViewModel = hiltViewModel(),
+) {
+    val note by vm.note.collectAsStateWithLifecycle()
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val folders by vm.folders.collectAsStateWithLifecycle()
+    val titles by vm.titles.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val clipboard = LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
+    val requesters = remember { HashMap<Long, FocusRequester>() }
+    fun requester(id: Long) = requesters.getOrPut(id) { FocusRequester() }
+
+    var panel by remember { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    var linkSheet by remember { mutableStateOf(false) }
+    var overview by remember { mutableStateOf(false) }
+    var options by remember { mutableStateOf(false) }
+    var moving by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
+    var recording by remember { mutableStateOf(false) }
+    var micDenied by remember { mutableStateOf(false) }
+    var viewer by remember { mutableStateOf<File?>(null) }
+    var blockMenu by remember { mutableStateOf<Block?>(null) }
+    var renaming by remember { mutableStateOf<Block?>(null) }
+    var password by remember { mutableStateOf<PasswordAsk?>(null) }
+    var cameraUri by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val imeVisible = WindowInsets.isImeVisible
+    LaunchedEffect(imeVisible) { if (imeVisible) panel = false }
+    LaunchedEffect(vm.focusRequest) {
+        val r = vm.focusRequest ?: return@LaunchedEffect
+        withFrameNanos { }
+        runCatching { requester(r.blockId).requestFocus() }
+        if (!panel) keyboard?.show()
+    }
+    // Leaving the app saves straight away.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { scope.launch { vm.saveNow() } }
+
+    val player = remember { NotePlayer() }
+    var playing by remember { mutableStateOf<String?>(null) }
+    var position by remember { mutableIntStateOf(0) }
+    DisposableEffect(Unit) { onDispose { player.stop() } }
+    LaunchedEffect(playing) {
+        while (playing != null) {
+            position = player.positionMs.toInt()
+            if (!player.isPlaying && player.playingId == null) playing = null
+            delay(200)
+        }
+    }
+
+    val toastImage = stringResource(R.string.notes_image_error)
+    val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        uri?.let { vm.addImage(it) { Toast.makeText(context, toastImage, Toast.LENGTH_SHORT).show() } }
+    }
+    val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val uri = cameraUri
+        if (ok && uri != null) vm.addImage(Uri.parse(uri)) { Toast.makeText(context, toastImage, Toast.LENGTH_SHORT).show() }
+    }
+    val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) recording = true else micDenied = true }
+    val startRecording = {
+        player.stop(); playing = null
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) recording = true
+        else askMic.launch(Manifest.permission.RECORD_AUDIO)
+    }
+    val takePhoto = {
+        runCatching {
+            val uri = NoteMedia.cameraTarget(context)
+            cameraUri = uri.toString()
+            takePicture.launch(uri)
+        }.onFailure { Toast.makeText(context, toastImage, Toast.LENGTH_SHORT).show() }
+        Unit
+    }
+
+    val n = note
+    val deleted = n?.deletedAt != null
+    val readOnly = vm.readOnly
+    val doc = vm.doc
+    val numbers = remember(doc) { NoteText.listNumbers(doc) }
+    val find = vm.find
+    val matches = remember(doc, find) { vm.matches() }
+    val current = find?.let { matches.getOrNull(it.index) }
+    val focusedBlock = vm.focused?.let(doc::block)
+    val suggestion = if (vm.mathMode == MathMode.SUGGEST && focusedBlock != null && vm.selection.collapsed && vm.selection.end == focusedBlock.text.length) NoteMath.suggestion(doc, focusedBlock.id) else null
+    val folderName = n?.folderId?.let { id -> folders.firstOrNull { it.id == id }?.name }
+    val scale = settings.textScale
+    val serif = settings.serif
+    val noteNotFound = stringResource(R.string.notes_note_not_found)
+
+    Column(Modifier.fillMaxSize().background(NotesColors.page(n?.background)).navigationBarsPadding().imePadding()) {
+        NotesTopBar(folderName ?: stringResource(if (deleted) R.string.notes_trash else R.string.notes_notes), onBack) {
+            if (deleted) {
+                BarText(stringResource(R.string.notes_recover), { vm.recover() }, bold = true)
+            } else if (!vm.lockedOut) {
+                BarIcon(Icons.Outlined.Share, stringResource(R.string.notes_share), {
+                    shareNote(context, vm.plainText(), vm.title())
+                })
+                Box {
+                    BarIcon(Icons.Outlined.MoreHoriz, stringResource(R.string.notes_cd_more), { menu = true })
+                    EditorMenu(
+                        open = menu,
+                        onDismiss = { menu = false },
+                        pinned = n?.pinned == true,
+                        locked = n?.locked == true,
+                        canUndo = vm.canUndo,
+                        canRedo = vm.canRedo,
+                        exists = vm.currentId != null || !doc.isBlank,
+                        onFind = { vm.openFind() },
+                        onUndo = { vm.undo() },
+                        onRedo = { vm.redo() },
+                        onPin = { vm.setPinned(n?.pinned != true) },
+                        onLock = {
+                            when {
+                                !vm.hasPassword -> password = PasswordAsk.CREATE
+                                !vm.lockWithSession() -> password = PasswordAsk.LOCK
+                            }
+                        },
+                        onLockNow = { focusManager.clearFocus(); vm.lockNow() },
+                        onRemoveLock = { vm.removeLock() },
+                        onMove = { moving = true },
+                        onDuplicate = { vm.duplicate(onOpenNote) },
+                        onOptions = { options = true },
+                        onOverview = { overview = true },
+                        onCopyMarkdown = {
+                            clipboard.setText(AnnotatedString(vm.markdown()))
+                            Toast.makeText(context, R.string.notes_copied, Toast.LENGTH_SHORT).show()
+                        },
+                        onDelete = { deleting = true },
+                    )
+                }
+            }
+            if (vm.focused != null && !readOnly) {
+                BarText(stringResource(R.string.notes_done), { panel = false; focusManager.clearFocus(); vm.clearFocus() }, bold = true)
+            }
+        }
+        if (find != null && !vm.lockedOut) {
+            FindBar(find, matches.size, vm::updateFind, vm::stepFind, vm::replaceCurrent, { vm.replaceAll() }, vm::closeFind)
+        }
+        when {
+            !vm.loaded -> Spacer(Modifier.weight(1f))
+            vm.lockedOut -> Box(Modifier.weight(1f).fillMaxWidth()) { LockedGate(onView = { password = PasswordAsk.UNLOCK }, Modifier.padding(top = 80.dp)) }
+            else -> Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+                if (deleted) Text(stringResource(R.string.notes_deleted_banner), style = NotesType.Footnote, modifier = Modifier.padding(bottom = 8.dp))
+                for (b in doc.blocks) key(b.id) {
+                    when (b.type) {
+                        BlockType.DIVIDER -> DividerBlock(onLongClick = { if (!readOnly) blockMenu = b })
+                        BlockType.IMAGE -> b.attachment?.let { a -> ImageBlock(b, vm.file(a.id), onOpen = { viewer = vm.file(a.id) }, onLongClick = { blockMenu = b }) }
+                        BlockType.AUDIO -> b.attachment?.let { a ->
+                            val isThis = playing == a.id
+                            AudioBlock(
+                                b, playing = isThis && player.isPlaying,
+                                progress = if (isThis && a.durationMs > 0) (position.toFloat() / a.durationMs).coerceIn(0f, 1f) else 0f,
+                                positionText = if (isThis) durationText(position.toLong()) else null,
+                                onPlay = { player.toggle(vm.file(a.id), a.id) { playing = null }; playing = player.playingId; position = player.positionMs.toInt() },
+                                onLongClick = { blockMenu = b },
+                            )
+                        }
+                        else -> TextBlock(
+                            block = b,
+                            value = vm.fields[b.id] ?: TextFieldValue(SENTINEL + b.text),
+                            number = numbers[b.id],
+                            scale = scale,
+                            serif = serif,
+                            readOnly = readOnly,
+                            hits = matches.filter { it.blockId == b.id }.map { it.start until it.end },
+                            current = current?.takeIf { it.blockId == b.id }?.let { it.start until it.end },
+                            ghost = if (b.id == focusedBlock?.id) suggestion else null,
+                            focusRequester = requester(b.id),
+                            onValueChange = { vm.onFieldChange(b.id, it) },
+                            onFocus = { vm.onFocus(b.id, it) },
+                            onToggleCheck = { vm.toggleChecked(b.id) },
+                        )
+                    }
+                }
+                // Tapping below the last line writes at the end, as on paper.
+                Spacer(
+                    Modifier.fillMaxWidth().height(260.dp)
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { vm.focusEnd() },
+                )
+            }
+        }
+        if (!vm.lockedOut && vm.loaded) {
+            vm.linkAtCaret()?.let { (kind, value) ->
+                val label = if (kind == SpanKind.NOTE_LINK) {
+                    val t = titles.firstOrNull { it.id.toString() == value }?.title
+                    stringResource(R.string.notes_open_note, t ?: "…")
+                } else stringResource(R.string.notes_open_link)
+                LinkChip(
+                    label,
+                    onOpen = {
+                        if (kind == SpanKind.NOTE_LINK) {
+                            val id = value.toLongOrNull()
+                            if (id != null && titles.any { it.id == id }) onOpenNote(id) else Toast.makeText(context, noteNotFound, Toast.LENGTH_SHORT).show()
+                        } else {
+                            val url = if ("://" in value) value else "https://$value"
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                        }
+                    },
+                    onRemove = if (readOnly || focusedBlock?.spans?.none { it.kind == kind && vm.selection.end in it.start..it.end } != false) null else ({ vm.removeLinkAtCaret() }),
+                )
+            }
+        }
+        if (!vm.lockedOut && vm.loaded && !readOnly) {
+            if (panel && !imeVisible) {
+                FormatPanel(
+                    lineType = focusedBlock?.type,
+                    active = vm.activeStyles(),
+                    onClose = { panel = false; if (vm.focused != null) keyboard?.show() },
+                    onStyle = vm::setStyle,
+                    onToggle = vm::toggleStyle,
+                    onColor = vm::setColor,
+                    onList = vm::toggleList,
+                    onIndent = vm::indent,
+                )
+            } else {
+                EditorToolbar(
+                    editing = vm.focused != null,
+                    onChecklist = { vm.toggleList(BlockType.CHECK) },
+                    onFormat = {
+                        if (vm.focused == null) vm.focusEnd()
+                        panel = true
+                        keyboard?.hide()
+                    },
+                    onList = vm::toggleList,
+                    onDivider = vm::insertDivider,
+                    onTakePhoto = takePhoto,
+                    onChoosePhoto = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    onRecord = startRecording,
+                    onLink = { linkSheet = true },
+                    onHideKeyboard = { keyboard?.hide() },
+                    onNewNote = { scope.launch { vm.saveNow(); onNewNote(vm.folderId) } },
+                )
+            }
+        }
+    }
+
+    vm.linkRequest?.let { trigger ->
+        LinkSheet(
+            titles, vm.currentId, allowUrl = false, initialName = "",
+            onNote = { id, title -> vm.insertNoteLink(trigger, id, title) },
+            onCreate = { vm.createAndLink(trigger, it) },
+            onUrl = { _, _ -> },
+            onDismiss = { vm.dismissLinkRequest() },
+        )
+    }
+    if (linkSheet) {
+        val selected = focusedBlock?.let { b -> if (vm.selection.collapsed) "" else b.text.substring(vm.selection.min, vm.selection.max.coerceAtMost(b.text.length)) }.orEmpty()
+        LinkSheet(
+            titles, vm.currentId, allowUrl = true, initialName = selected,
+            onNote = { id, title -> linkSheet = false; vm.insertNoteLink(null, id, title) },
+            onCreate = { linkSheet = false; vm.createAndLink(null, it) },
+            onUrl = { url, name -> linkSheet = false; vm.insertWebLink(url, name) },
+            onDismiss = { linkSheet = false },
+        )
+    }
+    if (overview) OverviewSheet(remember(doc) { NoteOverview.of(doc) }, onDismiss = { overview = false })
+    if (options) {
+        NoteOptionsSheet(
+            background = n?.background, readOnly = n?.readOnly == true, math = n?.math,
+            onBackground = vm::setBackground, onReadOnly = vm::setReadOnly, onMath = vm::setMath,
+            onMathGuide = { options = false; onOpenMathGuide() }, onDismiss = { options = false },
+        )
+    }
+    if (moving) {
+        FolderPickerSheet(
+            stringResource(R.string.notes_move_note), folders, stringResource(R.string.notes_no_folder), n?.folderId,
+            onPick = vm::moveTo, onDismiss = { moving = false },
+        )
+    }
+    if (deleting) {
+        NotesConfirm(
+            stringResource(R.string.notes_delete_note), stringResource(R.string.notes_delete_note_desc), stringResource(R.string.notes_delete),
+            onConfirm = { vm.trash(onBack) }, onDismiss = { deleting = false },
+        )
+    }
+    if (recording) {
+        val recorder = remember { vm.newRecorder() }
+        val defaultName = stringResource(R.string.notes_new_recording)
+        val failed = stringResource(R.string.notes_record_failed)
+        RecordingSheet(
+            recorder, defaultName,
+            onDone = { a -> recording = false; a?.let(vm::insertAttachment) },
+            onFailed = { recording = false; Toast.makeText(context, failed, Toast.LENGTH_SHORT).show() },
+        )
+    }
+    if (micDenied) {
+        NotesConfirm(
+            stringResource(R.string.notes_mic_title), stringResource(R.string.notes_mic_needed), stringResource(R.string.notes_open_settings),
+            destructive = false,
+            onConfirm = {
+                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+            },
+            onDismiss = { micDenied = false },
+        )
+    }
+    viewer?.let { ImageViewer(it, onDismiss = { viewer = null }) }
+    blockMenu?.let { b ->
+        val a = b.attachment
+        val actions = buildList {
+            if (a != null) add(SheetAction(stringResource(R.string.notes_share), Icons.Outlined.Share) { NoteMedia.share(context, vm.file(a.id), a.kind, a.name) })
+            if (a?.kind == AttachmentKind.AUDIO && !readOnly) add(SheetAction(stringResource(R.string.notes_rename), Icons.Outlined.DriveFileRenameOutline) { renaming = b })
+            if (!readOnly) {
+                add(SheetAction(stringResource(R.string.notes_move_up), Icons.Outlined.ArrowUpward) { vm.moveBlock(b.id, -1) })
+                add(SheetAction(stringResource(R.string.notes_move_down), Icons.Outlined.ArrowDownward) { vm.moveBlock(b.id, +1) })
+                add(SheetAction(stringResource(R.string.notes_delete), Icons.Outlined.Delete, destructive = true) {
+                    if (a?.id == playing) { player.stop(); playing = null }
+                    vm.removeBlock(b.id)
+                })
+            }
+        }
+        ActionSheet(a?.name, actions, onDismiss = { blockMenu = null })
+    }
+    renaming?.let { b ->
+        TextPromptDialog(
+            stringResource(R.string.notes_rename_recording), b.attachment?.name.orEmpty(), stringResource(R.string.notes_save),
+            onConfirm = { vm.renameRecording(b.id, it); renaming = null }, onDismiss = { renaming = null },
+        )
+    }
+    password?.let { ask ->
+        val wrong = stringResource(R.string.notes_password_incorrect)
+        val tooShort = stringResource(R.string.notes_password_rule)
+        PasswordDialog(
+            ask,
+            onSubmit = { current, new ->
+                when (ask) {
+                    PasswordAsk.UNLOCK -> if (vm.unlock(current)) null else wrong
+                    PasswordAsk.LOCK -> if (vm.lockWithPassword(current)) null else wrong
+                    PasswordAsk.CREATE -> if (vm.createPasswordAndLock(new).isSuccess) null else tooShort
+                    else -> null
+                }
+            },
+            onDismiss = { password = null },
+        )
+    }
+}
+
+private fun shareNote(context: android.content.Context, text: String, title: String) {
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, title)
+    send.clipData = ClipData.newPlainText(title, text)
+    context.startActivity(Intent.createChooser(send, title))
+}
+
+@Composable
+private fun EditorMenu(
+    open: Boolean,
+    onDismiss: () -> Unit,
+    pinned: Boolean,
+    locked: Boolean,
+    canUndo: Boolean,
+    canRedo: Boolean,
+    exists: Boolean,
+    onFind: () -> Unit,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onPin: () -> Unit,
+    onLock: () -> Unit,
+    onLockNow: () -> Unit,
+    onRemoveLock: () -> Unit,
+    onMove: () -> Unit,
+    onDuplicate: () -> Unit,
+    onOptions: () -> Unit,
+    onOverview: () -> Unit,
+    onCopyMarkdown: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    DropdownMenu(open, onDismiss, containerColor = NotesColors.Card, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)) {
+        fun act(f: () -> Unit) = { onDismiss(); f() }
+        MenuLine(R.string.notes_find_in_note, Icons.Outlined.Search, onClick = act(onFind))
+        MenuLine(R.string.notes_undo, Icons.AutoMirrored.Outlined.Undo, enabled = canUndo, onClick = act(onUndo))
+        MenuLine(R.string.notes_redo, Icons.AutoMirrored.Outlined.Redo, enabled = canRedo, onClick = act(onRedo))
+        HorizontalDivider(color = NotesColors.Separator)
+        MenuLine(if (pinned) R.string.notes_unpin_note else R.string.notes_pin_note, Icons.Outlined.PushPin, enabled = exists, onClick = act(onPin))
+        if (locked) {
+            MenuLine(R.string.notes_lock_now, Icons.Outlined.Lock, onClick = act(onLockNow))
+            MenuLine(R.string.notes_remove_lock, Icons.Outlined.LockOpen, onClick = act(onRemoveLock))
+        } else {
+            MenuLine(R.string.notes_lock_note, Icons.Outlined.Lock, enabled = exists, onClick = act(onLock))
+        }
+        MenuLine(R.string.notes_move_note, Icons.AutoMirrored.Outlined.DriveFileMove, enabled = exists, onClick = act(onMove))
+        MenuLine(R.string.notes_duplicate, Icons.Outlined.ContentCopy, enabled = exists, onClick = act(onDuplicate))
+        HorizontalDivider(color = NotesColors.Separator)
+        MenuLine(R.string.notes_note_options, Icons.Outlined.Tune, onClick = act(onOptions))
+        MenuLine(R.string.notes_summarize, Icons.Outlined.Summarize, onClick = act(onOverview))
+        MenuLine(R.string.notes_copy_markdown, Icons.Outlined.Description, onClick = act(onCopyMarkdown))
+        HorizontalDivider(color = NotesColors.Separator)
+        MenuLine(R.string.notes_delete_note, Icons.Outlined.Delete, enabled = exists, danger = true, onClick = act(onDelete))
+    }
+}
