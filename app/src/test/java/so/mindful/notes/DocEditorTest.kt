@@ -135,7 +135,17 @@ class DocEditorTest {
         assertThat(text.blocks[1].type).isEqualTo(BlockType.BODY)
         val joined = DocEditor.backspaceAtStart(text, 2)
         assertThat(joined.doc.blocks.single().text).isEqualTo("ShoppingMilk")
-        assertThat(joined.caret).isEqualTo(Caret(1, 8))
+        // The joined line keeps the id of the line the caret was in, so its field (and the keyboard) keeps focus
+        // and a held Backspace carries on deleting into the line above.
+        assertThat(joined.caret).isEqualTo(Caret(2, 8))
+    }
+
+    @Test fun joiningKeepsTheStyleOfTheLineAboveAndTheIdOfTheLineBelow() {
+        val d = doc(body(1, "Trip", BlockType.TITLE), body(2, "plan"), body(3, "end"))
+        val joined = DocEditor.backspaceAtStart(d, 2).doc
+        assertThat(joined.blocks.map { it.id }).containsExactly(2L, 3L).inOrder()
+        assertThat(joined.blocks[0].type).isEqualTo(BlockType.TITLE)
+        assertThat(joined.blocks[0].text).isEqualTo("Tripplan")
     }
 
     @Test fun backspaceLiftsANestedItemFirst() {

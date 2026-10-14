@@ -1,7 +1,7 @@
 package so.mindful.focus
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -42,7 +42,7 @@ class FocusMiniApp @Inject constructor(private val repo: FocusRepository, privat
     override val order = 20
     override val title = R.string.focus_title
     override val description = R.string.focus_description
-    override val icon: ImageVector = Icons.Outlined.Timer
+    override val icon: ImageVector = Cupertino.Timer
     override val route: Any = FocusRoute
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)

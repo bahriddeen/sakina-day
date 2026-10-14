@@ -1,5 +1,6 @@
 package so.mindful.ui.habits
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,8 +16,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.DragHandle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,7 +73,7 @@ fun HabitsReorderContent(habits: List<HabitSummary>?, onBack: () -> Unit, onOrde
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(R.string.habits_reorder_title), stringResource(R.string.habits_reorder_subtitle)) {
             Icon(
-                Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
+                Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
             )
         }
@@ -91,7 +90,7 @@ fun HabitsReorderContent(habits: List<HabitSummary>?, onBack: () -> Unit, onOrde
                     ) {
                         Text(h.activity.title, style = Type.TaskTitle, modifier = Modifier.weight(1f))
                         Icon(
-                            Icons.Outlined.DragHandle, stringResource(R.string.habits_reorder_handle), tint = Tokens.Label,
+                            Cupertino.LineHorizontal3, stringResource(R.string.habits_reorder_handle), tint = Tokens.Label,
                             modifier = Modifier
                                 .draggableHandle(
                                     onDragStarted = { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) },

@@ -1,5 +1,6 @@
 package so.mindful.ui.settings
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,9 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,7 +63,7 @@ fun PrayerRemindersContent(
     )
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(R.string.reminders_title), stringResource(R.string.reminders_subtitle)) {
-            Icon(Icons.AutoMirrored.Outlined.ArrowBack, null, tint = Tokens.Ink, modifier = Modifier.clickable(onClick = onBack).padding(6.dp))
+            Icon(Cupertino.ChevronBack, null, tint = Tokens.Ink, modifier = Modifier.clickable(onClick = onBack).padding(6.dp))
         }
         LazyColumn(contentPadding = so.mindful.ui.components.screenPadding(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             for (p in Prayer.DAY_ORDER) {
@@ -86,7 +84,7 @@ fun PrayerRemindersContent(
                                     }
                                 }
                             },
-                            icon = Icons.Outlined.NotificationsNone,
+                            icon = Cupertino.Bell,
                         )
                         if (r.mode != ReminderMode.OFF) {
                             RowDivider()
@@ -95,7 +93,7 @@ fun PrayerRemindersContent(
                                 selected = r.sound,
                                 options = soundOptions,
                                 onSelect = { s -> onChange(p) { it.copy(sound = s) } },
-                                icon = Icons.Outlined.MusicNote,
+                                icon = Cupertino.MusicNote,
                             )
                         }
                     }

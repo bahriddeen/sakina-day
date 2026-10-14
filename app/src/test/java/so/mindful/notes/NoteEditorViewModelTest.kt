@@ -256,4 +256,21 @@ class NoteEditorViewModelTest {
         vm.setColor("green")
         assertThat(vm.activeColor()).isEqualTo("green")
     }
+
+    @Test fun holdingBackspaceKeepsDeletingIntoTheLineAbove() {
+        val vm = editor()
+        val id = vm.doc.blocks.single().id
+        vm.type(id, "Ab")
+        vm.type(id, "Ab\n", 3)
+        val second = vm.doc.blocks[1].id
+        // The held key removes the empty line's hidden character: the lines join into this same field...
+        vm.onFieldChange(second, TextFieldValue("", TextRange(0)))
+        assertThat(vm.texts).containsExactly("Ab")
+        assertThat(vm.doc.blocks.single().id).isEqualTo(second)
+        // ...and the next repeat deletes from the joined text, which the field now shows.
+        vm.onFieldChange(second, TextFieldValue(SENTINEL + "A", TextRange(2)))
+        assertThat(vm.texts).containsExactly("A")
+        vm.onFieldChange(second, TextFieldValue(SENTINEL.toString(), TextRange(1)))
+        assertThat(vm.texts).containsExactly("")
+    }
 }

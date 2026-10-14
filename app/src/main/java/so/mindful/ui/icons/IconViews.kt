@@ -21,8 +21,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -84,7 +82,7 @@ fun ColorGrid(selected: String?, onPick: (String) -> Unit, modifier: Modifier = 
                             .clickable(role = Role.RadioButton) { onPick(key) }
                             .semantics { contentDescription = key; this.selected = on },
                         contentAlignment = Alignment.Center,
-                    ) { if (on) Icon(Icons.Outlined.Check, null, tint = if (key == "ink") Tokens.Card else Color.White, modifier = Modifier.size(18.dp)) }
+                    ) { if (on) Icon(Cupertino.Checkmark, null, tint = if (key == "ink") Tokens.Card else Color.White, modifier = Modifier.size(18.dp)) }
                 }
                 repeat(7 - row.size) { Box(Modifier.weight(1f)) }
             }
@@ -107,7 +105,7 @@ fun IconPicker(selected: String?, colorKey: String?, onPick: (String) -> Unit, m
             Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(10.dp)).background(Tokens.Inset).padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.Search, null, tint = Tokens.TextSecondary, modifier = Modifier.size(18.dp))
+            Icon(Cupertino.Search, null, tint = Tokens.TextSecondary, modifier = Modifier.size(18.dp))
             Box(Modifier.padding(start = 8.dp).weight(1f)) {
                 if (query.isEmpty()) Text(stringResource(R.string.icon_search), style = Type.Body.copy(color = Tokens.TextSecondary))
                 BasicTextField(query, { query = it }, singleLine = true, textStyle = Type.Body, modifier = Modifier.fillMaxWidth())

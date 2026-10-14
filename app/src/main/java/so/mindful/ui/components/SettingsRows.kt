@@ -1,5 +1,6 @@
 package so.mindful.ui.components
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,9 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -76,7 +74,7 @@ fun SettingsRow(
     labelColor: Color = Tokens.Ink,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = if (onClick != null) {
-        { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Tokens.Label, modifier = Modifier.size(20.dp)) }
+        { Icon(Cupertino.ChevronForward, null, tint = Tokens.Label, modifier = Modifier.size(20.dp)) }
     } else null,
 ) {
     Row(
@@ -131,7 +129,7 @@ fun <T> DropdownRow(
             supporting = supporting,
             icon = icon,
             onClick = { open = true },
-            trailing = { Icon(Icons.Outlined.UnfoldMore, null, tint = Tokens.Label, modifier = Modifier.size(18.dp)) },
+            trailing = { Icon(Cupertino.ChevronUpChevronDown, null, tint = Tokens.Label, modifier = Modifier.size(18.dp)) },
         )
         DropdownMenu(
             expanded = open,
@@ -144,7 +142,7 @@ fun <T> DropdownRow(
                 DropdownMenuItem(
                     text = { Text(text, style = Type.Body) },
                     trailingIcon = {
-                        if (value == selected) Icon(Icons.Outlined.Check, null, tint = Tokens.Ink, modifier = Modifier.size(18.dp))
+                        if (value == selected) Icon(Cupertino.Checkmark, null, tint = Tokens.Ink, modifier = Modifier.size(18.dp))
                     },
                     onClick = {
                         open = false

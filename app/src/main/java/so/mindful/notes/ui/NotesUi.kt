@@ -1,5 +1,6 @@
 package so.mindful.notes.ui
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -457,7 +458,7 @@ fun IosMenu(
         properties = androidx.compose.ui.window.PopupProperties(focusable = true),
     ) {
         Column(
-            Modifier.padding(horizontal = 12.dp, vertical = 4.dp).width(290.dp)
+            Modifier.padding(horizontal = 12.dp, vertical = 4.dp).width(250.dp)
                 .shadow(18.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).background(menuBg)
                 .verticalScroll(rememberScrollState()),
         ) {

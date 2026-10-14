@@ -1,5 +1,6 @@
 package so.mindful.more
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ripple
 import androidx.compose.material3.Text
@@ -138,7 +138,7 @@ fun MiniAppCard(card: MoreCard, onClick: () -> Unit) {
                     },
                 )
             } else {
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Tokens.Label, modifier = Modifier.size(22.dp))
+                Icon(Cupertino.ChevronForward, null, tint = Tokens.Label, modifier = Modifier.size(22.dp))
             }
         }
     }

@@ -1,7 +1,7 @@
 package so.mindful.more
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import dagger.Binds
 import dagger.Module
@@ -20,7 +20,7 @@ class SettingsMiniApp @Inject constructor() : MiniApp {
     override val section = MiniAppSection.APP
     override val title = R.string.settings_title
     override val description = R.string.more_settings_description
-    override val icon: ImageVector = Icons.Outlined.Settings
+    override val icon: ImageVector = Cupertino.GearAlt
     override val route: Any = SettingsRoute
 }
 

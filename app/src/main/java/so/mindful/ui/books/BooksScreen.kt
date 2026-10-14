@@ -1,5 +1,6 @@
 package so.mindful.ui.books
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,8 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -121,7 +120,7 @@ fun BooksContent(ui: BooksUi, actions: BookActions, initiallyAdding: Boolean = f
                                 val n = ui.reading.size
                                 Text(if (n == 1) stringResource(R.string.books_count_one) else stringResource(R.string.books_count, n), style = Type.Secondary)
                             }
-                            Icon(Icons.Outlined.Add, stringResource(R.string.books_submit), tint = Tokens.Ink, modifier = Modifier.clickable { adding = !adding }.padding(4.dp))
+                            Icon(Cupertino.Plus, stringResource(R.string.books_submit), tint = Tokens.Ink, modifier = Modifier.clickable { adding = !adding }.padding(4.dp))
                         }
                         if (adding) AddBookForm(onSubmit = { t, p -> actions.onAdd(t, p).also { if (it) adding = false } }, onCancel = { adding = false })
                         if (ui.reading.isEmpty() && !adding) {
@@ -220,7 +219,7 @@ private fun SwipeToDelete(onDelete: () -> Unit, content: @Composable () -> Unit)
         enableDismissFromStartToEnd = false,
         backgroundContent = {
             Box(Modifier.fillMaxSize().background(Tokens.Danger).padding(horizontal = 18.dp), contentAlignment = Alignment.CenterEnd) {
-                Icon(Icons.Outlined.DeleteOutline, null, tint = Tokens.OnDanger)
+                Icon(Cupertino.Trash, null, tint = Tokens.OnDanger)
             }
         },
         onDismiss = {

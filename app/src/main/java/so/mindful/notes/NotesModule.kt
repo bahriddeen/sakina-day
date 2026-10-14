@@ -1,6 +1,6 @@
 package so.mindful.notes
 
-import so.mindful.notes.ui.Cupertino
+import so.mindful.ui.icons.Cupertino
 import android.content.Context
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.graphics.vector.ImageVector

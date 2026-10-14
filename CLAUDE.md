@@ -62,6 +62,7 @@ Package root: `app/src/main/java/so/mindful/`.
 **UI**
 - **Navigation:** `ui/MindfulAppRoot` is the single NavHost with type-safe `@Serializable` routes. Four bottom tabs (Today, Habits, Stats, Books) plus More. Screens without the tab bar must pad lists with `screenPadding()` so the last row clears the gesture bar.
 - **ViewModels** expose `StateFlow`s built by combining repository flows with `DayStateSource` (today in the settings timezone, plus the week start). Composables come in pairs: `XScreen` (wired to a hiltViewModel) and a stateless `XContent`, which the screenshot tests render.
+- **Icons:** the whole app uses `ui/icons/Cupertino` (`CupertinoIcons.kt`): iOS glyphs generated from Flutter's Cupertino Icons font (MIT), the family the Notes reference app uses. Don't add `Icons.Outlined`/`Filled` icons; to add a glyph, regenerate the file from the font rather than hand-writing paths. The exceptions: habit picker icons with no Cupertino counterpart (`IconCatalog`) and Notes' text-format keys.
 - **Shared values:** the user's first day of the week is `LocalWeekStart`, provided at the root (use `weekOrder()` / `startOfWeek()` from `planner/WeekStart.kt`). Icons and colours for habits and books are in `ui/icons/IconCatalog` and `HabitPalette`. Their stored keys must never be renamed.
 - **Themes:**
   - `ui/theme/ThemeCatalog` holds every theme. A theme is one `ThemeSpec` line plus a `theme_<key>` string. Its key is stored in settings and backups, so never rename one.
@@ -85,7 +86,7 @@ Package root: `app/src/main/java/so/mindful/`.
   - `NotesColors` / `NotesType`, in the `NotesFont` (Pretendard, OFL, `res/font/pretendard_std_variable.ttf`);
   - `NotesTopBar`, `BarIcon` / `CircleBarIcon` / `BarText`, `GroupCard` / `NotesRow`, `NotesBottomBar`;
   - `IosMenu` with `MenuTile` / `MenuItem` (items with `children` open in place), and `ComposeIcon`.
-  - Icons come from `Cupertino` (`CupertinoIcons.kt`, iOS glyphs generated from Flutter's Cupertino Icons font, the set the reference app uses) or Material `Icons.Rounded` for the text-format keys. Don't use `Icons.Outlined` in Notes. To add a glyph, regenerate the file from the font rather than hand-writing paths.
+  - Material `Icons.Rounded` only for the text-format keys, as the reference does (all other icons: see Icons below).
 - Notes strings live in `res/values/strings_notes.xml` and `res/values-uz/strings_notes.xml`. Every key must be in both files.
 - Exports (`notes/platform/NoteExport`, `doc/NoteHtml`) write to `cacheDir/exports` and share through the FileProvider `${applicationId}.notes.files` (`res/xml/notes_file_paths.xml`). A new shared folder needs a path entry there.
 

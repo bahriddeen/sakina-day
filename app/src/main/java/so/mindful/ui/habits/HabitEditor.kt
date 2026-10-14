@@ -1,5 +1,6 @@
 package so.mindful.ui.habits
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,10 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -196,7 +193,7 @@ fun HabitEditorContent(
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(if (editing) R.string.habit_edit_title else R.string.habit_new_title), null) {
             Icon(
-                Icons.Outlined.Close, stringResource(R.string.cancel), tint = Tokens.Ink,
+                Cupertino.Xmark, stringResource(R.string.cancel), tint = Tokens.Ink,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onClose).padding(6.dp),
             )
         }
@@ -229,7 +226,7 @@ fun HabitEditorContent(
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.habit_advanced), style = Type.Secondary)
-                Icon(if (advanced) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null, tint = Tokens.TextSecondary, modifier = Modifier.size(18.dp))
+                Icon(if (advanced) Cupertino.ChevronUp else Cupertino.ChevronDown, null, tint = Tokens.TextSecondary, modifier = Modifier.size(18.dp))
             }
             AnimatedVisibility(advanced) {
                 Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -283,7 +280,7 @@ fun HabitEditorContent(
             Column(Modifier.fillMaxSize().background(Tokens.Page)) {
                 ScreenHeader(stringResource(R.string.habit_pick_icon), null) {
                     Icon(
-                        Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
+                        Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
                         modifier = Modifier.clip(CircleShape).clickable { picking = false }.padding(6.dp),
                     )
                 }

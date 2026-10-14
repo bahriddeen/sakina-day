@@ -1,5 +1,6 @@
 package so.mindful.qazo.ui
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,11 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Undo
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -143,12 +139,12 @@ fun QazoContent(
         ScreenHeader(stringResource(R.string.qazo_title), stringResource(R.string.qazo_subtitle)) {
             if (ui?.state?.started == true) {
                 Icon(
-                    Icons.Outlined.Tune, stringResource(R.string.cd_settings), tint = Tokens.Ink,
+                    Cupertino.SliderHorizontal3, stringResource(R.string.cd_settings), tint = Tokens.Ink,
                     modifier = Modifier.clip(CircleShape).clickable(onClick = onOpenSettings).padding(6.dp),
                 )
             }
             Icon(
-                Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
+                Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
             )
         }
@@ -261,10 +257,10 @@ private fun PrayersCard(counts: List<QazoCount>, onMadeUp: (QazoPrayer) -> Unit,
                     modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { onEdit(c.prayer) }.padding(horizontal = 8.dp, vertical = 6.dp),
                 )
                 Spacer(Modifier.width(8.dp))
-                CircleIconButton(Icons.Outlined.Add, stringResource(R.string.qazo_add_missed, qazoPrayerName(c.prayer)), { onAdd(c.prayer) }, size = 36.dp)
+                CircleIconButton(Cupertino.Plus, stringResource(R.string.qazo_add_missed, qazoPrayerName(c.prayer)), { onAdd(c.prayer) }, size = 36.dp)
                 Spacer(Modifier.width(8.dp))
                 CircleIconButton(
-                    Icons.Outlined.Check, stringResource(R.string.qazo_mark_made_up, qazoPrayerName(c.prayer)),
+                    Cupertino.Checkmark, stringResource(R.string.qazo_mark_made_up, qazoPrayerName(c.prayer)),
                     {
                         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                         onMadeUp(c.prayer)
@@ -343,7 +339,7 @@ private fun EntryRow(e: QazoEntry, ui: QazoUi, onUndo: (Long) -> Unit) {
             Text(whenText, style = Type.Secondary.copy(fontSize = 12.sp))
         }
         Icon(
-            Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.qazo_undo_entry), tint = Tokens.TextSecondary,
+            Cupertino.ArrowUturnLeft, stringResource(R.string.qazo_undo_entry), tint = Tokens.TextSecondary,
             modifier = Modifier.clip(CircleShape).clickable { onUndo(e.id) }.padding(10.dp).size(18.dp),
         )
     }

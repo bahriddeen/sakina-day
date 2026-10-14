@@ -1,6 +1,6 @@
 package so.mindful.notes.ui.editor
 
-import so.mindful.notes.ui.Cupertino
+import so.mindful.ui.icons.Cupertino
 import android.Manifest
 import android.content.ClipData
 import android.content.Intent

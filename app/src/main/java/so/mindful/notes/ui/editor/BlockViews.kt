@@ -1,6 +1,7 @@
 package so.mindful.notes.ui.editor
 
-import so.mindful.notes.ui.Cupertino
+import kotlin.math.roundToInt
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -184,7 +185,7 @@ fun TextBlock(
     onToggleCheck: () -> Unit,
 ) {
     val style = blockTextStyle(block.type, scale, serif, block.type == BlockType.CHECK && block.checked)
-    val lineHeight = with(LocalDensity.current) { style.lineHeight.toDp() }
+    val fontPx = with(LocalDensity.current) { style.fontSize.toPx() }
     val notes = NotesColors.palette
     val transformation = remember(block.spans, hits, current, ghost, notes) { BlockTransformation(block.spans, hits, current, ghost, notes) }
     val indent = if (block.type.canIndent) 24.dp * block.indent else 0.dp
@@ -194,17 +195,19 @@ fun TextBlock(
             .then(if (block.type == BlockType.MONO) Modifier.background(NotesColors.Fill.copy(alpha = 0.6f)).padding(horizontal = 8.dp) else Modifier),
     ) {
         when (block.type) {
-            BlockType.BULLET, BlockType.DASHED, BlockType.NUMBERED -> Box(Modifier.width(28.dp * scale.coerceAtLeast(1f)).height(lineHeight).offset(y = (-3).dp * scale), contentAlignment = Alignment.CenterStart) {
+            // Markers line up with the text's real first baseline, whatever the font, text size or phone.
+            BlockType.BULLET, BlockType.DASHED, BlockType.NUMBERED -> Box(Modifier.width(28.dp * scale.coerceAtLeast(1f)).alignByBaseline()) {
                 Text(
                     when (block.type) { BlockType.BULLET -> "•"; BlockType.DASHED -> "–"; else -> "${number ?: 1}." },
                     style = style.copy(fontWeight = FontWeight.Normal, color = NotesColors.Ink),
                     maxLines = 1,
                 )
             }
-            // The line box carries more room below the letters than above, so the circle sits a little high to line up with them.
-            BlockType.CHECK -> Box(Modifier.width(32.dp).height(lineHeight), contentAlignment = Alignment.CenterStart) {
-                Box(Modifier.offset(y = (-3).dp * scale)) { CheckCircle(block.checked, block.text, onToggleCheck) }
-            }
+            // The circle's middle sits a third of the font size above the baseline: halfway up the capitals.
+            BlockType.CHECK -> Box(
+                Modifier.width(32.dp).alignBy { it.measuredHeight / 2 + (fontPx * 0.36f).roundToInt() },
+                contentAlignment = Alignment.CenterStart,
+            ) { CheckCircle(block.checked, block.text, onToggleCheck) }
             BlockType.QUOTE -> Box(Modifier.padding(end = 12.dp).width(3.dp).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(NotesColors.Tertiary))
             else -> {}
         }
@@ -216,7 +219,7 @@ fun TextBlock(
             cursorBrush = SolidColor(NotesColors.Accent),
             visualTransformation = transformation,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-            modifier = Modifier.weight(1f).focusRequester(focusRequester).onFocusChanged { onFocus(it.isFocused) },
+            modifier = Modifier.weight(1f).alignByBaseline().focusRequester(focusRequester).onFocusChanged { onFocus(it.isFocused) },
         )
     }
 }

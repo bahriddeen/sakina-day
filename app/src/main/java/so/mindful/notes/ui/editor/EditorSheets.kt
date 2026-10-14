@@ -5,11 +5,10 @@ import androidx.compose.material.icons.rounded.FormatColorText
 import androidx.compose.material.icons.rounded.BorderColor
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.FormatBold
-import androidx.compose.material.icons.rounded.FormatColorReset
 import androidx.compose.material.icons.rounded.FormatItalic
 import androidx.compose.material.icons.rounded.FormatStrikethrough
 import androidx.compose.material.icons.rounded.FormatUnderlined
-import so.mindful.notes.ui.Cupertino
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.semantics
@@ -206,15 +205,14 @@ fun EditorBar(
 }
 
 /**
- * The colour row: no colour, text colour (on while the text has one; tapping it again takes the colour off or
- * puts the last one back), then the colours, the current one ringed. A highlight takes the text's colour.
+ * The colour row: text colour (on while the text has one; tapping it takes the colour off, or puts the last one
+ * back), then the colours, the current one ringed. A highlight takes the text's colour.
  */
 @Composable
 private fun ColorRow(activeColor: String?, onColor: (String?) -> Unit) {
     var last by rememberSaveable { mutableStateOf(barColors[2]) }
     Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
         Spacer(Modifier.width(6.dp))
-        ToolKey(Icons.Rounded.FormatColorReset, stringResource(R.string.notes_no_color)) { onColor(null) }
         ToolKey(Icons.Rounded.FormatColorText, stringResource(R.string.notes_text_color), on = activeColor != null) {
             onColor(if (activeColor != null) null else last)
         }

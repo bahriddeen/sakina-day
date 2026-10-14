@@ -158,9 +158,11 @@ object DocEditor {
                 EditResult(normalize(doc.copy(blocks = blocks)), Caret(above.id, above.text.length), structural = true)
             }
             else -> {
-                val joined = prev.copy(text = prev.text + b.text, spans = Spans.concat(prev.spans, prev.text.length, b.spans))
+                // The joined line looks like the line above but keeps this line's id: its field stays focused, so
+                // the keyboard isn't restarted and a held Backspace keeps deleting into the line above.
+                val joined = prev.copy(id = b.id, text = prev.text + b.text, spans = Spans.concat(prev.spans, prev.text.length, b.spans))
                 val blocks = doc.blocks.toMutableList().apply { set(idx - 1, joined); removeAt(idx) }
-                EditResult(doc.copy(blocks = blocks), Caret(prev.id, prev.text.length), structural = true)
+                EditResult(doc.copy(blocks = blocks), Caret(b.id, prev.text.length), structural = true)
             }
         }
     }
