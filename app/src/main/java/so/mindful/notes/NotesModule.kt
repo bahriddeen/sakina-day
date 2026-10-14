@@ -168,7 +168,7 @@ data class NotesBackupData(
     val files: Map<String, String> = emptyMap(),
 )
 
-/** Notes, folders, settings (with the password's check value, so locked notes open again) and attachment files. */
+/** Notes, folders, settings and attachment files. */
 class NotesBackup @Inject constructor(private val db: MindfulDatabase, private val files: NoteFiles) : MiniAppBackup {
     private val dao = db.notesDao()
     override val key = "notes"
@@ -194,9 +194,8 @@ class NotesBackup @Inject constructor(private val db: MindfulDatabase, private v
         return folderIds.size == d.folders.size &&
             d.notes.map { it.id }.distinct().size == d.notes.size &&
             d.folders.all { it.parentId == null || it.parentId in folderIds } &&
-            d.notes.all { n -> n.files.split(',').all { it.isEmpty() || NoteFiles.isValidId(it) } && (!n.locked || n.sealed != null) } &&
-            d.files.keys.all(NoteFiles::isValidId) &&
-            (d.notes.none { it.locked } || d.settings?.hasPassword == true)
+            d.notes.all { n -> n.files.split(',').all { it.isEmpty() || NoteFiles.isValidId(it) } } &&
+            d.files.keys.all(NoteFiles::isValidId)
     }
 
     override suspend fun restore(data: JsonElement?) = db.withTransaction {

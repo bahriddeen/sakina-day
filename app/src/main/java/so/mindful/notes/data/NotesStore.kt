@@ -39,8 +39,8 @@ data class NotesFolderEntity(
 
 /**
  * A note. [body] is the [so.mindful.notes.doc.NoteDoc] as JSON; [title], [preview], [plain] and [thumb] are kept
- * from it for lists and search. A locked note keeps only its title: body, preview and plain text are empty and the
- * content is in [sealed], encrypted with the notes password. [files] lists its attachment ids, so their files can be
+ * from it for lists and search. A locked note (opened with the phone's screen lock) keeps its preview, search text and
+ * thumbnail empty. [sealed] is unused; it held password-encrypted content in an early build. [files] lists its attachment ids, so their files can be
  * cleaned up even while the note is locked.
  */
 @Serializable
@@ -98,12 +98,12 @@ data class NotesSettingsEntity(
     val mathMode: MathMode = MathMode.SUGGEST,
     val serif: Boolean = false,
     val textScale: Float = 1f,
+    /** Unused (an early build's notes password); kept so the table doesn't change. */
     val lockSalt: String? = null,
     val lockCheck: String? = null,
     /** Seconds the app may stay in the background before unlocked notes lock again. */
     val lockTimeoutSec: Int = 0,
 ) {
-    val hasPassword: Boolean get() = lockSalt != null && lockCheck != null
 }
 
 private const val ROW = "id, folderId, quick, title, preview, thumb, pinned, locked, createdAt, editedAt, deletedAt, deletedWithFolder"

@@ -88,9 +88,8 @@ class MiniAppBackupTest {
             so.mindful.notes.doc.Block(2, so.mindful.notes.doc.BlockType.IMAGE, attachment = so.mindful.notes.doc.Attachment(pic.name, so.mindful.notes.doc.AttachmentKind.IMAGE)),
         ))
         repo.createNote(doc, folder)
-        val key = repo.setPassword("secret1").getOrThrow()
         val secret = repo.createNote(so.mindful.notes.doc.NoteDoc.ofText("Diary\ndear diary"), null)
-        repo.lockNote(secret, key)
+        repo.lockNote(secret)
         val json = backup.exportJson()
 
         backup.resetAll()
@@ -101,8 +100,8 @@ class MiniAppBackupTest {
         assertThat(repo.folders.first().single().iconKey).isEqualTo("emoji:✈️")
         assertThat(repo.rows.first().map { it.title }).containsExactly("Samarkand", "Diary")
         assertThat(pic.readBytes()).isEqualTo(byteArrayOf(1, 2, 3))
-        val restoredKey = repo.unlock("secret1")!!
-        assertThat(repo.docOf(repo.note(secret)!!, restoredKey)!!.blocks[1].text).isEqualTo("dear diary")
+        assertThat(repo.note(secret)!!.locked).isTrue()
+        assertThat(repo.docOf(repo.note(secret)!!)!!.blocks[1].text).isEqualTo("dear diary")
     }
 
     @Test fun aNotesSectionWithAPathForAFileNameIsRejected(): Unit = runBlocking {

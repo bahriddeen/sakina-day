@@ -38,7 +38,7 @@ Package root: `app/src/main/java/so/mindful/`.
   - `HabitStats` / `HabitAnalytics` / `StatsCalculator`;
   - `parse/SmartAddParser`, the Todoist-style quick-add parser for English and Uzbek.
 - `focus/FocusEngine` and `qazo/QazoEstimator`: pure state machines and calculations behind the mini-apps.
-- `notes/doc/`: the Notes document model (`NoteDoc` = blocks with inline `Span`s) and all editing rules (`DocEditor`), plus `Markdown`, `NoteMath`, `Find`/`NoteOverview` and `NoteCrypto`.
+- `notes/doc/`: the Notes document model (`NoteDoc` = blocks with inline `Span`s) and all editing rules (`DocEditor`), plus `Markdown`, `NoteMath` and `Find`/`NoteOverview`.
 
 **Habits are repeating Activities, not a separate table**
 - **Series:** a "from this day on" edit splits an activity. The new part gets `seriesId` pointing at the original, and `HabitSeries` groups the parts back into one habit. History, notes, order and look (`updateHabitLook`) follow the series key; delete and restore operate on the whole series.
@@ -69,7 +69,7 @@ Package root: `app/src/main/java/so/mindful/`.
 - One `BasicTextField` per line, not a single field. Each field's text starts with an invisible `SENTINEL` so Backspace at the start of a line reaches `onFieldChange` and can join lines. Never store or count the sentinel.
 - Every rule lives in `DocEditor`; the view model only applies `EditResult`s. A `structural` result rebuilds the fields and moves focus.
 - Keys typed into a field the view model just rewrote are replayed through the `stale` map. Keys typed while focus is moving to a new line can still be lost, a known limit of the one-field-per-line design.
-- Locked notes keep only their title readable; the content is in `sealed`, and the key exists only in `NoteLockSession` (memory).
+- Note Lock uses the phone's screen lock (`notes/platform/DeviceLock`, `androidx.biometric`); there is no notes password. `NoteLockSession` only remembers whether locked notes are open. Without a secure lock screen the lock options are hidden and locked notes open freely.
 
 **Notifications**
 - `notify/AlarmScheduler` keeps 48 hours of exact alarms (`USE_EXACT_ALARM`), driven by `NotificationPlanner`.

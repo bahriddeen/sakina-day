@@ -9,8 +9,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
-import so.mindful.notes.data.LockError
-import so.mindful.notes.data.LockException
 import so.mindful.notes.data.NotesRepository
 import so.mindful.notes.doc.Attachment
 import so.mindful.notes.doc.AttachmentKind
@@ -129,39 +127,21 @@ class NotesRepositoryTest {
         assertThat(repo.note(n)!!.folderId).isEqualTo(f)
     }
 
-    @Test fun aLockedNoteKeepsOnlyItsTitleReadable(): Unit = runBlocking {
-        val key = repo.setPassword("secret1").getOrThrow()
+    @Test fun aLockedNoteLeavesTheListPreviewAndSearchButKeepsItsTitle(): Unit = runBlocking {
         val n = repo.createNote(doc("Bank", "PIN 4321"), null)
-        repo.lockNote(n, key)
-        val stored = repo.note(n)!!
-        assertThat(stored.title).isEqualTo("Bank")
-        assertThat(stored.body + stored.plain + stored.preview).doesNotContain("4321")
-        assertThat(stored.sealed).doesNotContain("4321")
+        repo.lockNote(n)
+        val row = repo.rows.first().single()
+        assertThat(row.title).isEqualTo("Bank")
+        assertThat(row.locked).isTrue()
+        assertThat(row.preview).isEmpty()
         assertThat(repo.search("4321").first()).isEmpty()
-        assertThat(repo.docOf(stored)).isNull()
-        assertThat(repo.docOf(stored, key)!!.blocks[1].text).isEqualTo("PIN 4321")
-        // Edits stay sealed.
-        repo.saveNote(n, doc("Bank", "PIN 9999"), key)
-        assertThat(repo.note(n)!!.sealed).doesNotContain("9999")
-        assertThat(repo.docOf(repo.note(n)!!, key)!!.blocks[1].text).isEqualTo("PIN 9999")
-    }
-
-    @Test fun passwordRulesChangeAndRemoval(): Unit = runBlocking {
-        assertThat((repo.setPassword("12345").exceptionOrNull() as LockException).error).isEqualTo(LockError.TOO_SHORT)
-        val key = repo.setPassword("secret1").getOrThrow()
-        assertThat(repo.unlock("wrong!!")).isNull()
-        assertThat(repo.unlock("secret1")).isNotNull()
-        val n = repo.createNote(doc("Diary", "dear diary"), null)
-        repo.lockNote(n, key)
-        assertThat((repo.changePassword("nope123", "another1").exceptionOrNull() as LockException).error).isEqualTo(LockError.WRONG_PASSWORD)
-        val newKey = repo.changePassword("secret1", "another1").getOrThrow()
-        assertThat(repo.unlock("secret1")).isNull()
-        assertThat(repo.docOf(repo.note(n)!!, newKey)!!.blocks[1].text).isEqualTo("dear diary")
-        repo.removePassword("another1").getOrThrow()
-        val open = repo.note(n)!!
-        assertThat(open.locked).isFalse()
-        assertThat(open.preview).isEqualTo("dear diary")
-        assertThat(repo.currentSettings().hasPassword).isFalse()
+        // Edits keep it out of the preview and search too.
+        repo.saveNote(n, doc("Bank", "PIN 9999"))
+        assertThat(repo.rows.first().single().preview).isEmpty()
+        assertThat(repo.docOf(repo.note(n)!!)!!.blocks[1].text).isEqualTo("PIN 9999")
+        repo.removeLock(n)
+        assertThat(repo.rows.first().single().preview).isEqualTo("PIN 9999")
+        assertThat(repo.search("9999").first()).hasSize(1)
     }
 
     @Test fun backupIdsThatAreNotPlainFileNamesAreRefused() {

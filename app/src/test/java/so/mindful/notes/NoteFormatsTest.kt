@@ -7,7 +7,6 @@ import so.mindful.notes.doc.BlockType
 import so.mindful.notes.doc.Find
 import so.mindful.notes.doc.Markdown
 import so.mindful.notes.doc.MathMode
-import so.mindful.notes.doc.NoteCrypto
 import so.mindful.notes.doc.NoteDoc
 import so.mindful.notes.doc.NoteMath
 import so.mindful.notes.doc.NoteOverview
@@ -182,15 +181,5 @@ class NoteFormatsTest {
         assertThat(o.doneTasks).isEqualTo(1)
         assertThat(o.keyPoints).containsExactly("Work")
         assertThat(o.links).containsExactly("https://example.org")
-    }
-
-    @Test fun sealedTextOpensOnlyWithTheRightPassword() {
-        val salt = NoteCrypto.newSalt()
-        val key = NoteCrypto.deriveKey("secret1", salt)
-        val sealed = NoteCrypto.encrypt(key, "hidden text")
-        assertThat(sealed).doesNotContain("hidden")
-        assertThat(NoteCrypto.decrypt(NoteCrypto.deriveKey("secret1", salt), sealed)).isEqualTo("hidden text")
-        assertThat(NoteCrypto.decrypt(NoteCrypto.deriveKey("secret2", salt), sealed)).isNull()
-        assertThat(NoteCrypto.check(key)).isEqualTo(NoteCrypto.check(NoteCrypto.deriveKey("secret1", salt)))
     }
 }

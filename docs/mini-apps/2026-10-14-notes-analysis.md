@@ -54,7 +54,7 @@ Built as the More hub's fourth mini-app (`so.mindful.notes`), in the reference a
 | Note links with ">>" and the link button; web links | spans `NOTE_LINK` / `URL`, chip to open |
 | Note Overview | `doc/NoteOverview`: counts, tasks, headings, links, attachments |
 | Photos (camera or picker), voice notes (record, pause, play, rename), share, move up/down, delete | `platform/NoteMedia` |
-| Note Lock with one password: content sealed with AES-GCM, key from PBKDF2; Lock Now; timeout | `doc/NoteCrypto`, `data/NoteLockSession` |
+| Note Lock with the phone's screen lock (fingerprint, face, PIN, pattern or password) instead of a notes password; hidden when the phone has no screen lock; Lock Now; timeout | `platform/DeviceLock`, `data/NoteLockSession` |
 | Note Options: page colour, Read Only, per-note Math Results | `notes_note` columns |
 | Font & Size (serif, size) | Notes settings |
 | Quick Note tile; share text into a note | `platform/QuickNoteTileService`, `AddToNoteScreen`, `MiniApp.deepLink` |
@@ -65,7 +65,7 @@ Built as the More hub's fourth mini-app (`so.mindful.notes`), in the reference a
 | Paywall, purchases, ads, ad gates | Asked to remove; personal app |
 | Sign-in, sync, devices, Google Drive and local scheduled backups, storage screen | The app is offline-only; its own backup (Google Auto Backup and JSON export) covers notes |
 | Document scanning | Needs Google ML Kit / Play services |
-| App Lock (passcode for the whole app), biometrics, recovery e-mail | Note Lock covers private notes. Recovery e-mail needs a server |
+| App Lock (passcode for the whole app), a separate notes password, recovery e-mail | Note Lock uses the phone's own screen lock instead, so there is no password to forget |
 | Page covers (GIF, web page), background photos, link previews | Need the network or add little; a page colour is kept |
 | Units, exchange rates and dates in Math Results | Large for a beta feature; arithmetic, %, variables, totals and currency symbols are kept |
 | "/" links to a heading, tappable dates, phones and e-mails | Small value for the effort; web links and note links are kept |
@@ -75,7 +75,7 @@ Built as the More hub's fourth mini-app (`so.mindful.notes`), in the reference a
 ## 3. Design notes
 
 - **Storage.** Database v7 adds `notes_folder`, `notes_note` and `notes_settings` tables only. A note's content is a JSON `NoteDoc`: blocks with inline spans. Title, preview, search text and thumbnail are kept beside it for lists. Attachment files live in `files/notes/`, named by id.
-- **Locked notes.** Only the title stays readable. The body, preview and search text are emptied, and the content is in `sealed`. The key is in memory only, while unlocked. A forgotten password can't be recovered.
+- **Locked notes.** They open after the phone's screen lock (`androidx.biometric`, weak biometrics or device credential). The title stays visible; the preview and search text are emptied. The content isn't encrypted, so backups restore it on any phone.
 - **Editor.** The editor is a column of fields, one per line, rather than a single text field. That makes checkboxes, numbering, nesting, pictures and recordings straightforward. Two technical details:
   - Each field starts with an invisible character, so Backspace at the start of a line reaches the app and can join lines.
   - Keys typed in the frame after a line is rewritten are replayed onto the line that has the caret.

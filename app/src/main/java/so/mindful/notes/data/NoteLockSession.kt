@@ -3,7 +3,6 @@ package so.mindful.notes.data
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
-import javax.crypto.SecretKey
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,17 +10,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * The notes password's key while locked notes are open. It is kept in memory only, and forgotten on "Lock Now" or
- * when the app has been in the background longer than the Note Lock Timeout.
+ * Whether locked notes are open: after the phone's screen lock confirmed the owner, until "Lock Now" or until the
+ * app has been in the background longer than the Note Lock Timeout. Kept in memory only.
  */
 @Singleton
 class NoteLockSession @Inject constructor(private val clock: Clock) {
-    private val _key = MutableStateFlow<SecretKey?>(null)
-    val key: StateFlow<SecretKey?> = _key.asStateFlow()
+    private val _open = MutableStateFlow(false)
+    val open: StateFlow<Boolean> = _open.asStateFlow()
     private var backgroundSince: Instant? = null
 
-    fun open(key: SecretKey) { _key.value = key }
-    fun lock() { _key.value = null }
+    fun unlock() { _open.value = true }
+    fun lock() { _open.value = false }
 
     fun onBackground() { backgroundSince = clock.instant() }
 

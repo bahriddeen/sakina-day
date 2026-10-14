@@ -6,13 +6,11 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
-import javax.crypto.SecretKey
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import so.mindful.data.db.MindfulDatabase
-import so.mindful.notes.doc.NoteCrypto
 import so.mindful.notes.doc.NoteDoc
 import so.mindful.notes.doc.NoteText
 import so.mindful.util.MindfulJson
@@ -42,9 +40,6 @@ class NoteFiles(val dir: File) {
         fun isValidId(id: String) = idRe.matches(id)
     }
 }
-
-/** Why a password action was refused. */
-enum class LockError { WRONG_PASSWORD, TOO_SHORT, NO_PASSWORD }
 
 /** The notes data: folders, notes, Recently Deleted, settings and the notes password. */
 @Singleton
@@ -157,26 +152,23 @@ class NotesRepository @Inject constructor(
         )
     }
 
-    /** Saves the note's content; a locked note is sealed again with [key]. */
-    suspend fun saveNote(id: Long, doc: NoteDoc, key: SecretKey? = null) = db.withTransaction {
+    /** Saves the note's content. A locked note keeps its text out of lists and search. */
+    suspend fun saveNote(id: Long, doc: NoteDoc) = db.withTransaction {
         val n = dao.getNote(id) ?: return@withTransaction
         val s = NoteText.summary(doc)
         val json = MindfulJson.encodeToString(NoteDoc.serializer(), doc)
         val updated = if (n.locked) {
-            requireNotNull(key) { "locked note saved without its key" }
-            if (n.title == s.title && n.sealed?.let { NoteCrypto.decrypt(key, it) } == json) return@withTransaction
-            n.copy(title = s.title, sealed = NoteCrypto.encrypt(key, json), thumb = null, files = filesOf(doc), editedAt = now())
+            n.copy(title = s.title, body = json, files = filesOf(doc), editedAt = now())
         } else {
             n.copy(title = s.title, preview = s.preview, plain = s.plain, body = json, thumb = s.thumb, files = filesOf(doc), editedAt = now())
         }
         if (updated.copy(editedAt = n.editedAt) != n) dao.updateNote(updated)
     }
 
-    /** The note's content; null for a locked note without the right key. */
-    fun docOf(note: NotesNoteEntity, key: SecretKey? = null): NoteDoc? {
-        val json = if (note.locked) note.sealed?.let { s -> key?.let { NoteCrypto.decrypt(it, s) } } ?: return null else note.body
-        if (json.isBlank()) return NoteDoc()
-        return runCatching { MindfulJson.decodeFromString(NoteDoc.serializer(), json) }.getOrNull()
+    /** The note's content; null when it can't be read. */
+    fun docOf(note: NotesNoteEntity): NoteDoc? {
+        if (note.body.isBlank()) return if (note.sealed != null) null else NoteDoc()
+        return runCatching { MindfulJson.decodeFromString(NoteDoc.serializer(), note.body) }.getOrNull()
     }
 
     private fun filesOf(doc: NoteDoc) = doc.attachments.joinToString(",") { it.id }
@@ -193,18 +185,17 @@ class NotesRepository @Inject constructor(
     }
 
     /** A copy next to the original, with copies of its attachment files. */
-    suspend fun duplicate(id: Long, key: SecretKey? = null): Long? = db.withTransaction {
+    suspend fun duplicate(id: Long): Long? = db.withTransaction {
         val n = dao.getNote(id) ?: return@withTransaction null
-        val doc = docOf(n, key) ?: return@withTransaction null
+        val doc = docOf(n) ?: return@withTransaction null
         val copies = doc.attachments.associate { a -> a.id to files.newId(a.id.substringAfterLast('.')) }
         copies.forEach { (from, to) -> files.file(from).takeIf { it.exists() }?.copyTo(files.file(to)) }
         val copied = doc.copy(blocks = doc.blocks.map { b -> b.attachment?.let { a -> b.copy(attachment = a.copy(id = copies.getValue(a.id))) } ?: b })
         val at = now()
-        val json = MindfulJson.encodeToString(NoteDoc.serializer(), copied)
         dao.insertNote(
             n.copy(
                 id = 0, createdAt = at, editedAt = at, pinned = false, files = filesOf(copied),
-                body = if (n.locked) "" else json, sealed = if (n.locked) key?.let { NoteCrypto.encrypt(it, json) } else null,
+                body = MindfulJson.encodeToString(NoteDoc.serializer(), copied),
                 thumb = if (n.locked) null else NoteText.summary(copied).thumb,
             ),
         )
@@ -243,73 +234,24 @@ class NotesRepository @Inject constructor(
 
     // ---- Note lock ----
 
-    /** Sets the notes password (when there is none yet) and returns its key. */
-    suspend fun setPassword(password: String): Result<SecretKey> {
-        if (password.length < MIN_PASSWORD) return Result.failure(LockException(LockError.TOO_SHORT))
-        val salt = NoteCrypto.newSalt()
-        val key = NoteCrypto.deriveKey(password, salt)
-        updateSettings { it.copy(lockSalt = salt, lockCheck = NoteCrypto.check(key)) }
-        return Result.success(key)
-    }
-
-    /** The key for [password], or null when it's wrong (or none is set). */
-    suspend fun unlock(password: String): SecretKey? {
-        val s = currentSettings()
-        if (!s.hasPassword) return null
-        val key = NoteCrypto.deriveKey(password, s.lockSalt!!)
-        return key.takeIf { NoteCrypto.check(it) == s.lockCheck }
-    }
-
-    /** New password: every locked note is sealed again with it. */
-    suspend fun changePassword(old: String, new: String): Result<SecretKey> {
-        if (new.length < MIN_PASSWORD) return Result.failure(LockException(LockError.TOO_SHORT))
-        val oldKey = unlock(old) ?: return Result.failure(LockException(LockError.WRONG_PASSWORD))
-        val salt = NoteCrypto.newSalt()
-        val newKey = NoteCrypto.deriveKey(new, salt)
-        db.withTransaction {
-            dao.updateNotes(dao.getLockedNotes().mapNotNull { n ->
-                val plain = n.sealed?.let { NoteCrypto.decrypt(oldKey, it) } ?: return@mapNotNull null
-                n.copy(sealed = NoteCrypto.encrypt(newKey, plain))
-            })
-            dao.upsertSettings(currentSettings().copy(lockSalt = salt, lockCheck = NoteCrypto.check(newKey)))
-        }
-        return Result.success(newKey)
-    }
-
-    /** Removes the password; every locked note is opened for good. */
-    suspend fun removePassword(password: String): Result<Unit> {
-        val key = unlock(password) ?: return Result.failure(LockException(LockError.WRONG_PASSWORD))
-        db.withTransaction {
-            for (n in dao.getLockedNotes()) openForGood(n, key)
-            dao.upsertSettings(currentSettings().copy(lockSalt = null, lockCheck = null))
-        }
-        return Result.success(Unit)
-    }
-
-    /** Locks a note with the notes password's [key]: its content is sealed and taken out of search. */
-    suspend fun lockNote(id: Long, key: SecretKey) = db.withTransaction {
+    /**
+     * Locks a note: it opens only after the phone's screen lock (fingerprint, face, PIN …), and its text leaves
+     * the list preview and search. The title stays visible.
+     */
+    suspend fun lockNote(id: Long) = db.withTransaction {
         val n = dao.getNote(id) ?: return@withTransaction
-        if (n.locked) return@withTransaction
-        dao.updateNote(n.copy(locked = true, sealed = NoteCrypto.encrypt(key, n.body), body = "", plain = "", preview = "", thumb = null))
+        if (!n.locked) dao.updateNote(n.copy(locked = true, plain = "", preview = "", thumb = null))
     }
 
-    /** Remove Lock: the note is stored readable again. */
-    suspend fun removeLock(id: Long, key: SecretKey): Boolean = db.withTransaction {
-        val n = dao.getNote(id) ?: return@withTransaction false
-        openForGood(n, key)
-    }
-
-    private suspend fun openForGood(n: NotesNoteEntity, key: SecretKey): Boolean {
-        val doc = docOf(n, key) ?: return false
+    /** Remove Lock: the note shows in lists and search again. */
+    suspend fun removeLock(id: Long) = db.withTransaction {
+        val n = dao.getNote(id) ?: return@withTransaction
+        val doc = docOf(n) ?: return@withTransaction
         val s = NoteText.summary(doc)
-        dao.updateNote(n.copy(locked = false, sealed = null, body = n.sealed?.let { NoteCrypto.decrypt(key, it) }.orEmpty(), preview = s.preview, plain = s.plain, thumb = s.thumb))
-        return true
+        dao.updateNote(n.copy(locked = false, preview = s.preview, plain = s.plain, thumb = s.thumb))
     }
 
     companion object {
         const val TRASH_DAYS = 30L
-        const val MIN_PASSWORD = 6
     }
 }
-
-class LockException(val error: LockError) : Exception(error.name)

@@ -46,9 +46,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import so.mindful.R
-import so.mindful.notes.data.LockError
-import so.mindful.notes.data.LockException
-import so.mindful.notes.data.NoteLockSession
 import so.mindful.notes.data.NoteSort
 import so.mindful.notes.data.NotesRepository
 import so.mindful.notes.data.NotesSettingsEntity
@@ -56,39 +53,17 @@ import so.mindful.notes.doc.BlockType
 import so.mindful.notes.doc.MathMode
 
 @HiltViewModel
-class NotesSettingsViewModel @Inject constructor(private val repo: NotesRepository, private val lock: NoteLockSession) : ViewModel() {
+class NotesSettingsViewModel @Inject constructor(private val repo: NotesRepository) : ViewModel() {
     val settings: StateFlow<NotesSettingsEntity> = repo.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NotesSettingsEntity())
 
     fun update(change: (NotesSettingsEntity) -> NotesSettingsEntity) = viewModelScope.launch { repo.updateSettings(change) }
-
-    /** Null when done, or the reason it was refused. */
-    suspend fun password(ask: PasswordAsk, current: String, new: String): LockError? {
-        val r = when (ask) {
-            PasswordAsk.CREATE -> repo.setPassword(new).map { lock.open(it) }
-            PasswordAsk.CHANGE -> repo.changePassword(current, new).map { lock.open(it) }
-            PasswordAsk.REMOVE -> repo.removePassword(current).map { lock.lock() }
-            else -> Result.success(Unit)
-        }
-        return (r.exceptionOrNull() as? LockException)?.error
-    }
 }
 
 @Composable
 fun NotesSettingsScreen(onBack: () -> Unit, onOpenMathGuide: () -> Unit, vm: NotesSettingsViewModel = hiltViewModel()) {
     val s by vm.settings.collectAsStateWithLifecycle()
-    var password by remember { mutableStateOf<PasswordAsk?>(null) }
-    val wrong = stringResource(R.string.notes_password_incorrect)
-    val short = stringResource(R.string.notes_password_rule)
-    NotesSettingsContent(s, onBack, vm::update, onOpenMathGuide, onPassword = { password = it })
-    password?.let { ask ->
-        PasswordDialog(ask, onSubmit = { cur, new ->
-            when (vm.password(ask, cur, new)) {
-                null -> null
-                LockError.TOO_SHORT -> short
-                else -> wrong
-            }
-        }, onDismiss = { password = null })
-    }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    NotesSettingsContent(s, onBack, vm::update, onOpenMathGuide, deviceLock = so.mindful.notes.platform.DeviceLock.isAvailable(context))
 }
 
 @Composable
@@ -97,7 +72,7 @@ fun NotesSettingsContent(
     onBack: () -> Unit,
     onUpdate: ((NotesSettingsEntity) -> NotesSettingsEntity) -> Unit,
     onOpenMathGuide: () -> Unit,
-    onPassword: (PasswordAsk) -> Unit,
+    deviceLock: Boolean,
 ) {
     Column(Modifier.fillMaxSize().background(NotesColors.Page)) {
         NotesTopBar(stringResource(R.string.notes_folders), onBack)
@@ -169,22 +144,17 @@ fun NotesSettingsContent(
             }
             GroupFooter(stringResource(R.string.notes_font_size_desc))
 
-            GroupHeader(stringResource(R.string.notes_note_lock))
-            GroupCard {
-                if (!s.hasPassword) {
-                    NotesRow(stringResource(R.string.notes_set_password), titleColor = NotesColors.Accent, chevron = false) { onPassword(PasswordAsk.CREATE) }
-                } else {
-                    NotesRow(stringResource(R.string.notes_change_password), chevron = false) { onPassword(PasswordAsk.CHANGE) }
-                    RowSeparator(16.dp)
+            // Locking uses the phone's screen lock; without one there is nothing to set here.
+            if (deviceLock) {
+                GroupHeader(stringResource(R.string.notes_note_lock))
+                GroupCard {
                     ChoiceRow(
                         stringResource(R.string.notes_lock_timeout), s.lockTimeoutSec,
                         listOf(0 to R.string.notes_timeout_immediately, 30 to R.string.notes_timeout_30s, 60 to R.string.notes_timeout_1m, 300 to R.string.notes_timeout_5m),
                     ) { v -> onUpdate { it.copy(lockTimeoutSec = v) } }
-                    RowSeparator(16.dp)
-                    NotesRow(stringResource(R.string.notes_remove_password), titleColor = NotesColors.Danger, chevron = false) { onPassword(PasswordAsk.REMOVE) }
                 }
+                GroupFooter(stringResource(R.string.notes_lock_footer))
             }
-            GroupFooter(stringResource(R.string.notes_lock_footer))
             Spacer(Modifier.height(16.dp))
         }
     }

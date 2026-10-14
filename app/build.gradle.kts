@@ -77,6 +77,7 @@ dependencies {
     implementation(libs.compose.material.icons.extended)
     implementation(libs.reorderable)
     implementation(libs.glance.appwidget)
+    implementation(libs.androidx.biometric)
     debugImplementation(libs.compose.ui.test.manifest)
     debugImplementation(libs.compose.ui.tooling)
     implementation(libs.hilt.android)

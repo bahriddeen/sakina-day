@@ -74,7 +74,7 @@ class NotesScreenshotTest : ScreenshotTestBase() {
     }
 
     @Test fun settings() = snap("notes_settings") {
-        NotesSettingsContent(NotesSettingsEntity(lockSalt = "s", lockCheck = "c"), onBack = {}, onUpdate = {}, onOpenMathGuide = {}, onPassword = {})
+        NotesSettingsContent(NotesSettingsEntity(), onBack = {}, onUpdate = {}, onOpenMathGuide = {}, deviceLock = true)
     }
 
 }

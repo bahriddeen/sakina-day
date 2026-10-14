@@ -88,6 +88,7 @@ import so.mindful.notes.doc.NoteMath
 import so.mindful.notes.doc.NoteOverview
 import so.mindful.notes.doc.NoteText
 import so.mindful.notes.doc.SpanKind
+import so.mindful.notes.platform.DeviceLock
 import so.mindful.notes.platform.NoteMedia
 import so.mindful.notes.platform.NotePlayer
 import so.mindful.notes.ui.ActionSheet
@@ -98,8 +99,6 @@ import so.mindful.notes.ui.NotesColors
 import so.mindful.notes.ui.NotesConfirm
 import so.mindful.notes.ui.NotesTopBar
 import so.mindful.notes.ui.NotesType
-import so.mindful.notes.ui.PasswordAsk
-import so.mindful.notes.ui.PasswordDialog
 import so.mindful.notes.ui.SheetAction
 import so.mindful.notes.ui.TextPromptDialog
 
@@ -137,7 +136,6 @@ fun NoteEditorScreen(
     var viewer by remember { mutableStateOf<File?>(null) }
     var blockMenu by remember { mutableStateOf<Block?>(null) }
     var renaming by remember { mutableStateOf<Block?>(null) }
-    var password by remember { mutableStateOf<PasswordAsk?>(null) }
     var cameraUri by rememberSaveable { mutableStateOf<String?>(null) }
 
     val imeVisible = WindowInsets.isImeVisible
@@ -200,6 +198,12 @@ fun NoteEditorScreen(
     val scale = settings.textScale
     val serif = settings.serif
     val noteNotFound = stringResource(R.string.notes_note_not_found)
+    val promptTitle = stringResource(R.string.notes_unlock_title)
+    val promptSubtitle = n?.title?.takeIf { it.isNotBlank() }
+    // Locked notes open with the phone's own screen lock: fingerprint, face, PIN, pattern or password.
+    val unlock = { DeviceLock.authenticate(context, promptTitle, promptSubtitle) { ok -> if (ok) vm.unlocked() } }
+    // Opening a locked note asks straight away; after "Lock Now" it waits for "View Note".
+    LaunchedEffect(vm.loaded) { if (vm.loaded && vm.lockedOut) unlock() }
 
     Column(Modifier.fillMaxSize().background(NotesColors.page(n?.background)).navigationBarsPadding().imePadding()) {
         NotesTopBar(folderName ?: stringResource(if (deleted) R.string.notes_trash else R.string.notes_notes), onBack) {
@@ -223,12 +227,8 @@ fun NoteEditorScreen(
                         onUndo = { vm.undo() },
                         onRedo = { vm.redo() },
                         onPin = { vm.setPinned(n?.pinned != true) },
-                        onLock = {
-                            when {
-                                !vm.hasPassword -> password = PasswordAsk.CREATE
-                                !vm.lockWithSession() -> password = PasswordAsk.LOCK
-                            }
-                        },
+                        canLock = vm.deviceLockAvailable,
+                        onLock = { vm.lockNote() },
                         onLockNow = { focusManager.clearFocus(); vm.lockNow() },
                         onRemoveLock = { vm.removeLock() },
                         onMove = { moving = true },
@@ -252,7 +252,7 @@ fun NoteEditorScreen(
         }
         when {
             !vm.loaded -> Spacer(Modifier.weight(1f))
-            vm.lockedOut -> Box(Modifier.weight(1f).fillMaxWidth()) { LockedGate(onView = { password = PasswordAsk.UNLOCK }, Modifier.padding(top = 80.dp)) }
+            vm.lockedOut -> Box(Modifier.weight(1f).fillMaxWidth()) { LockedGate(onView = unlock, Modifier.padding(top = 80.dp)) }
             else -> Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                 if (deleted) Text(stringResource(R.string.notes_deleted_banner), style = NotesType.Footnote, modifier = Modifier.padding(bottom = 8.dp))
                 for (b in doc.blocks) key(b.id) {
@@ -430,22 +430,6 @@ fun NoteEditorScreen(
             onConfirm = { vm.renameRecording(b.id, it); renaming = null }, onDismiss = { renaming = null },
         )
     }
-    password?.let { ask ->
-        val wrong = stringResource(R.string.notes_password_incorrect)
-        val tooShort = stringResource(R.string.notes_password_rule)
-        PasswordDialog(
-            ask,
-            onSubmit = { current, new ->
-                when (ask) {
-                    PasswordAsk.UNLOCK -> if (vm.unlock(current)) null else wrong
-                    PasswordAsk.LOCK -> if (vm.lockWithPassword(current)) null else wrong
-                    PasswordAsk.CREATE -> if (vm.createPasswordAndLock(new).isSuccess) null else tooShort
-                    else -> null
-                }
-            },
-            onDismiss = { password = null },
-        )
-    }
 }
 
 private fun shareNote(context: android.content.Context, text: String, title: String) {
@@ -463,6 +447,7 @@ private fun EditorMenu(
     canUndo: Boolean,
     canRedo: Boolean,
     exists: Boolean,
+    canLock: Boolean,
     onFind: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
@@ -484,10 +469,11 @@ private fun EditorMenu(
         MenuLine(R.string.notes_redo, Icons.AutoMirrored.Outlined.Redo, enabled = canRedo, onClick = act(onRedo))
         HorizontalDivider(color = NotesColors.Separator)
         MenuLine(if (pinned) R.string.notes_unpin_note else R.string.notes_pin_note, Icons.Outlined.PushPin, enabled = exists, onClick = act(onPin))
+        // Without a screen lock on the phone there is nothing to lock with, so only "Remove Lock" can show.
         if (locked) {
-            MenuLine(R.string.notes_lock_now, Icons.Outlined.Lock, onClick = act(onLockNow))
+            if (canLock) MenuLine(R.string.notes_lock_now, Icons.Outlined.Lock, onClick = act(onLockNow))
             MenuLine(R.string.notes_remove_lock, Icons.Outlined.LockOpen, onClick = act(onRemoveLock))
-        } else {
+        } else if (canLock) {
             MenuLine(R.string.notes_lock_note, Icons.Outlined.Lock, enabled = exists, onClick = act(onLock))
         }
         MenuLine(R.string.notes_move_note, Icons.AutoMirrored.Outlined.DriveFileMove, enabled = exists, onClick = act(onMove))

@@ -14,7 +14,6 @@ import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
-import javax.crypto.SecretKey
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -31,7 +30,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import so.mindful.notes.NotesWriter
-import so.mindful.notes.data.LockException
 import so.mindful.notes.data.NoteLockSession
 import so.mindful.notes.data.NoteTitle
 import so.mindful.notes.data.NotesFolderEntity
@@ -132,8 +130,8 @@ class NoteEditorViewModel @Inject constructor(
         viewModelScope.launch { load() }
         // "Lock Now" or the timeout: save, then hide the content again.
         viewModelScope.launch {
-            lock.key.drop(1).collect { key ->
-                if (key == null && note.value?.locked == true && !lockedOut) {
+            lock.open.drop(1).collect { open ->
+                if (!open && note.value?.locked == true && !lockedOut && deviceLockAvailable) {
                     saveNow()
                     lockedOut = true
                     setDoc(NoteDoc(), rebuild = true)
@@ -141,6 +139,9 @@ class NoteEditorViewModel @Inject constructor(
             }
         }
     }
+
+    /** The phone has a screen lock, so notes can be locked (and locked notes ask for it). */
+    val deviceLockAvailable: Boolean get() = so.mindful.notes.platform.DeviceLock.isAvailable(context)
 
     private suspend fun load() {
         val s = repo.currentSettings()
@@ -152,10 +153,10 @@ class NoteEditorViewModel @Inject constructor(
             val n = repo.note(id)
             if (n == null) {
                 setDoc(NoteDoc.empty(s.startWith), rebuild = true)
-            } else if (n.locked && lock.key.value == null) {
+            } else if (n.locked && !lock.open.value && deviceLockAvailable) {
                 lockedOut = true
             } else {
-                setDoc(DocEditor.normalize(repo.docOf(n, lock.key.value) ?: NoteDoc.empty(s.startWith)).ensureText(), rebuild = true)
+                setDoc(DocEditor.normalize(repo.docOf(n) ?: NoteDoc.empty(s.startWith)).ensureText(), rebuild = true)
             }
         }
         loaded = true
@@ -163,14 +164,12 @@ class NoteEditorViewModel @Inject constructor(
 
     private fun NoteDoc.ensureText() = if (blocks.isEmpty()) NoteDoc.empty() else this
 
-    /** Opens a locked note; false when the password is wrong. */
-    suspend fun unlock(password: String): Boolean {
-        val key = repo.unlock(password) ?: return false
-        lock.open(key)
-        val n = noteId.value?.let { repo.note(it) } ?: return true
-        setDoc(DocEditor.normalize(repo.docOf(n, key) ?: NoteDoc.empty()), rebuild = true)
+    /** The phone's screen lock confirmed the owner: locked notes are open until locked again. */
+    fun unlocked() = viewModelScope.launch {
+        lock.unlock()
+        val n = noteId.value?.let { repo.note(it) }
+        if (n != null) setDoc(DocEditor.normalize(repo.docOf(n) ?: NoteDoc.empty()), rebuild = true)
         lockedOut = false
-        return true
     }
 
     // ---- Fields ----
@@ -516,7 +515,7 @@ class NoteEditorViewModel @Inject constructor(
     fun recover() = withNote { repo.recover(listOf(it)) }
     fun duplicate(onOpen: (Long) -> Unit) = viewModelScope.launch {
         saveNow()
-        noteId.value?.let { repo.duplicate(it, lock.key.value) }?.let(onOpen)
+        noteId.value?.let { repo.duplicate(it) }?.let(onOpen)
     }
     fun setBackground(key: String?) = withNote { id -> repo.setOptions(id) { it.copy(background = key) } }
     fun setReadOnly(on: Boolean) = withNote { id -> repo.setOptions(id) { it.copy(readOnly = on) } }
@@ -526,40 +525,15 @@ class NoteEditorViewModel @Inject constructor(
     fun markdown(): String = Markdown.export(doc)
     fun title(): String = NoteText.summary(doc).title
 
-    val hasPassword: Boolean get() = settings.value.hasPassword
-    val sessionOpen: Boolean get() = lock.key.value != null
-
-    /** Locks this note with the open session's key; false when the password is needed first. */
-    fun lockWithSession(): Boolean {
-        val key = lock.key.value ?: return false
-        withNote { repo.lockNote(it, key) }
-        return true
-    }
-
-    suspend fun lockWithPassword(password: String): Boolean {
-        val key = repo.unlock(password) ?: return false
-        lock.open(key)
-        saveNow()
-        noteId.value?.let { repo.lockNote(it, key) }
-        return true
-    }
-
-    /** Sets the notes password (first time) and locks this note with it. */
-    suspend fun createPasswordAndLock(password: String): Result<Unit> {
-        val key: SecretKey = repo.setPassword(password).getOrElse { return Result.failure(it as? LockException ?: it) }
-        lock.open(key)
-        saveNow()
-        noteId.value?.let { repo.lockNote(it, key) }
-        return Result.success(Unit)
+    /** Locks this note; it stays open now (the owner is here) and asks for the screen lock next time. */
+    fun lockNote() = withNote {
+        repo.lockNote(it)
+        lock.unlock()
     }
 
     fun lockNow() = viewModelScope.launch { saveNow(); lock.lock() }
 
-    fun removeLock() = viewModelScope.launch {
-        val key = lock.key.value ?: return@launch
-        saveNow()
-        noteId.value?.let { repo.removeLock(it, key) }
-    }
+    fun removeLock() = withNote { repo.removeLock(it) }
 
     // ---- Saving ----
 
@@ -580,7 +554,7 @@ class NoteEditorViewModel @Inject constructor(
         } else {
             val n = repo.note(id) ?: return@withLock
             if (n.deletedAt != null) return@withLock
-            if (n.locked) lock.key.value?.let { repo.saveNote(id, d, it) } else repo.saveNote(id, d)
+            repo.saveNote(id, d)
         }
     }
 

@@ -146,23 +146,34 @@ class NoteEditorViewModelTest {
         assertThat(repo.rows.first().single().quick).isTrue()
     }
 
-    @Test fun aLockedNoteStaysHiddenUntilThePasswordIsGiven(): Unit = runBlocking {
-        val key = repo.setPassword("secret1").getOrThrow()
+    private fun phoneLock(secure: Boolean) {
+        val keyguard = ApplicationProvider.getApplicationContext<android.content.Context>().getSystemService(android.app.KeyguardManager::class.java)
+        org.robolectric.Shadows.shadowOf(keyguard).setIsDeviceSecure(secure)
+    }
+
+    @Test fun aLockedNoteStaysHiddenUntilThePhonesScreenLockConfirmsTheOwner(): Unit = runBlocking {
+        phoneLock(true)
         val n = repo.createNote(NoteDoc.ofText("Bank\nPIN 1234"), null)
-        repo.lockNote(n, key)
+        repo.lockNote(n)
         val vm = editor(noteId = n)
         assertThat(vm.lockedOut).isTrue()
         assertThat(vm.texts.joinToString()).doesNotContain("1234")
-        assertThat(vm.unlock("wrong!!")).isFalse()
-        assertThat(vm.unlock("secret1")).isTrue()
+        vm.unlocked().join()
+        assertThat(vm.lockedOut).isFalse()
         assertThat(vm.texts).contains("PIN 1234")
-        // Edits are sealed again.
-        vm.type(vm.doc.blocks[1].id, "PIN 5678")
-        vm.saveNow()
-        assertThat(repo.note(n)!!.sealed).doesNotContain("5678")
         // Lock Now hides it again.
         vm.lockNow().join()
         waitUntil { vm.lockedOut }
+    }
+
+    @Test fun withoutAScreenLockOnThePhoneALockedNoteSimplyOpens(): Unit = runBlocking {
+        phoneLock(false)
+        val n = repo.createNote(NoteDoc.ofText("Bank\nPIN 1234"), null)
+        repo.lockNote(n)
+        val vm = editor(noteId = n)
+        assertThat(vm.deviceLockAvailable).isFalse()
+        assertThat(vm.lockedOut).isFalse()
+        assertThat(vm.texts).contains("PIN 1234")
     }
 
     @Test fun tickingAChecklistItemWorksInReadOnlyNotes(): Unit = runBlocking {
