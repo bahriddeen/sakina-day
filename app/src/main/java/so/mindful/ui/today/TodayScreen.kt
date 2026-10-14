@@ -1,5 +1,6 @@
 package so.mindful.ui.today
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -23,14 +24,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.DragIndicator
-import androidx.compose.material.icons.outlined.EventBusy
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -195,7 +188,7 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
                     Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).background(Tokens.Selected)
                         .clickable(role = Role.Button) { actions.onAdd(null) },
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Outlined.Add, stringResource(R.string.add), tint = Tokens.OnSelected) }
+                ) { Icon(Cupertino.Plus, stringResource(R.string.add), tint = Tokens.OnSelected) }
             }
 
             LazyColumn(
@@ -208,7 +201,7 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
                     item(key = "zone") {
                         MCard {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Outlined.LocationOn, null, tint = Tokens.Now)
+                                Icon(Cupertino.MapPin, null, tint = Tokens.Now)
                                 Text(stringResource(R.string.today_zone_title, zone), style = Type.BodyStrong, modifier = Modifier.padding(start = 8.dp))
                             }
                             Text(stringResource(R.string.today_zone_body, ui.state.settings.city.ifBlank { ui.state.settings.timezone }), style = Type.Secondary, modifier = Modifier.padding(vertical = 8.dp))
@@ -220,9 +213,9 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
                 item(key = "calendar") {
                     MCard(Modifier.clickable { showCalendar = true }, padding = 14.dp) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.CalendarMonth, null, tint = Tokens.Ink, modifier = Modifier.size(20.dp))
+                            Icon(Cupertino.Calendar, null, tint = Tokens.Ink, modifier = Modifier.size(20.dp))
                             Text(stringResource(R.string.today_calendar), style = Type.Body, modifier = Modifier.padding(start = 10.dp).weight(1f))
-                            Icon(Icons.Outlined.KeyboardArrowDown, null, tint = Tokens.TextSecondary)
+                            Icon(Cupertino.ChevronDown, null, tint = Tokens.TextSecondary)
                         }
                     }
                 }
@@ -317,7 +310,7 @@ private fun DialCard(ui: TodayUi, actions: TodayActions) {
     if (schedule == null) {
         MCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.LocationOn, null, tint = Tokens.Ink)
+                Icon(Cupertino.MapPin, null, tint = Tokens.Ink)
                 Text(stringResource(R.string.today_set_location_title), style = Type.BodyStrong, modifier = Modifier.padding(start = 8.dp))
             }
             Text(stringResource(R.string.today_set_location_body), style = Type.Secondary, modifier = Modifier.padding(vertical = 8.dp))
@@ -441,7 +434,7 @@ private fun CheckCircle(checked: Boolean, onClick: () -> Unit) {
             .clickable(role = Role.Checkbox, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        if (checked) Icon(Icons.Outlined.Check, null, tint = Tokens.OnSelected, modifier = Modifier.size(18.dp).scale(scale))
+        if (checked) Icon(Cupertino.Checkmark, null, tint = Tokens.OnSelected, modifier = Modifier.size(18.dp).scale(scale))
     }
 }
 
@@ -466,10 +459,10 @@ private fun SwipeTask(task: PlannedTask, onDone: (PlannedTask) -> Unit, onSkip: 
                 Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(color).padding(horizontal = 18.dp),
                 contentAlignment = if (dir == SwipeToDismissBoxValue.EndToStart) Alignment.CenterEnd else Alignment.CenterStart,
             ) {
-                if (dir == SwipeToDismissBoxValue.StartToEnd) Icon(Icons.Outlined.Check, null, tint = Tokens.OnSelected)
+                if (dir == SwipeToDismissBoxValue.StartToEnd) Icon(Cupertino.Checkmark, null, tint = Tokens.OnSelected)
                 if (dir == SwipeToDismissBoxValue.EndToStart) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Outlined.EventBusy, null, tint = Tokens.OnDanger)
+                        Icon(Cupertino.CalendarBadgeMinus, null, tint = Tokens.OnDanger)
                         Text(stringResource(R.string.task_skip_today), color = Tokens.OnDanger, modifier = Modifier.padding(start = 6.dp))
                     }
                 }
@@ -504,8 +497,8 @@ private fun TaskCard(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
-            if (handle != null) Icon(Icons.Outlined.DragIndicator, null, tint = Tokens.Label, modifier = handle)
-            else Icon(Icons.Outlined.Schedule, null, tint = Tokens.Label, modifier = Modifier.size(16.dp))
+            if (handle != null) Icon(Cupertino.LineHorizontal3, null, tint = Tokens.Label, modifier = handle)
+            else Icon(Cupertino.Clock, null, tint = Tokens.Label, modifier = Modifier.size(16.dp))
         }
         Box(
             Modifier.padding(start = 6.dp).size(22.dp).clip(RoundedCornerShape(5.dp))
@@ -513,7 +506,7 @@ private fun TaskCard(
                 .border(1.5.dp, if (task.isDone) Tokens.CheckboxChecked else Tokens.TextSecondary, RoundedCornerShape(5.dp))
                 .clickable(role = Role.Checkbox, onClick = onToggle),
             contentAlignment = Alignment.Center,
-        ) { if (task.isDone) Icon(Icons.Outlined.Check, null, tint = Tokens.OnSelected, modifier = Modifier.size(16.dp)) }
+        ) { if (task.isDone) Icon(Cupertino.Checkmark, null, tint = Tokens.OnSelected, modifier = Modifier.size(16.dp)) }
         Column(Modifier.padding(start = 12.dp).weight(1f)) {
             Text(
                 task.activity.title,

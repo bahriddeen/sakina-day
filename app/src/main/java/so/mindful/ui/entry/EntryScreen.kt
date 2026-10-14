@@ -1,5 +1,6 @@
 package so.mindful.ui.entry
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,8 +24,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -219,7 +218,7 @@ fun EntryContent(
                     } else {
                         Text("—", style = Type.Body.copy(color = Tokens.Label), modifier = Modifier.weight(1f))
                     }
-                    Icon(Icons.Outlined.KeyboardArrowDown, null, tint = Tokens.TextSecondary)
+                    Icon(Cupertino.ChevronDown, null, tint = Tokens.TextSecondary)
                 }
                 if (categoryOpen) {
                     Column(Modifier.padding(top = 6.dp).clip(shape).border(1.dp, Tokens.Border, shape)) {
@@ -245,7 +244,7 @@ fun EntryContent(
                 DangerButton(
                     stringResource(R.string.delete),
                     onClick = onDelete,
-                    leading = { Icon(Icons.Outlined.DeleteOutline, null, tint = Tokens.OnDanger) },
+                    leading = { Icon(Cupertino.Trash, null, tint = Tokens.OnDanger) },
                 )
             }
             Spacer(Modifier.height(24.dp))

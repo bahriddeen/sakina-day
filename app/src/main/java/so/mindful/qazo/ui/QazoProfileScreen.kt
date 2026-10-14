@@ -1,5 +1,6 @@
 package so.mindful.qazo.ui
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,8 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -117,7 +116,7 @@ fun QazoProfileContent(
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(R.string.qazo_profile_title), stringResource(R.string.qazo_profile_subtitle)) {
             Icon(
-                Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
+                Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
             )
         }
@@ -246,7 +245,7 @@ private fun PeriodList(periods: List<QazoPeriod>, kind: PeriodKind, onRemove: (Q
                 Text(pluralStringResource(R.plurals.qazo_days, period.days, period.days), style = Type.Secondary.copy(fontSize = 12.sp))
             }
             Icon(
-                Icons.Outlined.Close, stringResource(R.string.delete), tint = Tokens.TextSecondary,
+                Cupertino.Xmark, stringResource(R.string.delete), tint = Tokens.TextSecondary,
                 modifier = Modifier.clip(CircleShape).clickable { onRemove(period) }.padding(10.dp).size(18.dp),
             )
         }

@@ -1,5 +1,6 @@
 package so.mindful.ui.components
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,8 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,9 +73,9 @@ fun MonthCalendar(
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("${months[ym.monthValue - 1]} ${ym.year}", style = Type.CardTitle.copy(fontSize = 17.sp), modifier = Modifier.weight(1f))
-            CircleIconButton(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, stringResource(R.string.cd_previous_month), { month = ym.minusMonths(1).toString() }, size = 36.dp)
+            CircleIconButton(Cupertino.ChevronLeft, stringResource(R.string.cd_previous_month), { month = ym.minusMonths(1).toString() }, size = 36.dp)
             CircleIconButton(
-                Icons.AutoMirrored.Outlined.KeyboardArrowRight, stringResource(R.string.cd_next_month), { month = ym.plusMonths(1).toString() },
+                Cupertino.ChevronForward, stringResource(R.string.cd_next_month), { month = ym.plusMonths(1).toString() },
                 size = 36.dp, modifier = Modifier.padding(start = 8.dp), enabled = ym < YearMonth.from(today),
             )
         }

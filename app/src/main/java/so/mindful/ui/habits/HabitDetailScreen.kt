@@ -1,5 +1,6 @@
 package so.mindful.ui.habits
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,9 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.TrackChanges
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -106,11 +104,11 @@ fun HabitDetailContent(
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(R.string.habit_detail_title), stringResource(R.string.habit_detail_subtitle)) {
             Icon(
-                Icons.Outlined.Edit, stringResource(R.string.habit_edit_title), tint = Tokens.Ink,
+                Cupertino.Pencil, stringResource(R.string.habit_edit_title), tint = Tokens.Ink,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onEdit).padding(6.dp),
             )
             Icon(
-                Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
+                Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
             )
         }
@@ -145,7 +143,7 @@ fun HabitDetailContent(
                     val goal = a.streakGoal
                     Chip(color, onClick = { pickGoal = true }) {
                         if (goal == null) {
-                            Icon(Icons.Outlined.TrackChanges, null, tint = Tokens.TextSecondary, modifier = Modifier.size(16.dp))
+                            Icon(Cupertino.Flag, null, tint = Tokens.TextSecondary, modifier = Modifier.size(16.dp))
                             Text(stringResource(R.string.habit_no_goal), style = Type.Secondary.copy(fontSize = 13.sp), modifier = Modifier.padding(start = 6.dp))
                         } else {
                             ProgressRing((s.streak.toFloat() / goal).coerceAtMost(1f), size = 18.dp, stroke = 3.dp, color = color)

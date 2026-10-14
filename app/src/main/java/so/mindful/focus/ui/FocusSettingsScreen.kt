@@ -1,5 +1,6 @@
 package so.mindful.focus.ui
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,7 +41,7 @@ fun FocusSettingsContent(settings: FocusSettings?, onChange: ((FocusSettings) ->
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(R.string.focus_settings_title), stringResource(R.string.focus_settings_subtitle)) {
             Icon(
-                Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
+                Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
             )
         }

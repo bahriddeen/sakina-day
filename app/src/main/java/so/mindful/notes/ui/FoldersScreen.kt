@@ -1,5 +1,6 @@
 package so.mindful.notes.ui
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

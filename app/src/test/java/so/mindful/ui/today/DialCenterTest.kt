@@ -41,4 +41,13 @@ class DialCenterTest {
         val c = dialCenter(isToday = true, next = Prayer.DHUHR to at(today, 12, 20), schedule = schedule(today), now = now)
         assertThat((c as DialCenter.Countdown).minutes).isEqualTo(1)
     }
+
+    @Test fun theNowMarkerIsAMoonFromMaghribUntilSunrise() {
+        val s = schedule(today)
+        assertThat(isNight(s, at(today, 17, 54))).isFalse()
+        assertThat(isNight(s, at(today, 17, 55))).isTrue()
+        assertThat(isNight(s, at(today, 23, 30))).isTrue()
+        assertThat(isNight(s, at(today, 5, 40))).isTrue()
+        assertThat(isNight(s, at(today, 6, 50))).isFalse()
+    }
 }

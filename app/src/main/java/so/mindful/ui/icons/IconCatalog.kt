@@ -4,91 +4,43 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsBike
 import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
-import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.Alarm
-import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Bathtub
-import androidx.compose.material.icons.outlined.BeachAccess
-import androidx.compose.material.icons.outlined.Bed
-import androidx.compose.material.icons.outlined.Bedtime
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.Brush
-import androidx.compose.material.icons.outlined.Calculate
-import androidx.compose.material.icons.outlined.Call
-import androidx.compose.material.icons.outlined.CameraAlt
-import androidx.compose.material.icons.outlined.CardGiftcard
-import androidx.compose.material.icons.outlined.Celebration
-import androidx.compose.material.icons.outlined.Chat
 import androidx.compose.material.icons.outlined.ChildCare
 import androidx.compose.material.icons.outlined.CleanHands
 import androidx.compose.material.icons.outlined.CleaningServices
-import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.CreditCard
-import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Eco
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.FamilyRestroom
-import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Handshake
-import androidx.compose.material.icons.outlined.Headphones
-import androidx.compose.material.icons.outlined.HealthAndSafety
 import androidx.compose.material.icons.outlined.Hiking
-import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Kitchen
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.Laptop
-import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.LocalCafe
 import androidx.compose.material.icons.outlined.LocalDrink
 import androidx.compose.material.icons.outlined.LocalFlorist
 import androidx.compose.material.icons.outlined.LocalLaundryService
-import androidx.compose.material.icons.outlined.Medication
-import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.MobileOff
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.Mosque
-import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.NoDrinks
 import androidx.compose.material.icons.outlined.NoFood
 import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Park
-import androidx.compose.material.icons.outlined.Payments
-import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.Pets
 import androidx.compose.material.icons.outlined.Pool
 import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Savings
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.SelfImprovement
-import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material.icons.outlined.Shower
 import androidx.compose.material.icons.outlined.SmokeFree
-import androidx.compose.material.icons.outlined.SmokingRooms
 import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.SportsBasketball
 import androidx.compose.material.icons.outlined.SportsSoccer
 import androidx.compose.material.icons.outlined.SportsTennis
 import androidx.compose.material.icons.outlined.Terrain
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.TvOff
-import androidx.compose.material.icons.outlined.VolunteerActivism
-import androidx.compose.material.icons.outlined.WaterDrop
-import androidx.compose.material.icons.outlined.WbSunny
-import androidx.compose.material.icons.outlined.WbTwilight
-import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material.icons.outlined.Yard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -108,12 +60,12 @@ object IconCatalog {
 
     val icons: List<IconEntry> = listOf(
         m("mosque", Icons.Outlined.Mosque, IconGroup.FAITH, "prayer namoz masjid salah"),
-        m("quran", Icons.AutoMirrored.Outlined.MenuBook, IconGroup.FAITH, "quran read book qur'on kitob"),
-        m("stories", Icons.Outlined.AutoStories, IconGroup.FAITH, "read book hadith kitob"),
-        m("dawn", Icons.Outlined.WbTwilight, IconGroup.FAITH, "fajr dawn morning bomdod tong"),
-        m("sun", Icons.Outlined.WbSunny, IconGroup.FAITH, "morning day sun quyosh"),
-        m("night", Icons.Outlined.NightsStay, IconGroup.FAITH, "tahajjud night isha tun"),
-        m("charity", Icons.Outlined.VolunteerActivism, IconGroup.FAITH, "sadaqah charity give xayr"),
+        m("quran", Cupertino.Book, IconGroup.FAITH, "quran read book qur'on kitob"),
+        m("stories", Cupertino.Bookmark, IconGroup.FAITH, "read book hadith kitob"),
+        m("dawn", Cupertino.Sunrise, IconGroup.FAITH, "fajr dawn morning bomdod tong"),
+        m("sun", Cupertino.SunMax, IconGroup.FAITH, "morning day sun quyosh"),
+        m("night", Cupertino.MoonStars, IconGroup.FAITH, "tahajjud night isha tun"),
+        m("charity", Cupertino.HandRaised, IconGroup.FAITH, "sadaqah charity give xayr"),
         m("dhikr", Icons.Outlined.SelfImprovement, IconGroup.FAITH, "dhikr meditate calm zikr"),
         m("run", Icons.AutoMirrored.Outlined.DirectionsRun, IconGroup.SPORT, "run jog yugurish"),
         m("walk", Icons.AutoMirrored.Outlined.DirectionsWalk, IconGroup.SPORT, "walk steps yurish"),
@@ -124,78 +76,78 @@ object IconCatalog {
         m("football", Icons.Outlined.SportsSoccer, IconGroup.SPORT, "football soccer futbol"),
         m("basketball", Icons.Outlined.SportsBasketball, IconGroup.SPORT, "basketball"),
         m("tennis", Icons.Outlined.SportsTennis, IconGroup.SPORT, "tennis"),
-        m("sleep", Icons.Outlined.Bedtime, IconGroup.HEALTH, "sleep bed uyqu"),
-        m("water", Icons.Outlined.WaterDrop, IconGroup.HEALTH, "water drink hydrate suv"),
+        m("sleep", Cupertino.MoonZzz, IconGroup.HEALTH, "sleep bed uyqu"),
+        m("water", Cupertino.Drop, IconGroup.HEALTH, "water drink hydrate suv"),
         m("drink", Icons.Outlined.LocalDrink, IconGroup.HEALTH, "glass drink ichish"),
         m("meal", Icons.Outlined.Restaurant, IconGroup.HEALTH, "eat meal food ovqat"),
         m("tea", Icons.Outlined.LocalCafe, IconGroup.HEALTH, "tea coffee choy"),
-        m("medicine", Icons.Outlined.Medication, IconGroup.HEALTH, "pill medicine dori"),
+        m("medicine", Cupertino.Capsule, IconGroup.HEALTH, "pill medicine dori"),
         m("heart", Icons.Outlined.MonitorHeart, IconGroup.HEALTH, "heart health yurak"),
-        m("love", Icons.Outlined.Favorite, IconGroup.HEALTH, "love heart sevgi"),
+        m("love", Cupertino.Heart, IconGroup.HEALTH, "love heart sevgi"),
         m("mind", Icons.Outlined.Psychology, IconGroup.HEALTH, "mind think brain aql"),
-        m("health", Icons.Outlined.HealthAndSafety, IconGroup.HEALTH, "health safety sogliq"),
+        m("health", Cupertino.Staroflife, IconGroup.HEALTH, "health safety sogliq"),
         m("spa", Icons.Outlined.Spa, IconGroup.HEALTH, "relax spa dam"),
         m("shower", Icons.Outlined.Shower, IconGroup.HEALTH, "shower wash dush"),
         m("bath", Icons.Outlined.Bathtub, IconGroup.HEALTH, "bath ghusl vanna"),
         m("wudu", Icons.Outlined.CleanHands, IconGroup.HEALTH, "wash hands wudu tahorat"),
         m("school", Icons.Outlined.School, IconGroup.LEARNING, "study school learn oqish"),
-        m("books", Icons.AutoMirrored.Outlined.LibraryBooks, IconGroup.LEARNING, "books library kitoblar"),
-        m("language", Icons.Outlined.Translate, IconGroup.LEARNING, "language english arabic til"),
-        m("globe", Icons.Outlined.Language, IconGroup.LEARNING, "world web dunyo"),
-        m("idea", Icons.Outlined.Lightbulb, IconGroup.LEARNING, "idea think goya"),
-        m("science", Icons.Outlined.Science, IconGroup.LEARNING, "science lab ilm"),
-        m("math", Icons.Outlined.Calculate, IconGroup.LEARNING, "math calculate matematika"),
-        m("write", Icons.Outlined.EditNote, IconGroup.LEARNING, "write journal yozish"),
-        m("draw", Icons.Outlined.Draw, IconGroup.LEARNING, "draw sketch chizish"),
-        m("paint", Icons.Outlined.Brush, IconGroup.LEARNING, "paint art rasm"),
+        m("books", Cupertino.Book, IconGroup.LEARNING, "books library kitoblar"),
+        m("language", Cupertino.Textformat, IconGroup.LEARNING, "language english arabic til"),
+        m("globe", Cupertino.Globe, IconGroup.LEARNING, "world web dunyo"),
+        m("idea", Cupertino.Lightbulb, IconGroup.LEARNING, "idea think goya"),
+        m("science", Cupertino.LabFlask, IconGroup.LEARNING, "science lab ilm"),
+        m("math", Cupertino.Function, IconGroup.LEARNING, "math calculate matematika"),
+        m("write", Cupertino.SquarePencil, IconGroup.LEARNING, "write journal yozish"),
+        m("draw", Cupertino.Scribble, IconGroup.LEARNING, "draw sketch chizish"),
+        m("paint", Cupertino.Paintbrush, IconGroup.LEARNING, "paint art rasm"),
         m("palette", Icons.Outlined.Palette, IconGroup.LEARNING, "art design"),
-        m("music", Icons.Outlined.MusicNote, IconGroup.LEARNING, "music nasheed musiqa"),
-        m("listen", Icons.Outlined.Headphones, IconGroup.LEARNING, "listen podcast eshitish"),
-        m("speak", Icons.Outlined.Mic, IconGroup.LEARNING, "speak voice gapirish"),
-        m("photo", Icons.Outlined.CameraAlt, IconGroup.LEARNING, "photo camera rasm"),
-        m("code", Icons.Outlined.Code, IconGroup.WORK, "code program dastur"),
-        m("laptop", Icons.Outlined.Laptop, IconGroup.WORK, "computer laptop kompyuter"),
-        m("work", Icons.Outlined.Work, IconGroup.WORK, "work job ish"),
-        m("timer", Icons.Outlined.Timer, IconGroup.WORK, "timer focus taymer"),
-        m("alarm", Icons.Outlined.Alarm, IconGroup.WORK, "alarm wake budilnik"),
-        m("schedule", Icons.Outlined.Schedule, IconGroup.WORK, "time clock vaqt"),
-        m("event", Icons.Outlined.Event, IconGroup.WORK, "calendar event kalendar"),
-        m("home", Icons.Outlined.Home, IconGroup.HOME, "home house uy"),
+        m("music", Cupertino.MusicNote, IconGroup.LEARNING, "music nasheed musiqa"),
+        m("listen", Cupertino.Headphones, IconGroup.LEARNING, "listen podcast eshitish"),
+        m("speak", Cupertino.Mic, IconGroup.LEARNING, "speak voice gapirish"),
+        m("photo", Cupertino.Camera, IconGroup.LEARNING, "photo camera rasm"),
+        m("code", Cupertino.ChevronLeftSlashChevronRight, IconGroup.WORK, "code program dastur"),
+        m("laptop", Cupertino.DeviceLaptop, IconGroup.WORK, "computer laptop kompyuter"),
+        m("work", Cupertino.Briefcase, IconGroup.WORK, "work job ish"),
+        m("timer", Cupertino.Timer, IconGroup.WORK, "timer focus taymer"),
+        m("alarm", Cupertino.Alarm, IconGroup.WORK, "alarm wake budilnik"),
+        m("schedule", Cupertino.Clock, IconGroup.WORK, "time clock vaqt"),
+        m("event", Cupertino.Calendar, IconGroup.WORK, "calendar event kalendar"),
+        m("home", Cupertino.House, IconGroup.HOME, "home house uy"),
         m("clean", Icons.Outlined.CleaningServices, IconGroup.HOME, "clean tidy tozalash"),
         m("laundry", Icons.Outlined.LocalLaundryService, IconGroup.HOME, "laundry wash kir"),
         m("kitchen", Icons.Outlined.Kitchen, IconGroup.HOME, "cook kitchen oshxona"),
         m("garden", Icons.Outlined.Yard, IconGroup.HOME, "garden plants bog"),
-        m("bed", Icons.Outlined.Bed, IconGroup.HOME, "bed make karavot"),
-        m("pets", Icons.Outlined.Pets, IconGroup.HOME, "pet cat dog"),
+        m("bed", Cupertino.BedDouble, IconGroup.HOME, "bed make karavot"),
+        m("pets", Cupertino.Paw, IconGroup.HOME, "pet cat dog"),
         m("kids", Icons.Outlined.ChildCare, IconGroup.PEOPLE, "kids child bola"),
         m("family", Icons.Outlined.FamilyRestroom, IconGroup.PEOPLE, "family parents oila"),
-        m("friends", Icons.Outlined.Groups, IconGroup.PEOPLE, "friends group dostlar"),
-        m("people", Icons.Outlined.People, IconGroup.PEOPLE, "people odamlar"),
-        m("call", Icons.Outlined.Call, IconGroup.PEOPLE, "call phone parents qongiroq"),
-        m("chat", Icons.Outlined.Chat, IconGroup.PEOPLE, "message chat xabar"),
-        m("email", Icons.Outlined.Email, IconGroup.PEOPLE, "email mail pochta"),
+        m("friends", Cupertino.Person2, IconGroup.PEOPLE, "friends group dostlar"),
+        m("people", Cupertino.Person3, IconGroup.PEOPLE, "people odamlar"),
+        m("call", Cupertino.Phone, IconGroup.PEOPLE, "call phone parents qongiroq"),
+        m("chat", Cupertino.ChatBubble, IconGroup.PEOPLE, "message chat xabar"),
+        m("email", Cupertino.Envelope, IconGroup.PEOPLE, "email mail pochta"),
         m("kindness", Icons.Outlined.Handshake, IconGroup.PEOPLE, "kindness help yordam"),
-        m("gift", Icons.Outlined.CardGiftcard, IconGroup.PEOPLE, "gift sovga"),
-        m("celebrate", Icons.Outlined.Celebration, IconGroup.PEOPLE, "celebrate party bayram"),
-        m("save", Icons.Outlined.Savings, IconGroup.MONEY, "save money jamgarma"),
+        m("gift", Cupertino.Gift, IconGroup.PEOPLE, "gift sovga"),
+        m("celebrate", Cupertino.Sparkles, IconGroup.PEOPLE, "celebrate party bayram"),
+        m("save", Cupertino.MoneyDollarCircle, IconGroup.MONEY, "save money jamgarma"),
         m("wallet", Icons.Outlined.AccountBalanceWallet, IconGroup.MONEY, "wallet budget hamyon"),
-        m("pay", Icons.Outlined.Payments, IconGroup.MONEY, "pay bills tolov"),
-        m("card", Icons.Outlined.CreditCard, IconGroup.MONEY, "card karta"),
-        m("shop", Icons.Outlined.ShoppingCart, IconGroup.MONEY, "shopping xarid"),
-        m("receipt", Icons.Outlined.Receipt, IconGroup.MONEY, "receipt expenses chek"),
-        m("invest", Icons.AutoMirrored.Outlined.TrendingUp, IconGroup.MONEY, "invest growth sarmoya"),
-        m("park", Icons.Outlined.Park, IconGroup.NATURE, "park tree daraxt"),
+        m("pay", Cupertino.MoneyDollar, IconGroup.MONEY, "pay bills tolov"),
+        m("card", Cupertino.Creditcard, IconGroup.MONEY, "card karta"),
+        m("shop", Cupertino.Cart, IconGroup.MONEY, "shopping xarid"),
+        m("receipt", Cupertino.DocText, IconGroup.MONEY, "receipt expenses chek"),
+        m("invest", Cupertino.ChartBar, IconGroup.MONEY, "invest growth sarmoya"),
+        m("park", Cupertino.Tree, IconGroup.NATURE, "park tree daraxt"),
         m("eco", Icons.Outlined.Eco, IconGroup.NATURE, "nature leaf tabiat"),
         m("flower", Icons.Outlined.LocalFlorist, IconGroup.NATURE, "flower gul"),
         m("mountain", Icons.Outlined.Terrain, IconGroup.NATURE, "mountain tog"),
-        m("beach", Icons.Outlined.BeachAccess, IconGroup.NATURE, "beach holiday dam olish"),
+        m("beach", Cupertino.Umbrella, IconGroup.NATURE, "beach holiday dam olish"),
         m("no-smoking", Icons.Outlined.SmokeFree, IconGroup.QUIT, "smoke quit cigarette chekish"),
-        m("smoking", Icons.Outlined.SmokingRooms, IconGroup.QUIT, "smoke cigarette sigaret"),
+        m("smoking", Cupertino.Smoke, IconGroup.QUIT, "smoke cigarette sigaret"),
         m("no-phone", Icons.Outlined.MobileOff, IconGroup.QUIT, "phone social media telefon"),
         m("no-tv", Icons.Outlined.TvOff, IconGroup.QUIT, "tv series serial"),
         m("no-sugar", Icons.Outlined.NoFood, IconGroup.QUIT, "sugar junk food shirinlik"),
         m("no-drinks", Icons.Outlined.NoDrinks, IconGroup.QUIT, "soda drinks ichimlik"),
-        m("block", Icons.Outlined.Block, IconGroup.QUIT, "stop quit block toxtatish"),
+        m("block", Cupertino.Nosign, IconGroup.QUIT, "stop quit block toxtatish"),
     )
 
     /** Emoji with search words. */

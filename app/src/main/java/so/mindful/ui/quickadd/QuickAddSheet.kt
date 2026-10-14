@@ -1,5 +1,6 @@
 package so.mindful.ui.quickadd
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,7 +22,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -126,7 +126,7 @@ fun QuickAddContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.quick_add_after_prayer, prayerName(state.presetPrayer)), style = Type.Body.copy(fontSize = 14.sp))
-                Icon(Icons.Outlined.Close, null, tint = Tokens.TextSecondary, modifier = Modifier.padding(start = 6.dp).size(14.dp))
+                Icon(Cupertino.Xmark, null, tint = Tokens.TextSecondary, modifier = Modifier.padding(start = 6.dp).size(14.dp))
             }
         }
 

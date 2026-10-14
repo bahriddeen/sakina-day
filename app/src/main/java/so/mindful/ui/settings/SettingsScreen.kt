@@ -1,5 +1,6 @@
 package so.mindful.ui.settings
 
+import so.mindful.ui.icons.Cupertino
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -33,29 +34,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.CalendarViewWeek
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.LocationCity
-import androidx.compose.material.icons.outlined.MyLocation
-import androidx.compose.material.icons.outlined.NotificationsNone
-import androidx.compose.material.icons.outlined.NotificationsOff
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Restore
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Upload
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.outlined.WbSunny
-import androidx.compose.material.icons.outlined.WbTwilight
-import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -316,7 +297,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
         ScreenHeader(stringResource(R.string.settings_title), stringResource(R.string.settings_subtitle)) {
             if (onBack != null) {
                 Icon(
-                    Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
+                    Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
                     modifier = Modifier.clip(androidx.compose.foundation.shape.CircleShape).clickable(onClick = onBack).padding(6.dp),
                 )
             }
@@ -331,18 +312,18 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         label = stringResource(R.string.settings_city),
                         value = s.city.ifBlank { stringResource(R.string.settings_city_not_set) },
                         supporting = coords,
-                        icon = Icons.Outlined.LocationCity,
+                        icon = Cupertino.Building2Fill,
                         onClick = { pickCity = true },
                     )
                     RowDivider()
                     SettingsRow(
                         label = stringResource(if (locating) R.string.settings_locating else R.string.settings_use_location),
-                        icon = Icons.Outlined.MyLocation,
+                        icon = Cupertino.Location,
                         onClick = if (locating) null else cb.useLocation,
                         trailing = null,
                     )
                     RowDivider()
-                    SettingsRow(label = stringResource(R.string.settings_timezone), value = s.timezone, icon = Icons.Outlined.Public)
+                    SettingsRow(label = stringResource(R.string.settings_timezone), value = s.timezone, icon = Cupertino.Globe)
                 }
             }
             item {
@@ -353,7 +334,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         options = METHOD_LABELS,
                         display = { METHOD_SHORT.getValue(it) },
                         onSelect = { m -> cb.update { it.copy(method = m) } },
-                        icon = Icons.Outlined.Tune,
+                        icon = Cupertino.SliderHorizontal3,
                     )
                     RowDivider()
                     DropdownRow(
@@ -365,7 +346,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                             Madhhab.SHAFII to stringResource(R.string.settings_shafii),
                         ),
                         onSelect = { m -> cb.update { it.copy(madhhab = m) } },
-                        icon = Icons.Outlined.WbSunny,
+                        icon = Cupertino.SunMax,
                     )
                     RowDivider()
                     DropdownRow(
@@ -377,7 +358,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                             HighLatRule.ANGLE_BASED to stringResource(R.string.settings_high_lat_angle),
                         ),
                         onSelect = { r -> cb.update { it.copy(highLatRule = r) } },
-                        icon = Icons.Outlined.WbTwilight,
+                        icon = Cupertino.Sunrise,
                     )
                     RowDivider()
                     val shown = Hijri.of(today, s.hijriOffset)
@@ -391,7 +372,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                             o to "${if (o > 0) "+$o" else "$o"} · ${h.day} ${hijriMonths[h.month - 1]}"
                         },
                         onSelect = { o -> cb.update { it.copy(hijriOffset = o) } },
-                        icon = Icons.Outlined.CalendarMonth,
+                        icon = Cupertino.Calendar,
                     )
                 }
             }
@@ -400,7 +381,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                     if (notificationsOff) {
                         SettingsRow(
                             label = stringResource(R.string.settings_notifications_off),
-                            icon = Icons.Outlined.NotificationsOff,
+                            icon = Cupertino.BellSlash,
                             labelColor = Tokens.Now,
                             onClick = cb.turnOnNotifications,
                             trailing = { Text(stringResource(R.string.settings_turn_on), style = Type.Body.copy(color = Tokens.Accent, fontSize = 15.sp)) },
@@ -410,7 +391,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                     SettingsRow(
                         label = stringResource(R.string.settings_prayer_reminders),
                         value = if (ui.prayersOn == 0) stringResource(R.string.settings_all_silent) else "${ui.prayersOn}/5",
-                        icon = Icons.Outlined.NotificationsNone,
+                        icon = Cupertino.Bell,
                         onClick = cb.openReminders,
                     )
                     RowDivider()
@@ -419,7 +400,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         supporting = stringResource(R.string.settings_task_reminders_note),
                         checked = s.taskRemindersEnabled,
                         onChange = { v -> cb.update { it.copy(taskRemindersEnabled = v) } },
-                        icon = Icons.Outlined.Schedule,
+                        icon = Cupertino.Clock,
                     )
                 }
             }
@@ -430,7 +411,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         selected = s.language,
                         options = listOf("en" to "English", "uz" to "Oʻzbekcha"),
                         onSelect = cb.setLanguage,
-                        icon = Icons.Outlined.Language,
+                        icon = Cupertino.Globe,
                     )
                     RowDivider()
                     val themeName = stringResource(so.mindful.ui.theme.ThemeCatalog.byKey(s.theme).name)
@@ -442,7 +423,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                     SettingsRow(
                         label = stringResource(R.string.settings_theme),
                         value = "$themeName · $appearanceName",
-                        icon = Icons.Outlined.Palette,
+                        icon = Cupertino.Paintbrush,
                         onClick = cb.openTheme,
                     )
                     RowDivider()
@@ -456,7 +437,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         ),
                         onSelect = { ws -> cb.update { it.copy(weekStart = ws) } },
                         supporting = stringResource(R.string.settings_week_start_hint),
-                        icon = Icons.Outlined.CalendarViewWeek,
+                        icon = Cupertino.Calendar,
                     )
                     RowDivider()
                     SwitchRow(
@@ -464,11 +445,11 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         supporting = stringResource(R.string.settings_completion_sound_note),
                         checked = s.completionSound,
                         onChange = { v -> cb.update { it.copy(completionSound = v) } },
-                        icon = Icons.AutoMirrored.Outlined.VolumeUp,
+                        icon = Cupertino.Speaker2,
                     )
                     cb.addWidget?.let { add ->
                         RowDivider()
-                        SettingsRow(stringResource(R.string.settings_add_widget), icon = Icons.Outlined.Widgets, onClick = add)
+                        SettingsRow(stringResource(R.string.settings_add_widget), icon = Cupertino.SquareGrid2x2, onClick = add)
                     }
                 }
             }
@@ -480,12 +461,12 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         style = Type.Secondary.copy(fontSize = 13.sp),
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
                     )
-                    SettingsRow(stringResource(R.string.settings_export_row), icon = Icons.Outlined.Upload, onClick = cb.export)
+                    SettingsRow(stringResource(R.string.settings_export_row), icon = Cupertino.SquareArrowUp, onClick = cb.export)
                     RowDivider()
-                    SettingsRow(stringResource(R.string.settings_import_row), icon = Icons.Outlined.Download, onClick = cb.import)
+                    SettingsRow(stringResource(R.string.settings_import_row), icon = Cupertino.SquareArrowDown, onClick = cb.import)
                     if (ui.canUndo) {
                         RowDivider()
-                        SettingsRow(stringResource(R.string.settings_undo_import), icon = Icons.Outlined.Restore, onClick = cb.undo)
+                        SettingsRow(stringResource(R.string.settings_undo_import), icon = Cupertino.ArrowCounterclockwise, onClick = cb.undo)
                     }
                 }
             }
@@ -493,7 +474,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                 SettingsSection(null) {
                     SettingsRow(
                         label = stringResource(R.string.settings_reset),
-                        icon = Icons.Outlined.DeleteForever,
+                        icon = Cupertino.Trash,
                         labelColor = Tokens.Danger,
                         onClick = { confirmReset = true },
                         trailing = null,
@@ -546,7 +527,7 @@ private fun CityPicker(search: suspend (String) -> List<Place>, onPick: (Place) 
             Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onUseLocation).padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.MyLocation, null, tint = Tokens.Ink, modifier = Modifier.padding(end = 10.dp))
+            Icon(Cupertino.Location, null, tint = Tokens.Ink, modifier = Modifier.padding(end = 10.dp))
             Text(stringResource(R.string.settings_use_location), style = Type.Body)
         }
         results.take(8).forEach { p ->

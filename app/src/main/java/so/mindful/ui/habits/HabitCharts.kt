@@ -1,5 +1,6 @@
 package so.mindful.ui.habits
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -21,7 +22,6 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,7 +58,7 @@ fun StreakFlame(days: Int, modifier: Modifier = Modifier, big: Boolean = false) 
     val active = days > 0
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Icon(
-            Icons.Outlined.LocalFireDepartment, null,
+            Cupertino.Flame, null,
             tint = if (active) Flame else Tokens.Label,
             modifier = Modifier.size(if (big) 28.dp else 20.dp),
         )

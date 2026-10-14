@@ -250,8 +250,11 @@ class NoteEditorViewModel @Inject constructor(
         val raw = v.text
         if (!raw.startsWith(SENTINEL)) {
             if (raw == b.text) {
-                applyStructural(DocEditor.backspaceAtStart(doc, blockId))
-                stale[blockId] = Stale(blockId, raw, v.selection.end, System.nanoTime())
+                val r = DocEditor.backspaceAtStart(doc, blockId)
+                applyStructural(r)
+                // Lines joined into this same field: it now shows the joined text and later keys land on that.
+                // Only a field the caret has left can still get keys meant for its old text.
+                if (r.caret.blockId != blockId) stale[blockId] = Stale(blockId, raw, v.selection.end, System.nanoTime())
                 return
             }
             edit(b, raw, TextRange(v.selection.start.coerceIn(0, raw.length), v.selection.end.coerceIn(0, raw.length)), v.copy(text = SENTINEL + raw, selection = TextRange(v.selection.start + 1, v.selection.end + 1), composition = null))

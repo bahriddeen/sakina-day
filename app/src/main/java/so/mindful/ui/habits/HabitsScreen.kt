@@ -1,5 +1,6 @@
 package so.mindful.ui.habits
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,9 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -79,10 +77,10 @@ fun HabitsContent(
                 Modifier.size(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).background(Tokens.Selected)
                     .clickable(onClick = onNewHabit),
                 contentAlignment = Alignment.Center,
-            ) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.Add, stringResource(R.string.habit_new_title), tint = Tokens.OnSelected) }
+            ) { androidx.compose.material3.Icon(Cupertino.Plus, stringResource(R.string.habit_new_title), tint = Tokens.OnSelected) }
             if (ui.habits.size > 1) {
                 androidx.compose.material3.Icon(
-                    androidx.compose.material.icons.Icons.Outlined.SwapVert, stringResource(R.string.habits_reorder), tint = Tokens.Ink,
+                    Cupertino.ArrowUpArrowDown, stringResource(R.string.habits_reorder), tint = Tokens.Ink,
                     modifier = Modifier.clip(androidx.compose.foundation.shape.CircleShape).clickable(onClick = onReorder).padding(6.dp),
                 )
             }
@@ -238,7 +236,7 @@ private fun StoppedCard(stopped: List<HabitSummary>, onOpenHabit: (Long) -> Unit
                     }
                 }
                 androidx.compose.material3.Icon(
-                    androidx.compose.material.icons.Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
+                    Cupertino.ChevronForward, null,
                     tint = Tokens.Label, modifier = Modifier.size(20.dp),
                 )
             }

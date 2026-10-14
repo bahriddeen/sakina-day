@@ -1,15 +1,12 @@
 package so.mindful.ui.today
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Bedtime
-import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.WbSunny
-import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -63,14 +60,15 @@ fun PrayerDial(
 ) {
     val labels = Prayer.entries.associateWith { prayerShort(it) }
     val painters = mapOf(
-        Prayer.FAJR to rememberVectorPainter(Icons.Outlined.WbTwilight),
-        Prayer.SUNRISE to rememberVectorPainter(Icons.Outlined.WbSunny),
-        Prayer.DHUHR to rememberVectorPainter(Icons.Outlined.LightMode),
-        Prayer.ASR to rememberVectorPainter(Icons.Outlined.WbSunny),
-        Prayer.MAGHRIB to rememberVectorPainter(Icons.Outlined.WbTwilight),
-        Prayer.ISHA to rememberVectorPainter(Icons.Outlined.Bedtime),
+        Prayer.FAJR to rememberVectorPainter(Cupertino.SunHaze),
+        Prayer.SUNRISE to rememberVectorPainter(Cupertino.Sunrise),
+        Prayer.DHUHR to rememberVectorPainter(Cupertino.SunMax),
+        Prayer.ASR to rememberVectorPainter(Cupertino.SunMin),
+        Prayer.MAGHRIB to rememberVectorPainter(Cupertino.Sunset),
+        Prayer.ISHA to rememberVectorPainter(Cupertino.Moon),
     )
-    val nowPainter = rememberVectorPainter(Icons.Outlined.LightMode)
+    val sunPainter = rememberVectorPainter(Cupertino.SunMaxFill)
+    val moonPainter = rememberVectorPainter(Cupertino.MoonFill)
     val measurer = rememberTextMeasurer()
     val labelStyle = TextStyle(fontSize = 12.sp, color = Tokens.TextSecondary)
     val c = LocalMindfulColors.current
@@ -136,11 +134,14 @@ fun PrayerDial(
             // "Now" marker: gold sun with a soft halo.
             if (now != null && now >= schedule.start && now < schedule.end) {
                 val at = point(fraction(now), radius)
-                drawCircle(c.gold.copy(alpha = 0.16f), 24.dp.toPx(), at)
+                // From Maghrib until sunrise the marker is a moon on the night colour, by day a sun on gold.
+                val night = isNight(schedule, now)
+                val disc = if (night) c.dialIsha else c.gold
+                drawCircle(disc.copy(alpha = 0.16f), 24.dp.toPx(), at)
                 drawCircle(c.surface, 17.dp.toPx(), at)
-                drawCircle(c.gold, 13.dp.toPx(), at)
-                val s = 13.dp.toPx()
-                drawIcon(nowPainter, Offset(at.x - s / 2, at.y - s / 2), s, Color.White)
+                drawCircle(disc, 13.dp.toPx(), at)
+                val s = 15.dp.toPx()
+                drawIcon(if (night) moonPainter else sunPainter, Offset(at.x - s / 2, at.y - s / 2), s, if (night) c.gold else Color.White)
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

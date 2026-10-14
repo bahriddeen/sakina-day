@@ -146,3 +146,12 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 86. **Folders › Edit works like the reference:** All Notes, Pinned, Recently Deleted and Settings dim; each folder gets a ••• button with Edit Folder, Move and Delete. The red minus buttons are gone.
 87. **The indent and outdent keys are removed** from the lists bar, as asked. Nested lists from imported Markdown still show nested.
 88. **Text styles open a colour row above the style bar, as in the reference:** no colour, text colour (lit while the text has one; tapping it again removes the colour or puts the last one back), then ten colours with the current one ringed. A highlight takes the colour of the text under it (see-through); uncoloured text keeps the yellow marker.
+
+## Owner feedback, 14 Oct night
+89. **The whole app uses the iOS icon family** (Cupertino glyphs), not just Notes: tab bar, top bars, settings, the dial, Pomodoro, Qazo and the icon picker. Habit-picker icons the family has no glyph for (mosque, running, swimming, football, food, laundry and about 30 more) stay as outlined Material icons rather than becoming misleading look-alikes; the reference app does the same for such icons. Tabs: Today (calendar), Habits (repeat), Stats (bar chart), Books (book), More (grid).
+90. **Back plays the slide too:** the back gesture and the Back button now use the same slide as the arrow, following the finger while the gesture is dragged.
+91. **The dial's "now" marker is a moon from Maghrib until sunrise**, a sun the rest of the day. The prayer marks are sun-haze (Fajr), sunrise, sun (Dhuhr), low sun (Asr), sunset (Maghrib) and moon (Isha).
+92. **Notes menus are narrower** (250 instead of 290 points).
+93. **The colour row loses its "no colour" key:** the A key already takes a colour off.
+94. **Checklist circles and list markers line up with the text's real first baseline**, so they stay level on any phone, font or text size (they used a fixed 3-point nudge).
+95. **Backspace at the start of a line joins it into the line above without moving the keyboard to another field.** A held Backspace still stops at each line start: Android restarts the keyboard whenever an app changes a text field's text, which cancels a held key, and joining lines is such a change while each line is its own field. Removing that limit needs the editor rebuilt as one text field for the whole note.

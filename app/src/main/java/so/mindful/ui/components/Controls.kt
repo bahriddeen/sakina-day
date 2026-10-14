@@ -1,5 +1,6 @@
 package so.mindful.ui.components
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,8 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -81,7 +80,7 @@ fun Stepper(
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         CircleIconButton(
-            Icons.Outlined.Remove, stringResource(R.string.cd_decrease), { onChange((value - 1).coerceIn(range)) },
+            Cupertino.Minus, stringResource(R.string.cd_decrease), { onChange((value - 1).coerceIn(range)) },
             size = 34.dp, enabled = value > range.first,
         )
         Text(
@@ -91,7 +90,7 @@ fun Stepper(
             modifier = Modifier.widthIn(min = 72.dp),
         )
         CircleIconButton(
-            Icons.Outlined.Add, stringResource(R.string.cd_increase), { onChange((value + 1).coerceIn(range)) },
+            Cupertino.Plus, stringResource(R.string.cd_increase), { onChange((value + 1).coerceIn(range)) },
             size = 34.dp, enabled = value < range.last,
         )
     }

@@ -1,5 +1,6 @@
 package so.mindful.focus.ui
 
+import so.mindful.ui.icons.Cupertino
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -34,13 +35,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material.icons.outlined.SkipNext
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -132,11 +126,11 @@ fun FocusContent(
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(R.string.focus_title), stringResource(R.string.focus_subtitle)) {
             Icon(
-                Icons.Outlined.Tune, stringResource(R.string.cd_settings), tint = Tokens.Ink,
+                Cupertino.SliderHorizontal3, stringResource(R.string.cd_settings), tint = Tokens.Ink,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onOpenSettings).padding(6.dp),
             )
             Icon(
-                Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
+                Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
             )
         }
@@ -194,9 +188,9 @@ private fun TimerCard(
             Spacer(Modifier.height(16.dp))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-            CircleIconButton(Icons.Outlined.RestartAlt, stringResource(R.string.focus_reset), onReset, size = 52.dp, enabled = !idle)
+            CircleIconButton(Cupertino.ArrowCounterclockwise, stringResource(R.string.focus_reset), onReset, size = 52.dp, enabled = !idle)
             CircleIconButton(
-                if (timer is FocusTimer.Running) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                if (timer is FocusTimer.Running) Cupertino.PauseFill else Cupertino.PlayFill,
                 stringResource(
                     when (timer) {
                         is FocusTimer.Running -> R.string.focus_pause
@@ -207,7 +201,7 @@ private fun TimerCard(
                 onPrimary, size = 76.dp, filled = true,
                 filledColor = if (timer.mode == FocusMode.FOCUS) Tokens.Selected else Tokens.StreakGreen,
             )
-            CircleIconButton(Icons.Outlined.SkipNext, stringResource(R.string.focus_skip), onSkip, size = 52.dp)
+            CircleIconButton(Cupertino.ForwardEnd, stringResource(R.string.focus_skip), onSkip, size = 52.dp)
         }
     }
 }
@@ -396,6 +390,6 @@ private fun SessionRow(s: FocusSession, ui: FocusUi) {
                 )
             }
         }
-        if (f.completed) Icon(Icons.Outlined.Check, stringResource(R.string.focus_completed), tint = Tokens.Positive, modifier = Modifier.size(18.dp))
+        if (f.completed) Icon(Cupertino.Checkmark, stringResource(R.string.focus_completed), tint = Tokens.Positive, modifier = Modifier.size(18.dp))
     }
 }

@@ -1,5 +1,6 @@
 package so.mindful.ui.settings
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,12 +21,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ShowChart
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -98,7 +93,7 @@ fun ThemeContent(
         ScreenHeader(stringResource(R.string.theme_title), stringResource(R.string.theme_subtitle)) {
             if (onBack != null) {
                 Icon(
-                    Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
+                    Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
                     modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
                 )
             }
@@ -174,7 +169,7 @@ private fun ThemeSwatch(spec: ThemeSpec, c: MindfulColors, selected: Boolean, on
                     Box(Modifier.height(5.dp).width(26.dp).clip(CircleShape).background(c.onSurface))
                     Spacer(Modifier.weight(1f))
                     Box(Modifier.size(13.dp).clip(RoundedCornerShape(3.dp)).background(c.primary), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Add, null, tint = c.onPrimary, modifier = Modifier.size(10.dp))
+                        Icon(Cupertino.Plus, null, tint = c.onPrimary, modifier = Modifier.size(10.dp))
                     }
                 }
                 Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -191,7 +186,7 @@ private fun ThemeSwatch(spec: ThemeSpec, c: MindfulColors, selected: Boolean, on
                 Box(
                     Modifier.align(Alignment.BottomEnd).padding(6.dp).size(20.dp).clip(CircleShape).background(c.primary),
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Outlined.Check, null, tint = c.onPrimary, modifier = Modifier.size(14.dp)) }
+                ) { Icon(Cupertino.Checkmark, null, tint = c.onPrimary, modifier = Modifier.size(14.dp)) }
             }
         }
         Text(
@@ -229,7 +224,7 @@ private fun ThemePreview() {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.nav_today), style = Type.CardTitle, modifier = Modifier.weight(1f))
             Box(Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).background(Tokens.Selected), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Add, null, tint = Tokens.OnSelected, modifier = Modifier.size(20.dp))
+                Icon(Cupertino.Plus, null, tint = Tokens.OnSelected, modifier = Modifier.size(20.dp))
             }
         }
         PreviewTask(stringResource(R.string.theme_preview_task_done), stringResource(R.string.theme_preview_after), done = true)
@@ -251,9 +246,9 @@ private fun ThemePreview() {
         Box(Modifier.fillMaxWidth().height(1.dp).background(Tokens.Hairline))
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceAround) {
             listOf(
-                Icons.Outlined.CalendarMonth to R.string.nav_today,
-                Icons.AutoMirrored.Outlined.ShowChart to R.string.nav_habits,
-                Icons.Outlined.BarChart to R.string.nav_stats,
+                Cupertino.Calendar to R.string.nav_today,
+                Cupertino.Repeat to R.string.nav_habits,
+                Cupertino.ChartBar to R.string.nav_stats,
             ).forEachIndexed { i, (icon, label) ->
                 val color = if (i == 0) Tokens.NavSelected else Tokens.TextSecondary
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -273,7 +268,7 @@ private fun PreviewTask(title: String, meta: String, done: Boolean) {
                 .background(if (done) Tokens.CheckboxChecked else Tokens.Card)
                 .border(1.5.dp, Tokens.CheckboxChecked, CircleShape),
             contentAlignment = Alignment.Center,
-        ) { if (done) Icon(Icons.Outlined.Check, null, tint = Tokens.OnSelected, modifier = Modifier.size(16.dp)) }
+        ) { if (done) Icon(Cupertino.Checkmark, null, tint = Tokens.OnSelected, modifier = Modifier.size(16.dp)) }
         Column(Modifier.padding(start = 12.dp)) {
             Text(
                 title,

@@ -1,5 +1,6 @@
 package so.mindful.ui.books
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,9 +26,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -188,8 +186,8 @@ fun BookDetailContent(
     val progress by animateFloatAsState(book.currentPage.toFloat() / book.totalPages, label = "progress")
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(R.string.book_detail_title), stringResource(R.string.book_detail_subtitle)) {
-            Icon(Icons.Outlined.Edit, stringResource(R.string.book_edit_title), tint = Tokens.Ink, modifier = Modifier.clip(CircleShape).clickable(onClick = onEdit).padding(6.dp))
-            Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.cd_back), tint = Tokens.Ink, modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp))
+            Icon(Cupertino.Pencil, stringResource(R.string.book_edit_title), tint = Tokens.Ink, modifier = Modifier.clip(CircleShape).clickable(onClick = onEdit).padding(6.dp))
+            Icon(Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink, modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp))
         }
         LazyColumn(contentPadding = screenPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
@@ -311,7 +309,7 @@ fun BookEditorContent(draft: BookDraft, onChange: ((BookDraft) -> BookDraft) -> 
     var picking by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(R.string.book_edit_title), null) {
-            Icon(Icons.Outlined.Close, stringResource(R.string.cancel), tint = Tokens.Ink, modifier = Modifier.clip(CircleShape).clickable(onClick = onClose).padding(6.dp))
+            Icon(Cupertino.Xmark, stringResource(R.string.cancel), tint = Tokens.Ink, modifier = Modifier.clip(CircleShape).clickable(onClick = onClose).padding(6.dp))
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -334,7 +332,7 @@ fun BookEditorContent(draft: BookDraft, onChange: ((BookDraft) -> BookDraft) -> 
         Dialog(onDismissRequest = { picking = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Column(Modifier.fillMaxSize().background(Tokens.Page)) {
                 ScreenHeader(stringResource(R.string.habit_pick_icon), null) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.cd_back), tint = Tokens.Ink, modifier = Modifier.clip(CircleShape).clickable { picking = false }.padding(6.dp))
+                    Icon(Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink, modifier = Modifier.clip(CircleShape).clickable { picking = false }.padding(6.dp))
                 }
                 IconPicker(draft.iconKey, draft.colorKey ?: "plum", { key -> onChange { it.copy(iconKey = key) }; picking = false })
             }

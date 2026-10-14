@@ -20,3 +20,7 @@ fun dialCenter(isToday: Boolean, next: Pair<Prayer, Instant>?, schedule: DaySche
     val minutes = remaining.toMinutes() + if (remaining.seconds % 60 > 0) 1 else 0
     return DialCenter.Countdown(next.first, next.second, minutes)
 }
+
+/** Night on the dial: from Maghrib until sunrise, when the "now" marker is a moon instead of a sun. */
+fun isNight(schedule: DaySchedule, now: Instant): Boolean =
+    now >= schedule.timeOf(Prayer.MAGHRIB) || now < schedule.timeOf(Prayer.SUNRISE)

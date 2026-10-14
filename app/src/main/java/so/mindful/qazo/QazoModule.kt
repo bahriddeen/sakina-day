@@ -1,7 +1,7 @@
 package so.mindful.qazo
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Mosque
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -48,7 +48,7 @@ class QazoMiniApp @Inject constructor(private val repo: QazoRepository, private 
     override val order = 10
     override val title = R.string.qazo_title
     override val description = R.string.qazo_description
-    override val icon: ImageVector = Icons.Outlined.Mosque
+    override val icon: ImageVector = Cupertino.MoonStars
     override val route: Any = QazoRoute
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)

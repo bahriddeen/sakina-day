@@ -1,5 +1,6 @@
 package so.mindful.ui
 
+import so.mindful.ui.icons.Cupertino
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -20,11 +21,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.automirrored.outlined.ShowChart
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -87,12 +83,12 @@ import so.mindful.ui.today.TodayScreen
 private data class Tab(val route: Any, val label: Int, val icon: ImageVector)
 
 private val TABS = listOf(
-    Tab(TodayRoute, R.string.nav_today, Icons.Outlined.CalendarMonth),
-    Tab(HabitsRoute, R.string.nav_habits, Icons.AutoMirrored.Outlined.ShowChart),
-    Tab(StatsRoute, R.string.nav_stats, Icons.Outlined.BarChart),
-    Tab(BooksRoute, R.string.nav_books, Icons.Outlined.School),
+    Tab(TodayRoute, R.string.nav_today, Cupertino.Calendar),
+    Tab(HabitsRoute, R.string.nav_habits, Cupertino.Repeat),
+    Tab(StatsRoute, R.string.nav_stats, Cupertino.ChartBar),
+    Tab(BooksRoute, R.string.nav_books, Cupertino.Book),
     // Settings now lives inside More, the hub for mini-apps.
-    Tab(MoreRoute, R.string.nav_more, Icons.Outlined.GridView),
+    Tab(MoreRoute, R.string.nav_more, Cupertino.SquareGrid2x2),
 )
 
 /** [date] is set only when the user is viewing a day other than today. */
@@ -156,6 +152,10 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                 exitTransition = { if (isTabSwitch()) fadeOut(tween(TAB_FADE_MS)) else slideOutHorizontally(slideSpec()) { -it / 4 } + fadeOut(tween(SLIDE_MS), targetAlpha = 0.6f) },
                 popEnterTransition = { if (isTabSwitch()) fadeIn(tween(TAB_FADE_MS)) else slideInHorizontally(slideSpec()) { -it / 4 } + fadeIn(tween(SLIDE_MS), initialAlpha = 0.6f) },
                 popExitTransition = { if (isTabSwitch()) fadeOut(tween(TAB_FADE_MS)) else slideOutHorizontally(slideSpec()) { it } },
+                // The back gesture (and, on newer Android, the Back button) runs these instead of the pop ones;
+                // without them it falls back to the library's shrink-and-fade.
+                predictivePopEnterTransition = { _ -> if (isTabSwitch()) fadeIn(tween(TAB_FADE_MS)) else slideInHorizontally(slideSpec()) { -it / 4 } + fadeIn(tween(SLIDE_MS), initialAlpha = 0.6f) },
+                predictivePopExitTransition = { _ -> if (isTabSwitch()) fadeOut(tween(TAB_FADE_MS)) else slideOutHorizontally(slideSpec()) { it } },
             ) {
                 composable<TodayRoute> {
                     TodayScreen(
