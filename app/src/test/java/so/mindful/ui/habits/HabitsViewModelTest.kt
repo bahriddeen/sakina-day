@@ -3,6 +3,7 @@ package so.mindful.ui.habits
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import java.time.LocalDate
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test
@@ -24,7 +25,8 @@ class HabitsViewModelTest {
         Activity(0, title, Category.SPIRITUAL, Anchor.AfterPrayer(Prayer.FAJR), 15, rule, LocalDate.of(2026, 9, 1), null, 0, env.now)
     private val dhikr = runBlocking { env.planner.saveActivity(act("Morning Dhikr", RecurrenceRule.Daily)) }
     private val once = runBlocking { env.planner.saveActivity(act("Dentist", RecurrenceRule.Once(today))) }
-    private val vm = env.vm { HabitsViewModel(env.planner, env.dayState, env.clock) }
+    private val chimes = kotlinx.coroutines.flow.MutableStateFlow(0)
+    private val vm = env.vm { HabitsViewModel(env.planner, env.dayState, env.clock) { chimes.update { it + 1 } } }
 
     @After fun tearDown() = env.close()
 
@@ -41,6 +43,17 @@ class HabitsViewModelTest {
         vm.ui.await { it != null && it.habits.single().streak == 0 }
         env.planner.setStatus(once, today, OccurrenceStatus.DONE, env.now)
         assertThat(vm.ui.await { it != null }!!.habits).hasSize(1)
+    }
+
+    @Test fun tickingADayPlaysTheDoneSoundAndClearingItDoesNot() = runBlocking {
+        val tueOnly = env.planner.saveActivity(act("Class", RecurrenceRule.Weekly(setOf(2))))
+        vm.ui.await { it != null && it.habits.size == 2 }
+        vm.toggle(dhikr, today)
+        chimes.await { it == 1 }
+        vm.toggle(dhikr, today)
+        vm.toggle(tueOnly, today.minusDays(1)) // Monday: not scheduled, nothing is ticked
+        vm.ui.await { it != null && it.todayProgress.done == 0 }
+        assertThat(chimes.value).isEqualTo(1)
     }
 
     @Test fun todayRingAndWeekRings() = runBlocking {
