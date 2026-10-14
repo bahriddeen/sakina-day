@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Mindful is a personal, offline-only Android planner (Kotlin, Jetpack Compose, Room, Hilt). It is a rebuild of the mindful.so Expo app. Days are organised around the five daily prayers. It also has habits, books, statistics, and a "More" hub of mini-apps (Qazo tracker, Pomodoro, Notes). The app has no backend: data lives on the phone, in Google Auto Backup and in JSON export/import. UI languages are English and Uzbek (Latin script), and the app is light theme only.
+Mindful is a personal, offline-only Android planner (Kotlin, Jetpack Compose, Room, Hilt). It is a rebuild of the mindful.so Expo app. Days are organised around the five daily prayers. It also has habits, books, statistics, and a "More" hub of mini-apps (Qazo tracker, Pomodoro, Notes). The app has no backend: data lives on the phone, in Google Auto Backup and in JSON export/import. UI languages are English and Uzbek (Latin script). There are nine colour themes, each in light and dark (see `docs/THEMES.md`).
 
 ## Commands
 
@@ -54,7 +54,13 @@ Package root: `app/src/main/java/so/mindful/`.
 **UI**
 - **Navigation:** `ui/MindfulAppRoot` is the single NavHost with type-safe `@Serializable` routes. Four bottom tabs (Today, Habits, Stats, Books) plus More. Screens without the tab bar must pad lists with `screenPadding()` so the last row clears the gesture bar.
 - **ViewModels** expose `StateFlow`s built by combining repository flows with `DayStateSource` (today in the settings timezone, plus the week start). Composables come in pairs: `XScreen` (wired to a hiltViewModel) and a stateless `XContent`, which the screenshot tests render.
-- **Shared values:** the user's first day of the week is `LocalWeekStart`, provided at the root (use `weekOrder()` / `startOfWeek()` from `planner/WeekStart.kt`). Design tokens are in `ui/theme/Tokens` and `Type`. Icons and colours for habits and books are in `ui/icons/IconCatalog` and `HabitPalette`. Their stored keys must never be renamed.
+- **Shared values:** the user's first day of the week is `LocalWeekStart`, provided at the root (use `weekOrder()` / `startOfWeek()` from `planner/WeekStart.kt`). Icons and colours for habits and books are in `ui/icons/IconCatalog` and `HabitPalette`. Their stored keys must never be renamed.
+- **Themes:**
+  - `ui/theme/ThemeCatalog` holds every theme. A theme is one `ThemeSpec` line plus a `theme_<key>` string. Its key is stored in settings and backups, so never rename one.
+  - `MindfulTheme(colors)` provides `LocalMindfulColors` and builds Material's `ColorScheme` from it.
+  - `Tokens` and `Type` (and Notes' `NotesColors` and `NotesType`) are `@Composable` getters that read the active theme. Never write colour literals in a screen. Inside a `Canvas`, `remember {}` or a `VisualTransformation`, read the colour into a local first.
+  - Use `OnSelected`, `OnDanger` and `OnNow` for content on filled colours, not white or `Card`. Use `HabitPalette.color(key)` in UI code, so "ink" and "no colour" follow the theme.
+  - `ThemeCatalogTest` checks WCAG contrast for every theme. Run it after changing a colour.
 - **Single activity:** `MainActivity` is `singleTask`. Notifications open mini-apps through `EXTRA_OPEN`.
 
 **More hub / mini-apps (`more/`)**
