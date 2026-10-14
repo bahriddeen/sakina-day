@@ -97,11 +97,31 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 54. **Database v6** adds only columns and tables. Backups now include notes and pages per day; older backup files still import.
 55. **Fixed before release:** a date call that only exists on Android 14+ would have crashed the app on older phones when reading a book. Lint caught it.
 
+## Completion sound (2026-10-14)
+56. **A short chime plays when you mark something done**, as Todoist does: ticking a task on Today (tap or swipe), marking a prayer as prayed, and ticking a habit day (Habits list or habit page). Unticking, skipping and quit-habit slips stay silent. The notification "Done" button and the widget are silent too, because they act in the background.
+57. **The sound is our own** (`res/raw/task_done.m4a`, a quick rising two-note chime made for this app). Todoist's file belongs to Todoist, so it isn't copied. It plays as a UI sound, so the phone's silent and vibrate modes mute it.
+58. **Settings › App › Completion sound** turns it off. It is on by default.
+
+## Notes mini-app (2026-10-14)
+59. **Notes is a fourth mini-app in More**, rebuilt from the "Notes" APK (an Apple Notes copy). It keeps that app's look: grouped grey pages, white cards, large titles, yellow accent. The rest of the app is unchanged. Analysis and the full kept/left-out list: `docs/mini-apps/2026-10-14-notes-analysis.md`.
+60. **Left out:** paywall, purchases and ads; sign-in, sync and Google Drive; document scanning (needs Google ML Kit); note and app locks, passcodes, biometrics and recovery e-mail; page covers, background photos and link previews; units, exchange rates and dates in Math Results; links to a heading; PDF/HTML export and ZIP import; the onboarding and user guide. Everything stays on the phone.
+61. **No note lock and no passwords**, as you asked. The reference app's Note Lock and App Lock are left out completely. A note locked in an earlier test build becomes an ordinary note again when the app starts or a backup is imported.
+62. **Folders** can hold subfolders. Names must differ only among folders in the same place. Deleting a folder sends it, its subfolders and their notes to Recently Deleted together. Recovering it brings back only what was deleted with it.
+63. **Recently Deleted keeps notes and folders for 30 days**, then removes them, along with their pictures and recordings.
+64. **Quick Notes** are notes made from the Quick Settings tile or shared from another app. Moving one into a folder makes it an ordinary note.
+65. **Nesting lists** uses the indent and outdent buttons in the Aa panel (and Backspace at the start of a line lifts it). The reference app's "swipe the line right" wasn't copied, because it fights with text selection.
+66. **Math Results** default to "Suggest Result": end a sum with "=" and the answer appears in grey, and Enter keeps it. Written answers update when the numbers above them change. It understands +, −, ×, ÷, ^, brackets, %, sqrt/round/sin…, pi, variables (`rent = 400`), list totals (`total =`) and currency symbols.
+67. **Pictures** are saved at most 2048 px on the long side (JPEG). Recordings are AAC (.m4a). Both go into the JSON backup with the notes, so a backup with many pictures is larger.
+68. **A new note that's left empty is thrown away**; leaving a note always saves it.
+69. **Sharing into Notes** accepts text only (not pictures). It adds the text to the end of a note you pick, or starts a Quick Note.
+70. **Database v7** adds three tables only. Older backup files still import and leave existing notes as they are.
+71. **Known limit:** each line of a note is its own text field, which is what makes checkboxes, numbering and pictures simple. When Enter starts a new line, keys pressed within the same instant (about 1–2 screen frames) can be dropped while the keyboard moves to the new line. Normal typing, even fast, is fine. Machine-speed input on the emulator showed it.
+
 ## Colour themes and dark mode (2026-10-14)
-59. **Settings › App › Theme** offers nine colour themes, each in light and dark: Ink (the original black-on-cream look, default), Raspberry, Lavender, Blueberry, Kale, Tangerine and Moonstone (named after Todoist's themes), plus Lagoon (teal) and Clay (terracotta). **Appearance** is System, Light or Dark. A pick applies at once and is saved, including in backups.
-60. **All theme colours are our own.** Todoist doesn't publish its theme hex values, so ours are approximations that borrow the names. Nothing is copied from Todoist's branding, and every theme is free. Sources and the full palette are in `docs/THEMES.md`.
-61. **The accent changes only actions and progress:** add buttons, primary buttons, selected chips and tabs, switches, ticks, rings, habit strips and heatmaps. Text and surfaces stay neutral. Prayer-dial colours, category colours, the gold "now" sun and the streak flame keep their meaning in every theme.
-62. **Appearance defaults to Light**, so nothing changes for existing users until they choose otherwise. Dark mode uses warm near-blacks rather than Material's blue-grey.
-63. **Grey text is darker in every theme, including Ink.** The original greys measured 2.8:1 and 2.2:1 against white, below the WCAG AA minimum. They're now 5.0:1 and 3.4:1, which slightly changes the look of every screen.
-64. **Habits and books without a colour follow the theme's accent**, and the "ink" colour follows the text colour, so both stay visible in dark mode. The other 20 habit colours are fixed.
-65. **The home-screen widget stays light** for now. Notifications follow the system style.
+72. **Settings › App › Theme** offers nine colour themes, each in light and dark: Ink (the original black-on-cream look, default), Raspberry, Lavender, Blueberry, Kale, Tangerine and Moonstone (named after Todoist's themes), plus Lagoon (teal) and Clay (terracotta). **Appearance** is System, Light or Dark. A pick applies at once and is saved, including in backups.
+73. **All theme colours are our own.** Todoist doesn't publish its theme hex values, so ours are approximations that borrow the names. Nothing is copied from Todoist's branding, and every theme is free. Sources and the full palette are in `docs/THEMES.md`.
+74. **The accent changes only actions and progress:** add buttons, primary buttons, selected chips and tabs, switches, ticks, rings, habit strips and heatmaps. Text and surfaces stay neutral. Prayer-dial colours, category colours, the gold "now" sun and the streak flame keep their meaning in every theme.
+75. **Appearance defaults to Light**, so nothing changes for existing users until they choose otherwise. Dark mode uses warm near-blacks rather than Material's blue-grey.
+76. **Grey text is darker in every theme, including Ink.** The original greys measured 2.8:1 and 2.2:1 against white, below the WCAG AA minimum. They're now 5.0:1 and 3.4:1, which slightly changes the look of every screen.
+77. **Habits and books without a colour follow the theme's accent**, and the "ink" colour follows the text colour, so both stay visible in dark mode. The other 20 habit colours are fixed.
+78. **The home-screen widget stays light** for now. Notifications follow the system style.

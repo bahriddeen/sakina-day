@@ -48,6 +48,7 @@ import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Upload
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material.icons.outlined.Widgets
@@ -456,6 +457,14 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         onSelect = { ws -> cb.update { it.copy(weekStart = ws) } },
                         supporting = stringResource(R.string.settings_week_start_hint),
                         icon = Icons.Outlined.CalendarViewWeek,
+                    )
+                    RowDivider()
+                    SwitchRow(
+                        label = stringResource(R.string.settings_completion_sound),
+                        supporting = stringResource(R.string.settings_completion_sound_note),
+                        checked = s.completionSound,
+                        onChange = { v -> cb.update { it.copy(completionSound = v) } },
+                        icon = Icons.AutoMirrored.Outlined.VolumeUp,
                     )
                     cb.addWidget?.let { add ->
                         RowDivider()

@@ -33,6 +33,9 @@ interface MiniApp {
 
     fun status(): Flow<MiniAppStatus?> = flowOf(null)
 
+    /** The screen for "<id>/<path>" (a tile, a share, a notification); null opens [route]. */
+    fun deepLink(path: String): Any? = null
+
     /** Adds the mini-app's screens to the app's navigation graph. */
     fun NavGraphBuilder.screens(nav: NavController) {}
 }

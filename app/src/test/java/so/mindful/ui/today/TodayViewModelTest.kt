@@ -27,7 +27,8 @@ class TodayViewModelTest {
     private val ids = runBlocking { listOf(env.planner.saveActivity(activity("Night Dhikr", 0)), env.planner.saveActivity(activity("Gym", 1))) }
     private val undo = so.mindful.ui.state.UndoBus()
     private var phoneZone = java.time.ZoneId.of("Asia/Tashkent")
-    private val vm = env.vm { TodayViewModel(env.planner, env.dayState, env.clock, undo, so.mindful.ui.settings.ZoneSource { phoneZone }) }
+    private val chimes = java.util.concurrent.atomic.AtomicInteger()
+    private val vm = env.vm { TodayViewModel(env.planner, env.dayState, env.clock, undo, so.mindful.ui.settings.ZoneSource { phoneZone }) { chimes.incrementAndGet() } }
 
     @After fun tearDown() = env.close()
 
@@ -56,6 +57,18 @@ class TodayViewModelTest {
         vm.ui.await { ui -> ui != null && ui.plan.blocks.single { it.prayer == Prayer.ISHA }.tasks.none { it.activity.id == gym.activity.id } }
         vm.setStatus(gym, null)
         vm.ui.await { ui -> ui != null && ui.plan.blocks.single { it.prayer == Prayer.ISHA }.tasks.any { it.activity.id == gym.activity.id && it.status == null } }
+    }
+
+    @Test fun markingDoneOrPrayedPlaysTheDoneSound() {
+        val gym = isha().tasks.single { it.activity.title == "Gym" }
+        vm.setDone(gym, true)
+        vm.setDone(gym, false)
+        assertThat(chimes.get()).isEqualTo(1)
+        vm.togglePrayer(Prayer.ISHA)
+        vm.ui.await { it?.prayed?.contains(Prayer.ISHA) == true }
+        vm.togglePrayer(Prayer.ISHA)
+        vm.ui.await { it != null && Prayer.ISHA !in it.prayed }
+        assertThat(chimes.get()).isEqualTo(2)
     }
 
     @Test fun reorderPersistsForThatDayOnly() {

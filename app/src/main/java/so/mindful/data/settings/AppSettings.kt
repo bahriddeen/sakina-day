@@ -47,6 +47,8 @@ data class AppSettings(
     val language: String = "en",
     val reminders: Map<Prayer, ReminderPref> = Prayer.entries.filter { it.isSalah }.associateWith { ReminderPref() },
     val taskRemindersEnabled: Boolean = true,
+    /** Plays a short chime when something is marked done. */
+    val completionSound: Boolean = true,
     val weekStart: WeekStart = WeekStart.MONDAY,
     /** A [so.mindful.ui.theme.ThemeCatalog] key, kept as text so a key this build doesn't know falls back to the default. */
     val theme: String = "ink",

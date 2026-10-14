@@ -9,6 +9,10 @@ import so.mindful.focus.data.FocusDao
 import so.mindful.focus.data.FocusSessionEntity
 import so.mindful.focus.data.FocusSettingsEntity
 import so.mindful.focus.data.FocusStateEntity
+import so.mindful.notes.data.NotesDao
+import so.mindful.notes.data.NotesFolderEntity
+import so.mindful.notes.data.NotesNoteEntity
+import so.mindful.notes.data.NotesSettingsEntity
 import so.mindful.qazo.data.QazoCounterEntity
 import so.mindful.qazo.data.QazoDao
 import so.mindful.qazo.data.QazoLogEntity
@@ -70,6 +74,18 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
     }
 }
 
+/** v7: the Notes mini-app (folders, notes, settings). Adds tables only. */
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `notes_folder` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `parentId` INTEGER, `name` TEXT NOT NULL, `iconKey` TEXT, `colorKey` TEXT, `sortBy` TEXT, `sortDescending` INTEGER, `createdAt` INTEGER NOT NULL, `deletedAt` INTEGER)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_notes_folder_parentId` ON `notes_folder` (`parentId`)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `notes_note` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `folderId` INTEGER, `quick` INTEGER NOT NULL, `title` TEXT NOT NULL, `preview` TEXT NOT NULL, `plain` TEXT NOT NULL, `body` TEXT NOT NULL, `thumb` TEXT, `files` TEXT NOT NULL, `pinned` INTEGER NOT NULL, `locked` INTEGER NOT NULL, `sealed` TEXT, `createdAt` INTEGER NOT NULL, `editedAt` INTEGER NOT NULL, `deletedAt` INTEGER, `deletedWithFolder` INTEGER, `background` TEXT, `readOnly` INTEGER NOT NULL, `math` TEXT)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_notes_note_folderId` ON `notes_note` (`folderId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_notes_note_deletedAt` ON `notes_note` (`deletedAt`)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `notes_settings` (`id` INTEGER NOT NULL, `startWith` TEXT NOT NULL, `sortBy` TEXT NOT NULL, `sortDescending` INTEGER NOT NULL, `sortChecked` INTEGER NOT NULL, `mathMode` TEXT NOT NULL, `serif` INTEGER NOT NULL, `textScale` REAL NOT NULL, `lockSalt` TEXT, `lockCheck` TEXT, `lockTimeoutSec` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+    }
+}
+
 @Database(
     entities = [
         ActivityEntity::class, OccurrenceOverrideEntity::class, PrayerLogEntity::class, BookEntity::class,
@@ -77,8 +93,10 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
         QazoProfileEntity::class, QazoCounterEntity::class, QazoLogEntity::class, QazoPeriodEntity::class, QazoReminderEntity::class,
         FocusSettingsEntity::class, FocusStateEntity::class, FocusSessionEntity::class,
         BookLogEntity::class, NoteEntity::class,
+        // Notes mini-app (schema v7).
+        NotesFolderEntity::class, NotesNoteEntity::class, NotesSettingsEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -90,4 +108,5 @@ abstract class MindfulDatabase : RoomDatabase() {
     abstract fun qazoDao(): QazoDao
     abstract fun focusDao(): FocusDao
     abstract fun noteDao(): NoteDao
+    abstract fun notesDao(): NotesDao
 }
