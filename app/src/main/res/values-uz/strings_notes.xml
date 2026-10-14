@@ -1,13 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Notes mini-app. Keep in step with the other language; generated from one table. -->
 <resources>
+    <string name="notes_edit">Tahrirlash</string>
+    <string name="notes_settings_row">Sozlamalar</string>
+    <string name="notes_no_notes">Qayd yo‘q</string>
+    <string name="notes_share_screenshot">Skrinshotni ulashish</string>
+    <string name="notes_copy">Nusxa olish</string>
+    <string name="notes_export_markdown">Markdown eksport</string>
+    <string name="notes_export_pdf">PDF eksport</string>
+    <string name="notes_export_html">HTML eksport</string>
+    <string name="notes_duplicate_short">Nusxa</string>
+    <string name="notes_import_markdown">Markdown import</string>
+    <string name="notes_import_failed">Faylni o‘qib bo‘lmadi.</string>
     <string name="notes_app_title">Qaydlar</string>
     <string name="notes_description">Papkalar, ro‘yxatlar va formatlangan qaydlar</string>
     <string name="notes_status">Qaydlar: %1$d · Papkalar: %2$d</string>
     <string name="notes_status_empty">Hali qayd yo‘q</string>
     <string name="notes_tile_label">Tezkor qayd</string>
     <string name="notes_folders">Papkalar</string>
-    <string name="notes_my_folders">Mening papkalarim</string>
     <string name="notes_all">Barcha qaydlar</string>
     <string name="notes_pinned">Qadalgan</string>
     <string name="notes_quick">Tezkor qaydlar</string>
@@ -25,7 +35,6 @@
     <string name="notes_delete_folder">Papkani o‘chirish</string>
     <string name="notes_delete_folder_q">“%1$s” o‘chirilsinmi?</string>
     <string name="notes_delete_folder_desc">Bu papka, ichidagi papkalar va ulardagi barcha qaydlar “Yaqinda o‘chirilgan”ga o‘tadi.</string>
-    <string name="notes_folder_hint">Papkani tahrirlash, ko‘chirish yoki o‘chirish uchun uni bosib turing.</string>
     <string name="notes_name">Nomi</string>
     <string name="notes_name_taken">Bu yerda shu nomli papka bor. Boshqa nom tanlang.</string>
     <string name="notes_customize">Rang va belgi</string>
@@ -69,7 +78,6 @@
     <string name="notes_order">Tartib</string>
     <string name="notes_cd_back">Orqaga</string>
     <string name="notes_cd_more">Yana</string>
-    <string name="notes_cd_settings">Qaydlar sozlamalari</string>
     <string name="notes_cd_new_note">Yangi qayd</string>
     <string name="notes_cd_new_folder">Yangi papka</string>
     <string name="notes_cd_subfolders">Ichki papkalarni ko‘rsatish yoki yashirish</string>
@@ -78,7 +86,6 @@
     <string name="notes_cd_list">Ro‘yxatlar va boshqalar</string>
     <string name="notes_cd_attach">Biriktirish</string>
     <string name="notes_cd_hide_keyboard">Klaviaturani yashirish</string>
-    <string name="notes_format">Format</string>
     <string name="notes_style_title">Sarlavha</string>
     <string name="notes_style_heading">Bosh qism</string>
     <string name="notes_style_subheading">Kichik sarlavha</string>
@@ -125,7 +132,6 @@
     <string name="notes_remove_link">Havolani olib tashlash</string>
     <string name="notes_note_not_found">Havola qilingan qayd o‘chirilgan.</string>
     <string name="notes_find">Topish</string>
-    <string name="notes_find_in_note">Qayddan topish</string>
     <string name="notes_replace">Almashtirish</string>
     <string name="notes_replace_all">Hammasi</string>
     <string name="notes_replace_with">Nimaga almashtirish</string>

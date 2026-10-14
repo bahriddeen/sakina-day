@@ -3,6 +3,19 @@ package so.mindful.notes.ui
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.produceState
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SwapVert
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -181,6 +194,9 @@ class NoteListViewModel @Inject constructor(
         return true
     }
 
+    /** The note's content, for the touch-and-hold preview. */
+    suspend fun preview(id: Long): so.mindful.notes.doc.NoteDoc? = repo.note(id)?.let(repo::docOf)
+
     /** The note as text to share. */
     suspend fun shareText(id: Long, markdown: Boolean = false): String? {
         val n = repo.note(id) ?: return null
@@ -202,6 +218,7 @@ fun NoteListScreen(
     onNewNote: (Long?, Boolean) -> Unit,
     onOpenFolder: (Long) -> Unit,
     @Suppress("UNUSED_PARAMETER") key: NoteListRoute,
+    onOpenSettings: () -> Unit = {},
     vm: NoteListViewModel = hiltViewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -248,21 +265,38 @@ fun NoteListScreen(
         onRecoverAll = vm::recoverAll,
         onMoveSelected = { ui.selection?.takeIf { it.isNotEmpty() }?.let { moving = it } },
         onDeleteSelected = { ui.selection?.takeIf { it.isNotEmpty() }?.let { if (trash) deleting = it else vm.trash(it) } },
-        onRecoverSelected = { ui.selection?.takeIf { it.isNotEmpty() }?.let { vm.recover(it) } },
+        onRecoverSelected = { ui.selection?.takeIf { it.isNotEmpty() }?.let { vm.recover(it) } ?: vm.recoverAll() },
+        onDeleteAll = { confirmEmpty = true },
+        onOpenSettings = onOpenSettings,
     )
 
     menuFor?.let { r ->
-        val actions = if (trash) listOf(
-            SheetAction(stringResource(R.string.notes_recover), Icons.Outlined.RestoreFromTrash) { vm.recover(listOf(r.id)) },
-            SheetAction(stringResource(R.string.notes_delete_forever), Icons.Outlined.DeleteForever, destructive = true) { deleting = listOf(r.id) },
-        ) else listOfNotNull(
-            SheetAction(stringResource(if (r.pinned) R.string.notes_unpin_note else R.string.notes_pin_note), Icons.Outlined.PushPin) { vm.pin(listOf(r.id), !r.pinned) },
-            SheetAction(stringResource(R.string.notes_duplicate), Icons.Outlined.ContentCopy) { vm.duplicate(r.id) },
-            SheetAction(stringResource(R.string.notes_move_note), Icons.AutoMirrored.Outlined.DriveFileMove) { moving = listOf(r.id) },
-            SheetAction(stringResource(R.string.notes_share), Icons.Outlined.Share) { share(r.id) },
-            SheetAction(stringResource(R.string.notes_delete), Icons.Outlined.Delete, destructive = true) { vm.trash(listOf(r.id)) },
-        )
-        ActionSheet(r.title.ifBlank { null }, actions, onDismiss = { menuFor = null })
+        if (trash) {
+            ActionSheet(
+                r.title.ifBlank { null },
+                listOf(
+                    SheetAction(stringResource(R.string.notes_recover), Icons.Outlined.RestoreFromTrash) { vm.recover(listOf(r.id)) },
+                    SheetAction(stringResource(R.string.notes_delete_forever), Icons.Outlined.DeleteForever, destructive = true) { deleting = listOf(r.id) },
+                ),
+                onDismiss = { menuFor = null },
+            )
+        } else {
+            // Touch and hold, as in the reference app: the note itself above Share · Move · Delete and more.
+            val doc by produceState<so.mindful.notes.doc.NoteDoc?>(null, r.id) { value = vm.preview(r.id) }
+            NotePreviewMenu(
+                row = r, doc = doc, fileFor = vm::file,
+                tiles = listOf(
+                    MenuTile(stringResource(R.string.notes_share), Icons.Outlined.IosShare) { share(r.id) },
+                    MenuTile(stringResource(R.string.notes_move), Icons.Outlined.Folder) { moving = listOf(r.id) },
+                    MenuTile(stringResource(R.string.notes_delete), Icons.Outlined.Delete, danger = true) { vm.trash(listOf(r.id)) },
+                ),
+                items = listOf(
+                    MenuItem(stringResource(if (r.pinned) R.string.notes_unpin_note else R.string.notes_pin_note), if (r.pinned) Icons.Outlined.PushPin else Icons.Outlined.PushPin) { vm.pin(listOf(r.id), !r.pinned) },
+                    MenuItem(stringResource(R.string.notes_duplicate), Icons.Outlined.ContentCopy) { vm.duplicate(r.id) },
+                ),
+                onDismiss = { menuFor = null },
+            )
+        }
     }
     folderMenuFor?.let { f ->
         ActionSheet(
@@ -335,6 +369,8 @@ fun NoteListContent(
     onMoveSelected: () -> Unit,
     onDeleteSelected: () -> Unit,
     onRecoverSelected: () -> Unit,
+    onDeleteAll: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
 ) {
     val trash = ui.scope == NoteScope.TRASH
     val selecting = ui.selection != null
@@ -346,14 +382,16 @@ fun NoteListContent(
         NoteScope.FOLDER -> ui.folder?.name.orEmpty()
     }
     var menu by remember { mutableStateOf(false) }
+    var pinnedOpen by rememberSaveable { mutableStateOf(true) }
     Column(Modifier.fillMaxSize().background(NotesColors.Page)) {
         NotesTopBar(ui.parentName ?: stringResource(R.string.notes_folders), onBack, title = if (selecting) pluralStringResource(R.plurals.notes_selected, ui.selection!!.size, ui.selection.size) else null) {
-            if (selecting) {
-                BarText(stringResource(R.string.notes_done), onDoneSelecting, bold = true)
-            } else {
-                Box {
-                    BarIcon(Icons.Outlined.MoreHoriz, stringResource(R.string.notes_cd_more), { menu = true })
-                    ListMenu(ui, menu, { menu = false }, onSelect, onSort, onDefaultSort, onAddFolder, onEditFolder, onDeleteFolder, onEmptyTrash, onRecoverAll)
+            when {
+                selecting -> BarText(stringResource(R.string.notes_done), onDoneSelecting, bold = true)
+                // Recently Deleted has "Edit" (select, recover, delete) instead of a menu, like the reference app.
+                trash -> BarText(stringResource(R.string.notes_edit), onSelect, enabled = ui.count > 0)
+                else -> Box {
+                    CircleBarIcon(Icons.Outlined.MoreHoriz, stringResource(R.string.notes_cd_more), { menu = true })
+                    IosMenu(menu, { menu = false }, groups = listMenu(ui, onSelect, onSort, onDefaultSort, onAddFolder, onEditFolder, onDeleteFolder, onOpenSettings))
                 }
             }
         }
@@ -395,7 +433,21 @@ fun NoteListContent(
                 }
             }
             for (section in ui.sections) {
-                item(key = "h-${section.key}") { GroupHeader(sectionTitle(section)) }
+                item(key = "h-${section.key}") {
+                    if (section.pinned) {
+                        // The pinned group folds away with the arrow, as in the reference app.
+                        Row(Modifier.fillMaxWidth().clickable { pinnedOpen = !pinnedOpen }, verticalAlignment = Alignment.CenterVertically) {
+                            GroupHeader(sectionTitle(section), Modifier.weight(1f))
+                            Icon(
+                                if (pinnedOpen) Icons.Outlined.KeyboardArrowDown else Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
+                                tint = NotesColors.Accent, modifier = Modifier.padding(end = 26.dp, top = 10.dp).size(22.dp),
+                            )
+                        }
+                    } else {
+                        GroupHeader(sectionTitle(section))
+                    }
+                }
+                if (section.pinned && !pinnedOpen) continue
                 item(key = "c-${section.key}") {
                     GroupCard {
                         section.notes.forEachIndexed { i, r ->
@@ -429,15 +481,22 @@ fun NoteListContent(
             }
         }
         if (selecting) {
+            val none = ui.selection.isNullOrEmpty()
             NotesBottomBar(
                 center = null,
-                start = { if (trash) BarText(stringResource(R.string.notes_recover), onRecoverSelected) else BarText(stringResource(R.string.notes_move), onMoveSelected) },
-                end = { BarText(stringResource(R.string.notes_delete), onDeleteSelected, color = NotesColors.Danger) },
+                start = {
+                    if (trash) BarText(stringResource(if (none) R.string.notes_recover_all else R.string.notes_recover), onRecoverSelected)
+                    else BarText(stringResource(R.string.notes_move), onMoveSelected, enabled = !none)
+                },
+                end = {
+                    if (trash && none) BarText(stringResource(R.string.notes_delete_all), onDeleteAll, color = NotesColors.Danger)
+                    else BarText(stringResource(R.string.notes_delete), onDeleteSelected, color = NotesColors.Danger, enabled = !none)
+                },
             )
         } else {
             NotesBottomBar(
-                center = pluralStringResource(R.plurals.notes_count, ui.count, ui.count),
-                end = { if (!trash) BarIcon(Icons.Outlined.EditNote, stringResource(R.string.notes_cd_new_note), onNewNote) },
+                center = if (ui.count == 0) stringResource(R.string.notes_no_notes) else pluralStringResource(R.plurals.notes_count, ui.count, ui.count),
+                end = { BarIcon(ComposeIcon, stringResource(R.string.notes_cd_new_note), onNewNote) },
             )
         }
     }
@@ -458,56 +517,46 @@ private fun sectionTitle(s: NoteSection): String {
     }
 }
 
+/** The note list's ••• menu: Select Notes, Sort By ›, Settings, and the folder's own actions. */
 @Composable
-private fun ListMenu(
+private fun listMenu(
     ui: NoteListUi,
-    open: Boolean,
-    onDismiss: () -> Unit,
     onSelect: () -> Unit,
     onSort: (NoteSort, Boolean) -> Unit,
     onDefaultSort: () -> Unit,
     onAddFolder: () -> Unit,
     onEditFolder: () -> Unit,
     onDeleteFolder: () -> Unit,
-    onEmptyTrash: () -> Unit,
-    onRecoverAll: () -> Unit,
-) {
-    DropdownMenu(open, onDismiss, containerColor = NotesColors.Card, shape = RoundedCornerShape(14.dp)) {
-        fun item(label: Int, checked: Boolean = false, action: () -> Unit) = @Composable {
-            DropdownMenuItem(
-                text = { Text(stringResource(label), style = NotesType.Body) },
-                trailingIcon = if (checked) ({ Icon(Icons.Outlined.Check, null, tint = NotesColors.Accent, modifier = Modifier.size(20.dp)) }) else null,
-                onClick = { onDismiss(); action() },
-            )
-        }
-        if (ui.count > 0) item(R.string.notes_select) { onSelect() }()
-        if (ui.scope == NoteScope.TRASH) {
-            item(R.string.notes_recover_all, action = onRecoverAll)()
-            item(R.string.notes_empty_trash, action = onEmptyTrash)()
-            return@DropdownMenu
-        }
-        HorizontalDivider(color = NotesColors.Separator)
-        Text(stringResource(R.string.notes_sort_by), style = NotesType.Footnote, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-        item(R.string.notes_sort_edited, ui.sort == NoteSort.EDITED) { onSort(NoteSort.EDITED, ui.descending) }()
-        item(R.string.notes_sort_created, ui.sort == NoteSort.CREATED) { onSort(NoteSort.CREATED, ui.descending) }()
-        item(R.string.notes_sort_title, ui.sort == NoteSort.TITLE) { onSort(NoteSort.TITLE, false) }()
-        HorizontalDivider(color = NotesColors.Separator)
+    onOpenSettings: () -> Unit,
+): List<List<MenuItem>> {
+    val sortName = stringResource(
+        when (ui.sort) { NoteSort.EDITED -> R.string.notes_sort_edited; NoteSort.CREATED -> R.string.notes_sort_created; NoteSort.TITLE -> R.string.notes_sort_title },
+    )
+    val sortChildren = buildList {
+        add(MenuItem(stringResource(R.string.notes_sort_edited), checked = ui.sort == NoteSort.EDITED) { onSort(NoteSort.EDITED, ui.descending) })
+        add(MenuItem(stringResource(R.string.notes_sort_created), checked = ui.sort == NoteSort.CREATED) { onSort(NoteSort.CREATED, ui.descending) })
+        add(MenuItem(stringResource(R.string.notes_sort_title), checked = ui.sort == NoteSort.TITLE) { onSort(NoteSort.TITLE, false) })
         if (ui.sort == NoteSort.TITLE) {
-            item(R.string.notes_ascending, !ui.descending) { onSort(ui.sort, false) }()
-            item(R.string.notes_descending, ui.descending) { onSort(ui.sort, true) }()
+            add(MenuItem(stringResource(R.string.notes_ascending), checked = !ui.descending) { onSort(ui.sort, false) })
+            add(MenuItem(stringResource(R.string.notes_descending), checked = ui.descending) { onSort(ui.sort, true) })
         } else {
-            item(R.string.notes_newest, ui.descending) { onSort(ui.sort, true) }()
-            item(R.string.notes_oldest, !ui.descending) { onSort(ui.sort, false) }()
+            add(MenuItem(stringResource(R.string.notes_newest), checked = ui.descending) { onSort(ui.sort, true) })
+            add(MenuItem(stringResource(R.string.notes_oldest), checked = !ui.descending) { onSort(ui.sort, false) })
         }
-        if (ui.ownSort) item(R.string.notes_sort_default, action = onDefaultSort)()
-        if (ui.scope == NoteScope.FOLDER) {
-            HorizontalDivider(color = NotesColors.Separator)
-            item(R.string.notes_add_subfolder, action = onAddFolder)()
-            item(R.string.notes_edit_folder, action = onEditFolder)()
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.notes_delete_folder), style = NotesType.Body.copy(color = NotesColors.Danger)) },
-                onClick = { onDismiss(); onDeleteFolder() },
-            )
-        }
+        if (ui.ownSort) add(MenuItem(stringResource(R.string.notes_sort_default)) { onDefaultSort() })
     }
+    val main = listOf(
+        MenuItem(stringResource(R.string.notes_select), Icons.Outlined.CheckCircle, enabled = ui.count > 0) { onSelect() },
+        MenuItem(stringResource(R.string.notes_sort_by), Icons.Outlined.SwapVert, subtitle = sortName, children = sortChildren),
+        MenuItem(stringResource(R.string.notes_settings_row), Icons.Outlined.Settings) { onOpenSettings() },
+    )
+    if (ui.scope != NoteScope.FOLDER) return listOf(main)
+    return listOf(
+        main,
+        listOf(
+            MenuItem(stringResource(R.string.notes_add_subfolder), Icons.Outlined.CreateNewFolder) { onAddFolder() },
+            MenuItem(stringResource(R.string.notes_edit_folder), Icons.Outlined.Edit) { onEditFolder() },
+            MenuItem(stringResource(R.string.notes_delete_folder), Icons.Outlined.Delete, danger = true) { onDeleteFolder() },
+        ),
+    )
 }

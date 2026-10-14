@@ -391,6 +391,17 @@ class NoteEditorViewModel @Inject constructor(
         applyDoc(DocEditor.updateBlock(doc, blockId) { b -> b.copy(attachment = b.attachment?.copy(name = name.trim().ifEmpty { null })) })
 
     fun file(id: String): File = repo.files.file(id)
+    val files get() = repo.files
+
+    /** "Import Markdown": a Markdown file's lines, formatted, added at the end of the note. */
+    fun importMarkdown(markdown: String) {
+        var next = doc.nextId()
+        val added = Markdown.parse(markdown).map { l -> Block(next++, l.type, l.text, l.spans, l.indent, l.checked) }
+        if (added.isEmpty()) return
+        val last = doc.blocks.lastOrNull()
+        val base = if (last != null && last.type == BlockType.BODY && last.text.isEmpty() && doc.blocks.size > 1) doc.blocks.dropLast(1) else doc.blocks
+        applyDoc(NoteDoc(base + added))
+    }
 
     fun newRecorder() = so.mindful.notes.platform.NoteRecorder(context, repo.files)
 
