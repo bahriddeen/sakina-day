@@ -125,3 +125,4 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 76. **Grey text is darker in every theme, including Ink.** The original greys measured 2.8:1 and 2.2:1 against white, below the WCAG AA minimum. They're now 5.0:1 and 3.4:1, which slightly changes the look of every screen.
 77. **Habits and books without a colour follow the theme's accent**, and the "ink" colour follows the text colour, so both stay visible in dark mode. The other 20 habit colours are fixed.
 78. **The home-screen widget stays light** for now. Notifications follow the system style.
+79. **Notes follows the theme too:** light and dark versions of its own Apple-Notes-style palette. With Ink it keeps its yellow accent; with a colour theme (Kale, Blueberry, …) it uses that theme's accent. Text coloured "ink" in a note follows the text colour, so it stays readable in dark mode.

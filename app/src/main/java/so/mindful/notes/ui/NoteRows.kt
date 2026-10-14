@@ -141,7 +141,7 @@ fun NoteRowItem(
                 Modifier.padding(end = 12.dp).size(22.dp).clip(CircleShape)
                     .then(if (selected) Modifier.background(NotesColors.Accent) else Modifier.border(1.5.dp, NotesColors.Tertiary, CircleShape)),
                 contentAlignment = Alignment.Center,
-            ) { if (selected) Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(15.dp)) }
+            ) { if (selected) Icon(Icons.Outlined.Check, null, tint = NotesColors.OnAccent, modifier = Modifier.size(15.dp)) }
         }
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

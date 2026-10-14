@@ -23,7 +23,7 @@ import so.mindful.notes.ui.NotesSettingsContent
 /** The Notes mini-app's lists and settings, tall enough to show whole screens. */
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w360dp-h1100dp-xxhdpi")
-class NotesScreenshotTest : ScreenshotTestBase() {
+open class NotesScreenshotTest : ScreenshotTestBase() {
     private val zone = ZoneId.of("Asia/Tashkent")
     private val today = LocalDate.of(2026, 10, 14)
     private val now: Instant = LocalDateTime.parse("2026-10-14T11:00").atZone(zone).toInstant()

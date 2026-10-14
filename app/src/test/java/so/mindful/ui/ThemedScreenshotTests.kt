@@ -98,3 +98,23 @@ class ThemePickerScreenshotTest : ScreenshotTestBase() {
         }
     }
 }
+
+// Notes keeps its yellow with Ink and takes the accent of any colour theme; both appearances.
+
+@RunWith(AndroidJUnit4::class)
+class NotesDarkScreenshotTest : NotesScreenshotTest() {
+    override val colors = theme("ink", dark = true)
+    override val prefix = "dark-"
+}
+
+@RunWith(AndroidJUnit4::class)
+class NotesKaleScreenshotTest : NotesScreenshotTest() {
+    override val colors = theme("kale", dark = false)
+    override val prefix = "kale-"
+}
+
+@RunWith(AndroidJUnit4::class)
+class NotesBlueberryDarkScreenshotTest : NotesScreenshotTest() {
+    override val colors = theme("blueberry", dark = true)
+    override val prefix = "blueberry-dark-"
+}

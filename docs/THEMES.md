@@ -42,6 +42,7 @@ Every hex value below is ours. The theme names borrow Todoist's names for famili
   - sets the status and navigation bar icons and background for light or dark.
 - **Habit and book colours** (`HabitPalette`) are fixed mid-tones in every theme. The exceptions are "ink", which follows the text colour, and "no colour", which follows the theme accent. Use `HabitPalette.color(key)` in UI code.
 - **Fixed-meaning colours** follow light and dark but not the accent: category colours, the prayer dial's time-of-day ring, the gold "now" sun, book purple, the streak flame.
+- **Notes** keeps its own Apple-Notes-style palette (`notes/ui/NotesUi.kt`), in light and dark. With Ink it keeps its yellow accent. With any colour theme it takes that theme's accent (`secondary` for text and icons, `onPrimary` on fills, `primaryContainer` for soft tints). `NotesColors` and `NotesType` read the theme the same way `Tokens` and `Type` do; `NotesColors.palette` is for code outside composition, such as the editor's text transformation.
 - **Not themed:** the home-screen widget (Glance) stays light. Notifications use the system style.
 
 ## Semantic tokens

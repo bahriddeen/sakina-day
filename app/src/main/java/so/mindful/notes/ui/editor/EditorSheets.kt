@@ -121,7 +121,6 @@ import so.mindful.notes.ui.NoteImages
 import so.mindful.notes.ui.NotesColors
 import so.mindful.notes.ui.NotesType
 import so.mindful.notes.ui.RowSeparator
-import so.mindful.ui.icons.HabitPalette
 
 // ---- Toolbar above the keyboard ----
 
@@ -232,7 +231,7 @@ fun FormatPanel(
                 Icon(Icons.Outlined.FormatColorReset, stringResource(R.string.notes_default), tint = NotesColors.Secondary, modifier = Modifier.size(18.dp))
             }
             for (key in panelColors) {
-                Box(Modifier.size(30.dp).clip(CircleShape).background(HabitPalette.of(key)).clickable(role = Role.Button) { onColor(key) })
+                Box(Modifier.size(30.dp).clip(CircleShape).background(NotesColors.of(key)).clickable(role = Role.Button) { onColor(key) })
             }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -261,7 +260,7 @@ private fun ToggleKey(icon: ImageVector, label: Int, on: Boolean, modifier: Modi
         modifier.height(42.dp).clip(RoundedCornerShape(10.dp)).background(if (on) NotesColors.Accent else NotesColors.Page)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, stringResource(label), tint = if (on) Color.White else NotesColors.Ink, modifier = Modifier.size(22.dp)) }
+    ) { Icon(icon, stringResource(label), tint = if (on) NotesColors.OnAccent else NotesColors.Ink, modifier = Modifier.size(22.dp)) }
 }
 
 // ---- Link chip ----
@@ -330,7 +329,7 @@ fun OptionChip(label: String, on: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.clip(RoundedCornerShape(16.dp)).background(if (on) NotesColors.Accent else NotesColors.Card).clickable(role = Role.Switch, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
-    ) { Text(label, style = NotesType.Body.copy(fontSize = 14.sp, color = if (on) Color.White else NotesColors.Ink)) }
+    ) { Text(label, style = NotesType.Body.copy(fontSize = 14.sp, color = if (on) NotesColors.OnAccent else NotesColors.Ink)) }
 }
 
 // ---- Links ----

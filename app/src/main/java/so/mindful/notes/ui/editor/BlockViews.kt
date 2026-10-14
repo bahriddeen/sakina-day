@@ -31,6 +31,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,9 +70,11 @@ import so.mindful.notes.doc.Span
 import so.mindful.notes.doc.SpanKind
 import so.mindful.notes.ui.NoteImage
 import so.mindful.notes.ui.NotesColors
+import so.mindful.notes.ui.NotesPalette
 import so.mindful.ui.icons.HabitPalette
 
 /** How a line's text looks: headings larger and bold, code monospaced; Font & Size scales everything. */
+@Composable @ReadOnlyComposable
 fun blockTextStyle(type: BlockType, scale: Float, serif: Boolean, checked: Boolean = false): TextStyle {
     val family = if (serif) FontFamily.Serif else FontFamily.Default
     val ink = if (checked) NotesColors.Secondary else NotesColors.Ink
@@ -96,7 +100,15 @@ class BlockTransformation(
     private val hits: List<IntRange>,
     private val current: IntRange?,
     private val ghost: String?,
+    private val colors: NotesPalette,
 ) : VisualTransformation {
+    /** A text colour from the palette; "ink" follows the page's text colour, the rest are lifted a little on dark pages. */
+    private fun textColor(key: String?): Color = when {
+        key == null || key == "ink" -> colors.ink
+        colors.isDark -> lerp(HabitPalette.of(key), Color.White, 0.3f)
+        else -> HabitPalette.of(key)
+    }
+
     override fun filter(text: AnnotatedString): TransformedText {
         val raw = text.text
         val off = if (raw.startsWith(SENTINEL)) 1 else 0
@@ -107,17 +119,17 @@ class BlockTransformation(
             val z = (end + off).coerceIn(0, len)
             if (z > a) b.addStyle(style, a, z)
         }
-        val link = SpanStyle(color = NotesColors.Accent, textDecoration = TextDecoration.Underline)
+        val link = SpanStyle(color = colors.accent, textDecoration = TextDecoration.Underline)
         for (s in spans) {
             when (s.kind) {
                 SpanKind.BOLD -> add(SpanStyle(fontWeight = FontWeight.Bold), s.start, s.end)
                 SpanKind.ITALIC -> add(SpanStyle(fontStyle = FontStyle.Italic), s.start, s.end)
                 SpanKind.UNDERLINE -> add(SpanStyle(textDecoration = TextDecoration.Underline), s.start, s.end)
                 SpanKind.STRIKE -> add(SpanStyle(textDecoration = TextDecoration.LineThrough), s.start, s.end)
-                SpanKind.HIGHLIGHT -> add(SpanStyle(background = NotesColors.Highlight), s.start, s.end)
-                SpanKind.COLOR -> add(SpanStyle(color = HabitPalette.of(s.value)), s.start, s.end)
+                SpanKind.HIGHLIGHT -> add(SpanStyle(background = colors.highlight), s.start, s.end)
+                SpanKind.COLOR -> add(SpanStyle(color = textColor(s.value)), s.start, s.end)
                 SpanKind.NOTE_LINK, SpanKind.URL -> add(link, s.start, s.end)
-                SpanKind.MATH -> add(SpanStyle(color = NotesColors.Accent, fontWeight = FontWeight.Medium), s.start, s.end)
+                SpanKind.MATH -> add(SpanStyle(color = colors.accent, fontWeight = FontWeight.Medium), s.start, s.end)
             }
         }
         // Underline and strikethrough over the same text: both lines.
@@ -128,9 +140,9 @@ class BlockTransformation(
         }
         val content = raw.substring(off)
         urlRe.findAll(content).forEach { m -> if (spans.none { it.kind == SpanKind.URL && it.start <= m.range.first && it.end > m.range.first }) add(link, m.range.first, m.range.last + 1) }
-        for (h in hits) add(SpanStyle(background = if (h == current) NotesColors.FindCurrent else NotesColors.FindHit), h.first, h.last + 1)
+        for (h in hits) add(SpanStyle(background = if (h == current) colors.findCurrent else colors.findHit), h.first, h.last + 1)
         if (ghost == null) return TransformedText(b.toAnnotatedString(), OffsetMapping.Identity)
-        b.append(AnnotatedString(ghost, SpanStyle(color = NotesColors.Tertiary)))
+        b.append(AnnotatedString(ghost, SpanStyle(color = colors.tertiary)))
         return TransformedText(
             b.toAnnotatedString(),
             object : OffsetMapping {
@@ -165,7 +177,8 @@ fun TextBlock(
 ) {
     val style = blockTextStyle(block.type, scale, serif, block.type == BlockType.CHECK && block.checked)
     val lineHeight = with(LocalDensity.current) { style.lineHeight.toDp() }
-    val transformation = remember(block.spans, hits, current, ghost) { BlockTransformation(block.spans, hits, current, ghost) }
+    val notes = NotesColors.palette
+    val transformation = remember(block.spans, hits, current, ghost, notes) { BlockTransformation(block.spans, hits, current, ghost, notes) }
     val indent = if (block.type.canIndent) 24.dp * block.indent else 0.dp
     val topPad = when (block.type) { BlockType.TITLE -> 6.dp; BlockType.HEADING, BlockType.SUBHEADING -> 8.dp; else -> 1.dp }
     Row(
@@ -208,7 +221,7 @@ private fun CheckCircle(checked: Boolean, onClick: () -> Unit) {
             .clickable(role = Role.Checkbox, onClick = onClick)
             .semantics { contentDescription = desc },
         contentAlignment = Alignment.Center,
-    ) { if (checked) Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(16.dp)) }
+    ) { if (checked) Icon(Icons.Outlined.Check, null, tint = NotesColors.OnAccent, modifier = Modifier.size(16.dp)) }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -246,7 +259,7 @@ fun AudioBlock(block: Block, playing: Boolean, progress: Float, positionText: St
         Box(Modifier.size(40.dp).clip(CircleShape).background(NotesColors.Accent).clickable(onClick = onPlay), contentAlignment = Alignment.Center) {
             Icon(
                 if (playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
-                stringResource(if (playing) R.string.notes_pause else R.string.notes_play), tint = Color.White,
+                stringResource(if (playing) R.string.notes_pause else R.string.notes_play), tint = NotesColors.OnAccent,
             )
         }
         Spacer(Modifier.width(12.dp))

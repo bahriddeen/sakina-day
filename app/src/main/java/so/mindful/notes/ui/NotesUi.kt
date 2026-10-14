@@ -39,6 +39,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,43 +59,118 @@ import androidx.compose.ui.unit.sp
 import so.mindful.R
 import so.mindful.ui.icons.HabitPalette
 import so.mindful.ui.icons.IconCatalog
+import so.mindful.ui.theme.LocalMindfulColors
+import so.mindful.ui.theme.MindfulColors
+import so.mindful.ui.theme.ThemeCatalog
 
-/** The reference app's look: Apple Notes' grouped grey page, white rounded cards and a yellow accent. */
+/**
+ * The reference app's look: Apple Notes' grouped grey page, rounded cards and a yellow accent, in light and dark.
+ * The yellow stays with the Ink theme; any colour theme lends Notes its accent instead.
+ */
+@Immutable
+data class NotesPalette(
+    val page: Color,
+    val card: Color,
+    val accent: Color,
+    /** Text and icons on [accent] fills (ticked boxes, the play button, selected toggles). */
+    val onAccent: Color,
+    val accentSoft: Color,
+    val ink: Color,
+    val secondary: Color,
+    val tertiary: Color,
+    val separator: Color,
+    val fill: Color,
+    val danger: Color,
+    val pin: Color,
+    val move: Color,
+    val share: Color,
+    val recover: Color,
+    val highlight: Color,
+    val findHit: Color,
+    val findCurrent: Color,
+    val isDark: Boolean,
+)
+
+private val NotesLight = NotesPalette(
+    page = Color(0xFFF2F2F7), card = Color.White,
+    accent = Color(0xFFDD9F00), onAccent = Color.White, accentSoft = Color(0xFFFFF3CC),
+    ink = Color(0xFF1C1C1E), secondary = Color(0xFF8A8A8E), tertiary = Color(0xFFC4C4C9),
+    separator = Color(0xFFE2E2E7), fill = Color(0xFFE6E6EB), danger = Color(0xFFE5483D),
+    pin = Color(0xFFF2A60D), move = Color(0xFF8E6CD8), share = Color(0xFF2F80ED), recover = Color(0xFF34A853),
+    highlight = Color(0x80FFD60A), findHit = Color(0x66FFD60A), findCurrent = Color(0xFFFFB340),
+    isDark = false,
+)
+
+/** Apple Notes' dark grouped style: black page, raised grey cards, a warmer yellow. */
+private val NotesDark = NotesPalette(
+    page = Color(0xFF000000), card = Color(0xFF1C1C1E),
+    accent = Color(0xFFE8B21A), onAccent = Color(0xFF1C1500), accentSoft = Color(0xFF3A3117),
+    ink = Color(0xFFF2F2F7), secondary = Color(0xFF98989F), tertiary = Color(0xFF5A5A5F),
+    separator = Color(0xFF38383A), fill = Color(0xFF2C2C2E), danger = Color(0xFFFF6259),
+    pin = Color(0xFFF5B83D), move = Color(0xFF9C7FE0), share = Color(0xFF3D8BF0), recover = Color(0xFF34A853),
+    highlight = Color(0x66FFD60A), findHit = Color(0x55FFD60A), findCurrent = Color(0xFFC98A1F),
+    isDark = true,
+)
+
+/** Notes' colours for the app theme: its own neutrals, and the theme's accent unless the theme is Ink. */
+fun notesPalette(app: MindfulColors): NotesPalette {
+    val base = if (app.isDark) NotesDark else NotesLight
+    if (app.themeKey == ThemeCatalog.Ink.key) return base
+    return base.copy(accent = app.secondary, onAccent = app.onPrimary, accentSoft = app.primaryContainer)
+}
+
+/** Every theme × appearance, built once (18 entries), so reading a colour doesn't allocate. */
+private val NotesPalettes: Map<Pair<String, Boolean>, NotesPalette> =
+    ThemeCatalog.all.flatMap { spec -> listOf(false, true).map { dark -> (spec.key to dark) to notesPalette(ThemeCatalog.colors(spec, dark)) } }.toMap()
+
+/** Reads [LocalMindfulColors], so Notes recolours with the rest of the app. Inside a Canvas or remember, read into a local first. */
 object NotesColors {
-    val Page = Color(0xFFF2F2F7)
-    val Card = Color.White
-    val Accent = Color(0xFFDD9F00)
-    val AccentSoft = Color(0xFFFFF3CC)
-    val Ink = Color(0xFF1C1C1E)
-    val Secondary = Color(0xFF8A8A8E)
-    val Tertiary = Color(0xFFC4C4C9)
-    val Separator = Color(0xFFE2E2E7)
-    val Fill = Color(0xFFE6E6EB)
-    val Danger = Color(0xFFE5483D)
-    val Pin = Color(0xFFF2A60D)
-    val Move = Color(0xFF8E6CD8)
-    val Share = Color(0xFF2F80ED)
-    val Recover = Color(0xFF34A853)
-    val Highlight = Color(0x80FFD60A)
-    val FindHit = Color(0x66FFD60A)
-    val FindCurrent = Color(0xFFFFB340)
+    /** The whole palette, for code that runs outside composition (text transformations, Canvas). */
+    val palette: NotesPalette
+        @Composable @ReadOnlyComposable get() = LocalMindfulColors.current.let { NotesPalettes[it.themeKey to it.isDark] ?: notesPalette(it) }
 
-    /** Soft page colours for Note Options › Background, by palette key. */
-    fun page(key: String?): Color = if (key == null) Card else lerp(HabitPalette.of(key), 0.12f)
+    private val p: NotesPalette @Composable @ReadOnlyComposable get() = palette
 
-    private fun lerp(c: Color, a: Float) = Color(
-        red = 1f - (1f - c.red) * a, green = 1f - (1f - c.green) * a, blue = 1f - (1f - c.blue) * a,
+    val Page: Color @Composable @ReadOnlyComposable get() = p.page
+    val Card: Color @Composable @ReadOnlyComposable get() = p.card
+    val Accent: Color @Composable @ReadOnlyComposable get() = p.accent
+    val OnAccent: Color @Composable @ReadOnlyComposable get() = p.onAccent
+    val AccentSoft: Color @Composable @ReadOnlyComposable get() = p.accentSoft
+    val Ink: Color @Composable @ReadOnlyComposable get() = p.ink
+    val Secondary: Color @Composable @ReadOnlyComposable get() = p.secondary
+    val Tertiary: Color @Composable @ReadOnlyComposable get() = p.tertiary
+    val Separator: Color @Composable @ReadOnlyComposable get() = p.separator
+    val Fill: Color @Composable @ReadOnlyComposable get() = p.fill
+    val Danger: Color @Composable @ReadOnlyComposable get() = p.danger
+    val Pin: Color @Composable @ReadOnlyComposable get() = p.pin
+    val Move: Color @Composable @ReadOnlyComposable get() = p.move
+    val Share: Color @Composable @ReadOnlyComposable get() = p.share
+    val Recover: Color @Composable @ReadOnlyComposable get() = p.recover
+    val Highlight: Color @Composable @ReadOnlyComposable get() = p.highlight
+    val FindHit: Color @Composable @ReadOnlyComposable get() = p.findHit
+    val FindCurrent: Color @Composable @ReadOnlyComposable get() = p.findCurrent
+
+    /** A folder or text colour by palette key: "ink" follows the text colour, so it stays visible on dark pages. */
+    @Composable @ReadOnlyComposable
+    fun of(key: String): Color = if (key == "ink") Ink else HabitPalette.of(key)
+
+    /** Soft page colours for Note Options › Background, by palette key: a tint over the card colour. */
+    @Composable @ReadOnlyComposable
+    fun page(key: String?): Color = if (key == null) Card else mix(Card, HabitPalette.of(key), if (p.isDark) 0.22f else 0.12f)
+
+    private fun mix(base: Color, c: Color, a: Float) = Color(
+        red = base.red + (c.red - base.red) * a, green = base.green + (c.green - base.green) * a, blue = base.blue + (c.blue - base.blue) * a,
     )
 }
 
 object NotesType {
-    val LargeTitle = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.Bold, color = NotesColors.Ink, letterSpacing = 0.sp)
-    val Headline = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = NotesColors.Ink)
-    val Body = TextStyle(fontSize = 17.sp, color = NotesColors.Ink)
-    val Subhead = TextStyle(fontSize = 15.sp, color = NotesColors.Secondary)
-    val Footnote = TextStyle(fontSize = 13.sp, color = NotesColors.Secondary)
-    val SectionHeader = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = NotesColors.Ink)
-    val Accent = TextStyle(fontSize = 17.sp, color = NotesColors.Accent)
+    val LargeTitle: TextStyle @Composable @ReadOnlyComposable get() = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.Bold, color = NotesColors.Ink, letterSpacing = 0.sp)
+    val Headline: TextStyle @Composable @ReadOnlyComposable get() = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = NotesColors.Ink)
+    val Body: TextStyle @Composable @ReadOnlyComposable get() = TextStyle(fontSize = 17.sp, color = NotesColors.Ink)
+    val Subhead: TextStyle @Composable @ReadOnlyComposable get() = TextStyle(fontSize = 15.sp, color = NotesColors.Secondary)
+    val Footnote: TextStyle @Composable @ReadOnlyComposable get() = TextStyle(fontSize = 13.sp, color = NotesColors.Secondary)
+    val SectionHeader: TextStyle @Composable @ReadOnlyComposable get() = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = NotesColors.Ink)
+    val Accent: TextStyle @Composable @ReadOnlyComposable get() = TextStyle(fontSize = 17.sp, color = NotesColors.Accent)
 }
 
 /** Back chevron with the previous screen's name, and accent-coloured actions on the right. */
@@ -221,7 +298,7 @@ fun NotesRow(
 @Composable
 fun FolderGlyph(iconKey: String?, colorKey: String?, size: Dp = 24.dp, fallback: ImageVector = Icons.Outlined.Folder) {
     val emoji = IconCatalog.emojiOf(iconKey)
-    val tint = if (colorKey == null) NotesColors.Accent else HabitPalette.of(colorKey)
+    val tint = if (colorKey == null) NotesColors.Accent else NotesColors.of(colorKey)
     if (emoji != null) Text(emoji, fontSize = (size.value * 0.85f).sp)
     else Icon(IconCatalog.icon(iconKey) ?: fallback, null, tint = tint, modifier = Modifier.size(size))
 }

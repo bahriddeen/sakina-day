@@ -12,6 +12,8 @@ import so.mindful.R
  */
 @Immutable
 data class MindfulColors(
+    /** The [ThemeSpec.key] these colours came from. */
+    val themeKey: String,
     val isDark: Boolean,
     /** Filled main actions: selected pills, primary buttons, add buttons, switches, ticked boxes. */
     val primary: Color,
@@ -159,7 +161,8 @@ object ThemeCatalog {
     /** Unknown or missing keys (a newer backup, a removed theme) fall back to Ink. */
     fun byKey(key: String?): ThemeSpec = key?.let { byKey[it] } ?: Ink
 
-    fun colors(theme: ThemeSpec, dark: Boolean): MindfulColors = (if (dark) DarkNeutrals else LightNeutrals).with(theme.accent(dark))
+    fun colors(theme: ThemeSpec, dark: Boolean): MindfulColors =
+        (if (dark) DarkNeutrals else LightNeutrals).with(theme.accent(dark)).copy(themeKey = theme.key)
 }
 
 /** Neutrals shared by every theme; [with] adds a theme's accent. */
@@ -181,6 +184,7 @@ private class Neutrals(val base: MindfulColors) {
 /** Sampled from the original mindful.so screenshots (docs/reference), with grey text darkened to meet WCAG AA. */
 private val LightNeutrals = Neutrals(
     MindfulColors(
+        themeKey = "",
         isDark = false,
         primary = Color.Unspecified, onPrimary = Color.Unspecified,
         primaryContainer = Color.Unspecified, onPrimaryContainer = Color.Unspecified, secondary = Color.Unspecified,
