@@ -2,6 +2,18 @@ package so.mindful.notes.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.shadow
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,6 +62,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -163,14 +178,33 @@ object NotesColors {
     )
 }
 
+/**
+ * The reference app's typeface: Pretendard Std (SIL Open Font License, docs/licenses/Pretendard-OFL.txt), a
+ * variable font, so each weight is one setting of the same file.
+ */
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+val NotesFont: FontFamily = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map { w ->
+        Font(R.font.pretendard_std_variable, w, variationSettings = FontVariation.Settings(FontVariation.weight(w.weight)))
+    },
+)
+
 object NotesType {
-    val LargeTitle: TextStyle @Composable @ReadOnlyComposable get() = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.Bold, color = NotesColors.Ink, letterSpacing = 0.sp)
-    val Headline: TextStyle @Composable @ReadOnlyComposable get() = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = NotesColors.Ink)
-    val Body: TextStyle @Composable @ReadOnlyComposable get() = TextStyle(fontSize = 17.sp, color = NotesColors.Ink)
-    val Subhead: TextStyle @Composable @ReadOnlyComposable get() = TextStyle(fontSize = 15.sp, color = NotesColors.Secondary)
-    val Footnote: TextStyle @Composable @ReadOnlyComposable get() = TextStyle(fontSize = 13.sp, color = NotesColors.Secondary)
-    val SectionHeader: TextStyle @Composable @ReadOnlyComposable get() = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = NotesColors.Ink)
-    val Accent: TextStyle @Composable @ReadOnlyComposable get() = TextStyle(fontSize = 17.sp, color = NotesColors.Accent)
+    private fun t(size: Int, weight: FontWeight = FontWeight.Normal) = TextStyle(fontFamily = NotesFont, fontSize = size.sp, fontWeight = weight, letterSpacing = 0.sp)
+    private val largeTitle = t(32, FontWeight.Bold)
+    private val headline = t(17, FontWeight.SemiBold)
+    private val body = t(17)
+    private val subhead = t(15)
+    private val footnote = t(13)
+    private val section = t(20, FontWeight.Bold)
+
+    val LargeTitle: TextStyle @Composable @ReadOnlyComposable get() = largeTitle.copy(color = NotesColors.Ink)
+    val Headline: TextStyle @Composable @ReadOnlyComposable get() = headline.copy(color = NotesColors.Ink)
+    val Body: TextStyle @Composable @ReadOnlyComposable get() = body.copy(color = NotesColors.Ink)
+    val Subhead: TextStyle @Composable @ReadOnlyComposable get() = subhead.copy(color = NotesColors.Secondary)
+    val Footnote: TextStyle @Composable @ReadOnlyComposable get() = footnote.copy(color = NotesColors.Secondary)
+    val SectionHeader: TextStyle @Composable @ReadOnlyComposable get() = section.copy(color = NotesColors.Ink)
+    val Accent: TextStyle @Composable @ReadOnlyComposable get() = body.copy(color = NotesColors.Accent)
 }
 
 /** Back chevron with the previous screen's name, and accent-coloured actions on the right. */
@@ -372,4 +406,171 @@ fun ActionSheet(title: String?, actions: List<SheetAction>, onDismiss: () -> Uni
             }
         }
     }
+}
+
+/** An accent icon in an outlined circle, like the reference app's undo, redo and ••• buttons. */
+@Composable
+fun CircleBarIcon(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val tint = if (enabled) NotesColors.Accent else NotesColors.Tertiary
+    Box(
+        modifier.size(40.dp).clip(CircleShape).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.size(27.dp).border(1.6.dp, tint, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription, tint = tint, modifier = Modifier.size(17.dp))
+        }
+    }
+}
+
+/** A square action at the top of a menu (icon over a short label). */
+data class MenuTile(val label: String, val icon: ImageVector, val danger: Boolean = false, val onClick: () -> Unit)
+
+/**
+ * One menu line: label (and a grey [subtitle]), icon on the right. With [children] it opens in place, like the
+ * reference app's "Note Options ›" and "Math Results ›".
+ */
+data class MenuItem(
+    val label: String,
+    val icon: ImageVector? = null,
+    val subtitle: String? = null,
+    val danger: Boolean = false,
+    val enabled: Boolean = true,
+    val checked: Boolean = false,
+    val children: List<MenuItem>? = null,
+    val onClick: () -> Unit = {},
+)
+
+/**
+ * The reference app's pop-up menu: an optional row of [tiles], then [groups] of lines with a thick gap between
+ * groups. Shown under its anchor at the top right.
+ */
+@Composable
+fun IosMenu(
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    groups: List<List<MenuItem>>,
+    tiles: List<MenuTile> = emptyList(),
+    above: Boolean = false,
+) {
+    if (!expanded) return
+    var open by remember { mutableStateOf<String?>(null) }
+    val p = NotesColors.palette
+    val menuBg = if (p.isDark) Color(0xFF1F1F21) else Color.White
+    val gap = if (p.isDark) Color(0xFF111112) else Color(0xFFE9E9EE)
+    val gapPx = with(androidx.compose.ui.platform.LocalDensity.current) { 6.dp.roundToPx() }
+    androidx.compose.ui.window.Popup(
+        popupPositionProvider = remember(above, gapPx) { MenuPosition(above, gapPx) },
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.PopupProperties(focusable = true),
+    ) {
+        Column(
+            Modifier.padding(horizontal = 12.dp, vertical = 4.dp).width(290.dp)
+                .shadow(18.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).background(menuBg)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            if (tiles.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                    tiles.forEachIndexed { i, t ->
+                        if (i > 0) Box(Modifier.width(0.7.dp).fillMaxHeight().background(NotesColors.Separator))
+                        val c = if (t.danger) NotesColors.Danger else NotesColors.Ink
+                        Column(
+                            Modifier.weight(1f).clickable { onDismiss(); t.onClick() }.padding(vertical = 12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Icon(t.icon, null, tint = c, modifier = Modifier.size(22.dp))
+                            Text(t.label, style = NotesType.Footnote.copy(color = c, fontSize = 14.sp), maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                        }
+                    }
+                }
+                Box(Modifier.fillMaxWidth().height(8.dp).background(gap))
+            }
+            groups.forEachIndexed { gi, group ->
+                if (gi > 0) Box(Modifier.fillMaxWidth().height(8.dp).background(gap))
+                group.forEachIndexed { i, item ->
+                    if (i > 0) HorizontalDivider(color = NotesColors.Separator, thickness = 0.7.dp)
+                    val isOpen = open == item.label
+                    MenuLine(item, isOpen, nested = false) {
+                        if (item.children != null) open = if (isOpen) null else item.label
+                        else { onDismiss(); item.onClick() }
+                    }
+                    if (isOpen) item.children?.forEach { child ->
+                        HorizontalDivider(color = NotesColors.Separator, thickness = 0.7.dp)
+                        MenuLine(child, false, nested = true) { onDismiss(); child.onClick() }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Under the anchor (or above it), lined up with its right edge and kept on screen. */
+private class MenuPosition(private val above: Boolean, private val gap: Int) : androidx.compose.ui.window.PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: androidx.compose.ui.unit.IntRect,
+        windowSize: androidx.compose.ui.unit.IntSize,
+        layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+        popupContentSize: androidx.compose.ui.unit.IntSize,
+    ): androidx.compose.ui.unit.IntOffset {
+        val x = if (above) anchorBounds.center.x - popupContentSize.width / 2 else anchorBounds.right - popupContentSize.width
+        val y = if (above) anchorBounds.top - popupContentSize.height - gap else anchorBounds.bottom + gap
+        return androidx.compose.ui.unit.IntOffset(
+            x.coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0)),
+            y.coerceIn(0, (windowSize.height - popupContentSize.height).coerceAtLeast(0)),
+        )
+    }
+}
+
+@Composable
+private fun MenuLine(item: MenuItem, isOpen: Boolean, nested: Boolean, onClick: () -> Unit) {
+    val color = when { !item.enabled -> NotesColors.Tertiary; item.danger -> NotesColors.Danger; else -> NotesColors.Ink }
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(enabled = item.enabled, onClick = onClick)
+            .padding(start = if (nested) 44.dp else 14.dp, end = 18.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(if (nested) 0.dp else 16.dp)) {
+            if (item.children != null) {
+                Icon(
+                    if (isOpen) Icons.Outlined.KeyboardArrowDown else Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
+                    tint = color, modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+        Column(Modifier.weight(1f).padding(start = if (nested) 0.dp else 8.dp)) {
+            Text(item.label, style = NotesType.Body.copy(color = color))
+            if (item.subtitle != null) Text(item.subtitle, style = NotesType.Footnote.copy(fontSize = 14.sp))
+        }
+        when {
+            item.checked -> Icon(Icons.Outlined.Check, null, tint = NotesColors.Accent, modifier = Modifier.size(20.dp))
+            item.icon != null -> Icon(item.icon, null, tint = color, modifier = Modifier.size(22.dp))
+        }
+    }
+}
+
+/** The reference app's icon in miniature: a yellow tab over a lined white page. */
+@Composable
+fun NotesAppIcon(modifier: Modifier = Modifier, size: Dp = 52.dp) {
+    Column(modifier.size(size).shadow(2.dp, RoundedCornerShape(size * 0.23f)).clip(RoundedCornerShape(size * 0.23f)).background(Color.White)) {
+        Box(Modifier.fillMaxWidth().height(size * 0.3f).background(Color(0xFFFFCC1A)))
+        repeat(3) {
+            Box(Modifier.padding(start = size * 0.14f, end = size * 0.14f, top = size * 0.12f).fillMaxWidth().height(size * 0.035f).background(Color(0xFFE9E5DE)))
+        }
+    }
+}
+
+/** The reference app's "new note" icon: a square with a pencil (outline, tinted like any icon). */
+val ComposeIcon: ImageVector by lazy {
+    ImageVector.Builder("Compose", 24.dp, 24.dp, 24f, 24f).apply {
+        val stroke = androidx.compose.ui.graphics.SolidColor(Color.Black)
+        addPath(
+            androidx.compose.ui.graphics.vector.PathParser().parsePathString("M19,13v5.5a2.5,2.5 0 0 1 -2.5,2.5h-11A2.5,2.5 0 0 1 3,18.5v-11A2.5,2.5 0 0 1 5.5,5H11").toNodes(),
+            stroke = stroke, strokeLineWidth = 1.8f, strokeLineCap = androidx.compose.ui.graphics.StrokeCap.Round,
+            strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round,
+        )
+        addPath(
+            androidx.compose.ui.graphics.vector.PathParser().parsePathString("M18.4,3.6a1.9,1.9 0 0 1 2.7,2.7L13,14.4l-3.6,0.9 0.9,-3.6z").toNodes(),
+            stroke = stroke, strokeLineWidth = 1.8f, strokeLineCap = androidx.compose.ui.graphics.StrokeCap.Round,
+            strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round,
+        )
+    }.build()
 }

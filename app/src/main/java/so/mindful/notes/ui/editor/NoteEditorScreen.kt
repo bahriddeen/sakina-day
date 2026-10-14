@@ -12,6 +12,21 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import so.mindful.notes.ui.MenuTile
+import so.mindful.notes.ui.MenuItem
+import so.mindful.notes.ui.IosMenu
+import so.mindful.notes.ui.CircleBarIcon
+import so.mindful.notes.platform.NoteExport
+import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.automirrored.outlined.ListAlt
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.IosShare
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -121,7 +136,8 @@ fun NoteEditorScreen(
     val requesters = remember { HashMap<Long, FocusRequester>() }
     fun requester(id: Long) = requesters.getOrPut(id) { FocusRequester() }
 
-    var panel by remember { mutableStateOf(false) }
+    var barMode by remember { mutableStateOf(BarMode.MAIN) }
+    var shareSheet by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var linkSheet by remember { mutableStateOf(false) }
     var overview by remember { mutableStateOf(false) }
@@ -136,12 +152,13 @@ fun NoteEditorScreen(
     var cameraUri by rememberSaveable { mutableStateOf<String?>(null) }
 
     val imeVisible = WindowInsets.isImeVisible
-    LaunchedEffect(imeVisible) { if (imeVisible) panel = false }
+    // Leaving the text puts the keyboard bar back to its main row.
+    LaunchedEffect(vm.focused == null) { if (vm.focused == null) barMode = BarMode.MAIN }
     LaunchedEffect(vm.focusRequest) {
         val r = vm.focusRequest ?: return@LaunchedEffect
         withFrameNanos { }
         runCatching { requester(r.blockId).requestFocus() }
-        if (!panel) keyboard?.show()
+        keyboard?.show()
     }
     // Leaving the app saves straight away.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { scope.launch { vm.saveNow() } }
@@ -166,6 +183,17 @@ fun NoteEditorScreen(
         val uri = cameraUri
         if (ok && uri != null) vm.addImage(Uri.parse(uri)) { Toast.makeText(context, toastImage, Toast.LENGTH_SHORT).show() }
     }
+    val badMarkdown = stringResource(R.string.notes_import_failed)
+    val importMarkdown = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        scope.launch {
+            val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } }.getOrNull()
+            }
+            if (text.isNullOrBlank()) Toast.makeText(context, badMarkdown, Toast.LENGTH_SHORT).show() else vm.importMarkdown(text)
+        }
+    }
+    val noteLayer = rememberGraphicsLayer()
     val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) recording = true else micDenied = true }
     val startRecording = {
         player.stop(); playing = null
@@ -196,41 +224,66 @@ fun NoteEditorScreen(
     val serif = settings.serif
     val noteNotFound = stringResource(R.string.notes_note_not_found)
 
-    Column(Modifier.fillMaxSize().background(NotesColors.page(n?.background)).navigationBarsPadding().imePadding()) {
-        NotesTopBar(folderName ?: stringResource(if (deleted) R.string.notes_trash else R.string.notes_notes), onBack) {
+    val pageColor = NotesColors.page(n?.background)
+    Column(Modifier.fillMaxSize().background(pageColor).navigationBarsPadding().imePadding()) {
+        val editing = vm.focused != null && !readOnly
+        // The reference app's bar: undo and redo while writing, share, ••• and Done.
+        NotesTopBar(folderName ?: stringResource(if (deleted) R.string.notes_trash else R.string.notes_folders), onBack) {
             if (deleted) {
                 BarText(stringResource(R.string.notes_recover), { vm.recover() }, bold = true)
             } else {
-                BarIcon(Icons.Outlined.Share, stringResource(R.string.notes_share), {
-                    shareNote(context, vm.plainText(), vm.title())
-                })
+                if (editing) {
+                    CircleBarIcon(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.notes_undo), { vm.undo() }, enabled = vm.canUndo)
+                    CircleBarIcon(Icons.AutoMirrored.Outlined.Redo, stringResource(R.string.notes_redo), { vm.redo() }, enabled = vm.canRedo)
+                }
+                BarIcon(Icons.Outlined.IosShare, stringResource(R.string.notes_share), { shareSheet = true })
                 Box {
-                    BarIcon(Icons.Outlined.MoreHoriz, stringResource(R.string.notes_cd_more), { menu = true })
-                    EditorMenu(
-                        open = menu,
-                        onDismiss = { menu = false },
-                        pinned = n?.pinned == true,
-                        canUndo = vm.canUndo,
-                        canRedo = vm.canRedo,
-                        exists = vm.currentId != null || !doc.isBlank,
-                        onFind = { vm.openFind() },
-                        onUndo = { vm.undo() },
-                        onRedo = { vm.redo() },
-                        onPin = { vm.setPinned(n?.pinned != true) },
-                        onMove = { moving = true },
-                        onDuplicate = { vm.duplicate(onOpenNote) },
-                        onOptions = { options = true },
-                        onOverview = { overview = true },
-                        onCopyMarkdown = {
-                            clipboard.setText(AnnotatedString(vm.markdown()))
-                            Toast.makeText(context, R.string.notes_copied, Toast.LENGTH_SHORT).show()
+                    CircleBarIcon(Icons.Outlined.MoreHoriz, stringResource(R.string.notes_cd_more), { menu = true })
+                    val mathLabel = stringResource(
+                        when (n?.math) {
+                            null -> R.string.notes_math_default; MathMode.OFF -> R.string.notes_math_off
+                            MathMode.SUGGEST -> R.string.notes_math_suggest; MathMode.INSERT -> R.string.notes_math_insert
                         },
-                        onDelete = { deleting = true },
+                    )
+                    IosMenu(
+                        menu, { menu = false },
+                        tiles = listOf(
+                            MenuTile(stringResource(R.string.notes_find), Icons.Outlined.Search) { vm.openFind() },
+                            MenuTile(stringResource(if (n?.pinned == true) R.string.notes_unpin else R.string.notes_pin), Icons.Outlined.PushPin) { vm.setPinned(n?.pinned != true) },
+                            MenuTile(stringResource(R.string.notes_duplicate_short), Icons.Outlined.ContentCopy) { vm.duplicate(onOpenNote) },
+                        ),
+                        groups = listOf(
+                            listOf(
+                                MenuItem(stringResource(R.string.notes_move_note), Icons.Outlined.Folder) { moving = true },
+                                MenuItem(stringResource(R.string.notes_summarize), Icons.AutoMirrored.Outlined.ListAlt) { overview = true },
+                                MenuItem(
+                                    stringResource(R.string.notes_note_options), Icons.Outlined.Tune,
+                                    children = listOf(
+                                        MenuItem(stringResource(R.string.notes_background), Icons.Outlined.Palette) { options = true },
+                                        MenuItem(stringResource(R.string.notes_read_only), checked = n?.readOnly == true) { vm.setReadOnly(n?.readOnly != true) },
+                                    ),
+                                ),
+                                MenuItem(
+                                    stringResource(R.string.notes_math_results), Icons.Outlined.Calculate, subtitle = mathLabel,
+                                    children = listOf(
+                                        MenuItem(stringResource(R.string.notes_math_default), checked = n?.math == null) { vm.setMath(null) },
+                                        MenuItem(stringResource(R.string.notes_math_off), checked = n?.math == MathMode.OFF) { vm.setMath(MathMode.OFF) },
+                                        MenuItem(stringResource(R.string.notes_math_suggest), checked = n?.math == MathMode.SUGGEST) { vm.setMath(MathMode.SUGGEST) },
+                                        MenuItem(stringResource(R.string.notes_math_insert), checked = n?.math == MathMode.INSERT) { vm.setMath(MathMode.INSERT) },
+                                        MenuItem(stringResource(R.string.notes_math_examples)) { onOpenMathGuide() },
+                                    ),
+                                ),
+                                MenuItem(stringResource(R.string.notes_import_markdown), Icons.Outlined.FileOpen) {
+                                    importMarkdown.launch(arrayOf("text/markdown", "text/x-markdown", "text/plain", "application/octet-stream"))
+                                },
+                            ),
+                            listOf(MenuItem(stringResource(R.string.notes_delete), Icons.Outlined.Delete, danger = true) { deleting = true }),
+                        ),
                     )
                 }
             }
-            if (vm.focused != null && !readOnly) {
-                BarText(stringResource(R.string.notes_done), { panel = false; focusManager.clearFocus(); vm.clearFocus() }, bold = true)
+            if (editing) {
+                BarText(stringResource(R.string.notes_done), { barMode = BarMode.MAIN; focusManager.clearFocus(); vm.clearFocus() }, bold = true)
             }
         }
         if (find != null) {
@@ -238,7 +291,18 @@ fun NoteEditorScreen(
         }
         when {
             !vm.loaded -> Spacer(Modifier.weight(1f))
-            else -> Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+            else -> Column(
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                    // Records the whole note (not only what's on screen) for "Share Screenshot".
+                    .drawWithContent {
+                        noteLayer.record {
+                            drawRect(pageColor)
+                            this@drawWithContent.drawContent()
+                        }
+                        drawLayer(noteLayer)
+                    }
+                    .padding(horizontal = 20.dp),
+            ) {
                 if (deleted) Text(stringResource(R.string.notes_deleted_banner), style = NotesType.Footnote, modifier = Modifier.padding(bottom = 8.dp))
                 for (b in doc.blocks) key(b.id) {
                     when (b.type) {
@@ -300,37 +364,45 @@ fun NoteEditorScreen(
             }
         }
         if (vm.loaded && !readOnly) {
-            if (panel && !imeVisible) {
-                FormatPanel(
-                    lineType = focusedBlock?.type,
-                    active = vm.activeStyles(),
-                    onClose = { panel = false; if (vm.focused != null) keyboard?.show() },
-                    onStyle = vm::setStyle,
-                    onToggle = vm::toggleStyle,
-                    onColor = vm::setColor,
-                    onList = vm::toggleList,
-                    onIndent = vm::indent,
-                )
-            } else {
-                EditorToolbar(
-                    editing = vm.focused != null,
-                    onChecklist = { vm.toggleList(BlockType.CHECK) },
-                    onFormat = {
-                        if (vm.focused == null) vm.focusEnd()
-                        panel = true
-                        keyboard?.hide()
-                    },
-                    onList = vm::toggleList,
-                    onDivider = vm::insertDivider,
-                    onTakePhoto = takePhoto,
-                    onChoosePhoto = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                    onRecord = startRecording,
-                    onLink = { linkSheet = true },
-                    onHideKeyboard = { keyboard?.hide() },
-                    onNewNote = { scope.launch { vm.saveNow(); onNewNote(vm.folderId) } },
-                )
-            }
+            EditorBar(
+                editing = editing,
+                mode = barMode,
+                onMode = { barMode = it },
+                lineType = focusedBlock?.type,
+                active = vm.activeStyles(),
+                onList = vm::toggleList,
+                onChecklist = { vm.toggleList(BlockType.CHECK) },
+                onStyle = vm::setStyle,
+                onToggle = vm::toggleStyle,
+                onColor = vm::setColor,
+                onLink = { linkSheet = true },
+                onDivider = vm::insertDivider,
+                onIndent = vm::indent,
+                onTakePhoto = takePhoto,
+                onChoosePhoto = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                onRecord = startRecording,
+                onHideKeyboard = { keyboard?.hide() },
+                onNewNote = { scope.launch { vm.saveNow(); onNewNote(vm.folderId) } },
+            )
         }
+    }
+
+    if (shareSheet) {
+        val summary = remember(doc) { so.mindful.notes.doc.NoteText.summary(doc) }
+        val copied = stringResource(R.string.notes_copied)
+        val title = summary.title
+        ShareSheet(
+            title = title,
+            preview = summary.preview,
+            onShare = { shareNote(context, vm.plainText(), title) },
+            onScreenshot = { scope.launch { NoteExport.shareImage(context, noteLayer.toImageBitmap().asAndroidBitmap(), title) } },
+            onCopy = { clipboard.setText(AnnotatedString(vm.plainText())); Toast.makeText(context, copied, Toast.LENGTH_SHORT).show() },
+            onCopyMarkdown = { clipboard.setText(AnnotatedString(vm.markdown())); Toast.makeText(context, copied, Toast.LENGTH_SHORT).show() },
+            onExportMarkdown = { scope.launch { NoteExport.shareMarkdown(context, doc, title) } },
+            onExportPdf = { scope.launch { NoteExport.sharePdf(context, doc, title, vm.files) } },
+            onExportHtml = { scope.launch { NoteExport.shareHtml(context, doc, title, vm.files) } },
+            onDismiss = { shareSheet = false },
+        )
     }
 
     vm.linkRequest?.let { trigger ->
@@ -421,41 +493,4 @@ private fun shareNote(context: android.content.Context, text: String, title: Str
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, title)
     send.clipData = ClipData.newPlainText(title, text)
     context.startActivity(Intent.createChooser(send, title))
-}
-
-@Composable
-private fun EditorMenu(
-    open: Boolean,
-    onDismiss: () -> Unit,
-    pinned: Boolean,
-    canUndo: Boolean,
-    canRedo: Boolean,
-    exists: Boolean,
-    onFind: () -> Unit,
-    onUndo: () -> Unit,
-    onRedo: () -> Unit,
-    onPin: () -> Unit,
-    onMove: () -> Unit,
-    onDuplicate: () -> Unit,
-    onOptions: () -> Unit,
-    onOverview: () -> Unit,
-    onCopyMarkdown: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    DropdownMenu(open, onDismiss, containerColor = NotesColors.Card, shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)) {
-        fun act(f: () -> Unit) = { onDismiss(); f() }
-        MenuLine(R.string.notes_find_in_note, Icons.Outlined.Search, onClick = act(onFind))
-        MenuLine(R.string.notes_undo, Icons.AutoMirrored.Outlined.Undo, enabled = canUndo, onClick = act(onUndo))
-        MenuLine(R.string.notes_redo, Icons.AutoMirrored.Outlined.Redo, enabled = canRedo, onClick = act(onRedo))
-        HorizontalDivider(color = NotesColors.Separator)
-        MenuLine(if (pinned) R.string.notes_unpin_note else R.string.notes_pin_note, Icons.Outlined.PushPin, enabled = exists, onClick = act(onPin))
-        MenuLine(R.string.notes_move_note, Icons.AutoMirrored.Outlined.DriveFileMove, enabled = exists, onClick = act(onMove))
-        MenuLine(R.string.notes_duplicate, Icons.Outlined.ContentCopy, enabled = exists, onClick = act(onDuplicate))
-        HorizontalDivider(color = NotesColors.Separator)
-        MenuLine(R.string.notes_note_options, Icons.Outlined.Tune, onClick = act(onOptions))
-        MenuLine(R.string.notes_summarize, Icons.Outlined.Summarize, onClick = act(onOverview))
-        MenuLine(R.string.notes_copy_markdown, Icons.Outlined.Description, onClick = act(onCopyMarkdown))
-        HorizontalDivider(color = NotesColors.Separator)
-        MenuLine(R.string.notes_delete_note, Icons.Outlined.Delete, enabled = exists, danger = true, onClick = act(onDelete))
-    }
 }

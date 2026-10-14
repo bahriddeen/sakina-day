@@ -182,4 +182,23 @@ class NoteFormatsTest {
         assertThat(o.keyPoints).containsExactly("Work")
         assertThat(o.links).containsExactly("https://example.org")
     }
+
+    @Test fun htmlKeepsStructureNestingAndStylesAndEscapesText() {
+        val d = NoteDoc(listOf(
+            Block(1, BlockType.TITLE, "Trip <1>"),
+            Block(2, BlockType.BULLET, "Bags", listOf(Span(0, 4, SpanKind.BOLD))),
+            Block(3, BlockType.BULLET, "Passport", indent = 1),
+            Block(4, BlockType.CHECK, "Tickets", checked = true),
+            Block(5, BlockType.QUOTE, "Go & see"),
+            Block(6, BlockType.DIVIDER),
+            Block(7, BlockType.BODY, "see site", listOf(Span(4, 8, SpanKind.URL, "https://a.b"), Span(0, 8, SpanKind.ITALIC))),
+        ))
+        val html = so.mindful.notes.doc.NoteHtml.render(d, "Trip <1>")
+        assertThat(html).contains("<h1>Trip &lt;1&gt;</h1>")
+        assertThat(html).contains("<ul><li><b>Bags</b></li><ul><li>Passport</li></ul></ul>")
+        assertThat(html).contains("<ul class=\"check\"><li>☑ Tickets</li></ul>")
+        assertThat(html).contains("<blockquote>Go &amp; see</blockquote>")
+        assertThat(html).contains("<hr>")
+        assertThat(html).contains("<i>see <a href=\"https://a.b\">site</a></i>")
+    }
 }

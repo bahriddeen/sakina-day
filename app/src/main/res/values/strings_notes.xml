@@ -1,13 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Notes mini-app. Keep in step with the other language; generated from one table. -->
 <resources>
+    <string name="notes_edit">Edit</string>
+    <string name="notes_settings_row">Settings</string>
+    <string name="notes_no_notes">No Notes</string>
+    <string name="notes_share_screenshot">Share Screenshot</string>
+    <string name="notes_copy">Copy</string>
+    <string name="notes_export_markdown">Export Markdown</string>
+    <string name="notes_export_pdf">Export PDF</string>
+    <string name="notes_export_html">Export HTML</string>
+    <string name="notes_duplicate_short">Duplicate</string>
+    <string name="notes_import_markdown">Import Markdown</string>
+    <string name="notes_import_failed">Couldn’t read that file.</string>
     <string name="notes_app_title">Notes</string>
     <string name="notes_description">Folders, checklists and rich notes</string>
     <string name="notes_status">Notes: %1$d · Folders: %2$d</string>
     <string name="notes_status_empty">No notes yet</string>
     <string name="notes_tile_label">Quick Note</string>
     <string name="notes_folders">Folders</string>
-    <string name="notes_my_folders">My Folders</string>
     <string name="notes_all">All Notes</string>
     <string name="notes_pinned">Pinned</string>
     <string name="notes_quick">Quick Notes</string>
@@ -25,7 +35,6 @@
     <string name="notes_delete_folder">Delete Folder</string>
     <string name="notes_delete_folder_q">Delete “%1$s”?</string>
     <string name="notes_delete_folder_desc">This folder, its subfolders and all the notes in them will be moved to Recently Deleted.</string>
-    <string name="notes_folder_hint">Touch and hold a folder to edit, move or delete it.</string>
     <string name="notes_name">Name</string>
     <string name="notes_name_taken">A folder with this name is already here. Choose a different name.</string>
     <string name="notes_customize">Colour and Icon</string>
@@ -69,7 +78,6 @@
     <string name="notes_order">Order</string>
     <string name="notes_cd_back">Back</string>
     <string name="notes_cd_more">More</string>
-    <string name="notes_cd_settings">Notes settings</string>
     <string name="notes_cd_new_note">New note</string>
     <string name="notes_cd_new_folder">New folder</string>
     <string name="notes_cd_subfolders">Show or hide subfolders</string>
@@ -78,7 +86,6 @@
     <string name="notes_cd_list">Lists and more</string>
     <string name="notes_cd_attach">Attach</string>
     <string name="notes_cd_hide_keyboard">Hide keyboard</string>
-    <string name="notes_format">Format</string>
     <string name="notes_style_title">Title</string>
     <string name="notes_style_heading">Heading</string>
     <string name="notes_style_subheading">Subheading</string>
@@ -125,7 +132,6 @@
     <string name="notes_remove_link">Remove Link</string>
     <string name="notes_note_not_found">The linked note has been deleted.</string>
     <string name="notes_find">Find</string>
-    <string name="notes_find_in_note">Find in Note</string>
     <string name="notes_replace">Replace</string>
     <string name="notes_replace_all">All</string>
     <string name="notes_replace_with">Replace with</string>

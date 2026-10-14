@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -133,7 +134,7 @@ fun NoteRowItem(
 ) {
     Row(
         modifier.fillMaxWidth().background(NotesColors.Card).combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(start = 16.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
+            .padding(start = 26.dp, end = 14.dp, top = 11.dp, bottom = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selected != null) {
@@ -235,15 +236,66 @@ fun SwipeRow(
 
 @Composable
 private fun SwipeAction(b: SwipeButton, modifier: Modifier, onClick: () -> Unit) {
-    Column(
+    // Icons only, as in the reference app; the label is read out by TalkBack.
+    Box(
         modifier.fillMaxHeight().background(b.color).clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-    ) {
-        Icon(b.icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
-        Text(b.label, style = NotesType.Footnote.copy(color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1)
-    }
+        contentAlignment = Alignment.Center,
+    ) { Icon(b.icon, b.label, tint = Color.White, modifier = Modifier.size(26.dp)) }
 }
 
 @Composable
 fun PinGlyph() = Icon(Icons.Outlined.PushPin, null, tint = NotesColors.Pin, modifier = Modifier.size(22.dp))
+
+/**
+ * Touch and hold on a note, as in the reference app: the note itself on a dimmed screen, and under it a menu with
+ * Share · Move · Delete on top and the other actions below.
+ */
+@Composable
+fun NotePreviewMenu(
+    row: NoteRow,
+    doc: so.mindful.notes.doc.NoteDoc?,
+    fileFor: (String) -> File?,
+    tiles: List<MenuTile>,
+    items: List<MenuItem>,
+    onDismiss: () -> Unit,
+) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).clickable(interactionSource = null, indication = null, onClick = onDismiss)) {
+            Column(Modifier.fillMaxWidth().align(Alignment.Center).padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                val image = doc?.attachments?.firstOrNull { it.kind == so.mindful.notes.doc.AttachmentKind.IMAGE }
+                Column(Modifier.fillMaxWidth().heightIn(max = 380.dp).clip(RoundedCornerShape(16.dp)).background(NotesColors.Card)) {
+                    if (image != null) NoteImage(fileFor(image.id), Modifier.fillMaxWidth().height(170.dp), maxPx = 900)
+                    Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+                        Text(row.title.ifBlank { stringResource(R.string.notes_new_note) }, style = NotesType.LargeTitle.copy(fontSize = 26.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        val body = remember(doc) { doc?.let { so.mindful.notes.doc.NoteText.plain(it).substringAfter('\n', "").trim() }.orEmpty() }
+                        if (body.isNotEmpty()) Text(body, style = NotesType.Body.copy(lineHeight = 24.sp), maxLines = 9, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                val menuBg = if (NotesColors.palette.isDark) Color(0xFF1F1F21) else Color.White
+                Column(Modifier.width(290.dp).clip(RoundedCornerShape(16.dp)).background(menuBg)) {
+                    Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+                        tiles.forEachIndexed { i, t ->
+                            if (i > 0) Box(Modifier.width(0.7.dp).fillMaxHeight().background(NotesColors.Separator))
+                            val c = if (t.danger) NotesColors.Danger else NotesColors.Ink
+                            Column(Modifier.weight(1f).clickable { onDismiss(); t.onClick() }.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(t.icon, null, tint = c, modifier = Modifier.size(22.dp))
+                                Text(t.label, style = NotesType.Footnote.copy(color = c, fontSize = 14.sp), maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                            }
+                        }
+                    }
+                    items.forEach { item ->
+                        androidx.compose.material3.HorizontalDivider(color = NotesColors.Separator, thickness = 0.7.dp)
+                        Row(
+                            Modifier.fillMaxWidth().clickable { onDismiss(); item.onClick() }.padding(horizontal = 20.dp, vertical = 15.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(item.label, style = NotesType.Body, modifier = Modifier.weight(1f))
+                            item.icon?.let { Icon(it, null, tint = NotesColors.Ink, modifier = Modifier.size(22.dp)) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

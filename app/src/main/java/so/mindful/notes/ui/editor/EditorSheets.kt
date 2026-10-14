@@ -2,6 +2,17 @@ package so.mindful.notes.ui.editor
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import so.mindful.notes.ui.NotesAppIcon
+import so.mindful.notes.ui.MenuItem
+import so.mindful.notes.ui.IosMenu
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material.icons.outlined.Article
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Screenshot
+import androidx.compose.material.icons.outlined.IosShare
+import androidx.compose.material.icons.outlined.Toc
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -122,145 +133,202 @@ import so.mindful.notes.ui.NotesColors
 import so.mindful.notes.ui.NotesType
 import so.mindful.notes.ui.RowSeparator
 
-// ---- Toolbar above the keyboard ----
+// ---- The bar above the keyboard ----
 
+/** The bar's three faces, as in the reference app: the main row, the lists row (≡) and the text style row (Aa). */
+enum class BarMode { MAIN, LISTS, FORMAT }
+
+private val barColors = listOf("red", "orange", "amber", "green", "teal", "blue", "violet", "pink", "brown", "slate")
+
+/**
+ * The reference app's keyboard bar. While writing: lists, Aa, checklist, attach and hide-keyboard; ≡ and Aa turn
+ * the bar into a row of list or text styles with × to go back, so the keyboard stays open. Not writing: checklist,
+ * attach and a new note.
+ */
 @Composable
-fun EditorToolbar(
+fun EditorBar(
     editing: Boolean,
-    onChecklist: () -> Unit,
-    onFormat: () -> Unit,
-    onList: (BlockType) -> Unit,
-    onDivider: () -> Unit,
-    onTakePhoto: () -> Unit,
-    onChoosePhoto: () -> Unit,
-    onRecord: () -> Unit,
-    onLink: () -> Unit,
-    onHideKeyboard: () -> Unit,
-    onNewNote: () -> Unit,
-) {
-    var lists by remember { mutableStateOf(false) }
-    var attach by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth()) {
-        HorizontalDivider(color = NotesColors.Separator, thickness = 0.7.dp)
-        Row(Modifier.fillMaxWidth().height(50.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            BarIcon(Icons.Outlined.Checklist, stringResource(R.string.notes_list_check), onChecklist)
-            BarIcon(Icons.Outlined.TextFields, stringResource(R.string.notes_cd_format), onFormat)
-            Box {
-                BarIcon(Icons.AutoMirrored.Outlined.FormatListBulleted, stringResource(R.string.notes_cd_list), { lists = true })
-                DropdownMenu(lists, { lists = false }, containerColor = NotesColors.Card, shape = RoundedCornerShape(14.dp)) {
-                    MenuLine(R.string.notes_list_bullet, Icons.AutoMirrored.Outlined.FormatListBulleted) { lists = false; onList(BlockType.BULLET) }
-                    MenuLine(R.string.notes_list_dashed, Icons.Outlined.HorizontalRule) { lists = false; onList(BlockType.DASHED) }
-                    MenuLine(R.string.notes_list_numbered, Icons.Outlined.FormatListNumbered) { lists = false; onList(BlockType.NUMBERED) }
-                    MenuLine(R.string.notes_quote, Icons.Outlined.FormatQuote) { lists = false; onList(BlockType.QUOTE) }
-                    MenuLine(R.string.notes_style_mono, Icons.Outlined.Code) { lists = false; onList(BlockType.MONO) }
-                    MenuLine(R.string.notes_divider, Icons.Outlined.HorizontalRule) { lists = false; onDivider() }
-                }
-            }
-            Box {
-                BarIcon(Icons.Outlined.AttachFile, stringResource(R.string.notes_cd_attach), { attach = true })
-                DropdownMenu(attach, { attach = false }, containerColor = NotesColors.Card, shape = RoundedCornerShape(14.dp)) {
-                    MenuLine(R.string.notes_take_photo, Icons.Outlined.PhotoCamera) { attach = false; onTakePhoto() }
-                    MenuLine(R.string.notes_choose_photo, Icons.Outlined.PhotoLibrary) { attach = false; onChoosePhoto() }
-                    MenuLine(R.string.notes_record_audio, Icons.Outlined.Mic) { attach = false; onRecord() }
-                }
-            }
-            BarIcon(Icons.Outlined.Link, stringResource(R.string.notes_add_link), onLink)
-            Spacer(Modifier.weight(1f))
-            if (editing) BarIcon(Icons.Outlined.KeyboardHide, stringResource(R.string.notes_cd_hide_keyboard), onHideKeyboard)
-            else BarIcon(Icons.Outlined.EditNote, stringResource(R.string.notes_cd_new_note), onNewNote)
-        }
-    }
-}
-
-@Composable
-fun MenuLine(label: Int, icon: ImageVector?, enabled: Boolean = true, danger: Boolean = false, checked: Boolean = false, onClick: () -> Unit) {
-    val color = when { !enabled -> NotesColors.Tertiary; danger -> NotesColors.Danger; else -> NotesColors.Ink }
-    DropdownMenuItem(
-        text = { Text(stringResource(label), style = NotesType.Body.copy(color = color)) },
-        trailingIcon = when {
-            checked -> ({ Icon(Icons.Outlined.Check, null, tint = NotesColors.Accent, modifier = Modifier.size(20.dp)) })
-            icon != null -> ({ Icon(icon, null, tint = color, modifier = Modifier.size(20.dp)) })
-            else -> null
-        },
-        enabled = enabled,
-        onClick = onClick,
-    )
-}
-
-// ---- Format panel ("Aa") ----
-
-private val panelColors = listOf("red", "orange", "amber", "green", "teal", "blue", "violet", "pink", "brown", "slate")
-
-/** In place of the keyboard, like the reference app: line style, inline styles, colour, lists and nesting. */
-@Composable
-fun FormatPanel(
+    mode: BarMode,
+    onMode: (BarMode) -> Unit,
     lineType: BlockType?,
     active: Set<SpanKind>,
-    onClose: () -> Unit,
+    onList: (BlockType) -> Unit,
+    onChecklist: () -> Unit,
     onStyle: (BlockType) -> Unit,
     onToggle: (SpanKind) -> Unit,
     onColor: (String?) -> Unit,
-    onList: (BlockType) -> Unit,
+    onLink: () -> Unit,
+    onDivider: () -> Unit,
     onIndent: (Int) -> Unit,
+    onTakePhoto: () -> Unit,
+    onChoosePhoto: () -> Unit,
+    onRecord: () -> Unit,
+    onHideKeyboard: () -> Unit,
+    onNewNote: () -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)).background(NotesColors.Card).padding(bottom = 10.dp)) {
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.notes_format), style = NotesType.Headline, modifier = Modifier.weight(1f))
-            Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(28.dp).clip(CircleShape).background(NotesColors.Fill), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Close, stringResource(R.string.notes_done), tint = NotesColors.Secondary, modifier = Modifier.size(18.dp))
+    var attach by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().background(NotesColors.Card)) {
+        HorizontalDivider(color = NotesColors.Separator, thickness = 0.7.dp)
+        Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+            when (if (editing) mode else BarMode.MAIN) {
+                BarMode.MAIN -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    if (editing) {
+                        ToolKey(Icons.AutoMirrored.Outlined.FormatListBulleted, stringResource(R.string.notes_cd_list), accent = true) { onMode(BarMode.LISTS) }
+                        ToolText("Aa", stringResource(R.string.notes_cd_format), accent = true) { onMode(BarMode.FORMAT) }
+                    }
+                    ToolKey(Icons.Outlined.Checklist, stringResource(R.string.notes_list_check), accent = true, onClick = onChecklist)
+                    Box {
+                        ToolKey(Icons.Outlined.AttachFile, stringResource(R.string.notes_cd_attach), accent = true) { attach = true }
+                        IosMenu(
+                            attach, { attach = false }, above = true,
+                            groups = listOf(
+                                listOf(
+                                    MenuItem(stringResource(R.string.notes_record_audio), Icons.Outlined.Mic) { onRecord() },
+                                    MenuItem(stringResource(R.string.notes_take_photo), Icons.Outlined.PhotoCamera) { onTakePhoto() },
+                                    MenuItem(stringResource(R.string.notes_choose_photo), Icons.Outlined.PhotoLibrary) { onChoosePhoto() },
+                                ),
+                            ),
+                        )
+                    }
+                    if (editing) ToolKey(Icons.Outlined.KeyboardHide, stringResource(R.string.notes_cd_hide_keyboard), accent = true, onClick = onHideKeyboard)
+                    else ToolKey(so.mindful.notes.ui.ComposeIcon, stringResource(R.string.notes_cd_new_note), accent = true, onClick = onNewNote)
+                }
+                BarMode.LISTS -> {
+                    Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        ToolKey(Icons.AutoMirrored.Outlined.FormatListBulleted, stringResource(R.string.notes_list_bullet), on = lineType == BlockType.BULLET) { onList(BlockType.BULLET) }
+                        ToolKey(Icons.Outlined.Toc, stringResource(R.string.notes_list_dashed), on = lineType == BlockType.DASHED) { onList(BlockType.DASHED) }
+                        ToolKey(Icons.Outlined.FormatListNumbered, stringResource(R.string.notes_list_numbered), on = lineType == BlockType.NUMBERED) { onList(BlockType.NUMBERED) }
+                        ToolKey(Icons.Outlined.FormatQuote, stringResource(R.string.notes_quote), on = lineType == BlockType.QUOTE) { onList(BlockType.QUOTE) }
+                        ToolKey(Icons.Outlined.Link, stringResource(R.string.notes_add_link), onClick = onLink)
+                        ToolKey(Icons.Outlined.Code, stringResource(R.string.notes_style_mono), on = lineType == BlockType.MONO) { onList(BlockType.MONO) }
+                        ToolKey(Icons.Outlined.HorizontalRule, stringResource(R.string.notes_divider), onClick = onDivider)
+                        BarDivider()
+                        ToolKey(Icons.AutoMirrored.Outlined.FormatIndentDecrease, stringResource(R.string.notes_outdent)) { onIndent(-1) }
+                        ToolKey(Icons.AutoMirrored.Outlined.FormatIndentIncrease, stringResource(R.string.notes_indent)) { onIndent(+1) }
+                    }
+                    CloseKey { onMode(BarMode.MAIN) }
+                }
+                BarMode.FORMAT -> {
+                    Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        ToolText("H1", stringResource(R.string.notes_style_title), on = lineType == BlockType.TITLE) { onStyle(BlockType.TITLE) }
+                        ToolText("H2", stringResource(R.string.notes_style_heading), on = lineType == BlockType.HEADING) { onStyle(BlockType.HEADING) }
+                        ToolText("H3", stringResource(R.string.notes_style_subheading), on = lineType == BlockType.SUBHEADING) { onStyle(BlockType.SUBHEADING) }
+                        ToolText("Aa", stringResource(R.string.notes_style_body), on = lineType == BlockType.BODY) { onStyle(BlockType.BODY) }
+                        BarDivider()
+                        ToolKey(Icons.Outlined.FormatBold, stringResource(R.string.notes_bold), on = SpanKind.BOLD in active) { onToggle(SpanKind.BOLD) }
+                        ToolKey(Icons.Outlined.FormatItalic, stringResource(R.string.notes_italic), on = SpanKind.ITALIC in active) { onToggle(SpanKind.ITALIC) }
+                        ToolKey(Icons.Outlined.FormatStrikethrough, stringResource(R.string.notes_strike), on = SpanKind.STRIKE in active) { onToggle(SpanKind.STRIKE) }
+                        ToolKey(Icons.Outlined.FormatUnderlined, stringResource(R.string.notes_underline), on = SpanKind.UNDERLINE in active) { onToggle(SpanKind.UNDERLINE) }
+                        ToolKey(Icons.Outlined.BorderColor, stringResource(R.string.notes_highlight), on = SpanKind.HIGHLIGHT in active) { onToggle(SpanKind.HIGHLIGHT) }
+                        BarDivider()
+                        ToolKey(Icons.Outlined.FormatColorReset, stringResource(R.string.notes_default)) { onColor(null) }
+                        for (key in barColors) {
+                            Box(
+                                Modifier.padding(horizontal = 5.dp).size(24.dp).clip(CircleShape).background(NotesColors.of(key))
+                                    .clickable(role = Role.Button) { onColor(key) },
+                            )
+                        }
+                    }
+                    CloseKey { onMode(BarMode.MAIN) }
                 }
             }
-        }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StyleChip(stringResource(R.string.notes_style_title), lineType == BlockType.TITLE, NotesType.Body.copy(fontSize = 19.sp, fontWeight = FontWeight.Bold)) { onStyle(BlockType.TITLE) }
-            StyleChip(stringResource(R.string.notes_style_heading), lineType == BlockType.HEADING, NotesType.Body.copy(fontWeight = FontWeight.Bold)) { onStyle(BlockType.HEADING) }
-            StyleChip(stringResource(R.string.notes_style_subheading), lineType == BlockType.SUBHEADING, NotesType.Body.copy(fontWeight = FontWeight.SemiBold)) { onStyle(BlockType.SUBHEADING) }
-            StyleChip(stringResource(R.string.notes_style_body), lineType == BlockType.BODY, NotesType.Body) { onStyle(BlockType.BODY) }
-            StyleChip(stringResource(R.string.notes_style_mono), lineType == BlockType.MONO, NotesType.Body.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontSize = 15.sp)) { onStyle(BlockType.MONO) }
-        }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ToggleKey(Icons.Outlined.FormatBold, R.string.notes_bold, SpanKind.BOLD in active, Modifier.weight(1f)) { onToggle(SpanKind.BOLD) }
-            ToggleKey(Icons.Outlined.FormatItalic, R.string.notes_italic, SpanKind.ITALIC in active, Modifier.weight(1f)) { onToggle(SpanKind.ITALIC) }
-            ToggleKey(Icons.Outlined.FormatUnderlined, R.string.notes_underline, SpanKind.UNDERLINE in active, Modifier.weight(1f)) { onToggle(SpanKind.UNDERLINE) }
-            ToggleKey(Icons.Outlined.FormatStrikethrough, R.string.notes_strike, SpanKind.STRIKE in active, Modifier.weight(1f)) { onToggle(SpanKind.STRIKE) }
-            ToggleKey(Icons.Outlined.BorderColor, R.string.notes_highlight, SpanKind.HIGHLIGHT in active, Modifier.weight(1f)) { onToggle(SpanKind.HIGHLIGHT) }
-        }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(30.dp).clip(CircleShape).border(1.dp, NotesColors.Tertiary, CircleShape).clickable(role = Role.Button) { onColor(null) }, contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.FormatColorReset, stringResource(R.string.notes_default), tint = NotesColors.Secondary, modifier = Modifier.size(18.dp))
-            }
-            for (key in panelColors) {
-                Box(Modifier.size(30.dp).clip(CircleShape).background(NotesColors.of(key)).clickable(role = Role.Button) { onColor(key) })
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ToggleKey(Icons.AutoMirrored.Outlined.FormatListBulleted, R.string.notes_list_bullet, lineType == BlockType.BULLET, Modifier.weight(1f)) { onList(BlockType.BULLET) }
-            ToggleKey(Icons.Outlined.HorizontalRule, R.string.notes_list_dashed, lineType == BlockType.DASHED, Modifier.weight(1f)) { onList(BlockType.DASHED) }
-            ToggleKey(Icons.Outlined.FormatListNumbered, R.string.notes_list_numbered, lineType == BlockType.NUMBERED, Modifier.weight(1f)) { onList(BlockType.NUMBERED) }
-            ToggleKey(Icons.Outlined.FormatQuote, R.string.notes_quote, lineType == BlockType.QUOTE, Modifier.weight(1f)) { onList(BlockType.QUOTE) }
-            ToggleKey(Icons.AutoMirrored.Outlined.FormatIndentDecrease, R.string.notes_outdent, false, Modifier.weight(1f)) { onIndent(-1) }
-            ToggleKey(Icons.AutoMirrored.Outlined.FormatIndentIncrease, R.string.notes_indent, false, Modifier.weight(1f)) { onIndent(+1) }
         }
     }
 }
 
 @Composable
-private fun StyleChip(label: String, selected: Boolean, style: androidx.compose.ui.text.TextStyle, onClick: () -> Unit) {
+private fun BarDivider() = Box(Modifier.padding(horizontal = 6.dp).width(0.7.dp).height(26.dp).background(NotesColors.Separator))
+
+@Composable
+private fun CloseKey(onClick: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(0.7.dp).height(28.dp).background(NotesColors.Separator))
+        ToolKey(Icons.Outlined.Close, stringResource(R.string.notes_done), onClick = onClick)
+    }
+}
+
+/** One key of the bar: accent in the main row, ink in the style rows, filled when the style is on. */
+@Composable
+private fun ToolKey(icon: ImageVector, label: String, on: Boolean = false, accent: Boolean = false, onClick: () -> Unit) {
+    val tint = when { on -> NotesColors.OnAccent; accent -> NotesColors.Accent; else -> NotesColors.Ink }
     Box(
-        Modifier.clip(RoundedCornerShape(10.dp)).background(if (selected) NotesColors.AccentSoft else NotesColors.Page)
-            .then(if (selected) Modifier.border(1.5.dp, NotesColors.Accent, RoundedCornerShape(10.dp)) else Modifier)
-            .clickable(role = Role.RadioButton, onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp),
-    ) { Text(label, style = style, maxLines = 1) }
+        Modifier.padding(horizontal = 2.dp).size(46.dp, 40.dp).clip(RoundedCornerShape(10.dp))
+            .background(if (on) NotesColors.Accent else androidx.compose.ui.graphics.Color.Transparent)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, label, tint = tint, modifier = Modifier.size(25.dp)) }
 }
 
 @Composable
-private fun ToggleKey(icon: ImageVector, label: Int, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun ToolText(text: String, label: String, on: Boolean = false, accent: Boolean = false, onClick: () -> Unit) {
+    val color = when { on -> NotesColors.OnAccent; accent -> NotesColors.Accent; else -> NotesColors.Ink }
     Box(
-        modifier.height(42.dp).clip(RoundedCornerShape(10.dp)).background(if (on) NotesColors.Accent else NotesColors.Page)
-            .clickable(role = Role.Button, onClick = onClick),
+        Modifier.padding(horizontal = 2.dp).height(40.dp).widthIn(min = 46.dp).clip(RoundedCornerShape(10.dp))
+            .background(if (on) NotesColors.Accent else androidx.compose.ui.graphics.Color.Transparent)
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick).padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, stringResource(label), tint = if (on) NotesColors.OnAccent else NotesColors.Ink, modifier = Modifier.size(22.dp)) }
+    ) { Text(text, style = NotesType.Body.copy(color = color, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)) }
+}
+
+// ---- Share Note ----
+
+/**
+ * "Share Note", as in the reference app: the note at the top (icon, title, first line), then Share and Share
+ * Screenshot; Copy; Copy Markdown and the Markdown, PDF and HTML exports.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ShareSheet(
+    title: String,
+    preview: String,
+    onShare: () -> Unit,
+    onScreenshot: () -> Unit,
+    onCopy: () -> Unit,
+    onCopyMarkdown: () -> Unit,
+    onExportMarkdown: () -> Unit,
+    onExportPdf: () -> Unit,
+    onExportHtml: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = NotesColors.Page, dragHandle = null) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 28.dp)) {
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                NotesAppIcon(size = 50.dp)
+                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                    Text(title.ifBlank { stringResource(R.string.notes_new_note) }, style = NotesType.Headline, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (preview.isNotBlank()) Text(preview, style = NotesType.Subhead, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Box(Modifier.size(34.dp).clip(CircleShape).background(NotesColors.Fill).clickable(onClick = onDismiss), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Close, stringResource(R.string.notes_done), tint = NotesColors.Secondary, modifier = Modifier.size(20.dp))
+                }
+            }
+            HorizontalDivider(color = NotesColors.Separator, thickness = 0.7.dp, modifier = Modifier.padding(bottom = 16.dp))
+            fun act(f: () -> Unit) = { onDismiss(); f() }
+            ShareGroup(listOf(R.string.notes_share to Icons.Outlined.IosShare to act(onShare), R.string.notes_share_screenshot to Icons.Outlined.Screenshot to act(onScreenshot)))
+            ShareGroup(listOf(R.string.notes_copy to Icons.Outlined.ContentCopy to act(onCopy)))
+            ShareGroup(
+                listOf(
+                    R.string.notes_copy_markdown to Icons.Outlined.Description to act(onCopyMarkdown),
+                    R.string.notes_export_markdown to Icons.Outlined.Article to act(onExportMarkdown),
+                    R.string.notes_export_pdf to Icons.Outlined.Print to act(onExportPdf),
+                    R.string.notes_export_html to Icons.Outlined.Code to act(onExportHtml),
+                ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShareGroup(rows: List<Pair<Pair<Int, ImageVector>, () -> Unit>>) {
+    GroupCard(Modifier.padding(bottom = 14.dp)) {
+        rows.forEachIndexed { i, (labelIcon, onClick) ->
+            if (i > 0) RowSeparator(16.dp)
+            Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(labelIcon.first), style = NotesType.Body, modifier = Modifier.weight(1f))
+                Icon(labelIcon.second, null, tint = NotesColors.Ink, modifier = Modifier.size(22.dp))
+            }
+        }
+    }
 }
 
 // ---- Link chip ----

@@ -104,7 +104,7 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 
 ## Notes mini-app (2026-10-14)
 59. **Notes is a fourth mini-app in More**, rebuilt from the "Notes" APK (an Apple Notes copy). It keeps that app's look: grouped grey pages, white cards, large titles, yellow accent. The rest of the app is unchanged. Analysis and the full kept/left-out list: `docs/mini-apps/2026-10-14-notes-analysis.md`.
-60. **Left out:** paywall, purchases and ads; sign-in, sync and Google Drive; document scanning (needs Google ML Kit); note and app locks, passcodes, biometrics and recovery e-mail; page covers, background photos and link previews; units, exchange rates and dates in Math Results; links to a heading; PDF/HTML export and ZIP import; the onboarding and user guide. Everything stays on the phone.
+60. **Left out:** paywall, purchases and ads; sign-in, sync and Google Drive; document scanning (needs Google ML Kit); note and app locks, passcodes, biometrics and recovery e-mail; page covers, background photos and link previews; units, exchange rates and dates in Math Results; links to a heading; ZIP import; the onboarding and user guide. Everything stays on the phone.
 61. **No note lock and no passwords**, as you asked. The reference app's Note Lock and App Lock are left out completely. A note locked in an earlier test build becomes an ordinary note again when the app starts or a backup is imported.
 62. **Folders** can hold subfolders. Names must differ only among folders in the same place. Deleting a folder sends it, its subfolders and their notes to Recently Deleted together. Recovering it brings back only what was deleted with it.
 63. **Recently Deleted keeps notes and folders for 30 days**, then removes them, along with their pictures and recordings.
@@ -126,3 +126,12 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 77. **Habits and books without a colour follow the theme's accent**, and the "ink" colour follows the text colour, so both stay visible in dark mode. The other 20 habit colours are fixed.
 78. **The home-screen widget stays light** for now. Notifications follow the system style.
 79. **Notes follows the theme too:** light and dark versions of its own Apple-Notes-style palette. With Ink it keeps its yellow accent; with a colour theme (Kale, Blueberry, …) it uses that theme's accent. Text coloured "ink" in a note follows the text colour, so it stays readable in dark mode.
+72. **Notes now follows the reference app's layout, button for button**, from your screenshots:
+    - **Folders:** "Edit" at the top right (a red minus deletes a folder, tapping it edits name, icon and colour). The first card holds All Notes and the folders; the second holds Pinned, Recently Deleted and Settings.
+    - **Lists:** a circled ••• menu with Select Notes, Sort By › and Settings. Pinned folds away. Swipe buttons are icons only. Touch and hold shows the note with Share · Move · Delete and Pin / Duplicate.
+    - **Recently Deleted:** "Edit" selects notes to recover or delete; with nothing selected it offers Recover All and Delete All.
+    - **Editor:** undo, redo, share, ••• and Done at the top. The bar above the keyboard has ≡ (lists row), Aa (H1 H2 H3 Aa, then B I S U and highlight), checklist, attach and hide keyboard, so the keyboard stays open while you format.
+    - **••• menu:** Find · Pin · Duplicate on top, then Move Note, Summarize, Note Options ›, Math Results ›, Import Markdown and Delete. Scan and Lock are left out.
+73. **Share Note works like the reference app's:** Share, Share Screenshot (the whole note as a picture), Copy, Copy Markdown, and Export Markdown, PDF or HTML (pictures included). **Import Markdown** adds a .md file to the end of the note.
+74. **Notes uses the reference app's font, Pretendard** (SIL Open Font License; `docs/licenses/Pretendard-OFL.txt`). The rest of the app keeps the system font. It adds 0.9 MB to the app.
+

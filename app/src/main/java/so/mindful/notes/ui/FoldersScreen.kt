@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.RemoveCircle
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StickyNote2
 import androidx.compose.material3.Icon
@@ -35,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -143,7 +145,12 @@ fun FoldersScreen(
     var menuFor by remember { mutableStateOf<NotesFolderEntity?>(null) }
     var moving by remember { mutableStateOf<NotesFolderEntity?>(null) }
     var deleting by remember { mutableStateOf<NotesFolderEntity?>(null) }
+    var editMode by rememberSaveable { mutableStateOf(false) }
     FoldersContent(
+        editMode = editMode,
+        onToggleEdit = { editMode = !editMode },
+        onEditFolder = { f -> editing = FolderDraft(f.id, f.parentId, f.name, f.iconKey, f.colorKey) },
+        onDeleteFolder = { deleting = it },
         ui = ui,
         query = query,
         results = results,
@@ -187,6 +194,10 @@ fun FoldersScreen(
     }
 }
 
+/**
+ * The Folders home, laid out like the reference app: "Edit" at the top, All Notes with the folders in the first
+ * card, Pinned, Recently Deleted and Settings in the second, new folder and new note at the bottom.
+ */
 @Composable
 fun FoldersContent(
     ui: FoldersUi,
@@ -204,10 +215,14 @@ fun FoldersContent(
     onOpenSettings: () -> Unit,
     onToggle: (Long) -> Unit,
     onFolderMenu: (NotesFolderEntity) -> Unit,
+    editMode: Boolean = false,
+    onToggleEdit: () -> Unit = {},
+    onEditFolder: (NotesFolderEntity) -> Unit = {},
+    onDeleteFolder: (NotesFolderEntity) -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().background(NotesColors.Page)) {
         NotesTopBar(stringResource(R.string.more_title), onBack) {
-            BarIcon(Icons.Outlined.Settings, stringResource(R.string.notes_cd_settings), onOpenSettings)
+            BarText(stringResource(if (editMode) R.string.notes_done else R.string.notes_edit), onToggleEdit, bold = editMode, enabled = editMode || ui.lines.isNotEmpty())
         }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 24.dp)) {
             item { LargeTitle(stringResource(R.string.notes_folders)) }
@@ -230,59 +245,65 @@ fun FoldersContent(
             } else {
                 item {
                     GroupCard {
-                        NotesRow(stringResource(R.string.notes_all), leading = { Icon(Icons.Outlined.StickyNote2, null, tint = NotesColors.Accent) }, trailing = "${ui.all}") { onOpenList(NoteScope.ALL, null) }
-                        if (ui.pinned > 0) {
+                        NotesRow(stringResource(R.string.notes_all), leading = { Icon(Icons.Outlined.Folder, null, tint = NotesColors.Accent) }, trailing = "${ui.all}") { onOpenList(NoteScope.ALL, null) }
+                        if (ui.quick > 0) {
                             RowSeparator()
-                            NotesRow(stringResource(R.string.notes_pinned), leading = { Icon(Icons.Outlined.PushPin, null, tint = NotesColors.Accent) }, trailing = "${ui.pinned}") { onOpenList(NoteScope.PINNED, null) }
+                            NotesRow(stringResource(R.string.notes_quick), leading = { Icon(Icons.Outlined.Bolt, null, tint = NotesColors.Accent) }, trailing = "${ui.quick}") { onOpenList(NoteScope.QUICK, null) }
                         }
-                        RowSeparator()
-                        NotesRow(stringResource(R.string.notes_quick), leading = { Icon(Icons.Outlined.Bolt, null, tint = NotesColors.Accent) }, trailing = "${ui.quick}") { onOpenList(NoteScope.QUICK, null) }
+                        ui.lines.forEach { line ->
+                            RowSeparator(52.dp + 20.dp * line.depth)
+                            FolderLineRow(
+                                line, editMode,
+                                onClick = { if (editMode) onEditFolder(line.folder) else onOpenList(NoteScope.FOLDER, line.folder.id) },
+                                onToggle = { onToggle(line.folder.id) },
+                                onLongClick = { onFolderMenu(line.folder) },
+                                onDelete = { onDeleteFolder(line.folder) },
+                            )
+                        }
                     }
                 }
-                item { GroupHeader(stringResource(R.string.notes_my_folders)) }
+                item { Spacer(Modifier.height(20.dp)) }
                 item {
                     GroupCard {
-                        if (ui.lines.isEmpty()) {
-                            NotesRow(stringResource(R.string.notes_new_folder), leading = { Icon(Icons.Outlined.CreateNewFolder, null, tint = NotesColors.Accent) }, chevron = false, titleColor = NotesColors.Accent, onClick = onNewFolder)
-                        }
-                        ui.lines.forEachIndexed { i, line ->
-                            if (i > 0) RowSeparator(52.dp + 20.dp * line.depth)
-                            FolderLineRow(line, onClick = { onOpenList(NoteScope.FOLDER, line.folder.id) }, onToggle = { onToggle(line.folder.id) }, onLongClick = { onFolderMenu(line.folder) })
-                        }
+                        NotesRow(stringResource(R.string.notes_pinned), leading = { Icon(Icons.Outlined.PushPin, null, tint = NotesColors.Accent) }, trailing = "${ui.pinned}") { onOpenList(NoteScope.PINNED, null) }
+                        RowSeparator()
+                        NotesRow(stringResource(R.string.notes_trash), leading = { Icon(Icons.Outlined.Delete, null, tint = NotesColors.Accent) }, trailing = "${ui.trash}") { onOpenList(NoteScope.TRASH, null) }
+                        RowSeparator()
+                        NotesRow(stringResource(R.string.notes_settings_row), leading = { Icon(Icons.Outlined.Settings, null, tint = NotesColors.Accent) }, onClick = onOpenSettings)
                     }
                 }
-                if (ui.trash > 0) {
-                    item { Spacer(Modifier.height(20.dp)) }
-                    item {
-                        GroupCard {
-                            NotesRow(stringResource(R.string.notes_trash), leading = { Icon(Icons.Outlined.Delete, null, tint = NotesColors.Accent) }, trailing = "${ui.trash}") { onOpenList(NoteScope.TRASH, null) }
-                        }
-                    }
-                }
-                item { GroupFooter(stringResource(R.string.notes_folder_hint), Modifier.padding(top = 6.dp)) }
             }
         }
         NotesBottomBar(
-            center = pluralStringResource(R.plurals.notes_count, ui.all, ui.all),
+            center = null,
             start = { BarIcon(Icons.Outlined.CreateNewFolder, stringResource(R.string.notes_cd_new_folder), onNewFolder) },
-            end = { BarIcon(Icons.Outlined.EditNote, stringResource(R.string.notes_cd_new_note), onNewNote) },
+            end = { BarIcon(ComposeIcon, stringResource(R.string.notes_cd_new_note), onNewNote) },
         )
     }
 }
 
 @Composable
-private fun FolderLineRow(line: FolderLine, onClick: () -> Unit, onToggle: () -> Unit, onLongClick: () -> Unit) {
+private fun FolderLineRow(line: FolderLine, editMode: Boolean, onClick: () -> Unit, onToggle: () -> Unit, onLongClick: () -> Unit, onDelete: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
+        if (editMode) {
+            // Edit mode, as in the reference app: a red minus deletes, tapping the row edits name, icon and colour.
+            Box(
+                Modifier.padding(start = 12.dp + 20.dp * line.depth).size(28.dp).clip(CircleShape).clickable(onClick = onDelete),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Outlined.RemoveCircle, stringResource(R.string.notes_delete_folder), tint = NotesColors.Danger, modifier = Modifier.size(24.dp)) }
+        }
         NotesRow(
             line.folder.name,
-            modifier = Modifier.weight(1f).padding(start = 20.dp * line.depth),
+            modifier = Modifier.weight(1f).padding(start = if (editMode) 0.dp else 20.dp * line.depth),
             leading = { FolderGlyph(line.folder.iconKey, line.folder.colorKey, fallback = Icons.Outlined.Folder) },
-            trailing = "${line.count}",
-            chevron = !line.hasChildren,
-            onLongClick = onLongClick,
+            trailing = if (editMode) null else "${line.count}",
+            chevron = !line.hasChildren && !editMode,
+            onLongClick = if (editMode) null else onLongClick,
             onClick = onClick,
         )
-        if (line.hasChildren) {
+        if (editMode) {
+            Icon(Icons.Outlined.Edit, null, tint = NotesColors.Accent, modifier = Modifier.padding(end = 16.dp).size(20.dp))
+        } else if (line.hasChildren) {
             // The arrow shows or hides the folders inside, like the reference app.
             Box(
                 Modifier.padding(end = 6.dp).size(36.dp).clip(CircleShape).clickable(onClick = onToggle),

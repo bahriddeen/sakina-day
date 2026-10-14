@@ -100,6 +100,7 @@ class NotesMiniApp @Inject constructor(private val repo: NotesRepository) : Mini
                 onNewNote = { folderId, quick -> nav.navigate(NoteEditorRoute(folderId = folderId, quick = quick)) },
                 onOpenFolder = { nav.navigate(NoteListRoute(NoteScope.FOLDER.name, it)) },
                 key = r,
+                onOpenSettings = { nav.navigate(NotesSettingsRoute) },
             )
         }
         composable<NoteEditorRoute> { back ->
