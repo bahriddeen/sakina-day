@@ -545,7 +545,7 @@ fun NoteOptionsSheet(
             Spacer(Modifier.height(16.dp))
             GroupCard {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(stringResource(R.string.notes_read_only), style = NotesType.Body)
                         Text(stringResource(R.string.notes_read_only_desc), style = NotesType.Footnote)
                     }

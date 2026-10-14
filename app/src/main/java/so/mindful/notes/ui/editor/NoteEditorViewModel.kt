@@ -172,16 +172,21 @@ class NoteEditorViewModel @Inject constructor(
         val s = TextRange(offset.coerceIn(0, b.text.length), end.coerceIn(0, b.text.length))
         fields = fields + (blockId to field(b, s))
         focused = blockId
+        pendingFocus = blockId
         selection = s
         focusRequest = FocusRequest(blockId, ++nonce)
     }
 
+    /** The line the screen was asked to focus but hasn't yet; its first "not focused" report must not end editing. */
+    private var pendingFocus: Long? = null
+
     fun onFocus(blockId: Long, isFocused: Boolean) {
         if (isFocused) {
             if (focused != blockId) typing = null
+            if (pendingFocus == blockId) pendingFocus = null
             focused = blockId
             selection = fields[blockId]?.selection?.let { TextRange((it.start - 1).coerceAtLeast(0), (it.end - 1).coerceAtLeast(0)) } ?: TextRange.Zero
-        } else if (focused == blockId) {
+        } else if (focused == blockId && pendingFocus != blockId) {
             focused = null
         }
     }
@@ -413,7 +418,7 @@ class NoteEditorViewModel @Inject constructor(
     }
 
     fun focusAt(blockId: Long, offset: Int) = requestFocus(blockId, offset)
-    fun clearFocus() { focused = null; typing = null }
+    fun clearFocus() { focused = null; pendingFocus = null; typing = null }
 
     // ---- Links ----
 
