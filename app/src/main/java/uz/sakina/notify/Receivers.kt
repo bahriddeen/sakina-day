@@ -85,7 +85,7 @@ class AlarmReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, Channels.prayer(sound))
-            .setSmallIcon(R.drawable.ic_stat_mindful)
+            .setSmallIcon(R.drawable.ic_stat_sakina)
             .setContentTitle(name)
             .setContentText(if (lead > 0) context.getString(R.string.notif_prayer_lead, name, lead) else context.getString(R.string.notif_prayer_on_time, name))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
@@ -107,7 +107,7 @@ class AlarmReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, Channels.TASKS)
-            .setSmallIcon(R.drawable.ic_stat_mindful)
+            .setSmallIcon(R.drawable.ic_stat_sakina)
             .setContentTitle(title)
             .setContentText(context.getString(R.string.notif_task_body) + " · " + context.getString(R.string.duration_min, minutes))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

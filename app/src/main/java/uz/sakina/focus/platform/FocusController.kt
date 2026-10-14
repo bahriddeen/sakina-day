@@ -109,7 +109,7 @@ class FocusController @Inject constructor(
         if (!canNotify()) return
         val title = modeName(timer.mode)
         val b = NotificationCompat.Builder(context, CHANNEL_TIMER)
-            .setSmallIcon(R.drawable.ic_stat_mindful)
+            .setSmallIcon(R.drawable.ic_stat_sakina)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
@@ -155,7 +155,7 @@ class FocusController @Inject constructor(
         }
         if (canNotify()) {
             val b = NotificationCompat.Builder(context, CHANNEL_DONE)
-                .setSmallIcon(R.drawable.ic_stat_mindful)
+                .setSmallIcon(R.drawable.ic_stat_sakina)
                 .setContentTitle(title)
                 .setContentText(listOf(text, context.getString(R.string.focus_notif_today, done, settings.dailyGoal)).joinToString(" · "))
                 .setCategory(NotificationCompat.CATEGORY_ALARM)

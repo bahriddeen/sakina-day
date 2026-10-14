@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sakina Day: a crescent inside the day's ring (the prayer dial), with the sun on the ring. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#38FFFFFF" android:strokeWidth="2.6"
+        android:pathData="M54,28a26,26 0 1,0 0.01,0z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M48.434,41.221A15,15 0 1,0 65.074,61.189A13,13 0 0,1 48.434,41.221Z" />
+    <path android:fillColor="#FFF2B84B"
+        android:pathData="M72.38,35.62m-4.6,0a4.6,4.6 0 1,0 9.2,0a4.6,4.6 0 1,0 -9.2,0" />
+</vector>
