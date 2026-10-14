@@ -134,14 +134,14 @@ fun PrayerDial(
             // "Now" marker: gold sun with a soft halo.
             if (now != null && now >= schedule.start && now < schedule.end) {
                 val at = point(fraction(now), radius)
-                // From Maghrib until sunrise the marker is a moon on the night colour, by day a sun on gold.
+                // From Maghrib until sunrise the marker is a white moon on the night colour, by day a white sun on gold.
                 val night = isNight(schedule, now)
                 val disc = if (night) c.dialIsha else c.gold
                 drawCircle(disc.copy(alpha = 0.16f), 24.dp.toPx(), at)
                 drawCircle(c.surface, 17.dp.toPx(), at)
                 drawCircle(disc, 13.dp.toPx(), at)
                 val s = 15.dp.toPx()
-                drawIcon(if (night) moonPainter else sunPainter, Offset(at.x - s / 2, at.y - s / 2), s, if (night) c.gold else Color.White)
+                drawIcon(if (night) moonPainter else sunPainter, Offset(at.x - s / 2, at.y - s / 2), s, Color.White)
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
