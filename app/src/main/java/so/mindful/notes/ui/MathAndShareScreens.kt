@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -150,7 +149,7 @@ fun AddToNoteScreen(text: String, onDone: (Long) -> Unit, onBack: () -> Unit, vm
                     Row {
                         NotesRow(
                             stringResource(R.string.notes_new_note), titleColor = NotesColors.Accent,
-                            leading = { Icon(Icons.Outlined.Bolt, null, tint = NotesColors.Accent, modifier = Modifier.size(22.dp)) },
+                            leading = { Icon(Cupertino.BoltFill, null, tint = NotesColors.Accent, modifier = Modifier.size(22.dp)) },
                         ) { scope.launch { onDone(vm.add(null, text)) } }
                     }
                     notes.forEach { r ->

@@ -68,7 +68,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.time.Duration
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
@@ -326,18 +325,25 @@ private fun DialCard(ui: TodayUi, actions: TodayActions) {
         }
         return
     }
-    val next = ui.state.next
-    val (nextPrayer, nextAt) = if (ui.isToday && next != null) next else (Prayer.MAGHRIB to schedule.end)
-    val remaining = Duration.between(ui.state.now, nextAt).let { if (it.isNegative) Duration.ZERO else it }
-    val minutesLeft = (remaining.toMinutes() + if (remaining.seconds % 60 > 0) 1 else 0)
+    val zone = ui.state.zone
     MCard(padding = 8.dp) {
-        PrayerDial(
-            schedule = schedule,
-            now = if (ui.isToday) ui.state.now else null,
-            nextLabel = stringResource(R.string.today_next, prayerName(nextPrayer).uppercase()),
-            countdown = stringResource(R.string.today_countdown, minutesLeft / 60, minutesLeft % 60),
-            atLabel = stringResource(R.string.today_at, clock(nextAt, ui.state.zone)),
-        )
+        when (val c = dialCenter(ui.isToday, ui.state.next, schedule, ui.state.now)) {
+            is DialCenter.Countdown -> PrayerDial(
+                schedule = schedule,
+                now = ui.state.now,
+                nextLabel = stringResource(R.string.today_next, prayerName(c.prayer).uppercase()),
+                countdown = stringResource(R.string.today_countdown, c.minutes / 60, c.minutes % 60),
+                atLabel = stringResource(R.string.today_at, clock(c.at, zone)),
+            )
+            // Another day: its Fajr in the middle and its Maghrib below, no countdown.
+            is DialCenter.Times -> PrayerDial(
+                schedule = schedule,
+                now = null,
+                nextLabel = prayerName(Prayer.FAJR).uppercase(),
+                countdown = clock(c.fajr, zone),
+                atLabel = "${prayerName(Prayer.MAGHRIB).uppercase()} ${clock(c.maghrib, zone)}",
+            )
+        }
     }
 }
 

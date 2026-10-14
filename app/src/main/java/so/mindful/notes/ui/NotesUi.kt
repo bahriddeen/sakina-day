@@ -1,5 +1,6 @@
 package so.mindful.notes.ui
 
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.shadow
@@ -7,8 +8,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -37,11 +36,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBackIos
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Cancel
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -224,7 +218,7 @@ fun NotesTopBar(
             Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button, onClick = onBack).padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.AutoMirrored.Outlined.ArrowBackIos, stringResource(R.string.notes_cd_back), tint = NotesColors.Accent, modifier = Modifier.size(20.dp))
+            Icon(Cupertino.ChevronBack, stringResource(R.string.notes_cd_back), tint = NotesColors.Accent, modifier = Modifier.size(20.dp))
             if (backLabel != null) Text(backLabel, style = NotesType.Accent, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 2.dp).widthIn(max = 140.dp))
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -268,7 +262,7 @@ fun NotesSearchField(query: String, onQuery: (String) -> Unit, placeholder: Stri
         modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(10.dp)).background(NotesColors.Fill).padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.Search, null, tint = NotesColors.Secondary, modifier = Modifier.size(20.dp))
+        Icon(Cupertino.Search, null, tint = NotesColors.Secondary, modifier = Modifier.size(20.dp))
         Box(Modifier.weight(1f).padding(horizontal = 6.dp)) {
             if (query.isEmpty()) Text(placeholder, style = NotesType.Body.copy(color = NotesColors.Secondary))
             BasicTextField(
@@ -278,7 +272,7 @@ fun NotesSearchField(query: String, onQuery: (String) -> Unit, placeholder: Stri
         }
         if (query.isNotEmpty()) {
             Icon(
-                Icons.Outlined.Cancel, stringResource(R.string.notes_cancel), tint = NotesColors.Secondary,
+                Cupertino.XmarkCircleFill, stringResource(R.string.notes_cancel), tint = NotesColors.Secondary,
                 modifier = Modifier.size(20.dp).clip(CircleShape).clickable { onQuery("") },
             )
         }
@@ -314,23 +308,26 @@ fun NotesRow(
     trailing: String? = null,
     chevron: Boolean = true,
     titleColor: Color = NotesColors.Ink,
+    enabled: Boolean = true,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
+    // Disabled rows are dimmed, like the fixed rows on the Folders screen while folders are being edited.
     Row(
-        modifier.fillMaxWidth().heightIn(min = 48.dp).combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(horizontal = 14.dp, vertical = 10.dp),
+        modifier.fillMaxWidth().heightIn(min = 48.dp).alpha(if (enabled) 1f else 0.4f)
+            .combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) { Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) { leading() }; Spacer(Modifier.width(12.dp)) }
         Text(title, style = NotesType.Body.copy(color = titleColor), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (trailing != null) Text(trailing, style = NotesType.Body.copy(color = NotesColors.Secondary), modifier = Modifier.padding(start = 8.dp))
-        if (chevron) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = NotesColors.Tertiary, modifier = Modifier.padding(start = 4.dp).size(22.dp))
+        if (chevron) Icon(Cupertino.ChevronForward, null, tint = NotesColors.Tertiary, modifier = Modifier.padding(start = 4.dp).size(22.dp))
     }
 }
 
 /** A folder's icon: its own icon or emoji in its colour, or the yellow folder. */
 @Composable
-fun FolderGlyph(iconKey: String?, colorKey: String?, size: Dp = 24.dp, fallback: ImageVector = Icons.Outlined.Folder) {
+fun FolderGlyph(iconKey: String?, colorKey: String?, size: Dp = 24.dp, fallback: ImageVector = Cupertino.Folder) {
     val emoji = IconCatalog.emojiOf(iconKey)
     val tint = if (colorKey == null) NotesColors.Accent else NotesColors.of(colorKey)
     if (emoji != null) Text(emoji, fontSize = (size.value * 0.85f).sp)
@@ -408,18 +405,14 @@ fun ActionSheet(title: String?, actions: List<SheetAction>, onDismiss: () -> Uni
     }
 }
 
-/** An accent icon in an outlined circle, like the reference app's undo, redo and ••• buttons. */
+/** The reference app's undo, redo and ••• buttons: a circled glyph ([Cupertino.ArrowUturnLeftCircle] and so on). */
 @Composable
 fun CircleBarIcon(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val tint = if (enabled) NotesColors.Accent else NotesColors.Tertiary
     Box(
         modifier.size(40.dp).clip(CircleShape).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) {
-        Box(Modifier.size(27.dp).border(1.6.dp, tint, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription, tint = tint, modifier = Modifier.size(17.dp))
-        }
-    }
+    ) { Icon(icon, contentDescription, tint = tint, modifier = Modifier.size(30.dp)) }
 }
 
 /** A square action at the top of a menu (icon over a short label). */
@@ -531,7 +524,7 @@ private fun MenuLine(item: MenuItem, isOpen: Boolean, nested: Boolean, onClick: 
         Box(Modifier.width(if (nested) 0.dp else 16.dp)) {
             if (item.children != null) {
                 Icon(
-                    if (isOpen) Icons.Outlined.KeyboardArrowDown else Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
+                    if (isOpen) Cupertino.ChevronDown else Cupertino.ChevronForward, null,
                     tint = color, modifier = Modifier.size(18.dp),
                 )
             }
@@ -541,7 +534,7 @@ private fun MenuLine(item: MenuItem, isOpen: Boolean, nested: Boolean, onClick: 
             if (item.subtitle != null) Text(item.subtitle, style = NotesType.Footnote.copy(fontSize = 14.sp))
         }
         when {
-            item.checked -> Icon(Icons.Outlined.Check, null, tint = NotesColors.Accent, modifier = Modifier.size(20.dp))
+            item.checked -> Icon(Cupertino.Checkmark, null, tint = NotesColors.Accent, modifier = Modifier.size(20.dp))
             item.icon != null -> Icon(item.icon, null, tint = color, modifier = Modifier.size(22.dp))
         }
     }
@@ -559,18 +552,4 @@ fun NotesAppIcon(modifier: Modifier = Modifier, size: Dp = 52.dp) {
 }
 
 /** The reference app's "new note" icon: a square with a pencil (outline, tinted like any icon). */
-val ComposeIcon: ImageVector by lazy {
-    ImageVector.Builder("Compose", 24.dp, 24.dp, 24f, 24f).apply {
-        val stroke = androidx.compose.ui.graphics.SolidColor(Color.Black)
-        addPath(
-            androidx.compose.ui.graphics.vector.PathParser().parsePathString("M19,13v5.5a2.5,2.5 0 0 1 -2.5,2.5h-11A2.5,2.5 0 0 1 3,18.5v-11A2.5,2.5 0 0 1 5.5,5H11").toNodes(),
-            stroke = stroke, strokeLineWidth = 1.8f, strokeLineCap = androidx.compose.ui.graphics.StrokeCap.Round,
-            strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round,
-        )
-        addPath(
-            androidx.compose.ui.graphics.vector.PathParser().parsePathString("M18.4,3.6a1.9,1.9 0 0 1 2.7,2.7L13,14.4l-3.6,0.9 0.9,-3.6z").toNodes(),
-            stroke = stroke, strokeLineWidth = 1.8f, strokeLineCap = androidx.compose.ui.graphics.StrokeCap.Round,
-            strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round,
-        )
-    }.build()
-}
+val ComposeIcon: ImageVector get() = Cupertino.Create

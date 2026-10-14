@@ -1,5 +1,6 @@
 package so.mindful.notes.ui.editor
 
+import so.mindful.notes.ui.Cupertino
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,10 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.GraphicEq
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -97,6 +94,11 @@ private val urlRe = Regex("""https?://[^\s]+|www\.[^\s]+""")
  * Draws a line's inline styles, links, Find hits and an offered math answer (grey, after the caret). The text it
  * gets starts with [SENTINEL], which is why span offsets move by one.
  */
+/** A highlight behind text in [colorKey]: that colour, see-through, like the reference app; plain or ink text gets the yellow marker. */
+fun highlightColor(colors: NotesPalette, colorKey: String?): Color =
+    if (colorKey == null || colorKey == "ink") colors.highlight
+    else HabitPalette.of(colorKey).copy(alpha = if (colors.isDark) 0.32f else 0.24f)
+
 class BlockTransformation(
     private val spans: List<Span>,
     private val hits: List<IntRange>,
@@ -128,7 +130,11 @@ class BlockTransformation(
                 SpanKind.ITALIC -> add(SpanStyle(fontStyle = FontStyle.Italic), s.start, s.end)
                 SpanKind.UNDERLINE -> add(SpanStyle(textDecoration = TextDecoration.Underline), s.start, s.end)
                 SpanKind.STRIKE -> add(SpanStyle(textDecoration = TextDecoration.LineThrough), s.start, s.end)
-                SpanKind.HIGHLIGHT -> add(SpanStyle(background = colors.highlight), s.start, s.end)
+                SpanKind.HIGHLIGHT -> {
+                    add(SpanStyle(background = colors.highlight), s.start, s.end)
+                    // Where the highlighted text is coloured, the highlight takes that colour.
+                    for (c in spans) if (c.kind == SpanKind.COLOR) add(SpanStyle(background = highlightColor(colors, c.value)), maxOf(s.start, c.start), minOf(s.end, c.end))
+                }
                 SpanKind.COLOR -> add(SpanStyle(color = textColor(s.value)), s.start, s.end)
                 SpanKind.NOTE_LINK, SpanKind.URL -> add(link, s.start, s.end)
                 SpanKind.MATH -> add(SpanStyle(color = colors.accent, fontWeight = FontWeight.Medium), s.start, s.end)
@@ -225,7 +231,7 @@ private fun CheckCircle(checked: Boolean, label: String, onClick: () -> Unit) {
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onClick() })
             .semantics { contentDescription = desc },
         contentAlignment = Alignment.Center,
-    ) { if (checked) Icon(Icons.Outlined.Check, null, tint = NotesColors.OnAccent, modifier = Modifier.size(16.dp)) }
+    ) { if (checked) Icon(Cupertino.Checkmark, null, tint = NotesColors.OnAccent, modifier = Modifier.size(16.dp)) }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -262,14 +268,14 @@ fun AudioBlock(block: Block, playing: Boolean, progress: Float, positionText: St
     ) {
         Box(Modifier.size(40.dp).clip(CircleShape).background(NotesColors.Accent).clickable(onClick = onPlay), contentAlignment = Alignment.Center) {
             Icon(
-                if (playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                if (playing) Cupertino.PauseFill else Cupertino.PlayFill,
                 stringResource(if (playing) R.string.notes_pause else R.string.notes_play), tint = NotesColors.OnAccent,
             )
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.GraphicEq, null, tint = NotesColors.Accent, modifier = Modifier.size(16.dp))
+                Icon(Cupertino.Waveform, null, tint = NotesColors.Accent, modifier = Modifier.size(16.dp))
                 Text(a.name ?: stringResource(R.string.notes_new_recording), style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium, color = NotesColors.Ink), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 4.dp))
             }
             LinearProgressIndicator(

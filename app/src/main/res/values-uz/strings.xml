@@ -71,7 +71,7 @@
     <string name="today_empty_past">Bu kuni hech narsa rejalashtirilmagan.</string>
     <string name="today_next">KEYINGI · %1$s</string>
     <string name="today_at">SOAT %1$s</string>
-    <string name="today_countdown">%1$d s %2$02d daq</string>
+    <string name="today_countdown">%1$ds %2$02dd</string>
     <string name="today_calendar">Kalendar</string>
     <string name="today_back_to_today">Bugun</string>
     <string name="today_set_location_title">Namoz vaqtlarini koʻrish uchun shaharni tanlang</string>

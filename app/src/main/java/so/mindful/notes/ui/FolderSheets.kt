@@ -19,9 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -132,10 +129,10 @@ fun FolderPickerSheet(
             LazyColumn {
                 item {
                     GroupCard {
-                        PickLine(topLabel, 0, current == null, { Icon(Icons.Outlined.FolderOpen, null, tint = NotesColors.Accent, modifier = Modifier.size(24.dp)) }) { onDismiss(); onPick(null) }
+                        PickLine(topLabel, 0, current == null, { Icon(Cupertino.Folder, null, tint = NotesColors.Accent, modifier = Modifier.size(24.dp)) }) { onDismiss(); onPick(null) }
                         lines.forEach { (f, depth) ->
                             RowSeparator()
-                            PickLine(f.name, depth, current == f.id, { FolderGlyph(f.iconKey, f.colorKey, fallback = Icons.Outlined.Folder) }) { onDismiss(); onPick(f.id) }
+                            PickLine(f.name, depth, current == f.id, { FolderGlyph(f.iconKey, f.colorKey, fallback = Cupertino.Folder) }) { onDismiss(); onPick(f.id) }
                         }
                     }
                 }
@@ -153,7 +150,7 @@ private fun PickLine(name: String, depth: Int, selected: Boolean, glyph: @Compos
     ) {
         Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) { glyph() }
         Text(name, style = NotesType.Body, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp).weight(1f))
-        if (selected) Icon(Icons.Outlined.Check, null, tint = NotesColors.Accent, modifier = Modifier.size(20.dp))
+        if (selected) Icon(Cupertino.Checkmark, null, tint = NotesColors.Accent, modifier = Modifier.size(20.dp))
     }
 }
 

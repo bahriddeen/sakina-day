@@ -344,6 +344,14 @@ class NoteEditorViewModel @Inject constructor(
         return SpanKind.entries.filter { it.isStyle && Spans.covers(b.spans, selection.min, selection.max, it) }.toSet()
     }
 
+    /** The text colour at the caret (or the one chosen for typing), or the colour of the whole selection; null for none or mixed. */
+    fun activeColor(): String? {
+        val b = focused?.let(doc::block) ?: return null
+        if (selection.collapsed) return (typing ?: Spans.stylesAt(b.spans, selection.end)).firstOrNull { it.kind == SpanKind.COLOR }?.value
+        val key = Spans.stylesAt(b.spans, selection.min + 1).firstOrNull { it.kind == SpanKind.COLOR }?.value ?: return null
+        return key.takeIf { Spans.covers(b.spans, selection.min, selection.max, SpanKind.COLOR, it) }
+    }
+
     fun toggleStyle(kind: SpanKind) {
         val id = focused ?: return
         val b = doc.block(id) ?: return

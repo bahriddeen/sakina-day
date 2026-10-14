@@ -239,4 +239,21 @@ class NoteEditorViewModelTest {
         val vm = editor(noteId = n)
         assertThat(vm.texts).containsExactly("List", "todo", "done").inOrder()
     }
+
+    @Test fun theToolbarShowsTheTextColourOfTheSelectionOrTheOneChosenForTyping() {
+        val vm = editor()
+        val id = vm.doc.blocks.single().id
+        vm.type(id, "Hello world")
+        assertThat(vm.activeColor()).isNull()
+        // Select "world" and colour it.
+        vm.onFieldChange(id, TextFieldValue(SENTINEL + "Hello world", TextRange(7, 12)))
+        vm.setColor("orange")
+        assertThat(vm.activeColor()).isEqualTo("orange")
+        vm.setColor(null)
+        assertThat(vm.activeColor()).isNull()
+        // With just a caret, the colour picked for what's typed next.
+        vm.onFieldChange(id, TextFieldValue(SENTINEL + "Hello world", TextRange(12)))
+        vm.setColor("green")
+        assertThat(vm.activeColor()).isEqualTo("green")
+    }
 }

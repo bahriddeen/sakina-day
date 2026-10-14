@@ -26,9 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -142,7 +139,7 @@ fun NoteRowItem(
                 Modifier.padding(end = 12.dp).size(22.dp).clip(CircleShape)
                     .then(if (selected) Modifier.background(NotesColors.Accent) else Modifier.border(1.5.dp, NotesColors.Tertiary, CircleShape)),
                 contentAlignment = Alignment.Center,
-            ) { if (selected) Icon(Icons.Outlined.Check, null, tint = NotesColors.OnAccent, modifier = Modifier.size(15.dp)) }
+            ) { if (selected) Icon(Cupertino.Checkmark, null, tint = NotesColors.OnAccent, modifier = Modifier.size(15.dp)) }
         }
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -161,7 +158,7 @@ fun NoteRowItem(
             if (folder != null || note != null) {
                 Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (folder != null) {
-                        Icon(Icons.Outlined.Folder, null, tint = NotesColors.Secondary, modifier = Modifier.size(14.dp))
+                        Icon(Cupertino.Folder, null, tint = NotesColors.Secondary, modifier = Modifier.size(14.dp))
                         Text(folder, style = NotesType.Footnote, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 4.dp, end = 8.dp))
                     }
                     if (note != null) Text(note, style = NotesType.Footnote, maxLines = 1)
@@ -244,7 +241,7 @@ private fun SwipeAction(b: SwipeButton, modifier: Modifier, onClick: () -> Unit)
 }
 
 @Composable
-fun PinGlyph() = Icon(Icons.Outlined.PushPin, null, tint = NotesColors.Pin, modifier = Modifier.size(22.dp))
+fun PinGlyph() = Icon(Cupertino.Pin, null, tint = NotesColors.Pin, modifier = Modifier.size(22.dp))
 
 /**
  * Touch and hold on a note, as in the reference app: the note itself on a dimmed screen, and under it a menu with

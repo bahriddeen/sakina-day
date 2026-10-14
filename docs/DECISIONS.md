@@ -137,3 +137,12 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 
 80. **"Sort Checked Items: Automatically" also applies to items ticked earlier:** when a note opens, ticked items show below the unticked ones in each checklist, each group keeping its order. Opening a note doesn't change its edit date; the new order is saved the next time the note is edited.
 81. **In the Link sheet, Enter does what the first row offers:** it links a web address, links the note with exactly that title, or creates a note with that title.
+
+## Owner feedback, 14 Oct evening
+82. **Uzbek countdown is compact like the English one:** "7s 44d" (soat, daqiqa), matching "7h 44m".
+83. **On any day other than today the dial shows that day's Fajr time, with Maghrib below, not a countdown.** It used to count down to midnight at the end of the viewed day, which showed 44 hours and more when looking at tomorrow.
+84. **Moving between screens slides, iOS style:** a new screen comes in from the right over the old one, which drifts left and dims a little; Back reverses it and follows the back gesture as it's dragged. Switching bottom tabs only cross-fades.
+85. **Notes uses the reference app's icon set:** Apple-style glyphs from Flutter's Cupertino Icons font (MIT), converted to vectors in `notes/ui/CupertinoIcons.kt`, and Material *Rounded* for the bold, italic, underline, strikethrough, highlighter, code and colour keys, as the reference does. The checklist key is drawn to match, since the font has no checklist glyph.
+86. **Folders › Edit works like the reference:** All Notes, Pinned, Recently Deleted and Settings dim; each folder gets a ••• button with Edit Folder, Move and Delete. The red minus buttons are gone.
+87. **The indent and outdent keys are removed** from the lists bar, as asked. Nested lists from imported Markdown still show nested.
+88. **Text styles open a colour row above the style bar, as in the reference:** no colour, text colour (lit while the text has one; tapping it again removes the colour or puts the last one back), then ten colours with the current one ringed. A highlight takes the colour of the text under it (see-through); uncoloured text keeps the yellow marker.
