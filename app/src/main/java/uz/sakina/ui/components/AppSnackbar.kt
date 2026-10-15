@@ -1,5 +1,8 @@
 package uz.sakina.ui.components
 
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -24,9 +27,22 @@ import androidx.compose.ui.unit.dp
 import uz.sakina.ui.theme.LocalMindfulColors
 import uz.sakina.ui.theme.Type
 
-/** The app's snackbar host: every "Task deleted · Undo" style message uses [AppSnackbar]. */
+/** How long a message stays: long enough to tap Undo, short enough not to linger (the owner asked for 3 s). */
+const val SNACKBAR_MS = 3_000L
+
+/**
+ * The app's snackbar host: every "Task deleted · Undo" style message uses [AppSnackbar] and goes away after
+ * [SNACKBAR_MS], whatever duration the screen asked for (Material's are 4 and 10 seconds).
+ */
 @Composable
 fun AppSnackbarHost(state: SnackbarHostState, modifier: Modifier = Modifier) {
+    val current = state.currentSnackbarData
+    LaunchedEffect(current) {
+        if (current != null && current.visuals.duration != SnackbarDuration.Indefinite) {
+            delay(SNACKBAR_MS)
+            current.dismiss()
+        }
+    }
     SnackbarHost(state, modifier) { AppSnackbar(it) }
 }
 
