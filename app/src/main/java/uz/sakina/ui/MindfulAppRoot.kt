@@ -262,7 +262,6 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                         )
                         QuickAddContent(
                             state = state,
-                            zone = java.time.ZoneId.systemDefault(),
                             onText = vm::onTextChange,
                             onToggleToken = vm::toggleToken,
                             onClearPreset = vm::clearPresetPrayer,

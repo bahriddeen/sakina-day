@@ -21,6 +21,7 @@ class BookRepositoryTest {
     private lateinit var db: MindfulDatabase
     private lateinit var repo: BookRepository
     private val now = Instant.ofEpochMilli(1_791_900_000_000)
+    private val onDay = java.time.LocalDate.of(2026, 10, 13)
 
     @Before fun setUp() {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), MindfulDatabase::class.java)
@@ -32,15 +33,15 @@ class BookRepositoryTest {
 
     @Test fun progressClampsAndFinishes() = runBlocking {
         val id = repo.addBook("Fotimaning bolasi", 176, now)
-        repo.setPage(id, 90, now)
+        repo.setPage(id, 90, now, onDay)
         assertThat(repo.observeBooks().first().single().percent).isEqualTo(51)
-        repo.setPage(id, 500, now)
+        repo.setPage(id, 500, now, onDay)
         val finished = repo.observeBooks().first().single()
         assertThat(finished.currentPage).isEqualTo(176)
         assertThat(finished.finishedAt).isEqualTo(now)
-        repo.setPage(id, 100, now)
+        repo.setPage(id, 100, now, onDay)
         assertThat(repo.observeBooks().first().single().isFinished).isFalse()
-        repo.setPage(id, -3, now)
+        repo.setPage(id, -3, now, onDay)
         assertThat(repo.observeBooks().first().single().currentPage).isEqualTo(0)
     }
 
@@ -58,7 +59,7 @@ class BookRepositoryTest {
 
     @Test fun rapidAdvancesAreNeverLost() = runBlocking {
         val id = repo.addBook("Fotimaning bolasi", 176, now)
-        (1..20).map { async(Dispatchers.IO) { repo.advance(id, 1, now); Unit } }.awaitAll()
+        (1..20).map { async(Dispatchers.IO) { repo.advance(id, 1, now, onDay); Unit } }.awaitAll()
         assertThat(repo.observeBooks().first().single().currentPage).isEqualTo(20)
     }
 

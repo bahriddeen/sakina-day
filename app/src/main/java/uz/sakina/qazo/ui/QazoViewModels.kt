@@ -10,6 +10,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -51,14 +52,12 @@ data class QazoUi(
 }
 
 @HiltViewModel
-class QazoViewModel @Inject constructor(private val repo: QazoRepository, private val clock: Clock) : ViewModel() {
-    private val today = LocalDate.now(clock)
-    private val since = minOf(today.minusDays(6), today.withDayOfMonth(1))
-
-    val ui: StateFlow<QazoUi?> = combine(
-        repo.observe(), repo.observeLogSince(since, clock.zone), repo.observeRecent(RECENT),
-    ) { state, log, recent ->
-        val zone = clock.zone
+class QazoViewModel @Inject constructor(private val repo: QazoRepository, private val dayState: uz.sakina.ui.state.DayStateSource, private val clock: Clock) : ViewModel() {
+    // The app's day, so the counts roll over at the app's midnight while the screen is open.
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val ui: StateFlow<QazoUi?> = dayState.day.flatMapLatest { (today, zone) ->
+        val since = minOf(today.minusDays(6), today.withDayOfMonth(1))
+        combine(repo.observe(), repo.observeLogSince(since, zone), repo.observeRecent(RECENT)) { state, log, recent ->
         QazoUi(
             state = state,
             today = today,
@@ -69,6 +68,7 @@ class QazoViewModel @Inject constructor(private val repo: QazoRepository, privat
                 .sumOf { it.count },
             recent = recent,
         )
+        }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** Id of the last "made up" entry, for the snackbar's Undo. */
@@ -97,8 +97,8 @@ data class QazoProfileDraft(val profile: QazoProfile, val periods: List<QazoPeri
 }
 
 @HiltViewModel
-class QazoProfileViewModel @Inject constructor(private val repo: QazoRepository, private val clock: Clock) : ViewModel() {
-    val today: LocalDate = LocalDate.now(clock)
+class QazoProfileViewModel @Inject constructor(private val repo: QazoRepository, private val dayState: uz.sakina.ui.state.DayStateSource, private val clock: Clock) : ViewModel() {
+    val today: StateFlow<LocalDate> = dayState.day.map { it.today }.stateIn(viewModelScope, SharingStarted.Eagerly, LocalDate.now(clock))
     private val _draft = MutableStateFlow<QazoProfileDraft?>(null)
     val draft: StateFlow<QazoProfileDraft?> = _draft.asStateFlow()
 
@@ -127,7 +127,7 @@ class QazoProfileViewModel @Inject constructor(private val repo: QazoRepository,
 
     suspend fun save(recalc: Recalc): QazoEstimateResult {
         val d = _draft.value ?: return QazoEstimateResult.Invalid(emptySet())
-        return repo.saveProfile(d.profile, d.periods, recalc, today)
+        return repo.saveProfile(d.profile, d.periods, recalc, dayState.day.first().today)
     }
 }
 

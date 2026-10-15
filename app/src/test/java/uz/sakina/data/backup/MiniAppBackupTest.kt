@@ -26,8 +26,8 @@ import uz.sakina.testing.TestEnv
 class MiniAppBackupTest {
     private val env = TestEnv()
     private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-    private val reminders = QazoReminders(context, env.qazo, env.clock)
-    private val controller = FocusController(context, env.focus, env.clock)
+    private val reminders = QazoReminders(context, env.qazo, env.clock, env.dayState)
+    private val controller = FocusController(context, env.focus, env.clock, env.dayState)
     private val backup = BackupManager(
         env.db, env.settings, File.createTempFile("snap", ".json").apply { delete() }, env.clock,
         setOf(QazoBackup(env.db, reminders), FocusBackup(env.db, controller), uz.sakina.notes.NotesBackup(env.db, env.notebook.files)),

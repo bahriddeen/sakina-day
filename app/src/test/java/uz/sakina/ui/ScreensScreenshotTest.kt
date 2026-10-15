@@ -55,8 +55,8 @@ open class ScreensScreenshotTest : ScreenshotTestBase() {
         val parse = SmartAddParser { today }.parse(text)
         val draft = QuickAddResolver(CategoryClassifier.load()).resolve(parse, QuickAddContext(today, Prayer.FAJR, { null }, { null }))
         QuickAddContent(
-            QuickAddState(text = text, presetPrayer = Prayer.MAGHRIB, parse = parse, draft = draft, preview = QuickAddPreview(today, Instant.parse("2026-10-12T15:03:00Z"))),
-            zone, {}, {}, {}, {}, {}, autoFocus = false,
+            QuickAddState(text = text, presetPrayer = Prayer.MAGHRIB, parse = parse, draft = draft, preview = QuickAddPreview(today, Instant.parse("2026-10-12T15:03:00Z"), zone)),
+            {}, {}, {}, {}, {}, autoFocus = false,
         )
     }
 

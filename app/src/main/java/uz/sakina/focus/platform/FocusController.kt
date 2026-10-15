@@ -45,6 +45,7 @@ class FocusController @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val repo: FocusRepository,
     private val clock: Clock,
+    private val dayState: uz.sakina.ui.state.DayStateSource,
 ) : MiniAppLifecycle {
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val mutex = Mutex()
@@ -140,8 +141,8 @@ class FocusController @Inject constructor(
         val finished = t.record ?: return
         val settings = repo.currentSettings()
         val next = t.timer
-        val today = LocalDate.now(clock)
-        val done = repo.sessionsSince(today.atStartOfDay(clock.zone).toInstant()).first()
+        val day = dayState.day.first() // the app's today, as on the Pomodoro screen
+        val done = repo.sessionsSince(day.today.atStartOfDay(day.zone).toInstant()).first()
             .count { it.completed && it.session.mode == FocusMode.FOCUS }
         val title = when {
             finished.mode == FocusMode.FOCUS && done == settings.dailyGoal -> context.getString(R.string.focus_notif_goal_reached, done)

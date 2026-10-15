@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
@@ -65,6 +66,7 @@ data class FocusUi(
 class FocusViewModel @Inject constructor(
     private val repo: FocusRepository,
     private val controller: FocusController,
+    private val dayState: uz.sakina.ui.state.DayStateSource,
     private val clock: Clock,
 ) : ViewModel() {
     private val _label = MutableStateFlow("")
@@ -79,15 +81,16 @@ class FocusViewModel @Inject constructor(
         }
     }
 
-    private val weekStart = LocalDate.now(clock).minusDays(6).atStartOfDay(clock.zone).toInstant()
-
-    val ui: StateFlow<FocusUi?> = combine(
-        repo.timer, repo.settings, ticks, repo.sessionsSince(weekStart), repo.recentLabels,
-    ) { timer, settings, tick, sessions, labels ->
+    // The app's day and timezone; the 7-day window moves on at the app's midnight while the screen is open.
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val ui: StateFlow<FocusUi?> = dayState.day.flatMapLatest { day ->
+        combine(
+            repo.timer, repo.settings, ticks, repo.sessionsSince(day.today.minusDays(6).atStartOfDay(day.zone).toInstant()), repo.recentLabels,
+        ) { timer, settings, tick, sessions, labels ->
         // The clock right now, not the last tick: when Start or Resume changes the timer mid-second, the time
         // shown is worked out from the moment it changed.
         val now = maxOf(tick, clock.instant())
-        val zone = clock.zone
+        val zone = day.zone
         val today = now.atZone(zone).toLocalDate()
         val byDay = sessions.filter { it.session.mode == FocusMode.FOCUS }
             .groupBy { it.session.startedAt.atZone(zone).toLocalDate() }
@@ -102,6 +105,7 @@ class FocusViewModel @Inject constructor(
             week = (6 downTo 0).map { today.minusDays(it.toLong()).let { d -> d to (byDay[d] ?: 0) } },
             recentLabels = labels,
         )
+        }
     }.onEach { u ->
         // Runs only while the screen collects: if the deadline passes on screen (alarm late or not yet delivered),
         // finish now instead of showing 00:00.

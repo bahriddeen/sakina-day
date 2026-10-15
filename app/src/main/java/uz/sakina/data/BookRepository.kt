@@ -12,7 +12,6 @@ import uz.sakina.data.db.BookLogEntity
 import uz.sakina.data.db.NoteEntity
 import uz.sakina.data.db.NoteOwner
 import java.time.LocalDate
-import java.time.ZoneId
 import uz.sakina.data.db.MindfulDatabase
 import uz.sakina.data.db.toDomain
 import uz.sakina.data.db.toEntity
@@ -32,12 +31,12 @@ class BookRepository @Inject constructor(private val db: MindfulDatabase) {
 
     fun observeLog(id: Long): Flow<List<BookLogEntity>> = books.observeLog(id)
 
-    /** Clamps to 0..totalPages; reaching the last page finishes the book, going back reopens it. */
-    suspend fun setPage(id: Long, page: Int, now: Instant, day: LocalDate = now.atZone(ZoneId.systemDefault()).toLocalDate()) =
+    /** Clamps to 0..totalPages; reaching the last page finishes the book, going back reopens it. [day]: the app's today. */
+    suspend fun setPage(id: Long, page: Int, now: Instant, day: LocalDate) =
         update(id, now, day) { page }
 
     /** Adds [delta] pages to what is stored right now, so rapid taps never overwrite each other. */
-    suspend fun advance(id: Long, delta: Int, now: Instant, day: LocalDate = now.atZone(ZoneId.systemDefault()).toLocalDate()) =
+    suspend fun advance(id: Long, delta: Int, now: Instant, day: LocalDate) =
         update(id, now, day) { it + delta }
 
     /** Moves the bookmark and records the pages on [day]: reading adds to the day, going back corrects it. */

@@ -18,8 +18,8 @@ import uz.sakina.testing.await
 @RunWith(AndroidJUnit4::class)
 class MoreViewModelTest {
     private val env = TestEnv()
-    private val qazo = QazoMiniApp(env.qazo, env.clock)
-    private val focus = FocusMiniApp(env.focus, env.clock)
+    private val qazo = QazoMiniApp(env.qazo, env.dayState)
+    private val focus = FocusMiniApp(env.focus, env.dayState)
     private val vm = env.vm { MoreViewModel(setOf(SettingsMiniApp(), focus, qazo)) }
 
     @After fun tearDown() = env.close()

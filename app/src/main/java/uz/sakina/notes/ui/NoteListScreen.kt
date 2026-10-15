@@ -96,14 +96,16 @@ class NoteListViewModel @Inject constructor(
     saved: SavedStateHandle,
     private val repo: NotesRepository,
     private val clock: Clock,
+    dayState: uz.sakina.ui.state.DayStateSource,
 ) : ViewModel() {
     private val route = saved.toRoute<NoteListRoute>()
     val scope = NoteScope.valueOf(route.scope)
     private val folderId = route.folderId
     val query = MutableStateFlow("")
     private val selection = MutableStateFlow<Set<Long>?>(null)
-    val zone: ZoneId get() = clock.zone
-    fun today(): LocalDate = LocalDate.now(clock)
+    /** The app's today and timezone for "Today", "Yesterday" and times on rows; rolls over at the app's midnight. */
+    val day: StateFlow<uz.sakina.ui.state.AppDay> = dayState.day
+        .stateIn(viewModelScope, SharingStarted.Eagerly, uz.sakina.ui.state.AppDay(LocalDate.now(clock), clock.zone))
     fun now(): Instant = clock.instant()
     fun file(id: String): File = repo.files.file(id)
 
@@ -111,8 +113,8 @@ class NoteListViewModel @Inject constructor(
 
     val ui: StateFlow<NoteListUi> = combine(
         combine(source, repo.folders, if (scope == NoteScope.TRASH) repo.deletedFolders else flowOf(emptyList()), ::Triple),
-        repo.settings, query, selection,
-    ) { (rows, folders, deletedFolders), settings, q, sel ->
+        combine(repo.settings, day, ::Pair), query, selection,
+    ) { (rows, folders, deletedFolders), (settings, day), q, sel ->
         val folder = folders.firstOrNull { it.id == folderId }
         val sort = folder?.sortBy ?: settings.sortBy
         val desc = folder?.sortDescending ?: settings.sortDescending
@@ -124,7 +126,7 @@ class NoteListViewModel @Inject constructor(
             scope = scope,
             folder = folder,
             parentName = folder?.parentId?.let { p -> folders.firstOrNull { it.id == p }?.name },
-            sections = NoteLists.sections(shown, if (scope == NoteScope.TRASH) NoteSort.EDITED else sort, desc, clock.zone, LocalDate.now(clock), pinnedFirst = scope != NoteScope.TRASH && scope != NoteScope.PINNED),
+            sections = NoteLists.sections(shown, if (scope == NoteScope.TRASH) NoteSort.EDITED else sort, desc, day.zone, day.today, pinnedFirst = scope != NoteScope.TRASH && scope != NoteScope.PINNED),
             subfolders = if (scope == NoteScope.FOLDER) folders.filter { it.parentId == folderId }.sortedBy { it.name.lowercase() } else emptyList(),
             deletedFolders = deletedFolders.filter { f -> f.parentId !in deletedIds }.map { f -> f to rows.count { it.deletedWithFolder == f.id } },
             count = listed.size,
@@ -204,6 +206,7 @@ fun NoteListScreen(
     vm: NoteListViewModel = hiltViewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val appDay by vm.day.collectAsStateWithLifecycle()
     val query by vm.query.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -220,8 +223,8 @@ fun NoteListScreen(
     NoteListContent(
         ui = ui,
         query = query,
-        zone = vm.zone,
-        today = vm.today(),
+        zone = appDay.zone,
+        today = appDay.today,
         now = vm.now(),
         fileFor = vm::file,
         onQuery = { vm.query.value = it },

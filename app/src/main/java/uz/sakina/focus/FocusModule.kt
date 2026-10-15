@@ -37,7 +37,7 @@ import uz.sakina.more.MiniAppLifecycle
 import uz.sakina.more.MiniAppStatus
 import uz.sakina.util.MindfulJson
 
-class FocusMiniApp @Inject constructor(private val repo: FocusRepository, private val clock: Clock) : MiniApp {
+class FocusMiniApp @Inject constructor(private val repo: FocusRepository, private val dayState: uz.sakina.ui.state.DayStateSource) : MiniApp {
     override val id = FocusController.FOCUS_ID
     override val order = 20
     override val title = R.string.focus_title
@@ -46,8 +46,9 @@ class FocusMiniApp @Inject constructor(private val repo: FocusRepository, privat
     override val route: Any = FocusRoute
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    override fun status(): Flow<MiniAppStatus?> = flow { emit(LocalDate.now(clock)) }.flatMapLatest { today ->
-        combine(repo.sessionsSince(today.atStartOfDay(clock.zone).toInstant()), repo.settings, repo.timer) { sessions, settings, timer ->
+    // The app's day (not the phone's), and a new one at the app's midnight while More is open.
+    override fun status(): Flow<MiniAppStatus?> = dayState.day.flatMapLatest { (today, zone) ->
+        combine(repo.sessionsSince(today.atStartOfDay(zone).toInstant()), repo.settings, repo.timer) { sessions, settings, timer ->
             val done = sessions.count { it.completed && it.session.mode == FocusMode.FOCUS }
             val minutes = (sessions.filter { it.session.mode == FocusMode.FOCUS }.sumOf { it.session.focusedMs } / 60_000).toInt()
             val text = when (timer) {

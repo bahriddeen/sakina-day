@@ -43,7 +43,7 @@ import uz.sakina.qazo.ui.QazoSettingsRoute
 import uz.sakina.qazo.ui.QazoSettingsScreen
 import uz.sakina.util.MindfulJson
 
-class QazoMiniApp @Inject constructor(private val repo: QazoRepository, private val clock: Clock) : MiniApp {
+class QazoMiniApp @Inject constructor(private val repo: QazoRepository, private val dayState: uz.sakina.ui.state.DayStateSource) : MiniApp {
     override val id = QazoReminders.QAZO_ID
     override val order = 10
     override val title = R.string.qazo_title
@@ -52,14 +52,15 @@ class QazoMiniApp @Inject constructor(private val repo: QazoRepository, private 
     override val route: Any = QazoRoute
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    override fun status(): Flow<MiniAppStatus?> = flow { emit(LocalDate.now(clock)) }.flatMapLatest { today ->
-        combine(repo.observe(), repo.observeLogSince(today, clock.zone)) { s, log ->
+    // The app's day (not the phone's), and a new one at the app's midnight while More is open.
+    override fun status(): Flow<MiniAppStatus?> = dayState.day.flatMapLatest { (today, zone) ->
+        combine(repo.observe(), repo.observeLogSince(today, zone)) { s, log ->
             when {
                 !s.started -> MiniAppStatus(null, R.string.qazo_status_not_started)
                 s.totalRemaining == 0 -> MiniAppStatus(null, R.string.qazo_status_done)
                 else -> {
                     // Today against the daily goal, like Pomodoro's ring; all-time progress is on the Qazo screen.
-                    val done = QazoStats.madeUpOn(log, clock.zone, today)
+                    val done = QazoStats.madeUpOn(log, zone, today)
                     val goal = s.profile.dailyGoal
                     MiniAppStatus(
                         progress = (done.toFloat() / goal).coerceAtMost(1f),
