@@ -42,6 +42,8 @@ data class AppSettings(
     val timezone: String = ZoneId.systemDefault().id,
     val method: CalcMethod = CalcMethod.MWL,
     val highLatRule: HighLatRule = HighLatRule.MIDDLE_OF_NIGHT,
+    /** True once the user picked [highLatRule] in Settings; until then it follows the latitude. */
+    val highLatRuleChosen: Boolean = false,
     val madhhab: Madhhab = Madhhab.HANAFI,
     val hijriOffset: Int = 0,
     val language: String = "en",
@@ -58,9 +60,28 @@ data class AppSettings(
     /** The phone's zone when [timezone] is an id this phone doesn't know (a backup from a newer phone), never a crash. */
     val zone: ZoneId get() = runCatching { ZoneId.of(timezone) }.getOrElse { ZoneId.systemDefault() }
 
+    /**
+     * The night rule prayer times use. Unless the user picked one, it is "middle of the night" up to [HIGH_LATITUDE]
+     * and one-seventh above it, where summer nights are so short that the middle of the night puts Isha on Fajr.
+     * A rule other than the old default was picked by hand even in settings saved before [highLatRuleChosen] existed.
+     */
+    val effectiveHighLatRule: HighLatRule get() = when {
+        highLatRuleChosen || highLatRule != HighLatRule.MIDDLE_OF_NIGHT -> highLatRule
+        kotlin.math.abs(latitude ?: 0.0) >= HIGH_LATITUDE -> HighLatRule.SEVENTH_OF_NIGHT
+        else -> HighLatRule.MIDDLE_OF_NIGHT
+    }
+
+    /** The user's own pick in Settings, kept whatever the latitude. */
+    fun choosingHighLatRule(rule: HighLatRule): AppSettings = copy(highLatRule = rule, highLatRuleChosen = true)
+
     fun prayerSettings(): PrayerSettings? {
         val lat = latitude ?: return null
         val lng = longitude ?: return null
-        return PrayerSettings(lat, lng, zone, method, highLatRule, madhhab)
+        return PrayerSettings(lat, lng, zone, method, effectiveHighLatRule, madhhab)
+    }
+
+    companion object {
+        /** Degrees north or south from which the night rule defaults to one-seventh. */
+        const val HIGH_LATITUDE = 48.0
     }
 }
