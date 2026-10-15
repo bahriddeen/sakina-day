@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,7 +56,11 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -411,6 +416,7 @@ private fun PrayerRow(block: PrayerBlock, ui: TodayUi, prayed: Boolean, isNow: B
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CheckCircle(
                     checked = prayed,
+                    label = prayerName(block.prayer),
                     onClick = {
                         haptics.performHapticFeedback(if (prayed) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
                         onToggle()
@@ -425,13 +431,15 @@ private fun PrayerRow(block: PrayerBlock, ui: TodayUi, prayed: Boolean, isNow: B
 }
 
 @Composable
-private fun CheckCircle(checked: Boolean, onClick: () -> Unit) {
+private fun CheckCircle(checked: Boolean, label: String, onClick: () -> Unit) {
     val scale by animateFloatAsState(if (checked) 1f else 0.6f, label = "check")
     Box(
         Modifier.size(28.dp).clip(CircleShape)
             .background(if (checked) Tokens.CheckboxChecked else Color.Transparent)
             .border(1.5.dp, Tokens.CheckboxChecked, CircleShape)
-            .clickable(role = Role.Checkbox, onClick = onClick),
+            // TalkBack: "Maghrib, checkbox, checked", not an unnamed box with no state.
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onClick() })
+            .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
         if (checked) Icon(Cupertino.Checkmark, null, tint = Tokens.OnSelected, modifier = Modifier.size(18.dp).scale(scale))
@@ -442,9 +450,12 @@ private fun CheckCircle(checked: Boolean, onClick: () -> Unit) {
 private fun SwipeTask(task: PlannedTask, onDone: (PlannedTask) -> Unit, onSkip: (PlannedTask) -> Unit, content: @Composable () -> Unit) {
     val state = rememberSwipeToDismissBoxState()
     val scope = rememberCoroutineScope()
+    val skipLabel = stringResource(R.string.task_skip_today)
     SwipeToDismissBox(
         state = state,
-        modifier = Modifier.padding(start = 20.dp),
+        // Swiping is the only other way to skip, and TalkBack can't swipe a row.
+        modifier = Modifier.padding(start = 20.dp)
+            .semantics { customActions = listOf(CustomAccessibilityAction(skipLabel) { onSkip(task); true }) },
         backgroundContent = {
             val dir = state.dismissDirection
             val color by animateColorAsState(
@@ -504,7 +515,8 @@ private fun TaskCard(
             Modifier.padding(start = 6.dp).size(22.dp).clip(RoundedCornerShape(5.dp))
                 .background(if (task.isDone) Tokens.CheckboxChecked else Color.Transparent)
                 .border(1.5.dp, if (task.isDone) Tokens.CheckboxChecked else Tokens.TextSecondary, RoundedCornerShape(5.dp))
-                .clickable(role = Role.Checkbox, onClick = onToggle),
+                .toggleable(value = task.isDone, role = Role.Checkbox, onValueChange = { onToggle() })
+                .semantics { contentDescription = task.activity.title },
             contentAlignment = Alignment.Center,
         ) { if (task.isDone) Icon(Cupertino.Checkmark, null, tint = Tokens.OnSelected, modifier = Modifier.size(16.dp)) }
         Column(Modifier.padding(start = 12.dp).weight(1f)) {
