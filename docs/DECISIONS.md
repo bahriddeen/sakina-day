@@ -168,3 +168,6 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 102. **The Habits tab icon is a flame** (streaks), picked by the owner from a preview. The "smoking" picker icon is the cigarette again; the iOS "smoke" glyph looked like a cloud.
 103. **Drag handles are six dots** (two columns of three) on Today's tasks and in Reorder Habits, as the owner asked, instead of three lines.
 104. **Messages with Undo stay 3 seconds**, as the owner asked (Material's were 4 and 10). TalkBack users get the same 3 seconds.
+
+## Architecture review fixes (15 Oct)
+105. **Editing a habit's schedule, time or length keeps the habit whole.** Saving in the task editor (habit page › Edit › Schedule, time and length, or tapping the task on Today) used to build a fresh task, so it reset the habit's icon, colour, description and streak goal, put it back at the end of the Habits list, turned a Quit habit into a Build habit (which then showed on Today), and, for a habit that had been restarted or rescheduled before, cut it off from its earlier history. Those now carry over. "This day only" still makes a plain one-off task for that day.
