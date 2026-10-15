@@ -22,6 +22,9 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.navigation.NavBackStackEntry
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -285,14 +288,15 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
 }
 
 @Composable
-private fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
+internal fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
     Column(Modifier.background(Tokens.Card).navigationBarsPadding()) {
         HorizontalDivider(color = Tokens.Hairline)
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceAround) {
+        Row(Modifier.fillMaxWidth().selectableGroup().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceAround) {
             TABS.forEachIndexed { i, tab ->
                 val color = if (i == selected) Tokens.NavSelected else Tokens.TextSecondary
                 Column(
-                    Modifier.weight(1f).clickable { onSelect(i) }.padding(vertical = 4.dp),
+                    // TalkBack: "Habits, tab, selected, 2 of 5".
+                    Modifier.weight(1f).selectable(selected = i == selected, role = Role.Tab) { onSelect(i) }.padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Icon(tab.icon, null, tint = color, modifier = Modifier.size(26.dp))
