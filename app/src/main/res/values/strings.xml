@@ -619,4 +619,9 @@
     <string name="theme_moonstone">Moonstone</string>
     <string name="theme_lagoon">Lagoon</string>
     <string name="theme_clay">Clay</string>
+    <!-- TalkBack: the state of one day in a habit's strip -->
+    <string name="habit_day_done">Done</string>
+    <string name="habit_day_open">Not done</string>
+    <string name="habit_day_slipped">Slipped</string>
+    <string name="habit_day_off">Not scheduled</string>
 </resources>

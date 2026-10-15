@@ -24,6 +24,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,6 +32,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -178,13 +182,26 @@ private fun HabitRow(h: HabitSummary, today: LocalDate, week: WeekProgress?, sli
                 Text(stringResource(R.string.habits_best, h.best), style = Type.Secondary)
             }
         }
-        HabitStrip(h.cells, today, uz.sakina.ui.icons.HabitPalette.color(h.activity.colorKey), slips) { onToggle(h.activity.id, it) }
+        HabitStrip(h.activity.title, h.activity.kind == uz.sakina.planner.HabitKind.QUIT, h.cells, today, uz.sakina.ui.icons.HabitPalette.color(h.activity.colorKey), slips) { onToggle(h.activity.id, it) }
     }
 }
 
 @Composable
-private fun HabitStrip(cells: List<HabitCell>, today: LocalDate, color: androidx.compose.ui.graphics.Color, slips: Set<LocalDate>, onTap: (LocalDate) -> Unit) {
+private fun HabitStrip(
+    title: String,
+    quit: Boolean,
+    cells: List<HabitCell>,
+    today: LocalDate,
+    color: androidx.compose.ui.graphics.Color,
+    slips: Set<LocalDate>,
+    onTap: (LocalDate) -> Unit,
+) {
     val haptics = LocalHapticFeedback.current
+    // TalkBack: "Morning Dhikr, Tuesday 13 October", then "Done" / "Not done" / "Slipped".
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val dayFormat = remember(locale) { java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", locale) }
+    val states = listOf(R.string.habit_day_slipped, R.string.habit_detail_clean, R.string.habit_day_done, R.string.habit_day_open, R.string.habit_day_off)
+        .map { stringResource(it) }
     // Start scrolled to the newest days; swipe right for older ones.
     val state = rememberLazyListState(initialFirstVisibleItemIndex = maxOf(0, cells.size - 1))
     LazyRow(state = state, modifier = Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -201,6 +218,15 @@ private fun HabitStrip(cells: List<HabitCell>, today: LocalDate, color: androidx
                         },
                     )
                     .then(if (c.date == today) Modifier.border(1.5.dp, Tokens.Ink, shape) else Modifier)
+                    .semantics {
+                        contentDescription = "$title, ${dayFormat.format(c.date)}"
+                        stateDescription = when {
+                            c.date in slips -> states[0]
+                            c.done -> if (quit) states[1] else states[2]
+                            c.scheduled -> states[3]
+                            else -> states[4]
+                        }
+                    }
                     .clickable {
                         haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                         onTap(c.date)
