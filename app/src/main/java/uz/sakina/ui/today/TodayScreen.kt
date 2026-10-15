@@ -497,7 +497,7 @@ private fun TaskCard(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
-            if (handle != null) Icon(Cupertino.LineHorizontal3, null, tint = Tokens.Label, modifier = handle)
+            if (handle != null) Icon(Cupertino.DragDots, null, tint = Tokens.Label, modifier = handle)
             else Icon(Cupertino.Clock, null, tint = Tokens.Label, modifier = Modifier.size(16.dp))
         }
         Box(

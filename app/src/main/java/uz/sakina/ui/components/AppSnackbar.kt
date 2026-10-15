@@ -1,7 +1,6 @@
 package uz.sakina.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -18,8 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,20 +31,20 @@ fun AppSnackbarHost(state: SnackbarHostState, modifier: Modifier = Modifier) {
 }
 
 /**
- * A floating message: a dark rounded bar on light pages, a raised grey one on dark pages, with its own text
- * colour (the body style's ink colour would vanish on it) and the action in the accent colour.
+ * A floating message in the theme's colour (Ink near-black, Raspberry raspberry, and so on), with the theme's
+ * matching text colour, which every theme keeps at 4.5:1 or better. The action sits on a soft pill so it reads as
+ * a button. The body style's own ink colour is never used here: on a dark bar it would vanish.
  */
 @Composable
 fun AppSnackbar(data: SnackbarData) {
     val c = LocalMindfulColors.current
     val shape = RoundedCornerShape(16.dp)
-    val bg = if (c.isDark) c.surfaceVariant else c.onSurface
-    val fg = if (c.isDark) c.onSurface else c.surface
+    val bg = c.primary
+    val fg = c.onPrimary
     Row(
         Modifier.padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
             .shadow(12.dp, shape).clip(shape).background(bg)
-            .then(if (c.isDark) Modifier.border(1.dp, c.outlineVariant, shape) else Modifier)
-            .heightIn(min = 52.dp).padding(start = 18.dp, end = 6.dp),
+            .heightIn(min = 52.dp).padding(start = 18.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -56,16 +53,9 @@ fun AppSnackbar(data: SnackbarData) {
         )
         data.visuals.actionLabel?.let { label ->
             Box(
-                Modifier.padding(start = 8.dp).clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { data.performAction() }
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-            ) { Text(label, style = Type.Body.copy(color = actionColor(c.secondary, bg, fg), fontWeight = FontWeight.SemiBold)) }
+                Modifier.padding(start = 8.dp).clip(RoundedCornerShape(10.dp)).background(fg.copy(alpha = 0.16f))
+                    .clickable(role = Role.Button) { data.performAction() }.padding(horizontal = 14.dp, vertical = 8.dp),
+            ) { Text(label, style = Type.Body.copy(color = fg, fontWeight = FontWeight.SemiBold)) }
         }
     }
-}
-
-/** The accent when it stands out on the bar (WCAG 3:1), otherwise the bar's text colour (Ink's accent is near black). */
-private fun actionColor(accent: Color, bg: Color, fg: Color): Color {
-    val a = accent.luminance() + 0.05f
-    val b = bg.luminance() + 0.05f
-    return if (maxOf(a, b) / minOf(a, b) >= 3f) accent else fg
 }
