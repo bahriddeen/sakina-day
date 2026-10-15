@@ -1,5 +1,16 @@
 package uz.sakina.ui
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.activity.compose.BackHandler
 import uz.sakina.ui.icons.Cupertino
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -24,10 +35,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -84,7 +93,7 @@ private data class Tab(val route: Any, val label: Int, val icon: ImageVector)
 
 private val TABS = listOf(
     Tab(TodayRoute, R.string.nav_today, Cupertino.Calendar),
-    Tab(HabitsRoute, R.string.nav_habits, Cupertino.Repeat),
+    Tab(HabitsRoute, R.string.nav_habits, Cupertino.Flame),
     Tab(StatsRoute, R.string.nav_stats, Cupertino.ChartBar),
     Tab(BooksRoute, R.string.nav_books, Cupertino.Book),
     // Settings now lives inside More, the hub for mini-apps.
@@ -221,32 +230,55 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
         quickAdd?.let { req ->
             val vm: QuickAddViewModel = hiltViewModel()
             val state by vm.state.collectAsStateWithLifecycle()
-            val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             val scope = rememberCoroutineScope()
             val haptics = LocalHapticFeedback.current
             LaunchedEffect(req) { vm.open(req.prayer, req.date) }
-            ModalBottomSheet(onDismissRequest = { quickAdd = null }, sheetState = sheet, containerColor = Tokens.Card) {
-                QuickAddContent(
-                    state = state,
-                    zone = java.time.ZoneId.systemDefault(),
-                    onText = vm::onTextChange,
-                    onToggleToken = vm::toggleToken,
-                    onClearPreset = vm::clearPresetPrayer,
-                    onLog = {
-                        scope.launch {
-                            if (vm.log()) {
-                                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-                                sheet.hide()
+            // Drawn in the app's own window (not a dialog), so the panel rides up with the keyboard frame by frame.
+            val shown = remember(req) { MutableTransitionState(false).apply { targetState = true } }
+            LaunchedEffect(shown.isIdle, shown.currentState) { if (shown.isIdle && !shown.currentState) quickAdd = null }
+            BackHandler { shown.targetState = false }
+            Box(Modifier.fillMaxSize()) {
+                AnimatedVisibility(shown, enter = fadeIn(tween(220)), exit = fadeOut(tween(180))) {
+                    Box(
+                        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f))
+                            .pointerInput(Unit) { detectTapGestures { shown.targetState = false } },
+                    )
+                }
+                AnimatedVisibility(
+                    shown, Modifier.align(Alignment.BottomCenter),
+                    enter = slideInVertically(tween(280, easing = FastOutSlowInEasing)) { it },
+                    exit = slideOutVertically(tween(200, easing = FastOutSlowInEasing)) { it },
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(Tokens.Card)
+                            .pointerInput(Unit) { detectTapGestures { } },
+                    ) {
+                        Box(
+                            Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp, bottom = 14.dp)
+                                .size(36.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(Tokens.Hairline),
+                        )
+                        QuickAddContent(
+                            state = state,
+                            zone = java.time.ZoneId.systemDefault(),
+                            onText = vm::onTextChange,
+                            onToggleToken = vm::toggleToken,
+                            onClearPreset = vm::clearPresetPrayer,
+                            onLog = {
+                                scope.launch {
+                                    if (vm.log()) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                                        shown.targetState = false
+                                    }
+                                }
+                            },
+                            onEditDetails = {
+                                val text = state.text
                                 quickAdd = null
-                            }
-                        }
-                    },
-                    onEditDetails = {
-                        val text = state.text
-                        quickAdd = null
-                        nav.navigate(EntryRoute(date = req.date?.toString(), prefillText = text))
-                    },
-                )
+                                nav.navigate(EntryRoute(date = req.date?.toString(), prefillText = text))
+                            },
+                        )
+                    }
+                }
             }
         }
     }

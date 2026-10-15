@@ -1,5 +1,15 @@
 package uz.sakina.ui.icons
 
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -90,6 +100,12 @@ fun ColorGrid(selected: String?, onPick: (String) -> Unit, modifier: Modifier = 
     }
 }
 
+/** Swallows what a list didn't use, so a sheet around it doesn't move when the list hits its top or bottom. */
+private object KeepScrollInside : NestedScrollConnection {
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset = available
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity = available
+}
+
 /** Icon / Emoji tabs with search; returns the picked key ("material:…" or "emoji:…"). */
 @Composable
 fun IconPicker(selected: String?, colorKey: String?, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
@@ -112,12 +128,21 @@ fun IconPicker(selected: String?, colorKey: String?, onPick: (String) -> Unit, m
             }
         }
         val cell = 52.dp
+        val grid = rememberLazyGridState()
+        val focusManager = LocalFocusManager.current
+        val keyboard = LocalSoftwareKeyboardController.current
+        // Scrolling the icons puts the keyboard away, so the sheet isn't resizing under the finger.
+        LaunchedEffect(grid) {
+            snapshotFlow { grid.isScrollInProgress }.collect { scrolling -> if (scrolling) { focusManager.clearFocus(); keyboard?.hide() } }
+        }
         LazyVerticalGrid(
             columns = GridCells.Adaptive(cell),
+            state = grid,
             contentPadding = PaddingValues(16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxSize(),
+            // At either end of the list, leftover scrolling stops here instead of dragging the sheet around.
+            modifier = Modifier.fillMaxSize().nestedScroll(KeepScrollInside),
         ) {
             if (emojiTab) {
                 items(IconCatalog.searchEmoji(query), key = { it.first }) { (e, _) ->

@@ -247,7 +247,7 @@ private fun ThemePreview() {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceAround) {
             listOf(
                 Cupertino.Calendar to R.string.nav_today,
-                Cupertino.Repeat to R.string.nav_habits,
+                Cupertino.Flame to R.string.nav_habits,
                 Cupertino.ChartBar to R.string.nav_stats,
             ).forEachIndexed { i, (icon, label) ->
                 val color = if (i == 0) Tokens.NavSelected else Tokens.TextSecondary

@@ -1,5 +1,7 @@
 package uz.sakina.qazo.ui
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import uz.sakina.ui.components.AppSnackbarHost
 import uz.sakina.ui.icons.Cupertino
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -28,7 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
@@ -105,7 +106,7 @@ fun QazoScreen(onBack: () -> Unit, onOpenProfile: () -> Unit, onOpenSettings: ()
         val result = snackbar.showSnackbar(madeUpText, undoText, withDismissAction = false, duration = androidx.compose.material3.SnackbarDuration.Short)
         if (result == SnackbarResult.ActionPerformed) vm.undo(id) else vm.consumeLastMadeUp()
     }
-    Scaffold(containerColor = Tokens.Page, snackbarHost = { SnackbarHost(snackbar) }, contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0)) { pad ->
+    Scaffold(containerColor = Tokens.Page, snackbarHost = { AppSnackbarHost(snackbar, Modifier.navigationBarsPadding()) }, contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0)) { pad ->
         Box(Modifier.padding(pad)) {
             QazoContent(
                 ui = ui,
