@@ -113,5 +113,5 @@ Package root: `app/src/main/java/uz/sakina/`.
 - `docs/DECISIONS.md`: the running list of product decisions made on the owner's behalf. Append to it when making new ones.
 - `docs/superpowers/specs` and `docs/superpowers/plans`: the original design spec and implementation plans.
 - `docs/mini-apps/`: APK analysis and architecture for the More hub.
-- `docs/demo/mindful-demo-backup.json`: demo data that can be imported, used by `DemoBackupTest`.
+- `docs/demo/sakina-day-demo.json`: current demo data (two months of habits, prayers, books, Qazo, Pomodoro and Notes), made by `demo/DemoDataGenerator` (writes `app/build/demo/sakina-day-demo.json`; copy it here to refresh). `mindful-demo-backup.json` is the older one. Both are checked by `DemoBackupTest`.
 - `docs/reference/`: screenshots of the original app.

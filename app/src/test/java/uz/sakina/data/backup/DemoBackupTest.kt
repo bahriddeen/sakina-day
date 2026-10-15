@@ -40,4 +40,24 @@ class DemoBackupTest {
         assertThat(q90.minutes).isEqualTo(19085)
         assertThat(q90.dailyAverage).isEqualTo(19085 / 61) // tracking began 61 days ago, not 90
     }
+
+    /** docs/demo/sakina-day-demo.json (made by DemoDataGenerator) imports with every mini-app's data. */
+    @Test fun sakinaDayDemoImportsWithMiniApps(): Unit = runBlocking {
+        val json = listOf(File("../docs/demo/sakina-day-demo.json"), File("docs/demo/sakina-day-demo.json")).first { it.exists() }.readText()
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val miniApps = setOf(
+            uz.sakina.qazo.QazoBackup(env.db, uz.sakina.qazo.notify.QazoReminders(context, env.qazo, env.clock, env.dayState)),
+            uz.sakina.focus.FocusBackup(env.db, uz.sakina.focus.platform.FocusController(context, env.focus, env.clock, env.dayState)),
+            uz.sakina.notes.NotesBackup(env.db, env.notebook.files),
+        )
+        val backup = BackupManager(env.db, env.settings, File.createTempFile("snap", ".json").apply { delete() }, env.clock, miniApps)
+        val parsed = backup.parse(json)
+        assertThat(parsed).isInstanceOf(BackupParseResult.Valid::class.java)
+        backup.import((parsed as BackupParseResult.Valid).file)
+        assertThat(env.planner.observeActivities().first()).hasSize(21)
+        assertThat(env.books.observeBooks().first()).hasSize(4)
+        assertThat(env.settings.current().city).isEqualTo("Andijon")
+        assertThat(env.notebook.rows.first()).hasSize(7)
+        assertThat(env.qazo.observe().first().started).isTrue()
+    }
 }
