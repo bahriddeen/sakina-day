@@ -55,7 +55,8 @@ data class AppSettings(
     val appearance: Appearance = Appearance.LIGHT,
     @Serializable(with = InstantSerializer::class) val lastAutoBackupAt: Instant? = null,
 ) {
-    val zone: ZoneId get() = ZoneId.of(timezone)
+    /** The phone's zone when [timezone] is an id this phone doesn't know (a backup from a newer phone), never a crash. */
+    val zone: ZoneId get() = runCatching { ZoneId.of(timezone) }.getOrElse { ZoneId.systemDefault() }
 
     fun prayerSettings(): PrayerSettings? {
         val lat = latitude ?: return null

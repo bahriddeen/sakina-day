@@ -37,4 +37,12 @@ class DayStateTest {
         val s = DayState.from(located.copy(hijriOffset = 1), at("2026-10-12T12:00"))
         assertThat(s.hijri(s.today).day).isEqualTo(2)
     }
+
+    @Test
+    fun anUnknownTimezoneIdFallsBackInsteadOfCrashing() {
+        // E.g. a backup made on a phone whose time zone database knows a zone this phone doesn't.
+        val s = DayState.from(located.copy(timezone = "America/Nowhere_Yet"), at("2026-10-12T12:00"))
+        assertThat(s.zone).isEqualTo(ZoneId.systemDefault())
+        assertThat(s.schedule(s.today)).isNotNull()
+    }
 }

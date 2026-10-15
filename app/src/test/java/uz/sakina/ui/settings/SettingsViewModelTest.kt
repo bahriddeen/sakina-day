@@ -37,7 +37,8 @@ class SettingsViewModelTest {
     private val snapshot = File(Files.createTempDirectory("snap").toFile(), "s.json")
     private val backup = BackupManager(env.db, env.settings, snapshot, env.clock, emptySet())
     private val andijon = Place("Andijon", "Uzbekistan", 40.7821, 72.3442, "Asia/Tashkent")
-    private val vm = env.vm { SettingsViewModel(env.settings, backup, FakeLocation(andijon)) }
+    private var phoneZone = java.time.ZoneId.of("Asia/Tashkent")
+    private val vm = env.vm { SettingsViewModel(env.settings, backup, FakeLocation(andijon), ZoneSource { phoneZone }) }
 
     @After fun tearDown() = env.close()
 
@@ -48,6 +49,14 @@ class SettingsViewModelTest {
         assertThat(s.madhhab).isEqualTo(Madhhab.SHAFII)
         assertThat(s.hijriOffset).isEqualTo(-1)
         assertThat(s.language).isEqualTo("uz")
+    }
+
+    @Test fun aCityFoundOnlineWithoutATimezoneTakesThePhonesNotTheOldOne() = runBlocking {
+        // Travelling: the saved city is Tashkent, the phone is on Paris time, and the geocoder knows no timezone.
+        phoneZone = java.time.ZoneId.of("Europe/Paris")
+        vm.pickPlace(Place("Paris", "France", 48.8566, 2.3522, null))
+        val s = env.settings.settings.first { it.city == "Paris" }
+        assertThat(s.timezone).isEqualTo("Europe/Paris")
     }
 
     @Test fun pickingACitySetsCoordinatesAndTimezone() = runBlocking {

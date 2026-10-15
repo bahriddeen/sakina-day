@@ -26,6 +26,7 @@ class SettingsViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val backup: BackupManager,
     private val location: LocationProvider,
+    private val phoneZone: ZoneSource,
 ) : ViewModel() {
 
     val ui: StateFlow<SettingsUi?> = settings.settings
@@ -55,7 +56,8 @@ class SettingsViewModel @Inject constructor(
             country = place.country,
             latitude = place.lat,
             longitude = place.lng,
-            timezone = place.timezone ?: it.timezone,
+            // The geocoder gives no timezone; the phone's is right when travelling, and the same as before at home.
+            timezone = place.timezone ?: phoneZone.current().id,
             locationMode = LocationMode.MANUAL,
         )
     }
