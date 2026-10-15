@@ -352,13 +352,13 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                     RowDivider()
                     DropdownRow(
                         label = stringResource(R.string.settings_high_lat),
-                        selected = s.highLatRule,
+                        selected = s.effectiveHighLatRule,
                         options = listOf(
                             HighLatRule.MIDDLE_OF_NIGHT to stringResource(R.string.settings_high_lat_middle),
                             HighLatRule.SEVENTH_OF_NIGHT to stringResource(R.string.settings_high_lat_seventh),
                             HighLatRule.ANGLE_BASED to stringResource(R.string.settings_high_lat_angle),
                         ),
-                        onSelect = { r -> cb.update { it.copy(highLatRule = r) } },
+                        onSelect = { r -> cb.update { it.choosingHighLatRule(r) } },
                         icon = Cupertino.Sunrise,
                     )
                     RowDivider()
