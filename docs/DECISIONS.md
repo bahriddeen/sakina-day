@@ -167,3 +167,4 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 101. **Pomodoro never shows more than the session's length:** starting used to show 25:01 for a moment (the screen's last tick was from just before Start).
 102. **The Habits tab icon is a flame** (streaks), picked by the owner from a preview. The "smoking" picker icon is the cigarette again; the iOS "smoke" glyph looked like a cloud.
 103. **Drag handles are six dots** (two columns of three) on Today's tasks and in Reorder Habits, as the owner asked, instead of three lines.
+104. **Messages with Undo stay 3 seconds**, as the owner asked (Material's were 4 and 10). TalkBack users get the same 3 seconds.
