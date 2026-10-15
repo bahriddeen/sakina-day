@@ -90,7 +90,7 @@ fun HabitsReorderContent(habits: List<HabitSummary>?, onBack: () -> Unit, onOrde
                     ) {
                         Text(h.activity.title, style = Type.TaskTitle, modifier = Modifier.weight(1f))
                         Icon(
-                            Cupertino.LineHorizontal3, stringResource(R.string.habits_reorder_handle), tint = Tokens.Label,
+                            Cupertino.DragDots, stringResource(R.string.habits_reorder_handle), tint = Tokens.Label,
                             modifier = Modifier
                                 .draggableHandle(
                                     onDragStarted = { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) },
