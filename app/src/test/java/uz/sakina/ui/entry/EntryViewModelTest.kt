@@ -143,6 +143,51 @@ class EntryViewModelTest {
         assertThat(env.planner.getActivity(onThe1st)!!.rule).isEqualTo(RecurrenceRule.MonthlyDate(1))
     }
 
+    /** A habit given a look on its page, then a later part of the same habit (as after a schedule change). */
+    private fun styledHabit(kind: uz.sakina.planner.HabitKind = uz.sakina.planner.HabitKind.BUILD) = runBlocking {
+        val first = existing()
+        env.planner.updateHabitLook(first) {
+            it.copy(kind = kind, iconKey = "material:dumbbell", colorKey = "teal", description = "Leg day", streakGoal = 40)
+        }
+        env.planner.reorderHabits(listOf(first))
+        env.planner.restartHabit(first.also { env.planner.stopHabit(it, LocalDate.of(2026, 10, 5)) }, LocalDate.of(2026, 10, 6))
+    }
+
+    private fun assertKeepsLook(a: Activity, seriesId: Long, kind: uz.sakina.planner.HabitKind) {
+        assertThat(a.seriesId).isEqualTo(seriesId)
+        assertThat(a.kind).isEqualTo(kind)
+        assertThat(a.iconKey).isEqualTo("material:dumbbell")
+        assertThat(a.colorKey).isEqualTo("teal")
+        assertThat(a.description).isEqualTo("Leg day")
+        assertThat(a.streakGoal).isEqualTo(40)
+        assertThat(a.habitOrder).isEqualTo(0)
+    }
+
+    @Test fun editingAHabitInPlaceKeepsItsLookKindAndSeries() = runBlocking {
+        val part = styledHabit(uz.sakina.planner.HabitKind.QUIT)
+        val series = env.planner.getActivity(part)!!.seriesId!!
+        vm.load(activityId = part, date = today.toString(), prefillText = null)
+        vm.state.await { it.loaded && it.editing != null }
+        vm.update { it.copy(duration = "45") }
+        vm.save(EditScope.ALL_FUTURE)
+        val a = env.planner.getActivity(part)!!
+        assertThat(a.durationMin).isEqualTo(45)
+        assertKeepsLook(a, series, uz.sakina.planner.HabitKind.QUIT)
+    }
+
+    @Test fun aScheduleChangeFromThisDayOnKeepsTheHabitsLook() = runBlocking {
+        val part = styledHabit()
+        val series = env.planner.getActivity(part)!!.seriesId!!
+        vm.load(activityId = part, date = today.toString(), prefillText = null)
+        vm.state.await { it.loaded && it.editing != null }
+        vm.update { it.copy(weeklyDays = setOf(2, 4, 6)) }
+        vm.save(EditScope.ALL_FUTURE)
+        val newest = env.planner.observeActivities().first().maxBy { it.id }
+        assertThat(newest.id).isNotEqualTo(part)
+        assertThat(newest.rule).isEqualTo(RecurrenceRule.Weekly(setOf(2, 4, 6)))
+        assertKeepsLook(newest, series, uz.sakina.planner.HabitKind.BUILD)
+    }
+
     @Test fun aRepeatingActivityCanBeStoppedKeepingItsHistory() = runBlocking {
         val id = existing()
         env.planner.setStatus(id, today.minusDays(5), uz.sakina.planner.OccurrenceStatus.DONE, env.now)

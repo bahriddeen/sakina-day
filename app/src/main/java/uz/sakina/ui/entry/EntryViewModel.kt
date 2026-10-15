@@ -169,9 +169,13 @@ class EntryViewModel @Inject constructor(
         )
     }
 
-    private fun build(s: EntryState, id: Long, start: LocalDate, sortOrder: Int, endDate: LocalDate? = null): Activity {
+    /**
+     * [keep]: the activity being edited. The form only covers title, time, length, repeat and category, so everything
+     * else (its habit, look, kind, place in the Habits list) is carried over rather than reset.
+     */
+    private fun build(s: EntryState, id: Long, start: LocalDate, sortOrder: Int, endDate: LocalDate? = null, keep: Activity? = null): Activity {
         val title = s.title.trim()
-        return Activity(
+        val fresh = Activity(
             id = id,
             title = title,
             category = s.category ?: classifier.classify(title) ?: Category.SPIRITUAL,
@@ -183,6 +187,12 @@ class EntryViewModel @Inject constructor(
             sortOrder = sortOrder,
             createdAt = clock.instant(),
         )
+        return keep?.let {
+            fresh.copy(
+                seriesId = it.seriesId, habitOrder = it.habitOrder, kind = it.kind, iconKey = it.iconKey,
+                colorKey = it.colorKey, description = it.description, streakGoal = it.streakGoal,
+            )
+        } ?: fresh
     }
 
     /** Saves the form. For an existing repeating activity, [scope] decides what changes. */
@@ -193,7 +203,7 @@ class EntryViewModel @Inject constructor(
         when {
             editing == null -> planner.saveActivity(build(s, 0, startDate(s), planner.nextSortOrder(), endDate = s.endDate.takeIf { s.repeat != RepeatKind.ONCE }))
             !editing.rule.isRepeating -> planner.saveActivity(
-                build(s, editing.id, startDate(s), editing.sortOrder).copy(createdAt = editing.createdAt),
+                build(s, editing.id, startDate(s), editing.sortOrder, keep = editing).copy(createdAt = editing.createdAt),
             )
             scope == EditScope.THIS_DAY -> planner.replaceOccurrence(
                 editing.id, s.day,
@@ -202,9 +212,9 @@ class EntryViewModel @Inject constructor(
             )
             // Title, duration or category only: edit in place so history and streaks stay with the routine.
             editing.startDate >= s.day || (s.anchorValue() == editing.anchor && s.rule() == editing.rule) -> planner.saveActivity(
-                build(s, editing.id, editing.startDate, editing.sortOrder).copy(createdAt = editing.createdAt, endDate = editing.endDate),
+                build(s, editing.id, editing.startDate, editing.sortOrder, keep = editing).copy(createdAt = editing.createdAt, endDate = editing.endDate),
             )
-            else -> planner.splitActivity(editing, s.day, build(s, 0, s.day, editing.sortOrder))
+            else -> planner.splitActivity(editing, s.day, build(s, 0, s.day, editing.sortOrder, keep = editing))
         }
         return true
     }
