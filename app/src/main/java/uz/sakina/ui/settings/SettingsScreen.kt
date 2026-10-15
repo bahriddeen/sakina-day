@@ -1,5 +1,7 @@
 package uz.sakina.ui.settings
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import uz.sakina.ui.components.AppSnackbarHost
 import uz.sakina.ui.icons.Cupertino
 import android.Manifest
 import android.content.Context
@@ -38,7 +40,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -225,7 +226,7 @@ fun SettingsScreen(onOpenReminders: () -> Unit, onOpenTheme: () -> Unit = {}, on
                 addWidget = requestWidgetPin(context),
             ),
         )
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
+        AppSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 8.dp))
     }
 
     pendingImport?.let { file ->

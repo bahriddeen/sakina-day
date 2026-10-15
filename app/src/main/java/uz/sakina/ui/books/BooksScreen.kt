@@ -1,5 +1,6 @@
 package uz.sakina.ui.books
 
+import uz.sakina.ui.components.AppSnackbarHost
 import uz.sakina.ui.icons.Cupertino
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
@@ -153,7 +153,7 @@ fun BooksContent(ui: BooksUi, actions: BookActions, initiallyAdding: Boolean = f
                 }
             }
         }
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
+        AppSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
     }
 
     editing?.let { book ->

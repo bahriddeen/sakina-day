@@ -44,7 +44,8 @@ data class FocusUi(
     val recentLabels: List<String>,
 ) {
     val remaining: Duration get() = when (val t = timer) {
-        is FocusTimer.Running -> t.remainingAt(now)
+        // Never more than the session's length: a tick from just before Start would otherwise read 25:01.
+        is FocusTimer.Running -> minOf(t.remainingAt(now), Duration.ofMillis(t.plannedMs))
         is FocusTimer.Paused -> Duration.ofMillis(t.remainingMs)
         is FocusTimer.Idle -> settings.durationOf(t.mode)
     }
@@ -82,7 +83,10 @@ class FocusViewModel @Inject constructor(
 
     val ui: StateFlow<FocusUi?> = combine(
         repo.timer, repo.settings, ticks, repo.sessionsSince(weekStart), repo.recentLabels,
-    ) { timer, settings, now, sessions, labels ->
+    ) { timer, settings, tick, sessions, labels ->
+        // The clock right now, not the last tick: when Start or Resume changes the timer mid-second, the time
+        // shown is worked out from the moment it changed.
+        val now = maxOf(tick, clock.instant())
         val zone = clock.zone
         val today = now.atZone(zone).toLocalDate()
         val byDay = sessions.filter { it.session.mode == FocusMode.FOCUS }

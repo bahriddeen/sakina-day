@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material.icons.outlined.Shower
 import androidx.compose.material.icons.outlined.SmokeFree
+import androidx.compose.material.icons.outlined.SmokingRooms
 import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.SportsBasketball
 import androidx.compose.material.icons.outlined.SportsSoccer
@@ -142,7 +143,7 @@ object IconCatalog {
         m("mountain", Icons.Outlined.Terrain, IconGroup.NATURE, "mountain tog"),
         m("beach", Cupertino.Umbrella, IconGroup.NATURE, "beach holiday dam olish"),
         m("no-smoking", Icons.Outlined.SmokeFree, IconGroup.QUIT, "smoke quit cigarette chekish"),
-        m("smoking", Cupertino.Smoke, IconGroup.QUIT, "smoke cigarette sigaret"),
+        m("smoking", Icons.Outlined.SmokingRooms, IconGroup.QUIT, "smoke cigarette sigaret"),
         m("no-phone", Icons.Outlined.MobileOff, IconGroup.QUIT, "phone social media telefon"),
         m("no-tv", Icons.Outlined.TvOff, IconGroup.QUIT, "tv series serial"),
         m("no-sugar", Icons.Outlined.NoFood, IconGroup.QUIT, "sugar junk food shirinlik"),
