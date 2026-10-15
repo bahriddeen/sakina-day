@@ -29,7 +29,8 @@ import uz.sakina.prayer.Prayer
 import uz.sakina.ui.state.DayStateSource
 
 /** When the drafted task would next happen. [start] is null when there is no location. */
-data class QuickAddPreview(val date: LocalDate, val start: Instant?)
+/** [zone]: the app's timezone, which [start] is shown in. */
+data class QuickAddPreview(val date: LocalDate, val start: Instant?, val zone: java.time.ZoneId)
 
 data class QuickAddState(
     val text: String = "",
@@ -105,7 +106,7 @@ class QuickAddViewModel @Inject constructor(
         val probe = toActivity(draft, id = -1, sortOrder = Int.MAX_VALUE)
         val plan = DayPlanner.plan(date, day.schedule(date), day.zone, existing + probe, emptyList())
         val start = (plan.blocks.flatMap { it.tasks } + plan.looseTasks).firstOrNull { it.activity.id == -1L }?.start
-        return QuickAddPreview(date, start)
+        return QuickAddPreview(date, start, day.zone)
     }
 
     private fun toActivity(draft: Draft, id: Long, sortOrder: Int) = Activity(

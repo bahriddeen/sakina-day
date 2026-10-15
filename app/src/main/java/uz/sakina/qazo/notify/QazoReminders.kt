@@ -42,6 +42,7 @@ class QazoReminders @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val repo: QazoRepository,
     private val clock: Clock,
+    private val dayState: uz.sakina.ui.state.DayStateSource,
 ) : MiniAppLifecycle {
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val prefs = context.getSharedPreferences("qazo_reminders", Context.MODE_PRIVATE)
@@ -69,8 +70,9 @@ class QazoReminders @Inject constructor(
     suspend fun fire() {
         val state = repo.observe().first()
         if (!state.started || state.totalRemaining == 0) return
-        val today = LocalDate.now(clock)
-        val doneToday = QazoStats.madeUpOn(repo.observeLogSince(today, clock.zone).first(), clock.zone, today)
+        // "Today" is the app's, as on the Qazo screen; the reminder times themselves stay on the phone's clock.
+        val (today, zone) = dayState.day.first()
+        val doneToday = QazoStats.madeUpOn(repo.observeLogSince(today, zone).first(), zone, today)
         val goal = state.profile.dailyGoal
         if (doneToday >= goal) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

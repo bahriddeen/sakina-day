@@ -9,6 +9,8 @@ import javax.inject.Singleton
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flow
 import uz.sakina.data.settings.AppSettings
 import uz.sakina.data.settings.SettingsRepository
@@ -52,6 +54,9 @@ class DayState private constructor(
     }
 }
 
+/** The app's today and timezone: the saved location's, not the phone's. */
+data class AppDay(val today: LocalDate, val zone: ZoneId)
+
 @Singleton
 class DayStateSource @Inject constructor(settings: SettingsRepository, private val clock: Clock) {
 
@@ -65,4 +70,7 @@ class DayStateSource @Inject constructor(settings: SettingsRepository, private v
     }
 
     val state: Flow<DayState> = combine(settings.settings, ticks) { s, now -> DayState.from(s, now) }
+
+    /** Emits again at the app's midnight and when the saved timezone changes, so screens left open roll over. */
+    val day: Flow<AppDay> = state.map { AppDay(it.today, it.zone) }.distinctUntilChanged()
 }

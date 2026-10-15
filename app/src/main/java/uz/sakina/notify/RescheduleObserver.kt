@@ -1,8 +1,5 @@
 package uz.sakina.notify
 
-import java.time.Clock
-import java.time.LocalDate
-import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -12,6 +9,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import uz.sakina.data.PlannerRepository
 import uz.sakina.data.settings.SettingsRepository
@@ -22,16 +20,17 @@ class RescheduleObserver @Inject constructor(
     private val scheduler: AlarmScheduler,
     private val settings: SettingsRepository,
     private val planner: PlannerRepository,
-    private val clock: Clock,
+    private val dayState: uz.sakina.ui.state.DayStateSource,
     private val widget: uz.sakina.widget.WidgetUpdater,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    @OptIn(FlowPreview::class)
+    @OptIn(FlowPreview::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     fun start() {
-        val today = LocalDate.now(clock.withZone(ZoneId.systemDefault()))
+        // The days watched follow the app's today, so a process that lives for days still sees ticks and skips.
+        val nearbyOverrides = dayState.day.flatMapLatest { (today, _) -> planner.observeOverrides(today.minusDays(2), today.plusDays(3)) }
         scope.launch {
-            combine(settings.settings, planner.observeActivities(), planner.observeOverrides(today.minusDays(2), today.plusDays(3))) { _, _, _ -> Unit }
+            combine(settings.settings, planner.observeActivities(), nearbyOverrides) { _, _, _ -> Unit }
                 .debounce(800)
                 .collectLatest {
                     runCatching { scheduler.reschedule() }

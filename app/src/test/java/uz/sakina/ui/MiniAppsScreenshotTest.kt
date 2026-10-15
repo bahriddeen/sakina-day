@@ -52,8 +52,15 @@ open class MiniAppsScreenshotTest : ScreenshotTestBase() {
     private val inMemoryDb by lazy {
         androidx.room.Room.inMemoryDatabaseBuilder(androidx.test.core.app.ApplicationProvider.getApplicationContext(), uz.sakina.data.db.MindfulDatabase::class.java).build()
     }
-    private val qazoApp = QazoMiniApp(stubQazoRepo(), clock)
-    private val focusApp = FocusMiniApp(stubFocusRepo(), clock)
+    private val dayState by lazy {
+        val dir = java.nio.file.Files.createTempDirectory("more").toFile()
+        uz.sakina.ui.state.DayStateSource(
+            uz.sakina.data.settings.SettingsRepository(androidx.datastore.preferences.core.PreferenceDataStoreFactory.create { java.io.File(dir, "s.preferences_pb") }),
+            clock,
+        )
+    }
+    private val qazoApp by lazy { QazoMiniApp(stubQazoRepo(), dayState) }
+    private val focusApp by lazy { FocusMiniApp(stubFocusRepo(), dayState) }
 
     // The cards only need the apps' static metadata; repositories are never queried here.
     private fun stubQazoRepo() = uz.sakina.qazo.data.QazoRepository(inMemoryDb)

@@ -74,11 +74,12 @@ data class FoldersUi(
 )
 
 @HiltViewModel
-class FoldersViewModel @Inject constructor(private val repo: NotesRepository, private val clock: Clock) : ViewModel() {
+class FoldersViewModel @Inject constructor(private val repo: NotesRepository, private val clock: Clock, dayState: uz.sakina.ui.state.DayStateSource) : ViewModel() {
     val query = MutableStateFlow("")
     private val expanded = MutableStateFlow<Set<Long>>(emptySet())
-    val zone: ZoneId get() = clock.zone
-    fun today(): LocalDate = LocalDate.now(clock)
+    /** The app's today and timezone for "Today", "Yesterday" and times on rows; rolls over at the app's midnight. */
+    val day: StateFlow<uz.sakina.ui.state.AppDay> = dayState.day
+        .stateIn(viewModelScope, SharingStarted.Eagerly, uz.sakina.ui.state.AppDay(LocalDate.now(clock), clock.zone))
     fun file(id: String): File = repo.files.file(id)
 
     val ui: StateFlow<FoldersUi> = combine(repo.folders, repo.rows, repo.deletedRows, repo.deletedFolders, expanded) { folders, rows, deleted, deletedFolders, open ->
@@ -128,6 +129,7 @@ fun FoldersScreen(
     vm: FoldersViewModel = hiltViewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val appDay by vm.day.collectAsStateWithLifecycle()
     val query by vm.query.collectAsStateWithLifecycle()
     val results by vm.results.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<FolderDraft?>(null) }
@@ -144,8 +146,8 @@ fun FoldersScreen(
         ui = ui,
         query = query,
         results = results,
-        zone = vm.zone,
-        today = vm.today(),
+        zone = appDay.zone,
+        today = appDay.today,
         fileFor = vm::file,
         onQuery = { vm.query.value = it },
         onBack = onBack,

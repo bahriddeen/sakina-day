@@ -219,7 +219,7 @@ fun SettingsScreen(onOpenReminders: () -> Unit, onOpenTheme: () -> Unit = {}, on
                         )
                     }
                 },
-                export = { exportLauncher.launch("sakina-day-backup-${LocalDate.now()}.json") },
+                export = { exportLauncher.launch("sakina-day-backup-${LocalDate.now(ui?.settings?.zone ?: ZoneId.systemDefault())}.json") },
                 import = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
                 undo = { scope.launch { if (vm.undo()) say("undone") } },
                 reset = { scope.launch { vm.reset(); say("reset") } },

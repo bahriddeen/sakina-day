@@ -79,6 +79,7 @@ private val DATE = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 @Composable
 fun QazoProfileScreen(onDone: () -> Unit, vm: QazoProfileViewModel = hiltViewModel()) {
     val draft by vm.draft.collectAsStateWithLifecycle()
+    val today by vm.today.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var askRecalc by remember { mutableStateOf(false) }
     val d = draft
@@ -88,7 +89,7 @@ fun QazoProfileScreen(onDone: () -> Unit, vm: QazoProfileViewModel = hiltViewMod
     }
     QazoProfileContent(
         draft = d,
-        today = vm.today,
+        today = today,
         onBack = onDone,
         onEdit = vm::edit,
         onAddPeriod = vm::addPeriod,

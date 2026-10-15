@@ -108,7 +108,6 @@ private val PRAYER_WORDS = listOf(Prayer.FAJR to "fajr", Prayer.DHUHR to "dhuhr"
 @Composable
 fun QuickAddContent(
     state: QuickAddState,
-    zone: ZoneId,
     onText: (String) -> Unit,
     onToggleToken: (Token) -> Unit,
     onClearPreset: () -> Unit,
@@ -181,7 +180,7 @@ fun QuickAddContent(
             val months = stringArrayResource(R.array.months)
             val parts = buildList {
                 add("${weekdayShort(p.date.dayOfWeek.value)} ${p.date.dayOfMonth} ${months[p.date.monthValue - 1].take(3)}")
-                p.start?.let { add(clock(it, zone)) }
+                p.start?.let { add(clock(it, p.zone)) }
                 add(durationText(draft.durationMin))
                 add(categoryName(draft.category))
                 repeatText(draft.rule)?.let { add(stringResource(R.string.quick_add_repeats, it)) }

@@ -105,11 +105,12 @@ fun MathGuideScreen(onBack: () -> Unit) {
 // ---- Share into Notes ----
 
 @HiltViewModel
-class AddToNoteViewModel @Inject constructor(private val repo: NotesRepository, private val clock: Clock) : ViewModel() {
+class AddToNoteViewModel @Inject constructor(private val repo: NotesRepository, private val clock: Clock, dayState: uz.sakina.ui.state.DayStateSource) : ViewModel() {
     val notes: StateFlow<List<NoteRow>> = repo.rows.map { rows -> NoteLists.sorted(rows, NoteSort.EDITED, true).take(60) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    val zone get() = clock.zone
-    fun today(): LocalDate = LocalDate.now(clock)
+    /** The app's today and timezone for "Today", "Yesterday" and times on rows; rolls over at the app's midnight. */
+    val day: StateFlow<uz.sakina.ui.state.AppDay> = dayState.day
+        .stateIn(viewModelScope, SharingStarted.Eagerly, uz.sakina.ui.state.AppDay(LocalDate.now(clock), clock.zone))
 
     /** Adds the text at the end of note [id] (or a new Quick Note when null) and returns the note's id. */
     suspend fun add(id: Long?, text: String): Long {
@@ -134,7 +135,8 @@ class AddToNoteViewModel @Inject constructor(private val repo: NotesRepository, 
 fun AddToNoteScreen(text: String, onDone: (Long) -> Unit, onBack: () -> Unit, vm: AddToNoteViewModel = hiltViewModel()) {
     val notes by vm.notes.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    val today = vm.today()
+    val appDay by vm.day.collectAsStateWithLifecycle()
+    val today = appDay.today
     Column(Modifier.fillMaxSize().background(NotesColors.Page)) {
         NotesTopBar(stringResource(R.string.notes_cancel), onBack)
         LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
@@ -155,7 +157,7 @@ fun AddToNoteScreen(text: String, onDone: (Long) -> Unit, onBack: () -> Unit, vm
                     }
                     notes.forEach { r ->
                         RowSeparator(16.dp)
-                        NoteRowItem(r, noteDate(r.editedAt, vm.zone, today), null, null, onClick = { scope.launch { onDone(vm.add(r.id, text)) } }, onLongClick = null)
+                        NoteRowItem(r, noteDate(r.editedAt, appDay.zone, today), null, null, onClick = { scope.launch { onDone(vm.add(r.id, text)) } }, onLongClick = null)
                     }
                 }
             }

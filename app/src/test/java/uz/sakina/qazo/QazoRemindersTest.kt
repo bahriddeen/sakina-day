@@ -22,7 +22,7 @@ class QazoRemindersTest {
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val alarms = shadowOf(app.getSystemService(AlarmManager::class.java))
     private val notifications = shadowOf(app.getSystemService(NotificationManager::class.java))
-    private val reminders = QazoReminders(app, env.qazo, env.clock)
+    private val reminders = QazoReminders(app, env.qazo, env.clock, env.dayState)
 
     init {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)

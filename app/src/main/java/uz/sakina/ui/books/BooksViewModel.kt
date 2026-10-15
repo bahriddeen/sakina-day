@@ -7,6 +7,7 @@ import java.time.Clock
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.async
@@ -19,6 +20,7 @@ data class BooksUi(val reading: List<Book> = emptyList(), val finished: List<Boo
 @HiltViewModel
 class BooksViewModel @Inject constructor(
     private val books: BookRepository,
+    private val dayState: uz.sakina.ui.state.DayStateSource,
     private val clock: Clock,
 ) : ViewModel() {
     /** The delete in flight (or done); Undo waits for it, so even an instant Undo restores everything. */
@@ -37,11 +39,11 @@ class BooksViewModel @Inject constructor(
     }
 
     fun advance(book: Book, delta: Int) {
-        viewModelScope.launch { books.advance(book.id, delta, clock.instant(), java.time.LocalDate.now(clock)) }
+        viewModelScope.launch { books.advance(book.id, delta, clock.instant(), dayState.day.first().today) }
     }
 
     fun setPage(book: Book, page: Int) {
-        viewModelScope.launch { books.setPage(book.id, page, clock.instant(), java.time.LocalDate.now(clock)) }
+        viewModelScope.launch { books.setPage(book.id, page, clock.instant(), dayState.day.first().today) }
     }
 
     /** Deletes with its reading log and notes, kept for Undo. */
