@@ -175,4 +175,16 @@ class SmartAddParserTest {
         assertThat(forWeeks.endDate).isEqualTo(today.plusWeeks(3).minusDays(1))
         assertThat(p("Dars har kuni 3 hafta davomida").endDate).isEqualTo(today.plusWeeks(3).minusDays(1))
     }
+
+    @Test fun uzbekInTheNewAlphabetIsUnderstoodToo() {
+        // The 2026 alphabet writes sh, ch, oʻ, gʻ as ş, ç, ö, ğ; people will type both for a long time.
+        assertThat(p("Kitob peşindan keyin").prayer).isEqualTo(Prayer.DHUHR)
+        assertThat(p("Kitob şomdan keyin").prayer).isEqualTo(Prayer.MAGHRIB)
+        assertThat(p("Kitob keçqurun").prayer).isEqualTo(Prayer.MAGHRIB)
+        assertThat(p("Ingliz tili har çorşanba").rule).isEqualTo(RecurrenceRule.Weekly(setOf(3)))
+        val r = p("Yugurish şanba")
+        assertThat(r.date).isEqualTo(LocalDate.of(2026, 10, 17))
+        assertThat(r.title).isEqualTo("Yugurish")
+        assertThat(p("Arab tili iş kunlari").rule).isEqualTo(RecurrenceRule.Weekdays)
+    }
 }

@@ -11,11 +11,22 @@ private val APOSTROPHES = charArrayOf('ʻ', 'ʼ', '’', '‘', '`')
 fun normalizeApostrophes(text: String): String =
     buildString(text.length) { for (c in text) append(if (c in APOSTROPHES) '\'' else c.lowercaseChar()) }
 
+/**
+ * Uzbek in the 2026 alphabet (ş, ç, ö, ğ) written the current way (sh, ch, o', g'), lowercased, so keyword
+ * lookups match either spelling. Changes the length; don't use it where match positions matter.
+ */
+fun uzbekToDigraphs(text: String): String = buildString(text.length + 4) {
+    for (c in normalizeApostrophes(text)) when (c) {
+        'ş' -> append("sh"); 'ç' -> append("ch"); 'ö' -> append("o'"); 'ğ' -> append("g'")
+        else -> append(c)
+    }
+}
+
 class CategoryClassifier(private val keywords: Map<String, Category>) {
     private val prefixKeywords = keywords.keys.filter { it.length >= 4 }.sortedByDescending { it.length }
 
     fun classify(title: String): Category? {
-        val words = normalizeApostrophes(title).split(WORD_SPLIT).filter { it.isNotBlank() }
+        val words = uzbekToDigraphs(title).split(WORD_SPLIT).filter { it.isNotBlank() }
         val votes = LinkedHashMap<Category, Int>()
         for (word in words) {
             val category = keywords[word]

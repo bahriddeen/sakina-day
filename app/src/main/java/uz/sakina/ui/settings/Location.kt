@@ -105,7 +105,8 @@ object Cities {
         C(listOf("New York"), "USA", 40.7128, -74.0060, "America/New_York"),
     )
 
-    private fun norm(s: String) = s.lowercase().replace(Regex("[ʻʼ’‘`']"), "")
+    // Either alphabet, with or without apostrophes: "Farğona", "Fargʻona" and "Fargona" all find Fargʻona.
+    private fun norm(s: String) = uz.sakina.planner.uzbekToDigraphs(s).replace("'", "")
 
     fun search(query: String): List<Place> {
         val q = norm(query.trim())

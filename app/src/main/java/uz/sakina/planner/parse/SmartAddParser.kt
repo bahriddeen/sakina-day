@@ -116,7 +116,9 @@ class SmartAddParser(private val weekStart: () -> DayOfWeek = { DayOfWeek.MONDAY
         val weekBuild: ((MatchResult, LocalDate, DayOfWeek) -> Value?)? = null,
         val build: (MatchResult, LocalDate) -> Value?,
     ) {
-        val regex = Regex(pattern)
+        // Uzbek keywords are written sh/ch here; each also matches the 2026 alphabet's ş/ç, without
+        // changing the input (match positions are shown to the user).
+        val regex = Regex(pattern.replace("sh", "(?:sh|ş)").replace("ch", "(?:ch|ç)"))
     }
 
     private companion object {
@@ -132,7 +134,7 @@ class SmartAddParser(private val weekStart: () -> DayOfWeek = { DayOfWeek.MONDAY
         const val WDI_EN = "(?:$WD_EN)$E"
         const val WDI_UZ = "(?:$WD_UZ)$E"
 
-        fun weekday(word: String): Int = when (word) {
+        fun weekday(word: String): Int = when (uz.sakina.planner.uzbekToDigraphs(word)) {
             "dushanba" -> 1; "seshanba" -> 2; "chorshanba" -> 3; "payshanba" -> 4
             "juma" -> 5; "shanba" -> 6; "yakshanba" -> 7
             else -> when (word.take(3)) {
@@ -147,7 +149,7 @@ class SmartAddParser(private val weekStart: () -> DayOfWeek = { DayOfWeek.MONDAY
                 .indexOf(word.take(3)) + 1
         }
 
-        fun prayer(word: String): Prayer = when (word) {
+        fun prayer(word: String): Prayer = when (uz.sakina.planner.uzbekToDigraphs(word)) {
             "fajr", "fajer", "subh", "bomdod" -> Prayer.FAJR
             "dhuhr", "duhr", "zuhr", "dhuhur", "peshin" -> Prayer.DHUHR
             "asr" -> Prayer.ASR
