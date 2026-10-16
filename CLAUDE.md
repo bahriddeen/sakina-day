@@ -88,6 +88,7 @@ Package root: `app/src/main/java/uz/sakina/`.
   - `IosMenu` with `MenuTile` / `MenuItem` (items with `children` open in place), and `ComposeIcon`.
   - Material `Icons.Rounded` only for the text-format keys, as the reference does (all other icons: see Icons below).
 - Notes strings live in `res/values/strings_notes.xml` and `res/values-uz/strings_notes.xml`. Every key must be in both files.
+- **Uzbek uses the 2026 Latin alphabet** (ş, ç, ö, ğ instead of sh, ch, oʻ, gʻ; "ng" and the tutuq belgisi stay) in every `values-uz` file. Write new Uzbek strings that way, or run `tools/uz_new_alphabet.py FILE` on them. Anything that matches what people type (Quick Add, category guess, city and icon search) must accept both spellings: compare through `planner/uzbekToDigraphs`, and in `SmartAddParser` keep keywords in sh/ch (rules match ş/ç automatically) because match positions are shown.
 - Exports (`notes/platform/NoteExport`, `doc/NoteHtml`) write to `cacheDir/exports` and share through the FileProvider `${applicationId}.notes.files` (`res/xml/notes_file_paths.xml`). A new shared folder needs a path entry there.
 
 **Notes editor (`notes/ui/editor`)**

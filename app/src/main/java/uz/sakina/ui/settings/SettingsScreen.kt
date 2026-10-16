@@ -410,7 +410,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                     DropdownRow(
                         label = stringResource(R.string.settings_language),
                         selected = s.language,
-                        options = listOf("en" to "English", "uz" to "Oʻzbekcha"),
+                        options = listOf("en" to "English", "uz" to "Özbekça"),
                         onSelect = cb.setLanguage,
                         icon = Cupertino.Globe,
                     )

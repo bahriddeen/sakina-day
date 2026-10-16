@@ -25,6 +25,8 @@ class CategoryClassifierTest {
     fun uzbekKeywordsIncludingApostropheVariants() {
         assertThat(classifier.classify("Kitob o'qish")).isEqualTo(Category.EDUCATIONAL)
         assertThat(classifier.classify("Kitob oʻqish")).isEqualTo(Category.EDUCATIONAL)
+        assertThat(classifier.classify("Öqiş")).isEqualTo(Category.EDUCATIONAL) // new alphabet
+        assertThat(classifier.classify("Tölov")).isEqualTo(Category.FINANCIAL)
         assertThat(classifier.classify("Bomdod zikri")).isEqualTo(Category.SPIRITUAL)
         assertThat(classifier.classify("Yugurish")).isEqualTo(Category.PHYSICAL)
         assertThat(classifier.classify("Onam bilan suhbat")).isEqualTo(Category.SOCIAL)

@@ -1,5 +1,6 @@
 package uz.sakina.ui.icons
 
+import uz.sakina.planner.uzbekToDigraphs
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsBike
 import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
@@ -186,14 +187,15 @@ object IconCatalog {
         null -> Icons.AutoMirrored.Outlined.MenuBook
     }
 
+    // Uzbek search words are written sh/ch/o'/g'; a query in the 2026 alphabet (ş, ç, ö, ğ) matches them too.
     fun search(query: String): List<IconEntry> {
-        val q = query.trim().lowercase()
-        return if (q.isEmpty()) icons else icons.filter { it.words.contains(q) }
+        val q = uzbekToDigraphs(query.trim())
+        return if (q.isEmpty()) icons else icons.filter { uzbekToDigraphs(it.words).contains(q) }
     }
 
     fun searchEmoji(query: String): List<Pair<String, String>> {
-        val q = query.trim().lowercase()
-        return if (q.isEmpty()) emoji else emoji.filter { it.second.contains(q) }
+        val q = uzbekToDigraphs(query.trim())
+        return if (q.isEmpty()) emoji else emoji.filter { uzbekToDigraphs(it.second).contains(q) }
     }
 }
 
