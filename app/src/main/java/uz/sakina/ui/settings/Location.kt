@@ -108,6 +108,10 @@ object Cities {
     // Either alphabet, with or without apostrophes: "Farğona", "Fargʻona" and "Fargona" all find Fargʻona.
     private fun norm(s: String) = uz.sakina.planner.uzbekToDigraphs(s).replace("'", "")
 
+    /** Cities to offer before anything is typed: Uzbekistan's, in list order (Toshkent first). */
+    fun suggested(): List<Place> = all.filter { it.country == "Uzbekistan" }.take(10)
+        .map { Place(it.names.first(), it.country, it.lat, it.lng, it.tz) }
+
     fun search(query: String): List<Place> {
         val q = norm(query.trim())
         if (q.isEmpty()) return emptyList()
@@ -115,3 +119,16 @@ object Cities {
             .map { Place(it.names.first(), it.country, it.lat, it.lng, it.tz) }
     }
 }
+
+/**
+ * These settings with [place] as the city. The geocoder gives no time zone; the phone's is right when travelling
+ * and the same as before at home. Used by Settings and the first-run setup.
+ */
+fun uz.sakina.data.settings.AppSettings.withPlace(place: Place, phoneZone: ZoneSource) = copy(
+    city = place.city,
+    country = place.country,
+    latitude = place.lat,
+    longitude = place.lng,
+    timezone = place.timezone ?: phoneZone.current().id,
+    locationMode = uz.sakina.data.settings.LocationMode.MANUAL,
+)

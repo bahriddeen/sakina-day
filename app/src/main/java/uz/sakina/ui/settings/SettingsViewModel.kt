@@ -50,17 +50,7 @@ class SettingsViewModel @Inject constructor(
         return location.search(query)
     }
 
-    suspend fun pickPlace(place: Place) = settings.update {
-        it.copy(
-            city = place.city,
-            country = place.country,
-            latitude = place.lat,
-            longitude = place.lng,
-            // The geocoder gives no timezone; the phone's is right when travelling, and the same as before at home.
-            timezone = place.timezone ?: phoneZone.current().id,
-            locationMode = LocationMode.MANUAL,
-        )
-    }
+    suspend fun pickPlace(place: Place) = settings.update { it.withPlace(place, phoneZone) }
 
     suspend fun useCurrentLocation(): Boolean {
         val place = location.current() ?: return false

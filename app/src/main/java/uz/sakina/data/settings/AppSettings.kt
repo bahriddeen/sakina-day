@@ -56,6 +56,8 @@ data class AppSettings(
     val theme: String = "ink",
     val appearance: Appearance = Appearance.LIGHT,
     @Serializable(with = InstantSerializer::class) val lastAutoBackupAt: Instant? = null,
+    /** True once the first-run setup was finished or skipped; see [uz.sakina.ui.onboarding.needsOnboarding]. */
+    val onboardingDone: Boolean = false,
 ) {
     /** The phone's zone when [timezone] is an id this phone doesn't know (a backup from a newer phone), never a crash. */
     val zone: ZoneId get() = runCatching { ZoneId.of(timezone) }.getOrElse { ZoneId.systemDefault() }

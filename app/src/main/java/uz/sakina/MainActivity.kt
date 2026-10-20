@@ -35,6 +35,13 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var settings: SettingsRepository
 
+    private var setupAtLaunch = false
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(SETUP_KEY, setupAtLaunch)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // One small read before the first frame, so the app opens in its theme instead of flashing the default.
@@ -43,15 +50,25 @@ class MainActivity : AppCompatActivity() {
             android.content.res.Configuration.UI_MODE_NIGHT_YES
         applySystemBars(ThemeCatalog.colors(ThemeCatalog.byKey(initial.theme), initial.appearance.isDark(systemDark)))
         openRequest.value = requestOf(intent)
+        // Decided once per launch (and kept across rotation), so picking a city mid-setup doesn't end it.
+        val setupAtLaunch = savedInstanceState?.getBoolean(SETUP_KEY) ?: uz.sakina.ui.onboarding.needsOnboarding(initial)
+        this.setupAtLaunch = setupAtLaunch
         setContent {
             // Settings › Theme writes here; every screen recolours at once, no restart.
             val s by settings.settings.collectAsStateWithLifecycle(initial)
             val dark = s.appearance.isDark()
             val colors = remember(s.theme, dark) { ThemeCatalog.colors(ThemeCatalog.byKey(s.theme), dark) }
             LaunchedEffect(colors) { applySystemBars(colors) }
-            MindfulTheme(colors) { MindfulAppRoot(openRequest = openRequest.value, onOpened = { openRequest.value = null }) }
+            MindfulTheme(colors) {
+                // New installs see the first-run setup; it fades into the app once finished or skipped.
+                androidx.compose.animation.Crossfade(uz.sakina.ui.onboarding.showSetup(setupAtLaunch, s), label = "onboarding") { setup ->
+                    if (setup) uz.sakina.ui.onboarding.OnboardingScreen()
+                    else MindfulAppRoot(openRequest = openRequest.value, onOpened = { openRequest.value = null })
+                }
+            }
         }
-        requestNotificationsOnce()
+        // The setup asks for notifications and battery itself.
+        if (!setupAtLaunch) requestNotificationsOnce()
     }
 
     /** Edge to edge: transparent status bar, navigation bar on the card colour, icons dark or light to match. */
@@ -114,3 +131,5 @@ class MainActivity : AppCompatActivity() {
         }
     }
 }
+
+private const val SETUP_KEY = "setup_at_launch"

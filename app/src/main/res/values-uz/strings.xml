@@ -617,4 +617,37 @@
     <string name="habit_day_open">Bajarilmagan</string>
     <string name="habit_day_slipped">Qoqilgan</string>
     <string name="habit_day_off">Rejada yoʻq</string>
+
+    <!-- Birinchi ishga tushirish -->
+    <string name="onb_language">Til</string>
+    <string name="onb_welcome">Sakina Day ilovasiga xush kelibsiz</string>
+    <string name="onb_title">Namozlaringiz atrofida tartibli va xotirjam kun</string>
+    <string name="onb_body">Har bir namozdan keyin nima qilishni rejalang, yaxshi odatlarni saqlang va oʻsishingizni kuzating.</string>
+    <string name="onb_start">Boshladik</string>
+    <string name="onb_locate_pre">Shahringizni topish va namoz vaqtlarini aniq hisoblash uchun</string>
+    <string name="onb_locate_key">joylashuvingizdan</string>
+    <string name="onb_locate_post">foydalanamiz.</string>
+    <string name="onb_locate_me">Joylashuvni aniqlash</string>
+    <string name="onb_locating">Shahringiz aniqlanmoqda…</string>
+    <string name="onb_skip">Oʻtkazib yuborish</string>
+    <string name="onb_city_title">Aniq namoz vaqtlari uchun shahringizni tanlang</string>
+    <string name="onb_city_body">Nomini yozing yoki quyidagilardan birini tanlang.</string>
+    <string name="onb_city_search">Shahar</string>
+    <string name="onb_current_location">Hozirgi joylashuv</string>
+    <string name="onb_suggested">Tavsiya etiladi</string>
+    <string name="onb_results">Natijalar</string>
+    <string name="onb_no_results">Shahar topilmadi. Boshqacha yozib koʻring.</string>
+    <string name="onb_locate_failed">Joylashuvingizni aniqlab boʻlmadi. Shahringizni tanlang.</string>
+    <string name="onb_perm_title">Namoz eslatmalari oʻz vaqtida kelsin</string>
+    <string name="onb_perm_body">Buni istalgan vaqt Sozlamalarda oʻzgartirishingiz mumkin.</string>
+    <string name="onb_notif_title">Bildirishnomalarga ruxsat bering</string>
+    <string name="onb_notif_body">Ilova har bir namozni va vazifalaringizni eslatib turishi uchun.</string>
+    <string name="onb_allow">Ruxsat berish</string>
+    <string name="onb_allowed">Ruxsat berildi</string>
+    <string name="onb_open_settings">Sozlamalarni ochish</string>
+    <string name="onb_battery_title">Batareya tejashni oʻchiring</string>
+    <string name="onb_battery_body">Baʼzi telefonlar batareyani tejash uchun eslatmalarni toʻxtatadi. Azon eslatmalari oʻz vaqtida kelishi uchun Sakina Day ishlashiga ruxsat bering.</string>
+    <string name="onb_turn_off">Oʻchirish</string>
+    <string name="onb_done">Bajarildi</string>
+    <string name="onb_continue">Davom etish</string>
 </resources>

@@ -409,7 +409,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                     DropdownRow(
                         label = stringResource(R.string.settings_language),
                         selected = s.language,
-                        options = listOf("en" to "English", "uz" to "Oʻzbekcha", UZBEK_NEW_ALPHABET to "Özbekça"),
+                        options = APP_LANGUAGES,
                         onSelect = cb.setLanguage,
                         icon = Cupertino.Globe,
                     )
@@ -589,3 +589,6 @@ private fun HoldToConfirm(label: String, onConfirm: () -> Unit) {
 
 /** "Özbekça": Uzbek in the 2026 Latin alphabet (values-uz-rXN). XN is a private-use region code. */
 const val UZBEK_NEW_ALPHABET = "uz-XN"
+
+/** The app's languages, as (code, name in that language), for Settings and the first-run setup. */
+val APP_LANGUAGES = listOf("en" to "English", "uz" to "Oʻzbekcha", UZBEK_NEW_ALPHABET to "Özbekça")
