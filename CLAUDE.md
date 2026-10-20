@@ -54,7 +54,7 @@ Package root: `app/src/main/java/uz/sakina/`.
 - **Stopping:** stopping a habit sets `endDate`. Restarting inserts a new linked part, so the gap doesn't count as missed.
 
 **Data**
-- One Room database, `data/db/MindfulDatabase`, with an exported schema in `app/schemas/`. Every version bump needs a `MIGRATION_x_y` that only adds things, registered in `di/DataModule`, plus a case in `MigrationTest`.
+- One Room database, `data/db/MindfulDatabase`, with an exported schema in `app/schemas/`. Every version bump: raise `DB_VERSION`, write a `MIGRATION_x_y` that only adds things, add it to `ALL_MIGRATIONS` (which `di/DataModule` registers), and add a case in `MigrationTest`. `MigrationRegistrationTest` fails if a migration is missing from the list, the chain from 1 has a gap, a schema file is missing, or the app's own builder can't open a version-1 database.
 - Repositories in `data/` are the only writers. Multi-step writes use `db.withTransaction`.
 - Settings are a single JSON blob in DataStore (`data/settings/AppSettings`), and new fields need defaults.
 - `data/backup/BackupManager` exports and imports all tables plus `extras` (mini-app data). New fields need defaults so older backup files still import.

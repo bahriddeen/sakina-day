@@ -24,7 +24,7 @@ object DataModule {
     @Provides @Singleton
     fun database(@ApplicationContext context: Context): MindfulDatabase =
         Room.databaseBuilder(context, MindfulDatabase::class.java, "mindful.db")
-            .addMigrations(uz.sakina.data.db.MIGRATION_1_2, uz.sakina.data.db.MIGRATION_2_3, uz.sakina.data.db.MIGRATION_3_4, uz.sakina.data.db.MIGRATION_4_5, uz.sakina.data.db.MIGRATION_5_6, uz.sakina.data.db.MIGRATION_6_7)
+            .addMigrations(*uz.sakina.data.db.ALL_MIGRATIONS)
             .build()
 
     @Provides @Singleton

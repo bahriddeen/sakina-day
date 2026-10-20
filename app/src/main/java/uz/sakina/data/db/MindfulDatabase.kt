@@ -86,6 +86,15 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
     }
 }
 
+/** The schema version. Bump it with a new MIGRATION_x_y in [ALL_MIGRATIONS] and a case in MigrationTest. */
+const val DB_VERSION = 7
+
+/**
+ * Every migration, oldest first. DataModule registers exactly this list; MigrationRegistrationTest checks that it
+ * holds every MIGRATION_x_y above and chains 1 → latest. Add a new migration here.
+ */
+val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+
 @Database(
     entities = [
         ActivityEntity::class, OccurrenceOverrideEntity::class, PrayerLogEntity::class, BookEntity::class,
@@ -96,7 +105,7 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
         // Notes mini-app (schema v7).
         NotesFolderEntity::class, NotesNoteEntity::class, NotesSettingsEntity::class,
     ],
-    version = 7,
+    version = DB_VERSION,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
