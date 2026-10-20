@@ -22,7 +22,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -70,14 +69,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -100,7 +94,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
-import kotlin.random.Random
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import uz.sakina.R
@@ -118,12 +111,8 @@ import uz.sakina.ui.today.PrayerDial
 
 private enum class Step { WELCOME, LOCATE, CITY, PERMISSIONS }
 
-// The scene's own palette: the launcher icon's night blue and gold, whatever theme the app later uses.
+// The setup's own palette over the photo: the launcher icon's night blue and gold, whatever theme the app later uses.
 private val Night = Color(0xFF16223D)
-private val NightMid = Color(0xFF2E4778)
-private val Dusk = Color(0xFF7D6B8E)
-private val Glow = Color(0xFFE6A87A)
-private val Silhouette = Color(0xFF0D1730)
 private val Gold = Color(0xFFF2B84B)
 private val OnGold = Color(0xFF1A2846)
 private val Ink = Color(0xFF1C1B19)
@@ -300,69 +289,30 @@ private fun DialPreview(modifier: Modifier) {
     )
 }
 
-// ---- The night scene behind the other steps ----
+// ---- The photo behind the other steps ----
 
+/**
+ * The owner's photo of the Prophet's Mosque in Madinah (minaret framed by the courtyard umbrellas; Yasmine
+ * Arfaoui on Unsplash, free to use), cropped to fill the screen. Dark fades at the top and bottom keep the white
+ * titles and the buttons readable whatever part of the photo sits behind them.
+ */
 @Composable
-private fun NightScene(moon: Boolean = false, content: @Composable BoxScope.() -> Unit) {
-    Box(Modifier.fillMaxSize()) {
-        Canvas(Modifier.fillMaxSize()) { drawScene(moon) }
+private fun NightScene(content: @Composable BoxScope.() -> Unit) {
+    Box(Modifier.fillMaxSize().background(Night)) {
+        Image(
+            painterResource(R.drawable.onboarding_mosque), null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha = 0.62f), 0.38f to Color.Black.copy(alpha = 0.18f),
+                    0.62f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.6f),
+                ),
+            ),
+        )
         Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), content = content)
-    }
-}
-
-/** A dusk sky over a mosque: night blue fading to a warm horizon, stars, a crescent, and a dark silhouette. */
-private fun DrawScope.drawScene(moon: Boolean) {
-    val w = size.width
-    val h = size.height
-    drawRect(Brush.verticalGradient(0f to Night, 0.42f to NightMid, 0.74f to Dusk, 1f to Glow))
-    // Stars in the upper sky, fixed so they don't jump between steps.
-    val rnd = Random(7)
-    repeat(46) {
-        val x = rnd.nextFloat() * w
-        val y = rnd.nextFloat() * h * 0.52f
-        val r = (0.6f + rnd.nextFloat() * 1.4f) * density
-        drawCircle(Color.White.copy(alpha = 0.25f + rnd.nextFloat() * 0.55f * (1f - y / (h * 0.52f))), r, Offset(x, y))
-    }
-    // Crescent: a disc with an offset disc taken out.
-    // The crescent, top-right, only where the text leaves room for it (the location step).
-    if (moon) {
-        val mc = Offset(w * 0.86f, h * 0.06f)
-        val mr = w * 0.052f
-        val disc = Path().apply { addOval(Rect(mc, mr)) }
-        val bite = Path().apply { addOval(Rect(Offset(mc.x + mr * 0.45f, mc.y - mr * 0.25f), mr * 0.9f)) }
-        drawCircle(Gold.copy(alpha = 0.1f), mr * 1.7f, mc)
-        drawPath(Path().apply { op(disc, bite, PathOperation.Difference) }, Color(0xFFFFE7B0))
-    }
-
-    val ground = h * 0.9f
-    val p = Path().apply {
-        // Hall and ground.
-        addRect(Rect(0f, ground, w, h))
-        addRect(Rect(w * 0.16f, h * 0.76f, w * 0.84f, ground))
-        // Side domes.
-        addOval(Rect(Offset(w * 0.26f, h * 0.765f), w * 0.07f))
-        addOval(Rect(Offset(w * 0.74f, h * 0.765f), w * 0.07f))
-        // Drum and main dome.
-        addRect(Rect(w * 0.34f, h * 0.705f, w * 0.66f, h * 0.765f))
-        moveTo(w * 0.33f, h * 0.71f)
-        cubicTo(w * 0.31f, h * 0.62f, w * 0.43f, h * 0.575f, w * 0.5f, h * 0.555f)
-        cubicTo(w * 0.57f, h * 0.575f, w * 0.69f, h * 0.62f, w * 0.67f, h * 0.71f)
-        close()
-        addRect(Rect(w * 0.496f, h * 0.515f, w * 0.504f, h * 0.56f))
-        // Two minarets with balconies and pointed caps.
-        for (cx in listOf(w * 0.085f, w * 0.915f)) {
-            addRect(Rect(cx - w * 0.024f, h * 0.53f, cx + w * 0.024f, ground))
-            addRect(Rect(cx - w * 0.036f, h * 0.6f, cx + w * 0.036f, h * 0.612f))
-            addRect(Rect(cx - w * 0.032f, h * 0.53f, cx + w * 0.032f, h * 0.54f))
-            moveTo(cx - w * 0.026f, h * 0.53f); lineTo(cx, h * 0.465f); lineTo(cx + w * 0.026f, h * 0.53f); close()
-        }
-    }
-    drawPath(p, Silhouette)
-    // The finial's small crescent and warm lit windows.
-    drawCircle(Gold, w * 0.012f, Offset(w * 0.5f, h * 0.508f))
-    for (i in 0 until 5) {
-        val x = w * (0.27f + i * 0.115f)
-        drawRoundRect(Gold.copy(alpha = 0.55f), topLeft = Offset(x - w * 0.018f, h * 0.805f), size = androidx.compose.ui.geometry.Size(w * 0.036f, h * 0.05f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.018f))
     }
 }
 
@@ -402,7 +352,7 @@ private fun rememberLocate(locate: suspend () -> Boolean, onLocated: () -> Unit,
 @Composable
 private fun LocatePage(locate: suspend () -> Boolean, onLocated: () -> Unit, onFailed: () -> Unit, onSkip: () -> Unit) {
     val (busy, start) = rememberLocate(locate, onLocated = onLocated, onFailed = onFailed)
-    NightScene(moon = true) {
+    NightScene {
         Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp).padding(top = 96.dp)) {
             val light = TextStyle(fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.Light, color = Color.White.copy(alpha = 0.78f))
             Text(stringResource(R.string.onb_locate_pre), style = light)

@@ -71,7 +71,7 @@ Package root: `app/src/main/java/uz/sakina/`.
   - Use `OnSelected`, `OnDanger` and `OnNow` for content on filled colours, not white or `Card`. Use `HabitPalette.color(key)` in UI code, so "ink" and "no colour" follow the theme.
   - `ThemeCatalogTest` checks WCAG contrast for every theme. Run it after changing a colour.
 - **Single activity:** `MainActivity` is `singleTask`. Notifications open mini-apps through `EXTRA_OPEN`.
-- **First-run setup:** `ui/onboarding` (welcome with language, location, city, permissions). `MainActivity` shows it instead of `MindfulAppRoot` while `showSetup(setupAtLaunch, settings)` holds: `needsOnboarding` (no city and `onboardingDone` false) decided once at launch, until `OnboardingViewModel.finish()`. The location/city/permission steps use their own fixed night-scene palette, not the theme.
+- **First-run setup:** `ui/onboarding` (welcome with language, location, city, permissions). `MainActivity` shows it instead of `MindfulAppRoot` while `showSetup(setupAtLaunch, settings)` holds: `needsOnboarding` (no city and `onboardingDone` false) decided once at launch, until `OnboardingViewModel.finish()`. The location/city/permission steps sit on a photo (`res/drawable-nodpi/onboarding_mosque.jpg`, 1080 px wide, Unsplash licence, see `docs/licenses/`) with their own fixed palette, not the theme.
 
 **More hub / mini-apps (`more/`)**
 - A mini-app is a module that binds `@IntoSet` implementations of:

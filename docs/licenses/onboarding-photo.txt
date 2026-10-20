@@ -1,0 +1,8 @@
+app/src/main/res/drawable-nodpi/onboarding_mosque.jpg
+
+Photo: the Prophet's Mosque (Al-Masjid an-Nabawi), Madinah, by Yasmine Arfaoui on Unsplash
+(unsplash.com/photos/R6rh5ttDO-4), supplied by the owner. Resized to 1080 x 1620 for the app.
+
+Unsplash License: free to use for commercial and non-commercial purposes, without permission or attribution
+(credit is appreciated). It may not be sold unaltered or used to build a competing photo service.
+https://unsplash.com/license

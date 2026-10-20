@@ -196,7 +196,7 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 ## First-run setup (20 Oct)
 121. **New installs open on a four-step setup** modelled on the owner's references but in Sakina Day's own look:
    - **Welcome**, in the app's light style: the crescent icon, "Welcome to Sakina Day", "A calm day, built around your prayers", a preview of the prayer dial on a sample afternoon, and a language picker (English, Oʻzbekcha, Özbekça) that switches in place.
-   - **Location**, over a drawn dusk sky with a mosque silhouette in the icon's navy and gold (no photo: the reference's image isn't ours to use): why the app asks, "Locate me" and "Skip".
+   - **Location**, over the owner's photo of the Prophet's Mosque in Madinah (a minaret framed by the courtyard umbrellas; Yasmine Arfaoui on Unsplash), darkened at the top and bottom for the text: why the app asks, "Locate me" and "Skip". The city and permission steps use the same photo.
    - **City**, after Skip or when locating fails: search plus Uzbekistan's cities suggested.
    - **Permissions**: notifications (Allow, then a green "Allowed"; "Open settings" once Android stops asking) and battery optimisation (Turn off, then "Done"), with the chosen city shown at the top, then Continue.
    Every step can be skipped. The setup replaces the app's old first-launch notification and battery prompts for new installs.
