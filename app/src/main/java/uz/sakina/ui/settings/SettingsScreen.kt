@@ -398,7 +398,6 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                     RowDivider()
                     SwitchRow(
                         label = stringResource(R.string.settings_task_reminders),
-                        supporting = stringResource(R.string.settings_task_reminders_note),
                         checked = s.taskRemindersEnabled,
                         onChange = { v -> cb.update { it.copy(taskRemindersEnabled = v) } },
                         icon = Cupertino.Clock,
@@ -437,13 +436,11 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                             uz.sakina.data.settings.WeekStart.SUNDAY to stringResource(R.string.week_start_sunday),
                         ),
                         onSelect = { ws -> cb.update { it.copy(weekStart = ws) } },
-                        supporting = stringResource(R.string.settings_week_start_hint),
                         icon = Cupertino.Calendar,
                     )
                     RowDivider()
                     SwitchRow(
                         label = stringResource(R.string.settings_completion_sound),
-                        supporting = stringResource(R.string.settings_completion_sound_note),
                         checked = s.completionSound,
                         onChange = { v -> cb.update { it.copy(completionSound = v) } },
                         icon = Cupertino.Speaker2,

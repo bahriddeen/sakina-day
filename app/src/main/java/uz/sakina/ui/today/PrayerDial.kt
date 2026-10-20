@@ -122,13 +122,19 @@ fun PrayerDial(
                 drawCircle(c.onSurfaceVariant, 10.dp.toPx(), at, style = Stroke(1.5.dp.toPx()))
                 drawCircle(c.gold, 3.6.dp.toPx(), at)
 
-                val labelAt = point(fr, radius + 30.dp.toPx())
+                // The label's nearest edge sits a fixed gap outside the marker, whatever its length: the block is
+                // pushed outward by half its own size, so long names ("Bomdod") don't spread back over the ring.
                 val text = measurer.measure(labels.getValue(p), labelStyle)
                 val iconSize = 15.dp.toPx()
+                val blockWidth = maxOf(iconSize, text.size.width.toFloat())
                 val blockHeight = iconSize + 2.dp.toPx() + text.size.height
-                val top = labelAt.y - blockHeight / 2
-                drawIcon(painters.getValue(p), Offset(labelAt.x - iconSize / 2, top), iconSize, c.onSurfaceVariant)
-                drawText(text, topLeft = Offset(labelAt.x - text.size.width / 2, top + iconSize + 2.dp.toPx()))
+                val angle = Math.toRadians(fr * 360.0 - 90.0)
+                val base = point(fr, radius + 15.dp.toPx())
+                val cx = base.x + blockWidth / 2 * cos(angle).toFloat()
+                val cy = base.y + blockHeight / 2 * sin(angle).toFloat()
+                val top = cy - blockHeight / 2
+                drawIcon(painters.getValue(p), Offset(cx - iconSize / 2, top), iconSize, c.onSurfaceVariant)
+                drawText(text, topLeft = Offset(cx - text.size.width / 2, top + iconSize + 2.dp.toPx()))
             }
 
             // "Now" marker: gold sun with a soft halo.

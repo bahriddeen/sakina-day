@@ -74,7 +74,12 @@ fun ScreenHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = Type.ScreenTitle, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                // One line: a long title (Uzbek dates) shrinks a little to fit instead of being cut off.
+                val titleStyle = Type.ScreenTitle
+                androidx.compose.foundation.text.BasicText(
+                    title, style = titleStyle, maxLines = 1,
+                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 17.sp, maxFontSize = titleStyle.fontSize),
+                )
                 if (subtitle != null) Text(subtitle, style = Type.ScreenSubtitle)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = actions)

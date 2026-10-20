@@ -72,12 +72,21 @@ class FocusViewModel @Inject constructor(
     private val _label = MutableStateFlow("")
     val label: StateFlow<String> = _label.asStateFlow()
 
-    /** Ticks on each second boundary; the time shown is always derived from timestamps, never counted. */
-    private val ticks: Flow<Instant> = flow {
-        while (true) {
-            val now = clock.instant()
-            emit(now)
-            delay(1000 - now.toEpochMilli() % 1000)
+    /**
+     * Ticks whenever the time shown changes: on the running timer's own seconds (so 25:00 turns to 24:59 exactly one
+     * second after Start), otherwise on the clock's seconds. The time shown is always derived from timestamps.
+     */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val ticks: Flow<Instant> = repo.timer.flatMapLatest { timer ->
+        flow {
+            while (true) {
+                val now = clock.instant()
+                emit(now)
+                delay(
+                    if (timer is FocusTimer.Running) msUntilShownSecondChanges(Duration.between(now, timer.endsAt).toMillis().coerceAtLeast(0))
+                    else 1000 - now.toEpochMilli() % 1000,
+                )
+            }
         }
     }
 
@@ -153,3 +162,9 @@ class FocusSettingsViewModel @Inject constructor(
         controller.saveSettings(change(current))
     }
 }
+
+/** A few milliseconds past the change, so the redraw lands on the new second rather than just before it. */
+const val TICK_SLACK_MS = 2L
+
+/** How long until a countdown showing [remainingMs] (rounded up to the second) shows the next second down. */
+fun msUntilShownSecondChanges(remainingMs: Long): Long = (remainingMs % 1000).let { if (it == 0L) 1000 else it } + TICK_SLACK_MS

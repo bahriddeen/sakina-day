@@ -1,5 +1,10 @@
 package uz.sakina.ui
 
+import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
@@ -252,8 +257,22 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                     enter = slideInVertically(tween(280, easing = FastOutSlowInEasing)) { it },
                     exit = slideOutVertically(tween(200, easing = FastOutSlowInEasing)) { it },
                 ) {
+                    // Drag it down by the grab bar (or anywhere on it) to close; a short pull springs back.
+                    val dragScope = rememberCoroutineScope()
+                    val drag = remember(req) { androidx.compose.animation.core.Animatable(0f) }
+                    val closeDistance = with(androidx.compose.ui.platform.LocalDensity.current) { 96.dp.toPx() }
                     Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(Tokens.Card)
+                        Modifier.fillMaxWidth()
+                            .offset { androidx.compose.ui.unit.IntOffset(0, drag.value.roundToInt()) }
+                            .draggable(
+                                orientation = Orientation.Vertical,
+                                state = rememberDraggableState { delta -> dragScope.launch { drag.snapTo((drag.value + delta).coerceAtLeast(0f)) } },
+                                onDragStopped = { velocity ->
+                                    if (drag.value > closeDistance || velocity > 1800f) shown.targetState = false
+                                    else dragScope.launch { drag.animateTo(0f) }
+                                },
+                            )
+                            .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(Tokens.Card)
                             .pointerInput(Unit) { detectTapGestures { } },
                     ) {
                         Box(

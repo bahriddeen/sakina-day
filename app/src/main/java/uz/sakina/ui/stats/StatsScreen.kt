@@ -1,5 +1,11 @@
 package uz.sakina.ui.stats
 
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -87,10 +93,15 @@ fun StatsContent(ui: StatsUi, onWindow: (StatsWindow) -> Unit, onSelect: (Catego
         }
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Tile(stringResource(R.string.stats_sessions), "${s.sessions}", stringResource(R.string.stats_sessions_sub, days), Modifier.weight(1f))
-                    Tile(stringResource(R.string.stats_minutes), compactMinutes(s.minutes), stringResource(R.string.stats_minutes_sub, days), Modifier.weight(1f))
-                    Tile(stringResource(R.string.stats_daily_avg), compactMinutes(s.dailyAverage), stringResource(R.string.stats_daily_avg_sub), Modifier.weight(1f))
+                // One card, three equal columns: labels wrap by word, values shrink to fit, units follow the language.
+                MCard(padding = 0.dp) {
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                        Tile(stringResource(R.string.stats_sessions), "${s.sessions}", stringResource(R.string.stats_sessions_sub, days), Modifier.weight(1f))
+                        TileDivider()
+                        Tile(stringResource(R.string.stats_minutes), compactMinutes(s.minutes), stringResource(R.string.stats_minutes_sub, days), Modifier.weight(1f))
+                        TileDivider()
+                        Tile(stringResource(R.string.stats_daily_avg), compactMinutes(s.dailyAverage), stringResource(R.string.stats_daily_avg_sub), Modifier.weight(1f))
+                    }
                 }
             }
             item {
@@ -111,21 +122,29 @@ fun StatsContent(ui: StatsUi, onWindow: (StatsWindow) -> Unit, onSelect: (Catego
     }
 }
 
-/** Fits a tile: 45m, 2h5m, 25h. */
+/** Fits a tile, in the app's language: 45m, 4h 26m, 133h (Uzbek 45d, 4s 26d, 133s). */
+@Composable
 private fun compactMinutes(m: Int): String = when {
-    m < 60 -> "${m}m"
-    m < 600 -> if (m % 60 == 0) "${m / 60}h" else "${m / 60}h${m % 60}m"
-    else -> "${(m + 30) / 60}h" // rounded to the nearest hour
+    m < 60 -> stringResource(R.string.stats_compact_m, m)
+    m < 600 -> if (m % 60 == 0) stringResource(R.string.stats_compact_h, m / 60) else stringResource(R.string.stats_compact_hm, m / 60, m % 60)
+    else -> stringResource(R.string.stats_compact_h, (m + 30) / 60) // rounded to the nearest hour
 }
 
 @Composable
 private fun Tile(label: String, value: String, sub: String, modifier: Modifier) {
-    MCard(modifier, padding = 14.dp) {
-        SectionLabel(label)
-        Text(value, style = Type.Number, maxLines = 1, modifier = Modifier.padding(vertical = 4.dp))
-        Text(sub, style = Type.Secondary.copy(fontSize = 13.sp))
+    Column(modifier.padding(horizontal = 12.dp, vertical = 14.dp)) {
+        Text(label, style = Type.Secondary.copy(fontSize = 12.5.sp), maxLines = 2)
+        BasicText(
+            value, style = Type.Number, maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = Type.Number.fontSize),
+            modifier = Modifier.padding(vertical = 4.dp),
+        )
+        Text(sub, style = Type.Secondary.copy(fontSize = 12.sp), maxLines = 2)
     }
 }
+
+@Composable
+private fun TileDivider() = Box(Modifier.padding(vertical = 14.dp).width(1.dp).fillMaxHeight().background(Tokens.Hairline))
 
 @Composable
 private fun deltaText(c: CategoryStats): String? = c.changePercent?.let { (if (it >= 0) "+" else "") + "$it%" }
@@ -137,8 +156,10 @@ private fun ShiftRow(c: CategoryStats, days: Int) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CategoryDot(c.category, size = 7.dp)
-        Text(categoryName(c.category), style = Type.Body, modifier = Modifier.padding(start = 8.dp))
-        Text(stringResource(R.string.stats_vs_prior, days), style = Type.Secondary, modifier = Modifier.weight(1f))
+        Column(Modifier.padding(start = 10.dp).weight(1f)) {
+            Text(categoryName(c.category), style = Type.Body)
+            Text(stringResource(R.string.stats_vs_prior, days), style = Type.Secondary.copy(fontSize = 12.5.sp))
+        }
         val d = deltaText(c)
         if (d == null) Badge(stringResource(R.string.stats_new), Tokens.NewBadgeBg, Tokens.Positive)
         else Text(d, style = Type.Body.copy(color = if ((c.changePercent ?: 0) < 0) Tokens.Now else Tokens.Positive, fontSize = 15.sp))
@@ -153,6 +174,7 @@ private fun Radar(categories: List<CategoryStats>, modifier: Modifier) {
     val previous = categories.map { c -> animateFloatAsState(c.previousScore.toFloat(), tween(450), label = "p${c.category}").value }
     val grid = Tokens.Hairline
     val ink = Tokens.Ink
+    val accent = Tokens.Selected // the theme's colour (Ink: near-black, Raspberry: raspberry, …)
     val faded = Tokens.TextSecondary
     val labelColors = Category.entries.associateWith { it.color.readable }
     Canvas(modifier) {
@@ -172,8 +194,8 @@ private fun Radar(categories: List<CategoryStats>, modifier: Modifier) {
         }
         for (i in 0 until 5) drawLine(grid, center, at(i, 1f), 1.dp.toPx())
         drawPath(polygon(previous), faded, style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)), join = StrokeJoin.Round))
-        drawPath(polygon(current), ink.copy(alpha = 0.06f))
-        drawPath(polygon(current), ink, style = Stroke(1.8.dp.toPx(), join = StrokeJoin.Round))
+        drawPath(polygon(current), accent.copy(alpha = 0.14f))
+        drawPath(polygon(current), accent, style = Stroke(2.dp.toPx(), join = StrokeJoin.Round))
         Category.entries.forEachIndexed { i, c ->
             val tip = at(i, 1f)
             drawCircle(c.color, 3.5.dp.toPx(), tip)
@@ -216,7 +238,7 @@ private fun CategoryCard(c: CategoryStats, selected: Boolean, top: List<Pair<uz.
 
 @Composable
 private fun Sparkline(values: List<Int>, color: Color, modifier: Modifier) {
-    val ink = Tokens.Ink
+    val accent = Tokens.Selected
     Box(modifier) {
         Canvas(Modifier.fillMaxSize()) {
             if (values.isEmpty()) return@Canvas
@@ -228,7 +250,14 @@ private fun Sparkline(values: List<Int>, color: Color, modifier: Modifier) {
                 val y = size.height - (v.toFloat() / max) * size.height
                 if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
-            drawPath(path, if (values.all { it == 0 }) color else ink, style = Stroke(1.6.dp.toPx(), join = StrokeJoin.Round))
+            if (values.all { it == 0 }) {
+                drawPath(path, color, style = Stroke(1.6.dp.toPx(), join = StrokeJoin.Round))
+                return@Canvas
+            }
+            // A soft wash of the theme colour under the line, fading to nothing at the bottom.
+            val area = Path().apply { addPath(path); lineTo((values.size - 1) * stepX, size.height); lineTo(0f, size.height); close() }
+            drawPath(area, Brush.verticalGradient(listOf(accent.copy(alpha = 0.22f), accent.copy(alpha = 0f))))
+            drawPath(path, accent, style = Stroke(1.8.dp.toPx(), join = StrokeJoin.Round))
         }
     }
 }

@@ -183,3 +183,12 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 ## Uzbek alphabet (16 Oct 2026)
 112. **Two Uzbek options in Settings › Language: "Oʻzbekcha" (the current alphabet) and "Özbekça" (the 2026 alphabet the Senate approved on 10 September 2026: ş, ç, ö, ğ for sh, ch, oʻ, gʻ; "ng" and the glottal-stop apostrophe stay).** The owner tried the app fully switched to the new alphabet, didn't like it, and chose to keep the current alphabet as normal Uzbek with the new one as an extra choice. Oʻzbekcha is `values-uz` (language code "uz", what everyone who picked Uzbek before keeps); Özbekça is `values-uz-rXN`, generated from it by `tools/uz_new_alphabet.py` (code "uz-XN"; XN is a private-use region, so a phone set to Uzbek never lands on it by accident).
 113. **Typing works in either alphabet:** Quick Add ("peşindan keyin", "har çorşanba", "iş kunlari"), the automatic category guess, and city and icon search accept the old and the new spellings, since people will type both for years. Built-in city names and Notes' text search are unchanged.
+
+## Owner feedback, 20 Oct
+114. **The More cards show only the title and the live status**; the one-line descriptions (and the Settings card's) are gone. Settings also drops the explanations under Task reminders, Week starts on and Completion sound.
+115. **Today's header date is spelled out in Uzbek** ("Bugun · Payshanba, 15-oktabr"); English keeps "Thu 15 Oct". A header title that's too long shrinks a little (down to 17 sp) instead of being cut off.
+116. **The prayer dial's labels sit outside their markers by their own size**, so long names (Bomdod, Xufton) no longer overlap the ring.
+117. **"Show N done" has a chevron** that points down while done tasks are hidden and turns up when they're shown.
+118. **Pomodoro redraws on the timer's own seconds**, so 25:00 turns to 24:59 exactly one second after Start (it could take up to about two seconds when the screen followed the phone clock's seconds).
+119. **Quick Add closes by dragging it down** (by its grab bar or anywhere on it); a short pull springs back.
+120. **Statistics follow the theme colour:** the category line charts (with a soft fill under them) and the radar's shape use the theme's main colour instead of ink. The three summary figures sit in one card with word-wrapping labels, values that shrink to fit, and units in the app's language ("4s 26d", "133s" in Uzbek). The "noticeable changes" rows put "vs the previous N days" on its own line.
