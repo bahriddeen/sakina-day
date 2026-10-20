@@ -192,3 +192,12 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 118. **Pomodoro redraws on the timer's own seconds**, so 25:00 turns to 24:59 exactly one second after Start (it could take up to about two seconds when the screen followed the phone clock's seconds).
 119. **Quick Add closes by dragging it down** (by its grab bar or anywhere on it); a short pull springs back.
 120. **Statistics follow the theme colour:** the category line charts (with a soft fill under them) and the radar's shape use the theme's main colour instead of ink. The three summary figures sit in one card with word-wrapping labels, values that shrink to fit, and units in the app's language ("4s 26d", "133s" in Uzbek). The "noticeable changes" rows put "vs the previous N days" on its own line.
+
+## First-run setup (20 Oct)
+121. **New installs open on a four-step setup** modelled on the owner's references but in Sakina Day's own look:
+   - **Welcome**, in the app's light style: the crescent icon, "Welcome to Sakina Day", "A calm day, built around your prayers", a preview of the prayer dial on a sample afternoon, and a language picker (English, Oʻzbekcha, Özbekça) that switches in place.
+   - **Location**, over a drawn dusk sky with a mosque silhouette in the icon's navy and gold (no photo: the reference's image isn't ours to use): why the app asks, "Locate me" and "Skip".
+   - **City**, after Skip or when locating fails: search plus Uzbekistan's cities suggested.
+   - **Permissions**: notifications (Allow, then a green "Allowed"; "Open settings" once Android stops asking) and battery optimisation (Turn off, then "Done"), with the chosen city shown at the top, then Continue.
+   Every step can be skipped. The setup replaces the app's old first-launch notification and battery prompts for new installs.
+122. **Who sees it:** anyone who has no city yet and hasn't finished the setup. People updating from an older version already have a city and go straight to Today. Someone who once skipped choosing a city on an older version sees it once. The decision is made once per launch, so choosing a city during the setup doesn't end it before the permissions step.
