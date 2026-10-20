@@ -70,6 +70,14 @@
     <!-- Today -->
     <string name="today_title">Today · %1$s</string>
     <string name="today_date_label">%1$s %2$d %3$s</string>
+    <!-- The date in Today's header: short names in English ("Thu 15 Oct"). -->
+    <string-array name="today_weekdays">
+        <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
+    </string-array>
+    <string-array name="today_months">
+        <item>Jan</item><item>Feb</item><item>Mar</item><item>Apr</item><item>May</item><item>Jun</item>
+        <item>Jul</item><item>Aug</item><item>Sep</item><item>Oct</item><item>Nov</item><item>Dec</item>
+    </string-array>
     <string name="today_now_badge">NOW</string>
     <string name="today_add_after">+ add task after %1$s</string>
     <string name="today_show_done">show %1$d done</string>
@@ -174,10 +182,13 @@
     <string name="stats_minutes_sub">current %1$dd</string>
     <string name="stats_daily_avg">Daily avg</string>
     <string name="stats_daily_avg_sub">all axes</string>
+    <string name="stats_compact_m">%1$dm</string>
+    <string name="stats_compact_h">%1$dh</string>
+    <string name="stats_compact_hm">%1$dh %2$dm</string>
     <string name="stats_radar_title">5-axis balance · %1$dd</string>
     <string name="stats_radar_sub">solid = current · dashed = prior period</string>
     <string name="stats_shifts">Notable shifts</string>
-    <string name="stats_vs_prior">" · vs prior %1$dd"</string>
+    <string name="stats_vs_prior">vs the previous %1$d days</string>
     <string name="stats_new">new</string>
     <string name="stats_score">%1$s/10</string>
     <string name="stats_axis_physical">Physical</string>
@@ -236,7 +247,6 @@
     <string name="settings_prayers_on">%1$d of %2$d prayers on</string>
     <string name="settings_all_silent">All prayers silent</string>
     <string name="settings_task_reminders">Task reminders</string>
-    <string name="settings_task_reminders_note">a notification when each task starts</string>
     <string name="settings_backup">Backup</string>
     <string name="settings_backup_auto">Automatic backup to your Google account: %1$s</string>
     <string name="settings_backup_auto_unknown">Automatic backup to your Google account is on</string>
@@ -510,9 +520,7 @@
     <string name="habits_reorder_handle">Drag to move</string>
     <!-- Week start -->
     <string name="settings_week_start">Week starts on</string>
-    <string name="settings_week_start_hint">Calendars, habit weeks and “next week”</string>
     <string name="settings_completion_sound">Completion sound</string>
-    <string name="settings_completion_sound_note">a short chime when you mark something done</string>
     <string name="week_start_monday">Monday</string>
     <string name="week_start_saturday">Saturday</string>
     <string name="week_start_sunday">Sunday</string>

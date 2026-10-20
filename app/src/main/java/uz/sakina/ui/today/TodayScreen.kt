@@ -1,5 +1,6 @@
 package uz.sakina.ui.today
 
+import androidx.compose.ui.graphics.graphicsLayer
 import uz.sakina.ui.components.AppSnackbarHost
 import uz.sakina.ui.icons.Cupertino
 import androidx.compose.animation.animateColorAsState
@@ -86,7 +87,6 @@ import uz.sakina.ui.hijriMonth
 import uz.sakina.ui.prayerName
 import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
-import uz.sakina.ui.weekdayShort
 
 data class TodayActions(
     val onAdd: (Prayer?) -> Unit = {},
@@ -176,8 +176,12 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
     LaunchedEffect(ui.day) { localOrder.clear() }
 
     val hijri = ui.state.hijri(ui.day)
-    val months = stringArrayResource(R.array.months)
-    val dateLabel = stringResource(R.string.today_date_label, weekdayShort(ui.day.dayOfWeek.value), ui.day.dayOfMonth, months[ui.day.monthValue - 1].take(3))
+    // Short names in English ("Thu 15 Oct"), full ones in Uzbek ("Payshanba, 15-oktabr"), as the owner asked.
+    val dateLabel = stringResource(
+        R.string.today_date_label,
+        stringArrayResource(R.array.today_weekdays)[ui.day.dayOfWeek.value - 1], ui.day.dayOfMonth,
+        stringArrayResource(R.array.today_months)[ui.day.monthValue - 1],
+    )
     val hijriLabel = "${hijri.day} ${hijriMonth(hijri)}"
 
     Box(Modifier.fillMaxSize().background(Tokens.Page)) {
@@ -392,11 +396,22 @@ private fun LazyListScope.blockItems(
 
     if (isPast && doneCount > 0) {
         item(key = "done-toggle-${block.prayer}") {
-            Text(
-                stringResource(if (expanded) R.string.today_hide_done else R.string.today_show_done, doneCount),
-                style = Type.Secondary.copy(fontSize = 13.sp),
-                modifier = Modifier.padding(start = 28.dp).clickable(onClick = onToggleExpanded).padding(vertical = 4.dp),
-            )
+            // A chevron shows it opens and closes: down while the done tasks are hidden, up while they're shown.
+            val turn by androidx.compose.animation.core.animateFloatAsState(if (expanded) 180f else 0f, label = "doneChevron")
+            Row(
+                Modifier.padding(start = 20.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onToggleExpanded)
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(if (expanded) R.string.today_hide_done else R.string.today_show_done, doneCount),
+                    style = Type.Secondary.copy(fontSize = 13.sp),
+                )
+                Icon(
+                    Cupertino.ChevronDown, null, tint = Tokens.TextSecondary,
+                    modifier = Modifier.padding(start = 4.dp).size(13.dp).graphicsLayer { rotationZ = turn },
+                )
+            }
         }
     }
 

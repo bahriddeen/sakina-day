@@ -63,7 +63,15 @@
     </string-array>
 
     <string name="today_title">Bugun · %1$s</string>
-    <string name="today_date_label">%1$s %2$d %3$s</string>
+    <!-- Bugungi sana sarlavhasi: toʻliq nomlar ("Payshanba, 15-oktabr"). -->
+    <string name="today_date_label">%1$s, %2$d-%3$s</string>
+    <string-array name="today_weekdays">
+        <item>Duşanba</item><item>Seşanba</item><item>Çorşanba</item><item>Payşanba</item><item>Juma</item><item>Şanba</item><item>Yakşanba</item>
+    </string-array>
+    <string-array name="today_months">
+        <item>yanvar</item><item>fevral</item><item>mart</item><item>aprel</item><item>may</item><item>iyun</item>
+        <item>iyul</item><item>avgust</item><item>sentabr</item><item>oktabr</item><item>noyabr</item><item>dekabr</item>
+    </string-array>
     <string name="today_now_badge">HOZIR</string>
     <string name="today_add_after">+ %1$sdan keyin vazifa qöşiş</string>
     <string name="today_show_done">%1$d ta bajarilganni körsatiş</string>
@@ -164,10 +172,13 @@
     <string name="stats_minutes_sub">joriy %1$d kun</string>
     <string name="stats_daily_avg">Kunlik örtaça</string>
     <string name="stats_daily_avg_sub">barça yönalişlar</string>
+    <string name="stats_compact_m">%1$dd</string>
+    <string name="stats_compact_h">%1$ds</string>
+    <string name="stats_compact_hm">%1$ds %2$dd</string>
     <string name="stats_radar_title">5 yönaliş muvozanati · %1$d kun</string>
     <string name="stats_radar_sub">töliq çiziq = joriy · punktir = oldingi davr</string>
     <string name="stats_shifts">Sezilarli özgarişlar</string>
-    <string name="stats_vs_prior">" · oldingi %1$d kunga nisbatan"</string>
+    <string name="stats_vs_prior">oldingi %1$d kunga nisbatan</string>
     <string name="stats_new">yangi</string>
     <string name="stats_score">%1$s/10</string>
     <string name="stats_axis_physical">Jismoniy</string>
@@ -224,7 +235,6 @@
     <string name="settings_prayers_on">%2$d namozdan %1$d tasi yoqilgan</string>
     <string name="settings_all_silent">Barça namozlar ovozsiz</string>
     <string name="settings_task_reminders">Vazifa eslatmalari</string>
-    <string name="settings_task_reminders_note">har bir vazifa boşlanganda bildirişnoma</string>
     <string name="settings_backup">Zaxira nusxa</string>
     <string name="settings_backup_auto">Google hisobingizga avtomatik zaxira: %1$s</string>
     <string name="settings_backup_auto_unknown">Google hisobingizga avtomatik zaxira yoqilgan</string>
@@ -496,9 +506,7 @@
     <string name="habits_reorder_handle">Suriş uçun torting</string>
     <!-- Week start -->
     <string name="settings_week_start">Hafta boşlanadi</string>
-    <string name="settings_week_start_hint">Kalendarlar, odat haftalari va “keyingi hafta”</string>
     <string name="settings_completion_sound">Bajarilganda ovoz</string>
-    <string name="settings_completion_sound_note">biror narsani bajarilgan deb belgilaganda qisqa jiringlaş</string>
     <string name="week_start_monday">Duşanba</string>
     <string name="week_start_saturday">Şanba</string>
     <string name="week_start_sunday">Yakşanba</string>

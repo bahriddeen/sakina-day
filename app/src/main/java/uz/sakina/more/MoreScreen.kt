@@ -92,7 +92,7 @@ fun MoreContent(cards: List<MoreCard>, onOpen: (MiniApp) -> Unit) {
     }
 }
 
-/** Icon tile, title, one-line description and live status; a ring when the mini-app has progress to show. */
+/** Icon tile, title and live status; a ring when the mini-app has progress to show. (No description line: the owner wanted the cards clean.) */
 @Composable
 fun MiniAppCard(card: MoreCard, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
@@ -113,12 +113,11 @@ fun MiniAppCard(card: MoreCard, onClick: () -> Unit) {
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(card.app.title), style = Type.CardTitle.copy(fontWeight = FontWeight.Medium, fontSize = 17.sp))
-                Text(stringResource(card.app.description), style = Type.Secondary.copy(fontSize = 13.sp), maxLines = 2)
                 if (status != null) {
                     Text(
                         stringResource(status.text, *status.args.toTypedArray()),
                         style = Type.Figures.copy(fontSize = 13.sp),
-                        modifier = Modifier.padding(top = 6.dp),
+                        modifier = Modifier.padding(top = 3.dp),
                         maxLines = 1,
                     )
                 }

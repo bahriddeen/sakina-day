@@ -23,4 +23,12 @@ class FocusUiTest {
         assertThat(ui(running, start.minusMillis(600)).remaining).isEqualTo(planned)
         assertThat(ui(running, start.plusSeconds(1)).remaining).isEqualTo(planned.minusSeconds(1))
     }
+
+    @Test fun theScreenRedrawsTheMomentTheShownSecondChanges() {
+        // 25:00 exactly: the next change (to 24:59) is one second away.
+        assertThat(msUntilShownSecondChanges(1_500_000)).isEqualTo(1_000 + TICK_SLACK_MS)
+        // 24:59.4 shows as 25:00 (rounded up); it turns to 24:59 in 0.4 s, not at the clock's next whole second.
+        assertThat(msUntilShownSecondChanges(1_499_400)).isEqualTo(400 + TICK_SLACK_MS)
+        assertThat(msUntilShownSecondChanges(1)).isEqualTo(1 + TICK_SLACK_MS)
+    }
 }
