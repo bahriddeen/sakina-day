@@ -103,6 +103,7 @@ data class SettingsCallbacks(
     val useLocation: () -> Unit = {},
     val openReminders: () -> Unit = {},
     val openTheme: () -> Unit = {},
+    val openAppIcon: () -> Unit = {},
     val setLanguage: (String) -> Unit = {},
     val turnOnNotifications: () -> Unit = {},
     val export: () -> Unit = {},
@@ -118,7 +119,13 @@ private fun hasLocationPermission(context: Context) =
     ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
 @Composable
-fun SettingsScreen(onOpenReminders: () -> Unit, onOpenTheme: () -> Unit = {}, onBack: (() -> Unit)? = null, vm: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(
+    onOpenReminders: () -> Unit,
+    onOpenTheme: () -> Unit = {},
+    onOpenAppIcon: () -> Unit = {},
+    onBack: (() -> Unit)? = null,
+    vm: SettingsViewModel = hiltViewModel(),
+) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -202,6 +209,7 @@ fun SettingsScreen(onOpenReminders: () -> Unit, onOpenTheme: () -> Unit = {}, on
                 },
                 openReminders = onOpenReminders,
                 openTheme = onOpenTheme,
+                openAppIcon = onOpenAppIcon,
                 setLanguage = { code ->
                     vm.launchUpdate { it.copy(language = code) }
                     AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(code))
@@ -425,6 +433,13 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         value = "$themeName · $appearanceName",
                         icon = Cupertino.Paintbrush,
                         onClick = cb.openTheme,
+                    )
+                    RowDivider()
+                    SettingsRow(
+                        label = stringResource(R.string.settings_app_icon),
+                        value = stringResource(uz.sakina.ui.theme.ThemeCatalog.byKey(uz.sakina.appicon.AppIcons.byKey(s.appIcon).key).name),
+                        icon = Cupertino.MoonStars,
+                        onClick = cb.openAppIcon,
                     )
                     RowDivider()
                     DropdownRow(

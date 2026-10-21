@@ -10,6 +10,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import uz.sakina.data.settings.Appearance
+import uz.sakina.ui.settings.AppIconContent
 import uz.sakina.ui.settings.ThemeContent
 import uz.sakina.ui.theme.ThemeCatalog
 import uz.sakina.ui.theme.MindfulColors
@@ -96,6 +97,19 @@ class ThemePickerScreenshotTest : ScreenshotTestBase() {
                 compose.onRoot().captureRoboImage("screenshots/theme-picker-${spec.key}${if (dark) "-dark" else ""}.png")
             }
         }
+    }
+}
+
+/** Settings › App icon: Ink picked in light Ink, and Kale picked under a different theme in dark mode. */
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "w360dp-h800dp-xxhdpi")
+class AppIconPickerScreenshotTest : ScreenshotTestBase() {
+    @Test fun inkLight() = scene("ink", theme("ink", dark = false), "app-icon-picker.png")
+    @Test fun kaleUnderLavenderDark() = scene("kale", theme("lavender", dark = true), "app-icon-picker-kale-dark.png")
+
+    private fun scene(icon: String, colors: MindfulColors, file: String) {
+        compose.setContent { MindfulTheme(colors) { AppIconContent(icon, onIcon = {}, onBack = {}) } }
+        compose.onRoot().captureRoboImage("screenshots/$file")
     }
 }
 

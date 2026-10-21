@@ -195,8 +195,8 @@ class DemoDataGenerator {
 
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val miniApps = setOf(
-            QazoBackup(env.db, QazoReminders(context, env.qazo, env.clock, env.dayState)),
-            FocusBackup(env.db, FocusController(context, env.focus, env.clock, env.dayState)),
+            QazoBackup(env.db, QazoReminders(context, env.qazo, env.clock, env.dayState, env.settings)),
+            FocusBackup(env.db, FocusController(context, env.focus, env.clock, env.dayState, env.settings)),
             NotesBackup(env.db, env.notebook.files),
         )
         val backup = BackupManager(env.db, env.settings, File.createTempFile("snap", ".json").apply { delete() }, env.clock, miniApps)

@@ -103,7 +103,7 @@ class OneTodayTest {
         env.focus.update { t, s -> FocusEngine.start(t, s, earlyTuesday) }
         env.focus.update { t, s -> FocusEngine.finish(t, s, earlyTuesday.plus(Duration.ofMinutes(25))) }
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val controller = FocusController(app, env.focus, env.clock, env.dayState)
+        val controller = FocusController(app, env.focus, env.clock, env.dayState, env.settings)
         val ui = env.vm { FocusViewModel(env.focus, controller, env.dayState, env.clock) }.ui.await { it != null }!!
         assertThat(ui.today).isEqualTo(appToday)
         assertThat(ui.completedToday).isEqualTo(0)
@@ -124,7 +124,7 @@ class OneTodayTest {
     @Test fun aQazoReminderCountsTodayInTheAppsZone() = runBlocking {
         val app = ApplicationProvider.getApplicationContext<Application>()
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
-        val reminders = QazoReminders(app, env.qazo, env.clock, env.dayState).apply { onCreate() }
+        val reminders = QazoReminders(app, env.qazo, env.clock, env.dayState, env.settings).apply { onCreate() }
         env.qazo.startManual()
         env.qazo.setRemaining(QazoPrayer.FAJR, 5)
         env.qazo.setDailyGoal(1)

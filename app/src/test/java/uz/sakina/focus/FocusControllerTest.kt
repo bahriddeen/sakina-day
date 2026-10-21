@@ -36,7 +36,7 @@ class FocusControllerTest {
         override fun instant() = now
     }
     private val clock = MovableClock(env.now, env.zone)
-    private val controller = FocusController(app, env.focus, clock, uz.sakina.ui.state.DayStateSource(env.settings, clock))
+    private val controller = FocusController(app, env.focus, clock, uz.sakina.ui.state.DayStateSource(env.settings, clock), env.settings)
 
     init {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)

@@ -20,6 +20,7 @@ import uz.sakina.MainActivity
 import uz.sakina.R
 import uz.sakina.data.PlannerRepository
 import uz.sakina.data.settings.AdhanSound
+import uz.sakina.data.settings.SettingsRepository
 import uz.sakina.planner.OccurrenceStatus
 import uz.sakina.prayer.Prayer
 
@@ -49,6 +50,7 @@ class AlarmReceiver : BroadcastReceiver() {
     @Inject lateinit var scheduler: AlarmScheduler
     @Inject lateinit var planner: PlannerRepository
     @Inject lateinit var widget: uz.sakina.widget.WidgetUpdater
+    @Inject lateinit var settings: SettingsRepository
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
@@ -56,7 +58,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 scheduler.reschedule()
                 widget.refresh()
             }
-            ACTION_PRAYER -> showPrayer(context, intent)
+            ACTION_PRAYER -> async { showPrayer(context, intent) }
             // A snoozed or stale alarm may outlive its task; only notify while the occurrence is still open.
             ACTION_TASK -> async {
                 if (intent.getBooleanExtra(EXTRA_SNOOZED, false)) scheduler.clearSnooze(intent.getIntExtra(EXTRA_CODE, 0))
@@ -71,7 +73,7 @@ class AlarmReceiver : BroadcastReceiver() {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    private fun showPrayer(context: Context, intent: Intent) {
+    private suspend fun showPrayer(context: Context, intent: Intent) {
         val prayer = Prayer.valueOf(intent.getStringExtra(EXTRA_PRAYER) ?: return)
         val day = intent.getStringExtra(EXTRA_DAY) ?: return
         val sound = AdhanSound.valueOf(intent.getStringExtra(EXTRA_SOUND) ?: AdhanSound.ADHAN1.name)
@@ -85,7 +87,8 @@ class AlarmReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, Channels.prayer(sound))
-            .setSmallIcon(R.drawable.ic_stat_sakina)
+            .setSmallIcon(R.drawable.ic_stat_moon)
+            .setColor(settings.notificationColor())
             .setContentTitle(name)
             .setContentText(if (lead > 0) context.getString(R.string.notif_prayer_lead, name, lead) else context.getString(R.string.notif_prayer_on_time, name))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
@@ -97,7 +100,7 @@ class AlarmReceiver : BroadcastReceiver() {
         post(context, id, n)
     }
 
-    private fun showTask(context: Context, intent: Intent) {
+    private suspend fun showTask(context: Context, intent: Intent) {
         val id = intent.getIntExtra(EXTRA_CODE, 0)
         val title = intent.getStringExtra(EXTRA_TITLE) ?: return
         val minutes = intent.getIntExtra(EXTRA_DURATION, 0)
@@ -107,7 +110,8 @@ class AlarmReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, Channels.TASKS)
-            .setSmallIcon(R.drawable.ic_stat_sakina)
+            .setSmallIcon(R.drawable.ic_stat_moon)
+            .setColor(settings.notificationColor())
             .setContentTitle(title)
             .setContentText(context.getString(R.string.notif_task_body) + " · " + context.getString(R.string.duration_min, minutes))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

@@ -46,8 +46,8 @@ class DemoBackupTest {
         val json = listOf(File("../docs/demo/sakina-day-demo.json"), File("docs/demo/sakina-day-demo.json")).first { it.exists() }.readText()
         val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         val miniApps = setOf(
-            uz.sakina.qazo.QazoBackup(env.db, uz.sakina.qazo.notify.QazoReminders(context, env.qazo, env.clock, env.dayState)),
-            uz.sakina.focus.FocusBackup(env.db, uz.sakina.focus.platform.FocusController(context, env.focus, env.clock, env.dayState)),
+            uz.sakina.qazo.QazoBackup(env.db, uz.sakina.qazo.notify.QazoReminders(context, env.qazo, env.clock, env.dayState, env.settings)),
+            uz.sakina.focus.FocusBackup(env.db, uz.sakina.focus.platform.FocusController(context, env.focus, env.clock, env.dayState, env.settings)),
             uz.sakina.notes.NotesBackup(env.db, env.notebook.files),
         )
         val backup = BackupManager(env.db, env.settings, File.createTempFile("snap", ".json").apply { delete() }, env.clock, miniApps)
