@@ -55,6 +55,8 @@ data class AppSettings(
     /** A [uz.sakina.ui.theme.ThemeCatalog] key, kept as text so a key this build doesn't know falls back to the default. */
     val theme: String = "ink",
     val appearance: Appearance = Appearance.LIGHT,
+    /** A [uz.sakina.appicon.AppIcons] key (the same keys as the themes, but chosen separately); unknown keys mean Ink. */
+    val appIcon: String = "ink",
     @Serializable(with = InstantSerializer::class) val lastAutoBackupAt: Instant? = null,
     /** True once the first-run setup was finished or skipped; see [uz.sakina.ui.onboarding.needsOnboarding]. */
     val onboardingDone: Boolean = false,

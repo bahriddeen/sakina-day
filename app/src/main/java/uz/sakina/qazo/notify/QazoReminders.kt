@@ -32,7 +32,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import uz.sakina.MainActivity
 import uz.sakina.R
+import uz.sakina.data.settings.SettingsRepository
 import uz.sakina.more.MiniAppLifecycle
+import uz.sakina.notify.notificationColor
 import uz.sakina.qazo.data.QazoRepository
 import uz.sakina.qazo.data.QazoStats
 
@@ -43,6 +45,7 @@ class QazoReminders @Inject constructor(
     private val repo: QazoRepository,
     private val clock: Clock,
     private val dayState: uz.sakina.ui.state.DayStateSource,
+    private val settings: SettingsRepository,
 ) : MiniAppLifecycle {
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val prefs = context.getSharedPreferences("qazo_reminders", Context.MODE_PRIVATE)
@@ -85,7 +88,8 @@ class QazoReminders @Inject constructor(
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_sakina)
+            .setSmallIcon(R.drawable.ic_stat_moon)
+            .setColor(settings.notificationColor())
             .setContentTitle(context.getString(R.string.qazo_reminder_title, doneToday, goal))
             .setContentText(context.resources.getQuantityString(R.plurals.qazo_reminder_text, state.totalRemaining, state.totalRemaining))
             .setContentIntent(open)

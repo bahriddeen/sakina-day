@@ -221,10 +221,12 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                     SettingsScreen(
                         onOpenReminders = { nav.navigate(PrayerRemindersRoute) },
                         onOpenTheme = { nav.navigate(uz.sakina.ui.settings.ThemeRoute) { launchSingleTop = true } },
+                        onOpenAppIcon = { nav.navigate(uz.sakina.ui.settings.AppIconRoute) { launchSingleTop = true } },
                         onBack = { nav.popBackStack() },
                     )
                 }
                 composable<uz.sakina.ui.settings.ThemeRoute> { uz.sakina.ui.settings.ThemeScreen(onBack = { nav.popBackStack() }) }
+                composable<uz.sakina.ui.settings.AppIconRoute> { uz.sakina.ui.settings.AppIconScreen(onBack = { nav.popBackStack() }) }
                 // Each mini-app adds its own screens; nothing here changes when one is added.
                 miniApps.forEach { app -> with(app) { screens(nav) } }
                 composable<PrayerRemindersRoute> { PrayerRemindersScreen(onBack = { nav.popBackStack() }) }

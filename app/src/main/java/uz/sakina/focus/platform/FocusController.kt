@@ -26,6 +26,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import uz.sakina.MainActivity
 import uz.sakina.R
+import uz.sakina.data.settings.SettingsRepository
 import uz.sakina.focus.FocusEngine
 import uz.sakina.focus.FocusMode
 import uz.sakina.focus.FocusSettings
@@ -33,6 +34,7 @@ import uz.sakina.focus.FocusTimer
 import uz.sakina.focus.Transition
 import uz.sakina.focus.data.FocusRepository
 import uz.sakina.more.MiniAppLifecycle
+import uz.sakina.notify.notificationColor
 import uz.sakina.ui.clock
 
 /**
@@ -46,6 +48,7 @@ class FocusController @Inject constructor(
     private val repo: FocusRepository,
     private val clock: Clock,
     private val dayState: uz.sakina.ui.state.DayStateSource,
+    private val appSettings: SettingsRepository,
 ) : MiniAppLifecycle {
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val mutex = Mutex()
@@ -106,11 +109,12 @@ class FocusController @Inject constructor(
 
     // --- Notifications -------------------------------------------------------------------------------------
 
-    private fun showOngoing(timer: FocusTimer) {
+    private suspend fun showOngoing(timer: FocusTimer) {
         if (!canNotify()) return
         val title = modeName(timer.mode)
         val b = NotificationCompat.Builder(context, CHANNEL_TIMER)
-            .setSmallIcon(R.drawable.ic_stat_sakina)
+            .setSmallIcon(R.drawable.ic_stat_moon)
+            .setColor(appSettings.notificationColor())
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
@@ -156,7 +160,8 @@ class FocusController @Inject constructor(
         }
         if (canNotify()) {
             val b = NotificationCompat.Builder(context, CHANNEL_DONE)
-                .setSmallIcon(R.drawable.ic_stat_sakina)
+                .setSmallIcon(R.drawable.ic_stat_moon)
+                .setColor(appSettings.notificationColor())
                 .setContentTitle(title)
                 .setContentText(listOf(text, context.getString(R.string.focus_notif_today, done, settings.dailyGoal)).joinToString(" · "))
                 .setCategory(NotificationCompat.CATEGORY_ALARM)

@@ -612,6 +612,11 @@
     <string name="theme_appearance_dark">Dark</string>
     <string name="theme_appearance_hint">System follows your phone’s dark theme setting</string>
     <string name="theme_colors">Colour</string>
+    <string name="settings_app_icon">App icon</string>
+    <string name="app_icon_title">App icon</string>
+    <string name="app_icon_subtitle">On your home screen and in the app list</string>
+    <string name="app_icon_colors">Colour</string>
+    <string name="app_icon_hint">Some phones take the icon off the home screen when it changes. It stays in the app list, so you can add it back from there.</string>
     <string name="theme_preview">Preview</string>
     <string name="theme_preview_task">Read for 20 minutes</string>
     <string name="theme_preview_task_done">Morning walk</string>

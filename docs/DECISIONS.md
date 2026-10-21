@@ -201,3 +201,12 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
    - **Permissions**: notifications (Allow, then a green "Allowed"; "Open settings" once Android stops asking) and battery optimisation (Turn off, then "Done"), with the chosen city shown at the top, then Continue.
    Every step can be skipped. The setup replaces the app's old first-launch notification and battery prompts for new installs.
 122. **Who sees it:** anyone who has no city yet and hasn't finished the setup. People updating from an older version already have a city and go straight to Today. Someone who once skipped choosing a city on an older version sees it once. The decision is made once per launch, so choosing a city during the setup doesn't end it before the permissions step.
+
+## Moon icon and name (21 Oct)
+123. **The launcher name is just "Sakina"**, in every language. Only the label under the icon changed; the package name and signing are the same, so updates install over the old app.
+124. **The owner's moon icon replaces the crescent-and-sun icon**: a cream crescent and cloud with small stars, from the owner's icon kit, in nine colours (one per theme). Ink, on a near-black tile, is the default and what the welcome screen shows.
+125. **Settings › App › App icon picks the colour, separately from the theme.** The owner chose this over an icon that follows the theme, because changing the icon makes Pixel and some other launchers take it off the home screen, which shouldn't happen just from trying themes. The picker says so. The choice is saved in settings, so backups carry it, and it is put back on the launcher at every app start.
+   - **Where it shows:** the home screen and app list, recents, the share-sheet entry on phones whose share sheet uses it, and the tint of the notification moon (Android 12–15).
+   - **Where it can't:** Android draws some things with the app-wide icon, which apps can't change at runtime: Settings › Apps › App info, Pixel's share sheet, and notifications on Android 16 and later, which show the app icon instead of the tinted moon. Those stay Ink.
+   - The first update to this version moves the launcher entry once, so a home-screen shortcut from an older version may need adding again.
+126. **Notifications use the kit's moon silhouette**, tinted with the chosen app icon's colour (near-black for Ink, green for Kale, and so on).

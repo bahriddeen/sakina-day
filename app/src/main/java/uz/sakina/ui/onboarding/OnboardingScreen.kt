@@ -39,7 +39,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -97,11 +96,13 @@ import java.time.ZoneId
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import uz.sakina.R
+import uz.sakina.appicon.AppIcons
 import uz.sakina.prayer.DaySchedule
 import uz.sakina.prayer.Prayer
 import uz.sakina.ui.icons.Cupertino
 import uz.sakina.ui.prayerName
 import uz.sakina.ui.settings.APP_LANGUAGES
+import uz.sakina.ui.settings.AppIconImage
 import uz.sakina.ui.settings.Place
 import uz.sakina.ui.settings.UZBEK_NEW_ALPHABET
 import uz.sakina.ui.theme.LocalMindfulColors
@@ -219,14 +220,10 @@ private fun WelcomePage(onLanguage: (String) -> Unit, onStart: () -> Unit) {
     }
 }
 
-/** The launcher icon's two layers, cropped to a circle the way launchers show it. */
+/** The launcher icon, cropped to a circle the way launchers show it. A new install always starts on Ink. */
 @Composable
 private fun AppIcon(modifier: Modifier) {
-    Box(modifier.shadow(14.dp, CircleShape).clip(CircleShape), contentAlignment = Alignment.Center) {
-        // An adaptive icon is 108 units with the middle 72 visible.
-        Image(painterResource(R.drawable.ic_launcher_background), null, Modifier.requiredSize(144.dp))
-        Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(144.dp))
-    }
+    AppIconImage(AppIcons.Ink, modifier.shadow(14.dp, CircleShape))
 }
 
 /** English, Oʻzbekcha or Özbekça; picking one restarts the screen in that language, on this same page. */
