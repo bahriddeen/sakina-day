@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copy follows the original mindful.so app (recovered from its bundle) where it existed. -->
 <resources>
-    <string name="app_name">Sakina Day</string>
+    <string name="app_name">Sakina</string>
 
     <!-- Common -->
     <string name="cancel">Cancel</string>
