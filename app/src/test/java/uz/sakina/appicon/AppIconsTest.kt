@@ -35,9 +35,13 @@ class AppIconsTest {
         Intent(Intent.ACTION_SEND).setType("text/plain").setPackage(context.packageName), 0,
     ).map { it.activityInfo.name }
 
-    @Test fun `one icon per theme, with the theme's key and in the same order`() {
-        assertEquals(ThemeCatalog.all.map { it.key }, AppIcons.all.map { it.key })
+    @Test fun `a dark and a light icon per theme, in the theme order, with distinct keys and aliases`() {
+        assertEquals(ThemeCatalog.all.map { it.key }, AppIcons.dark.map { it.key })
+        assertEquals(ThemeCatalog.all.map { "${it.key}_light" }, AppIcons.light.map { it.key })
+        assertEquals(ThemeCatalog.all.map { it.key }, AppIcons.light.map { it.theme })
+        assertEquals(AppIcons.all.size, AppIcons.all.map { it.key }.toSet().size)
         assertEquals(AppIcons.all.size, AppIcons.all.map { it.alias }.toSet().size)
+        assertEquals(AppIcons.byKey("kale_light"), AppIcons.light.single { it.theme == "kale" })
     }
 
     @Test fun `every icon is an alias of MainActivity in the manifest, showing its own icon`() {
@@ -61,6 +65,11 @@ class AppIconsTest {
         assertEquals(AppIcons.byKey("kale"), switcher.current())
         assertEquals(listOf("uz.sakina.AppIconKale"), launcherEntries())
         assertEquals(listOf("uz.sakina.AppIconKale"), shareTargets())
+
+        switcher.apply("lagoon_light")
+        assertEquals(AppIcons.byKey("lagoon_light"), switcher.current())
+        assertEquals(listOf("uz.sakina.AppIconLagoonLight"), launcherEntries())
+        assertEquals(listOf("uz.sakina.AppIconLagoonLight"), shareTargets())
 
         switcher.apply("ink")
         assertEquals(listOf("uz.sakina.AppIconInk"), launcherEntries())

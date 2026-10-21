@@ -80,13 +80,15 @@ fun AppIconContent(iconKey: String, onIcon: (String) -> Unit, onBack: (() -> Uni
             }
         }
         LazyColumn(contentPadding = screenPadding(), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-            item {
-                SectionLabel(stringResource(R.string.app_icon_colors), Modifier.padding(start = 4.dp, bottom = 8.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    AppIcons.all.chunked(3).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            row.forEach { icon -> IconChoice(icon, icon == selected, { onIcon(icon.key) }, Modifier.weight(1f)) }
-                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+            listOf(R.string.theme_appearance_dark to AppIcons.dark, R.string.theme_appearance_light to AppIcons.light).forEach { (label, icons) ->
+                item {
+                    SectionLabel(stringResource(label), Modifier.padding(start = 4.dp, bottom = 8.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        icons.chunked(3).forEach { row ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                row.forEach { icon -> IconChoice(icon, icon == selected, { onIcon(icon.key) }, Modifier.weight(1f)) }
+                                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                            }
                         }
                     }
                 }
@@ -106,7 +108,8 @@ fun AppIconContent(iconKey: String, onIcon: (String) -> Unit, onBack: (() -> Uni
 @Composable
 private fun IconChoice(icon: AppIcon, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val haptics = LocalHapticFeedback.current
-    val name = stringResource(ThemeCatalog.byKey(icon.key).name)
+    val name = stringResource(ThemeCatalog.byKey(icon.theme).name)
+    val spoken = if (icon.light) "$name, ${stringResource(R.string.theme_appearance_light)}" else name
     Column(
         modifier
             .clip(RoundedCornerShape(16.dp))
@@ -114,7 +117,7 @@ private fun IconChoice(icon: AppIcon, selected: Boolean, onClick: () -> Unit, mo
                 haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                 onClick()
             }
-            .semantics { contentDescription = name }
+            .semantics { contentDescription = spoken }
             .padding(top = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

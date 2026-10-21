@@ -100,12 +100,12 @@ class ThemePickerScreenshotTest : ScreenshotTestBase() {
     }
 }
 
-/** Settings › App icon: Ink picked in light Ink, and Kale picked under a different theme in dark mode. */
+/** Settings › App icon: Ink picked in light Ink, and the light Kale icon picked under Lavender in dark mode. */
 @RunWith(AndroidJUnit4::class)
-@Config(qualifiers = "w360dp-h800dp-xxhdpi")
+@Config(qualifiers = "w360dp-h1300dp-xxhdpi")
 class AppIconPickerScreenshotTest : ScreenshotTestBase() {
     @Test fun inkLight() = scene("ink", theme("ink", dark = false), "app-icon-picker.png")
-    @Test fun kaleUnderLavenderDark() = scene("kale", theme("lavender", dark = true), "app-icon-picker-kale-dark.png")
+    @Test fun kaleLightUnderLavenderDark() = scene("kale_light", theme("lavender", dark = true), "app-icon-picker-kale-dark.png")
 
     private fun scene(icon: String, colors: MindfulColors, file: String) {
         compose.setContent { MindfulTheme(colors) { AppIconContent(icon, onIcon = {}, onBack = {}) } }

@@ -17,27 +17,50 @@ import uz.sakina.R
 import uz.sakina.data.settings.SettingsRepository
 
 /**
- * One launcher icon: the moon on one theme's colour, drawn from its two adaptive-icon layers. [key] is stored in
- * settings and [alias] names an `<activity-alias>` in the manifest; never rename either (a renamed alias drops the
- * icon from people's home screens).
+ * One launcher icon: the moon in one theme's colour, on a dark tile of that colour or, when [light], on a pale one;
+ * drawn from its two adaptive-icon layers. [key] is stored in settings and [alias] names an `<activity-alias>` in
+ * the manifest; never rename either (a renamed alias drops the icon from people's home screens).
  */
-data class AppIcon(val key: String, val alias: String, @DrawableRes val background: Int, @DrawableRes val foreground: Int)
+data class AppIcon(
+    /** The [uz.sakina.ui.theme.ThemeCatalog] key whose colour and name this icon carries. */
+    val theme: String,
+    val light: Boolean,
+    val alias: String,
+    @DrawableRes val background: Int,
+    @DrawableRes val foreground: Int,
+) {
+    val key: String get() = if (light) "${theme}_light" else theme
+}
 
-/** The nine icons, one per theme and with the theme's key and name, but picked separately from the theme. */
+/** Eighteen icons, a dark and a light one per theme, picked separately from the theme. */
 object AppIcons {
-    val Ink = AppIcon("ink", "AppIconInk", R.mipmap.ic_launcher_background, R.mipmap.ic_launcher_foreground)
+    val Ink = AppIcon("ink", false, "AppIconInk", R.mipmap.ic_launcher_background, R.mipmap.ic_launcher_foreground)
 
-    val all: List<AppIcon> = listOf(
+    val dark: List<AppIcon> = listOf(
         Ink,
-        AppIcon("raspberry", "AppIconRaspberry", R.mipmap.ic_launcher_raspberry_background, R.mipmap.ic_launcher_raspberry_foreground),
-        AppIcon("lavender", "AppIconLavender", R.mipmap.ic_launcher_lavender_background, R.mipmap.ic_launcher_lavender_foreground),
-        AppIcon("blueberry", "AppIconBlueberry", R.mipmap.ic_launcher_blueberry_background, R.mipmap.ic_launcher_blueberry_foreground),
-        AppIcon("kale", "AppIconKale", R.mipmap.ic_launcher_kale_background, R.mipmap.ic_launcher_kale_foreground),
-        AppIcon("tangerine", "AppIconTangerine", R.mipmap.ic_launcher_tangerine_background, R.mipmap.ic_launcher_tangerine_foreground),
-        AppIcon("moonstone", "AppIconMoonstone", R.mipmap.ic_launcher_moonstone_background, R.mipmap.ic_launcher_moonstone_foreground),
-        AppIcon("lagoon", "AppIconLagoon", R.mipmap.ic_launcher_lagoon_background, R.mipmap.ic_launcher_lagoon_foreground),
-        AppIcon("clay", "AppIconClay", R.mipmap.ic_launcher_clay_background, R.mipmap.ic_launcher_clay_foreground),
+        AppIcon("raspberry", false, "AppIconRaspberry", R.mipmap.ic_launcher_raspberry_background, R.mipmap.ic_launcher_raspberry_foreground),
+        AppIcon("lavender", false, "AppIconLavender", R.mipmap.ic_launcher_lavender_background, R.mipmap.ic_launcher_lavender_foreground),
+        AppIcon("blueberry", false, "AppIconBlueberry", R.mipmap.ic_launcher_blueberry_background, R.mipmap.ic_launcher_blueberry_foreground),
+        AppIcon("kale", false, "AppIconKale", R.mipmap.ic_launcher_kale_background, R.mipmap.ic_launcher_kale_foreground),
+        AppIcon("tangerine", false, "AppIconTangerine", R.mipmap.ic_launcher_tangerine_background, R.mipmap.ic_launcher_tangerine_foreground),
+        AppIcon("moonstone", false, "AppIconMoonstone", R.mipmap.ic_launcher_moonstone_background, R.mipmap.ic_launcher_moonstone_foreground),
+        AppIcon("lagoon", false, "AppIconLagoon", R.mipmap.ic_launcher_lagoon_background, R.mipmap.ic_launcher_lagoon_foreground),
+        AppIcon("clay", false, "AppIconClay", R.mipmap.ic_launcher_clay_background, R.mipmap.ic_launcher_clay_foreground),
     )
+
+    val light: List<AppIcon> = listOf(
+        AppIcon("ink", true, "AppIconInkLight", R.mipmap.ic_launcher_ink_light_background, R.mipmap.ic_launcher_ink_light_foreground),
+        AppIcon("raspberry", true, "AppIconRaspberryLight", R.mipmap.ic_launcher_raspberry_light_background, R.mipmap.ic_launcher_raspberry_light_foreground),
+        AppIcon("lavender", true, "AppIconLavenderLight", R.mipmap.ic_launcher_lavender_light_background, R.mipmap.ic_launcher_lavender_light_foreground),
+        AppIcon("blueberry", true, "AppIconBlueberryLight", R.mipmap.ic_launcher_blueberry_light_background, R.mipmap.ic_launcher_blueberry_light_foreground),
+        AppIcon("kale", true, "AppIconKaleLight", R.mipmap.ic_launcher_kale_light_background, R.mipmap.ic_launcher_kale_light_foreground),
+        AppIcon("tangerine", true, "AppIconTangerineLight", R.mipmap.ic_launcher_tangerine_light_background, R.mipmap.ic_launcher_tangerine_light_foreground),
+        AppIcon("moonstone", true, "AppIconMoonstoneLight", R.mipmap.ic_launcher_moonstone_light_background, R.mipmap.ic_launcher_moonstone_light_foreground),
+        AppIcon("lagoon", true, "AppIconLagoonLight", R.mipmap.ic_launcher_lagoon_light_background, R.mipmap.ic_launcher_lagoon_light_foreground),
+        AppIcon("clay", true, "AppIconClayLight", R.mipmap.ic_launcher_clay_light_background, R.mipmap.ic_launcher_clay_light_foreground),
+    )
+
+    val all: List<AppIcon> = dark + light
 
     private val byKey = all.associateBy { it.key }
 

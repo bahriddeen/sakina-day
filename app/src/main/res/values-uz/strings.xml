@@ -600,7 +600,6 @@
     <string name="settings_app_icon">Ilova belgisi</string>
     <string name="app_icon_title">Ilova belgisi</string>
     <string name="app_icon_subtitle">Bosh ekranda va ilovalar roʻyxatida</string>
-    <string name="app_icon_colors">Rang</string>
     <string name="app_icon_hint">Baʼzi telefonlarda belgi oʻzgarganda bosh ekrandan olib tashlanadi. U ilovalar roʻyxatida qoladi, u yerdan qaytadan qoʻshishingiz mumkin.</string>
     <string name="theme_preview">Koʻrib chiqish</string>
     <string name="theme_preview_task">20 daqiqa kitob oʻqish</string>
