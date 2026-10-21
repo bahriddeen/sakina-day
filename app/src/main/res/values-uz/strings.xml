@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Oʻzbekcha matnlar asl mindful.so ilovasidan olingan (mavjud boʻlgan joylarda). -->
 <resources>
-    <string name="app_name">Sakina Day</string>
+    <string name="app_name">Sakina</string>
 
     <string name="cancel">Bekor qilish</string>
     <string name="save">Saqlash</string>
