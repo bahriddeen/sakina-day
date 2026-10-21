@@ -601,7 +601,6 @@
     <string name="settings_app_icon">Ilova belgisi</string>
     <string name="app_icon_title">Ilova belgisi</string>
     <string name="app_icon_subtitle">Boş ekranda va ilovalar röyxatida</string>
-    <string name="app_icon_colors">Rang</string>
     <string name="app_icon_hint">Baʼzi telefonlarda belgi özgarganda boş ekrandan olib taşlanadi. U ilovalar röyxatida qoladi, u yerdan qaytadan qöşişingiz mumkin.</string>
     <string name="theme_preview">Körib çiqiş</string>
     <string name="theme_preview_task">20 daqiqa kitob öqiş</string>

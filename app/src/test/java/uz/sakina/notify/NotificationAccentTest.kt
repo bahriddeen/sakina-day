@@ -18,6 +18,8 @@ class NotificationAccentTest {
         assertEquals(0xFF1F1E1B.toInt(), env.settings.notificationColor())
         env.settings.update { it.copy(theme = "lavender", appIcon = "kale") }
         assertEquals(0xFF3E7D4A.toInt(), env.settings.notificationColor())
+        env.settings.update { it.copy(appIcon = "kale_light") }
+        assertEquals(0xFF3E7D4A.toInt(), env.settings.notificationColor())
         env.settings.update { it.copy(appIcon = "from-a-newer-version") }
         assertEquals(0xFF1F1E1B.toInt(), env.settings.notificationColor())
     }

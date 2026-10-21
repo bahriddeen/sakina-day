@@ -435,9 +435,11 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         onClick = cb.openTheme,
                     )
                     RowDivider()
+                    val icon = uz.sakina.appicon.AppIcons.byKey(s.appIcon)
+                    val iconName = stringResource(uz.sakina.ui.theme.ThemeCatalog.byKey(icon.theme).name)
                     SettingsRow(
                         label = stringResource(R.string.settings_app_icon),
-                        value = stringResource(uz.sakina.ui.theme.ThemeCatalog.byKey(uz.sakina.appicon.AppIcons.byKey(s.appIcon).key).name),
+                        value = if (icon.light) "$iconName · ${stringResource(R.string.theme_appearance_light)}" else iconName,
                         icon = Cupertino.MoonStars,
                         onClick = cb.openAppIcon,
                     )
