@@ -1,7 +1,5 @@
 package uz.sakina.widget
 
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
 import android.view.View
 import android.view.ViewGroup
@@ -52,13 +50,6 @@ suspend fun widgetPreview(context: Context, kind: WidgetKind, size: DpSize = kin
  */
 fun applyWidgetPreview(views: RemoteViews, parent: ViewGroup): View =
     views.apply(parent.context.createConfigurationContext(parent.context.resources.configuration), parent)
-
-/** Whether the launcher can place a widget for us (most do since Android 8; some third-party ones don't). */
-fun canPinWidgets(context: Context): Boolean = AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
-
-/** Opens the launcher's "Add to home screen" dialog for [kind]. */
-fun pinWidget(context: Context, kind: WidgetKind): Boolean =
-    AppWidgetManager.getInstance(context).requestPinAppWidget(ComponentName(context, kind.receiver), null, null)
 
 private class Sample(private val palette: WidgetPalette, private val content: @Composable (Context) -> Unit) : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact

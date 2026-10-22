@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -64,8 +66,7 @@ import uz.sakina.ui.theme.Type
 import uz.sakina.widget.WidgetKind
 import uz.sakina.widget.WidgetPalette
 import uz.sakina.widget.applyWidgetPreview
-import uz.sakina.widget.canPinWidgets
-import uz.sakina.widget.pinWidget
+import uz.sakina.widget.WidgetPins
 import uz.sakina.widget.widgetPreview
 
 @Serializable data object WidgetsRoute
@@ -77,34 +78,77 @@ private val Backdrop = androidx.compose.ui.graphics.Color.Black
 @Composable
 fun WidgetsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    val canPin = remember { canPinWidgets(context) }
+    val canPin = remember { WidgetPins.canPin(context) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
     var nothingShown by remember { mutableStateOf(false) }
+    /** The widget picked while the permission was missing: added once the person comes back with it allowed. */
+    var waiting by remember { mutableStateOf<WidgetKind?>(null) }
+    var asking by remember { mutableStateOf(false) }
+    var placed by remember { mutableStateOf(WidgetKind.entries.filter { WidgetPins.isPlaced(context, it) }.toSet()) }
+
+    fun pin(kind: WidgetKind) {
+        nothingShown = false
+        // Android reports a request as sent even when the launcher then shows nothing. Its window takes the screen,
+        // so if this page is still in front two seconds later, nothing appeared: say what to do instead.
+        if (!WidgetPins.pin(context, kind)) {
+            nothingShown = true
+        } else {
+            scope.launch {
+                val left = withTimeoutOrNull(2_000) { lifecycle.currentStateFlow.first { !it.isAtLeast(Lifecycle.State.RESUMED) } }
+                if (left == null) nothingShown = true
+            }
+        }
+    }
+
+    // Back from the phone's settings (or the launcher): carry on with the widget picked, if now allowed, and recheck
+    // which widgets are on the home screen.
+    LaunchedEffect(lifecycle) {
+        lifecycle.currentStateFlow.collect { state ->
+            if (state != Lifecycle.State.RESUMED) return@collect
+            placed = WidgetKind.entries.filter { WidgetPins.isPlaced(context, it) }.toSet()
+            val kind = waiting ?: return@collect
+            if (WidgetPins.homeScreenAllowed(context)) {
+                waiting = null
+                pin(kind)
+            }
+        }
+    }
+    LaunchedEffect(Unit) { WidgetPins.added.collect { placed = placed + it } }
+
     WidgetsContent(
         canPin = canPin,
         onAdd = { kind ->
-            nothingShown = false
-            // Android reports a request as sent even when the launcher then shows nothing (Xiaomi's does until the app
-            // may add home-screen shortcuts). Its dialog takes the screen, so if this page is still in front after
-            // two seconds, nothing appeared: say what to do instead.
-            if (!pinWidget(context, kind)) {
-                nothingShown = true
-            } else {
-                scope.launch {
-                    val left = withTimeoutOrNull(2_000) { lifecycle.currentStateFlow.first { !it.isAtLeast(Lifecycle.State.RESUMED) } }
-                    if (left == null) nothingShown = true
-                }
-            }
+            // Xiaomi's launcher ignores the request until the app may add home-screen shortcuts: ask first.
+            if (WidgetPins.homeScreenAllowed(context)) pin(kind) else { waiting = kind; asking = true }
         },
         onBack = onBack,
+        placed = placed,
         nothingShown = nothingShown,
-        onOpenAppSettings = {
-            context.startActivity(
-                android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                    .setData(android.net.Uri.fromParts("package", context.packageName, null)),
-            )
+        onOpenAppSettings = { WidgetPins.openHomeScreenPermission(context) },
+    )
+    if (asking) {
+        HomeScreenPermissionDialog(
+            onAllow = { asking = false; WidgetPins.openHomeScreenPermission(context) },
+            onCancel = { asking = false; waiting = null },
+        )
+    }
+}
+
+/** Why the phone's settings are about to open, before they do. */
+@Composable
+private fun HomeScreenPermissionDialog(onAllow: () -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(stringResource(R.string.widgets_permission_title), style = Type.Body.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold)) },
+        text = { Text(stringResource(R.string.widgets_permission_body), style = Type.Body.copy(fontSize = 17.sp, lineHeight = 24.sp)) },
+        confirmButton = {
+            TextButton(onClick = onAllow) { Text(stringResource(R.string.widgets_permission_allow), style = Type.Body.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold)) }
         },
+        dismissButton = {
+            TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel), style = Type.Body.copy(fontSize = 17.sp, fontWeight = FontWeight.Medium, color = Tokens.TextSecondary)) }
+        },
+        containerColor = Tokens.Card,
     )
 }
 
@@ -115,13 +159,14 @@ fun WidgetsContent(
     onAdd: (WidgetKind) -> Unit,
     onBack: (() -> Unit)? = null,
     preview: (@Composable (WidgetKind, Modifier) -> Unit)? = null,
+    placed: Set<WidgetKind> = emptySet(),
     nothingShown: Boolean = false,
     onOpenAppSettings: () -> Unit = {},
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // The room inside a card: the list's and the backdrop's 16 dp on each side.
         val previews = rememberPreviews(maxWidth - 64.dp)
-        WidgetsList(canPin, onAdd, onBack, preview ?: { kind, modifier -> WidgetPreview(previews, kind, modifier) }, nothingShown, onOpenAppSettings)
+        WidgetsList(canPin, onAdd, onBack, preview ?: { kind, modifier -> WidgetPreview(previews, kind, modifier) }, placed, nothingShown, onOpenAppSettings)
     }
 }
 
@@ -131,6 +176,7 @@ private fun WidgetsList(
     onAdd: (WidgetKind) -> Unit,
     onBack: (() -> Unit)?,
     preview: @Composable (WidgetKind, Modifier) -> Unit,
+    placed: Set<WidgetKind>,
     nothingShown: Boolean,
     onOpenAppSettings: () -> Unit,
 ) {
@@ -148,7 +194,7 @@ private fun WidgetsList(
         LaunchedEffect(nothingShown) { if (nothingShown) list.animateScrollToItem(0) }
         LazyColumn(state = list, contentPadding = screenPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (nothingShown) item { NothingShown(onOpenAppSettings) }
-            items(WidgetKind.entries) { kind -> WidgetCard(kind, canPin, { onAdd(kind) }, preview) }
+            items(WidgetKind.entries) { kind -> WidgetCard(kind, canPin, kind in placed, { onAdd(kind) }, preview) }
             if (!canPin) {
                 item {
                     Text(
@@ -182,7 +228,7 @@ private fun NothingShown(onOpenAppSettings: () -> Unit) {
 }
 
 @Composable
-private fun WidgetCard(kind: WidgetKind, canPin: Boolean, onAdd: () -> Unit, preview: @Composable (WidgetKind, Modifier) -> Unit) {
+private fun WidgetCard(kind: WidgetKind, canPin: Boolean, placed: Boolean, onAdd: () -> Unit, preview: @Composable (WidgetKind, Modifier) -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(Tokens.Card).border(1.dp, Tokens.Border, shape)
@@ -208,12 +254,21 @@ private fun WidgetCard(kind: WidgetKind, canPin: Boolean, onAdd: () -> Unit, pre
             Text(stringResource(kind.description), style = Type.Secondary.copy(fontSize = 13.sp))
             if (canPin) {
                 Spacer(Modifier.size(6.dp))
-                Text(
-                    stringResource(R.string.widgets_add),
-                    style = Type.Body.copy(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Tokens.OnSelected),
-                    modifier = Modifier.clip(CircleShape).background(Tokens.Selected).clickable(onClick = onAdd)
-                        .padding(horizontal = 16.dp, vertical = 9.dp),
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(if (placed) R.string.widgets_add_another else R.string.widgets_add),
+                        style = Type.Body.copy(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Tokens.OnSelected),
+                        modifier = Modifier.clip(CircleShape).background(Tokens.Selected).clickable(onClick = onAdd)
+                            .padding(horizontal = 16.dp, vertical = 9.dp),
+                    )
+                    if (placed) {
+                        // Already on the home screen (one more can still be added, at another size, say).
+                        Spacer(Modifier.size(12.dp))
+                        Icon(Cupertino.CheckmarkCircleFill, null, tint = Tokens.Positive, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.size(6.dp))
+                        Text(stringResource(R.string.widgets_on_home), style = Type.Secondary.copy(fontSize = 13.sp))
+                    }
+                }
             }
         }
     }

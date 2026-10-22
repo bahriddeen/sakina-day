@@ -13,8 +13,8 @@ import uz.sakina.ui.theme.MindfulTheme
 class WidgetsScreenScreenshotTest : ScreenshotTestBase() {
 
     /** The previews are drawn off the main thread; give them a moment before the capture. */
-    private fun snapWithPreviews(name: String, canPin: Boolean, nothingShown: Boolean = false) {
-        compose.setContent { MindfulTheme(colors) { WidgetsContent(canPin = canPin, onAdd = {}, onBack = {}, nothingShown = nothingShown) } }
+    private fun snapWithPreviews(name: String, canPin: Boolean, nothingShown: Boolean = false, placed: Set<uz.sakina.widget.WidgetKind> = emptySet()) {
+        compose.setContent { MindfulTheme(colors) { WidgetsContent(canPin = canPin, onAdd = {}, onBack = {}, placed = placed, nothingShown = nothingShown) } }
         repeat(40) {
             Thread.sleep(50)
             compose.waitForIdle()
@@ -22,7 +22,7 @@ class WidgetsScreenScreenshotTest : ScreenshotTestBase() {
         compose.onRoot().captureRoboImage("screenshots/$name.png")
     }
 
-    @Test fun widgets() = snapWithPreviews("settings-widgets", canPin = true)
+    @Test fun widgets() = snapWithPreviews("settings-widgets", canPin = true, placed = setOf(uz.sakina.widget.WidgetKind.TODAY))
 
     @Test fun widgetsWithoutPinning() = snapWithPreviews("settings-widgets-manual", canPin = false)
 

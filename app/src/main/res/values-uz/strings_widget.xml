@@ -42,6 +42,12 @@
     <string name="widgets_nothing_title">Bosh ekran «Qoʻshish» oynasini ochmadi</string>
     <string name="widgets_nothing_body">Baʼzi telefonlar, masalan Xiaomi, Redmi va POCO, ilovaga bosh ekranga yorliq qoʻshishga ruxsat berilgandagina vidjet qoʻshishga imkon beradi: ilova sozlamalarida «Boshqa ruxsatlar»ni oching va «Bosh ekran yorliqlari»ga ruxsat bering. Yoki oʻzingiz qoʻshing: bosh ekrandagi boʻsh joyni bosib turing, «Vidjetlar»ni tanlang va Sakinani toping.</string>
     <string name="widgets_open_app_settings">Ilova sozlamalarini ochish</string>
+    <string name="widgets_added">%1$s vidjeti bosh ekranga qoʻshildi</string>
+    <string name="widgets_on_home">Bosh ekranda bor</string>
+    <string name="widgets_add_another">Yana qoʻshish</string>
+    <string name="widgets_permission_title">Sakinaga bosh ekranga qoʻshishga ruxsat bering</string>
+    <string name="widgets_permission_body">Telefoningiz ilova bosh ekranga biror narsa qoʻyishidan oldin ruxsat soʻraydi. Keyingi ekranda «Bosh ekran yorliqlari»ga ruxsat bering va qayting: vidjet qoʻshiladi.</string>
+    <string name="widgets_permission_allow">Sozlamalarni ochish</string>
     <!-- Sample tasks in the widget picker's preview. -->
     <string name="widget_sample_dhikr">Kechki zikr</string>
     <string name="widget_sample_book">Kitob oʻqish</string>
