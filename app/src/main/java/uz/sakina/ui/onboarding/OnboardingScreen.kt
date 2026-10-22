@@ -112,10 +112,7 @@ import uz.sakina.ui.today.PrayerDial
 
 private enum class Step { WELCOME, LOCATE, CITY, PERMISSIONS }
 
-// The setup's own palette over the photo: the launcher icon's night blue and gold, whatever theme the app later uses.
-private val Night = Color(0xFF16223D)
-private val Gold = Color(0xFFF2B84B)
-private val OnGold = Color(0xFF1A2846)
+// The setup's own palette over the photo: neutral black and white, whatever theme the app later uses.
 private val Ink = Color(0xFF1C1B19)
 private val Allowed = Color(0xFF2E8B57)
 
@@ -295,7 +292,7 @@ private fun DialPreview(modifier: Modifier) {
  */
 @Composable
 private fun NightScene(content: @Composable BoxScope.() -> Unit) {
-    Box(Modifier.fillMaxSize().background(Night)) {
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
         Image(
             painterResource(R.drawable.onboarding_mosque), null,
             contentScale = androidx.compose.ui.layout.ContentScale.Crop,
@@ -322,11 +319,11 @@ private fun SkipButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun LightButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
-        modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(28.dp)).background(Gold).clickable(role = Role.Button, onClick = onClick),
+        modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(28.dp)).background(Color.White).clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Text(text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = OnGold)) }
+    ) { Text(text, style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Ink)) }
 }
 
 /** Asks for location if needed, then finds the city. */
@@ -358,11 +355,11 @@ private fun LocatePage(locate: suspend () -> Boolean, onLocated: () -> Unit, onF
         }
         Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (busy) {
-                CircularProgressIndicator(color = Gold, strokeWidth = 2.5.dp, modifier = Modifier.size(28.dp))
+                CircularProgressIndicator(color = Color.White, strokeWidth = 2.5.dp, modifier = Modifier.size(28.dp))
                 Text(stringResource(R.string.onb_locating), style = TextStyle(fontSize = 15.sp, color = Color.White), modifier = Modifier.padding(top = 12.dp))
             } else {
                 Row(
-                    Modifier.clip(RoundedCornerShape(30.dp)).background(Night.copy(alpha = 0.35f)).border(BorderStroke(1.5.dp, Color.White.copy(alpha = 0.9f)), RoundedCornerShape(30.dp))
+                    Modifier.clip(RoundedCornerShape(30.dp)).background(Color.Black.copy(alpha = 0.35f)).border(BorderStroke(1.5.dp, Color.White.copy(alpha = 0.9f)), RoundedCornerShape(30.dp))
                         .clickable(role = Role.Button, onClick = start).padding(horizontal = 28.dp, vertical = 15.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -413,7 +410,7 @@ private fun CityPage(
                 Icon(Cupertino.Search, null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
                 Box(Modifier.padding(start = 10.dp).weight(1f)) {
                     if (query.isEmpty()) Text(stringResource(R.string.onb_city_search), style = TextStyle(fontSize = 16.sp, color = Color.White.copy(alpha = 0.55f)))
-                    BasicTextField(query, { query = it.take(60) }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = Color.White), cursorBrush = SolidColor(Gold), modifier = Modifier.fillMaxWidth())
+                    BasicTextField(query, { query = it.take(60) }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = Color.White), cursorBrush = SolidColor(Color.White), modifier = Modifier.fillMaxWidth())
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -423,7 +420,7 @@ private fun CityPage(
                     Text(stringResource(R.string.onb_current_location), style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Color.White))
                     Text(stringResource(if (busy) R.string.onb_locating else R.string.onb_locate_me), style = TextStyle(fontSize = 14.sp, color = Color.White.copy(alpha = 0.65f)))
                 }
-                if (busy) CircularProgressIndicator(color = Gold, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                if (busy) CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
             }
             Text(
                 stringResource(if (query.isBlank()) R.string.onb_suggested else R.string.onb_results).uppercase(),
@@ -452,7 +449,7 @@ private fun CityPage(
 @Composable
 private fun FrostedRow(onClick: () -> Unit, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(16.dp)).background(Night.copy(alpha = 0.78f))
+        Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = 0.6f))
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
@@ -474,11 +471,16 @@ private fun PermissionsPage(city: String?, onContinue: () -> Unit) {
     var battery by remember { mutableStateOf(batteryFree(context)) }
     var asked by rememberSaveable { mutableStateOf(false) }
     // Back from a system screen: read both again.
+    var resumes by remember { mutableStateOf(0) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
-        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) { notifications = notificationsAllowed(context); battery = batteryFree(context) } }
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) { notifications = notificationsAllowed(context); battery = batteryFree(context); resumes++ } }
         lifecycle.addObserver(obs)
         onDispose { lifecycle.removeObserver(obs) }
+    }
+    // The battery choice can land a moment after the app resumes, so look again for a couple of seconds.
+    LaunchedEffect(resumes) {
+        repeat(8) { delay(300); battery = batteryFree(context) }
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> notifications = ok; asked = true }
     val activity = context as? android.app.Activity
@@ -494,7 +496,7 @@ private fun PermissionsPage(city: String?, onContinue: () -> Unit) {
                     Modifier.clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.14f)).padding(horizontal = 12.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Cupertino.MapPin, null, tint = Gold, modifier = Modifier.size(14.dp))
+                    Icon(Cupertino.MapPin, null, tint = Color.White, modifier = Modifier.size(14.dp))
                     Text(city, style = TextStyle(fontSize = 14.sp, color = Color.White), modifier = Modifier.padding(start = 6.dp))
                 }
                 Spacer(Modifier.height(14.dp))
@@ -523,7 +525,7 @@ private fun PermissionsPage(city: String?, onContinue: () -> Unit) {
                 },
             )
             Spacer(Modifier.weight(1f))
-            GoldButton(stringResource(R.string.onb_continue), onContinue, Modifier.padding(bottom = 16.dp))
+            LightButton(stringResource(R.string.onb_continue), onContinue, Modifier.padding(bottom = 16.dp))
         }
     }
 }

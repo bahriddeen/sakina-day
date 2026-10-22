@@ -241,11 +241,26 @@
     <string name="settings_export">Eksport</string>
     <string name="settings_import">Import</string>
     <string name="settings_undo_import">Oxirgi import yoki tozalaşni qaytariş</string>
-    <string name="settings_import_confirm">Barça maʼlumotlar %1$s sanasidagi zaxira bilan almaştirilsinmi? (%2$d faoliyat, %3$d kitob)</string>
+    <string name="settings_import_title">Maʼlumotlaringiz şu zaxira bilan almaştirilsinmi?</string>
+    <string name="settings_import_body">Hozir telefondagi maʼlumotlar almaştiriladi. Buni Sozlamalardan bekor qilişingiz mumkin.</string>
+    <string name="settings_import_replace">Almaştiriş</string>
+    <string name="settings_import_qazo">Qazo hisoblari</string>
+    <plurals name="settings_import_tasks">
+        <item quantity="one">%1$d vazifa va odat</item>
+        <item quantity="other">%1$d vazifa va odat</item>
+    </plurals>
+    <plurals name="settings_import_books">
+        <item quantity="one">%1$d kitob</item>
+        <item quantity="other">%1$d kitob</item>
+    </plurals>
+    <plurals name="settings_import_notes">
+        <item quantity="one">%1$d izoh</item>
+        <item quantity="other">%1$d izoh</item>
+    </plurals>
     <string name="settings_import_done">Zaxira tiklandi</string>
     <string name="settings_export_done">Zaxira saqlandi</string>
-    <string name="settings_import_invalid">Bu fayl Sakina Day zaxirasi emas.</string>
-    <string name="settings_import_newer">Bu zaxira Sakina Dayning yangiroq versiyasidan.</string>
+    <string name="settings_import_invalid">Bu fayl Sakina zaxirasi emas.</string>
+    <string name="settings_import_newer">Bu zaxira Sakinaning yangiroq versiyasidan.</string>
     <string name="settings_import_corrupt">Zaxira fayli buzilgan.</string>
     <string name="settings_undo_done">Oldingi maʼlumotlar tiklandi</string>
     <string name="settings_reset">Barça maʼlumotlarni tozalaş</string>
@@ -253,23 +268,24 @@
     <string name="settings_reset_hold">Tozalaş uçun bosib turing</string>
     <string name="settings_reset_done">Barça maʼlumotlar tozalandi</string>
 
-    <string name="reminders_title">Namoz vaqtlari</string>
-    <string name="reminders_subtitle">har bir namoz sizga qanday eslatadi</string>
-    <string name="reminders_footnote">Har bir namoz faqat şu qurilmada eʼlon qilinadi. Quyoş çiqişi heç qaçon eslatma yubormaydi.</string>
+    <string name="reminders_each_prayer">Har bir namoz</string>
+    <string name="reminders_footnote">Quyoş çiqişi heç qaçon eslatma yubormaydi. Eslatmalar faqat şu telefonda çalinadi.</string>
+    <string name="reminders_sheet_title">%1$s eslatmasi</string>
+    <string name="reminders_when">Qaçon</string>
+    <string name="reminders_sound">Ovoz</string>
+    <string name="reminders_done">Tayyor</string>
     <string name="reminders_summary_lead">" · %1$d daqiqa oldin"</string>
-    <string name="reminders_remind_me">Qaçon eslatilsin</string>
     <string name="reminders_off">Eslatilmasin</string>
     <string name="reminders_on_time">Öz vaqtida</string>
     <string name="reminders_lead_option">%1$d daq</string>
-    <string name="reminders_how">Qanday eslatilsin</string>
     <string name="reminders_adhan1">Azon · Muhammad Marvon Qassos</string>
     <string name="reminders_adhan2">Azon · Mehdi Yarrohiy</string>
     <string name="reminders_vibrate">Ovozsiz · faqat tebraniş</string>
     <string name="reminders_note_on_time">%1$s azoni aytilganda.</string>
     <string name="reminders_note_lead">%2$sdan %1$d daqiqa oldin.</string>
 
-    <string name="notif_channel_adhan1">Namoz vaqtlari (Azon · Qassos)</string>
-    <string name="notif_channel_adhan2">Namoz vaqtlari (Azon · Yarrohiy)</string>
+    <string name="notif_channel_adhan1">Namoz vaqtlari (Azon, Qassos)</string>
+    <string name="notif_channel_adhan2">Namoz vaqtlari (Azon, Yarrohiy)</string>
     <string name="notif_channel_vibrate">Namoz vaqtlari (ovozsiz)</string>
     <string name="notif_channel_tasks">Vazifa eslatmalari</string>
     <string name="notif_prayer_on_time">%1$s namozining vaqti kirdi.</string>
@@ -278,8 +294,8 @@
     <string name="notif_done">✓ Bajarildi</string>
     <string name="notif_snooze">10 daqiqaga keçiktiriş</string>
     <string name="notif_task_body">Vaqti keldi — bismillah, boşladik.</string>
-    <string name="reminders_adhan1_short">Azon · Qassos</string>
-    <string name="reminders_adhan2_short">Azon · Yarrohiy</string>
+    <string name="reminders_adhan1_short">Azon, Qassos</string>
+    <string name="reminders_adhan2_short">Azon, Yarrohiy</string>
     <string name="reminders_vibrate_short">Faqat tebraniş</string>
     <string name="today_zone_title">Telefoningiz endi %1$s vaqtida</string>
     <string name="today_zone_body">Namoz vaqtlari hali ham %1$s uçun. Safarda bölsangiz, joylaşuvni yangilang.</string>
@@ -625,7 +641,7 @@
 
     <!-- Birinchi ishga tushirish -->
     <string name="onb_language">Til</string>
-    <string name="onb_welcome">Sakina Day ilovasiga xuş kelibsiz</string>
+    <string name="onb_welcome">Sakina ilovasiga xuş kelibsiz</string>
     <string name="onb_title">Namozlaringiz atrofida tartibli va xotirjam kun</string>
     <string name="onb_body">Har bir namozdan keyin nima qilişni rejalang, yaxşi odatlarni saqlang va ösişingizni kuzating.</string>
     <string name="onb_start">Boşladik</string>
@@ -651,7 +667,7 @@
     <string name="onb_allowed">Ruxsat berildi</string>
     <string name="onb_open_settings">Sozlamalarni oçiş</string>
     <string name="onb_battery_title">Batareya tejaşni öçiring</string>
-    <string name="onb_battery_body">Baʼzi telefonlar batareyani tejaş uçun eslatmalarni töxtatadi. Azon eslatmalari öz vaqtida kelişi uçun Sakina Day işlaşiga ruxsat bering.</string>
+    <string name="onb_battery_body">Baʼzi telefonlar batareyani tejaş uçun eslatmalarni töxtatadi. Azon eslatmalari öz vaqtida kelişi uçun Sakina işlaşiga ruxsat bering.</string>
     <string name="onb_turn_off">Öçiriş</string>
     <string name="onb_done">Bajarildi</string>
     <string name="onb_continue">Davom etiş</string>
