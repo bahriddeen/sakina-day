@@ -150,7 +150,12 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
         val request = openRequest ?: return@LaunchedEffect
         // From the home-screen widgets: Today, or Quick Add after a prayer ("quickadd/ISHA").
         if (request == uz.sakina.widget.TODAY_PATH || request.substringBefore('/') == uz.sakina.widget.QUICK_ADD_PATH) {
-            goTab(TodayRoute)
+            // Today itself, not the tab's last screen: switching tabs would restore whatever was open above Today
+            // (Settings › Widgets, say), and the widget asked for Today.
+            nav.navigate(TodayRoute) {
+                popUpTo(nav.graph.findStartDestination().id)
+                launchSingleTop = true
+            }
             if (request != uz.sakina.widget.TODAY_PATH) {
                 quickAdd = QuickAddRequest(Prayer.entries.firstOrNull { it.name == request.substringAfter('/', "") }, null)
             }

@@ -7,3 +7,8 @@
 
 # Glance instantiates widget click actions by reflection.
 -keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }
+
+# Glance tells widget kinds apart by their GlanceAppWidget class name (GlanceAppWidgetManager.getGlanceIds).
+# R8 otherwise merges TodayWidget, PrayerWidget and FocusWidget into one class, so updating one kind redrew
+# every placed widget with that kind's content (the Pomodoro widget showed Today's tasks).
+-keep class * extends androidx.glance.appwidget.GlanceAppWidget { <init>(); }
