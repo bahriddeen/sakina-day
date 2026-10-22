@@ -223,17 +223,18 @@ private fun AppIcon(modifier: Modifier) {
     AppIconImage(AppIcons.Ink, modifier.shadow(14.dp, CircleShape))
 }
 
-/** English, Oʻzbekcha or Özbekça; picking one restarts the screen in that language, on this same page. */
+/** English, Oʻzbekcha, Özbekça or Русский; picking one restarts the screen in that language, on this same page. */
 @Composable
 private fun LanguagePicker(onPick: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val tags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
-    val systemUz = LocalConfiguration.current.locales[0].language == "uz"
+    val system = LocalConfiguration.current.locales[0].language
     val current = when {
         tags.startsWith(UZBEK_NEW_ALPHABET) -> UZBEK_NEW_ALPHABET
         tags.startsWith("uz") -> "uz"
+        tags.startsWith("ru") -> "ru"
         tags.isNotEmpty() -> "en"
-        systemUz -> "uz"
+        system == "uz" || system == "ru" -> system
         else -> "en"
     }
     Box {

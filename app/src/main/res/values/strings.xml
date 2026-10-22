@@ -140,6 +140,7 @@
     <string name="entry_weekly_hint">Pick days</string>
     <string name="entry_monthly_same">Same day</string>
     <string name="entry_monthly_first_friday">1st Friday</string>
+    <string name="entry_monthly_first_weekday">1st %1$s</string>
     <string name="entry_monthly_last">Last day</string>
     <string name="entry_every">every</string>
     <string name="entry_days">days</string>

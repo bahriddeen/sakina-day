@@ -16,4 +16,14 @@ class NewAlphabetSearchTest {
         assertThat(Cities.search("Qöqon").map { it.city }).contains("Qoʻqon")
         assertThat(Cities.search("Qarşi").map { it.city }).contains("Qarshi")
     }
+
+    @Test fun searchesFindRussianWords() {
+        assertThat(IconCatalog.search("бег").map { it.key }).contains("material:run")
+        assertThat(IconCatalog.search("Коран").map { it.key }).contains("material:quran")
+        assertThat(IconCatalog.searchEmoji("коран").map { it.first }).contains("📖")
+        // A city typed in Russian is shown in Russian; typed in Latin, by its usual name.
+        assertThat(Cities.search("Таш").map { it.city }).containsExactly("Ташкент")
+        assertThat(Cities.search("андиж").map { it.city }).containsExactly("Андижан")
+        assertThat(Cities.search("Tash").map { it.city }).containsExactly("Toshkent")
+    }
 }

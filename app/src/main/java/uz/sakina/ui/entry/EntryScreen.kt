@@ -182,7 +182,7 @@ fun EntryContent(
                     RepeatKind.WEEKLY -> WeekdayPicker(state.weeklyDays) { d -> onChange { s -> s.copy(weeklyDays = if (d in s.weeklyDays) s.weeklyDays - d else s.weeklyDays + d) } }
                     RepeatKind.MONTHLY -> Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Pill(stringResource(R.string.entry_monthly_same), state.monthly == MonthlyMode.SAME_DAY, { onChange { it.copy(monthly = MonthlyMode.SAME_DAY) } })
-                        Pill(if (state.monthlyWeekday == 5) stringResource(R.string.entry_monthly_first_friday) else "1st " + stringArrayResource(R.array.weekdays_short)[state.monthlyWeekday - 1], state.monthly == MonthlyMode.FIRST_FRIDAY, { onChange { it.copy(monthly = MonthlyMode.FIRST_FRIDAY) } })
+                        Pill(if (state.monthlyWeekday == 5) stringResource(R.string.entry_monthly_first_friday) else stringResource(R.string.entry_monthly_first_weekday, stringArrayResource(R.array.weekdays_short)[state.monthlyWeekday - 1]), state.monthly == MonthlyMode.FIRST_FRIDAY, { onChange { it.copy(monthly = MonthlyMode.FIRST_FRIDAY) } })
                         Pill(stringResource(R.string.entry_monthly_last), state.monthly == MonthlyMode.LAST_DAY, { onChange { it.copy(monthly = MonthlyMode.LAST_DAY) } })
                     }
                     RepeatKind.CUSTOM -> Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

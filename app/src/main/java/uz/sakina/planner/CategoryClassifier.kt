@@ -52,6 +52,7 @@ class CategoryClassifier(private val keywords: Map<String, Category>) {
                 words.forEach { map[normalizeApostrophes(it)] = category }
             }
             UZBEK_KEYWORDS.forEach { (word, category) -> map.putIfAbsent(word, category) }
+            RUSSIAN_KEYWORDS.forEach { (word, category) -> map.putIfAbsent(word, category) }
             return CategoryClassifier(map)
         }
 
@@ -75,6 +76,37 @@ class CategoryClassifier(private val keywords: Map<String, Category>) {
             listOf(
                 "namoz", "zikr", "duo", "qur'on", "quron", "tilovat", "ro'za", "tasbeh", "hadis", "tafsir",
                 "istig'for", "tahajjud", "salovat",
+            ).forEach { put(it, Category.SPIRITUAL) }
+        }
+
+        // Russian words change their endings, so most of these are stems: four letters or more also match as a
+        // prefix ("трениров" finds "тренировка", "тренировки"). Shorter words, and ones that would catch others
+        // as a prefix ("брат" in "брать", "пост" in "поставить"), are listed in the forms people write.
+        private val RUSSIAN_KEYWORDS: Map<String, Category> = buildMap {
+            listOf(
+                "спорт", "спортзал", "зал", "качалк", "трениров", "бег", "бегать", "пробежк", "прогулк", "погулять",
+                "ходьб", "плаван", "бассейн", "футбол", "зарядк", "упражнен", "фитнес", "йога", "растяжк", "отжиман",
+                "подтягиван", "завтрак", "обед", "ужин", "еда", "сон", "спать", "душ", "уборк", "убраться", "стирк",
+                "велосипед", "врач", "доктор", "стоматолог", "лекарств", "таблетк", "омовени", "гусль",
+            ).forEach { put(it, Category.PHYSICAL) }
+            listOf(
+                "семья", "семье", "семьей", "семьёй", "мама", "маме", "маму", "мамой", "папа", "папе", "папу", "папой",
+                "родител", "брату", "брата", "братом", "сестр", "друзья", "друзей", "друзьями", "другу", "друга", "гости", "гостей",
+                "свадьб", "звонок", "позвонить", "позвони", "встреч", "дети", "детьми", "детям", "ребёнк", "ребенк",
+                "родствен", "сосед", "навестить", "общени",
+            ).forEach { put(it, Category.SOCIAL) }
+            listOf(
+                "работ", "деньг", "денег", "оплат", "платёж", "платеж", "продаж", "бизнес", "бюджет", "покупк",
+                "купить", "рынок", "садака", "закят", "счёт", "счет", "налог", "зарплат", "инвест",
+            ).forEach { put(it, Category.FINANCIAL) }
+            listOf(
+                "книг", "чтени", "читать", "почитать", "прочитать", "урок", "курс", "экзамен", "английск", "арабск",
+                "язык", "школ", "университет", "учёб", "учеб", "изуч", "программир", "подготовк", "лекци", "домашк",
+                "конспект", "слова",
+            ).forEach { put(it, Category.EDUCATIONAL) }
+            listOf(
+                "намаз", "зикр", "дуа", "молитв", "коран", "тилават", "поститься", "ураза", "тасбих",
+                "хадис", "тафсир", "истигфар", "тахаджуд", "салават", "мечет",
             ).forEach { put(it, Category.SPIRITUAL) }
         }
     }

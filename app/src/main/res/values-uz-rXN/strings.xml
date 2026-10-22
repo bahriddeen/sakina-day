@@ -132,6 +132,7 @@
     <string name="entry_weekly_hint">Kunlarni tanlang</string>
     <string name="entry_monthly_same">Öşa kuni</string>
     <string name="entry_monthly_first_friday">Birinçi juma</string>
+    <string name="entry_monthly_first_weekday">Birinçi %1$s</string>
     <string name="entry_monthly_last">Oxirgi kun</string>
     <string name="entry_every">har</string>
     <string name="entry_days">kun</string>

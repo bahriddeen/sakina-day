@@ -176,7 +176,7 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
     LaunchedEffect(ui.day) { localOrder.clear() }
 
     val hijri = ui.state.hijri(ui.day)
-    // Short names in English ("Thu 15 Oct"), full ones in Uzbek ("Payshanba, 15-oktabr"), as the owner asked.
+    // Short names in English ("Thu 15 Oct"), full ones in Uzbek ("Payshanba, 15-oktabr") and Russian ("Четверг, 15 октября").
     val dateLabel = stringResource(
         R.string.today_date_label,
         stringArrayResource(R.array.today_weekdays)[ui.day.dayOfWeek.value - 1], ui.day.dayOfMonth,

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widgets. -->
+<resources>
+    <string name="widget_today_name">Сегодня</string>
+    <string name="widget_today_description">Что делать после текущего намаза и сколько осталось до следующего.</string>
+    <string name="widget_prayer_name">Следующий намаз</string>
+    <string name="widget_prayer_description">Сколько осталось до следующего намаза.</string>
+    <string name="widget_now">Сейчас %1$s</string>
+    <string name="widget_morning">Утро</string>
+    <string name="widget_today">Сегодня</string>
+    <string name="widget_next">%1$s через %2$s · %3$s</string>
+    <string name="widget_in">%1$s через</string>
+    <string name="widget_hours_minutes">%1$dч %2$02dм</string>
+    <string name="widget_minutes">%1$dм</string>
+    <string name="widget_done_today">Сегодня выполнено %1$d из %2$d</string>
+    <string name="widget_nothing_after">После намаза %1$s ничего не запланировано</string>
+    <string name="widget_nothing_today">На сегодня ничего не запланировано</string>
+    <string name="widget_add">Добавить</string>
+    <string name="widget_add_task">Добавить задачу</string>
+    <string name="widget_no_city">Выберите город</string>
+    <!-- Pomodoro widget. -->
+    <string name="widget_focus_name">Помодоро</string>
+    <string name="widget_focus_description">Запускайте, ставьте на паузу и смотрите оставшееся время, не открывая приложение.</string>
+    <string name="widget_focus_round">%1$s · %2$d из %3$d</string>
+    <string name="widget_focus_pick">Выберите задачу в приложении</string>
+    <string name="widget_focus_short_hint">Потянитесь, выпейте воды</string>
+    <string name="widget_focus_long_hint">Отойдите и как следует отдохните</string>
+    <string name="widget_focus_then">Затем фокус, %1$d из %2$d</string>
+    <string name="widget_focus_today">%1$d из %2$d сегодня</string>
+    <string name="widget_focus_goal">%1$d/%2$d</string>
+    <string name="widget_focus_focused_today">Сегодня фокуса: %1$s</string>
+    <string name="widget_focus_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="widget_focus_minutes">%1$d мин</string>
+    <string name="widget_focus_start_minutes">%1$d мин</string>
+    <string name="widget_focus_paused_left">Пауза · осталось %1$s</string>
+    <string name="widget_focus_paused_short">пауза</string>
+    <!-- Settings › Widgets -->
+    <string name="widgets_title">Виджеты</string>
+    <string name="widgets_subtitle">Нажмите, чтобы добавить на главный экран</string>
+    <string name="widgets_add">Добавить на главный экран</string>
+    <string name="widgets_manual">Ваш главный экран не умеет добавлять виджеты отсюда. Удерживайте пустое место на нём, выберите «Виджеты» и найдите Sakina.</string>
+    <string name="widgets_nothing_title">Главный экран не открыл окно добавления</string>
+    <string name="widgets_nothing_body">Некоторые телефоны, например Xiaomi, Redmi и POCO, разрешают приложению добавлять виджеты, только если ему можно создавать ярлыки: в настройках приложения откройте «Другие разрешения» и разрешите «Ярлыки на рабочем столе». Или добавьте виджет сами: удерживайте пустое место на главном экране, выберите «Виджеты» и найдите Sakina.</string>
+    <string name="widgets_open_app_settings">Открыть настройки приложения</string>
+    <string name="widgets_added">Виджет «%1$s» добавлен на главный экран</string>
+    <string name="widgets_on_home">На главном экране</string>
+    <string name="widgets_add_another">Добавить ещё</string>
+    <string name="widgets_permission_title">Разрешите Sakina добавлять на главный экран</string>
+    <string name="widgets_permission_body">Телефон спрашивает, прежде чем приложение что-то добавит на главный экран. На следующем экране разрешите «Ярлыки на рабочем столе» и вернитесь: виджет будет добавлен.</string>
+    <string name="widgets_permission_allow">Открыть настройки</string>
+    <!-- Sample tasks in the widget picker's preview. -->
+    <string name="widget_sample_dhikr">Ночной зикр</string>
+    <string name="widget_sample_book">Читать книгу</string>
+    <string name="widget_sample_gym">Спортзал</string>
+    <string name="widget_sample_focus">Арабские слова</string>
+</resources>
