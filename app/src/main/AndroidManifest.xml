@@ -396,12 +396,26 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/notes_file_paths" />
         </provider>
 
-        <receiver android:name=".widget.HabitsWidgetReceiver" android:exported="true" android:label="@string/widget_name">
+        <!-- The Today widget; the receiver keeps the old habits widget's name so placed widgets stay. -->
+        <receiver android:name=".widget.HabitsWidgetReceiver" android:exported="true" android:label="@string/widget_today_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/habits_widget_info" />
         </receiver>
+        <receiver android:name=".widget.PrayerWidgetReceiver" android:exported="true" android:label="@string/widget_prayer_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_info" />
+        </receiver>
+        <receiver android:name=".widget.FocusWidgetReceiver" android:exported="true" android:label="@string/widget_focus_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/focus_widget_info" />
+        </receiver>
+        <receiver android:name=".widget.WidgetTickReceiver" android:exported="false" />
 
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widgets. -->
+<resources>
+    <string name="widget_today_name">Bugun</string>
+    <string name="widget_today_description">Hozirgi namozdan keyingi ishlar va keyingi namozgacha qolgan vaqt.</string>
+    <string name="widget_prayer_name">Keyingi namoz</string>
+    <string name="widget_prayer_description">Keyingi namozgacha qolgan vaqt.</string>
+    <string name="widget_now">Hozir %1$s</string>
+    <string name="widget_morning">Ertalab</string>
+    <string name="widget_today">Bugun</string>
+    <string name="widget_next">%1$s: %2$s qoldi · %3$s</string>
+    <string name="widget_in">%1$sgacha</string>
+    <string name="widget_hours_minutes">%1$ds %2$02dd</string>
+    <string name="widget_minutes">%1$dd</string>
+    <string name="widget_done_today">Bugun %2$d tadan %1$d tasi bajarildi</string>
+    <string name="widget_nothing_after">%1$sdan keyin hech narsa rejalashtirilmagan</string>
+    <string name="widget_nothing_today">Bugun hech narsa rejalashtirilmagan</string>
+    <string name="widget_add">Qoʻshish</string>
+    <string name="widget_add_task">Vazifa qoʻshish</string>
+    <string name="widget_no_city">Shaharni tanlang</string>
+    <!-- Pomodoro widget. -->
+    <string name="widget_focus_name">Pomodoro</string>
+    <string name="widget_focus_description">Ilovani ochmasdan boshlang, toʻxtating va qolgan vaqtni koʻring.</string>
+    <string name="widget_focus_round">%1$s · %2$d / %3$d</string>
+    <string name="widget_focus_pick">Ilovada vazifa tanlang</string>
+    <string name="widget_focus_short_hint">Kerishing, suv iching</string>
+    <string name="widget_focus_long_hint">Bir oz chetga chiqib, yaxshilab dam oling</string>
+    <string name="widget_focus_then">Keyin diqqat, %1$d / %2$d</string>
+    <string name="widget_focus_today">bugun %1$d / %2$d</string>
+    <string name="widget_focus_goal">%1$d/%2$d</string>
+    <string name="widget_focus_focused_today">bugun %1$s diqqat</string>
+    <string name="widget_focus_hours_minutes">%1$d s %2$d d</string>
+    <string name="widget_focus_minutes">%1$d d</string>
+    <string name="widget_focus_start_minutes">%1$d daq</string>
+    <string name="widget_focus_paused_left">Pauzada · %1$s qoldi</string>
+    <string name="widget_focus_paused_short">pauzada</string>
+    <!-- Sample tasks in the widget picker's preview. -->
+    <string name="widget_sample_dhikr">Kechki zikr</string>
+    <string name="widget_sample_book">Kitob oʻqish</string>
+    <string name="widget_sample_gym">Sport zali</string>
+    <string name="widget_sample_focus">Arab tili soʻzlari</string>
+</resources>

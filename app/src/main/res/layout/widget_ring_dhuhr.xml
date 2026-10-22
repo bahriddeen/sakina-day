@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ProgressBar xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_ring"
+    style="@android:style/Widget.ProgressBar.Horizontal"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:minWidth="0dp"
+    android:minHeight="0dp"
+    android:maxWidth="1000dp"
+    android:maxHeight="1000dp"
+    android:indeterminate="false"
+    android:max="1000"
+    android:progressDrawable="@drawable/widget_ring_dhuhr" />

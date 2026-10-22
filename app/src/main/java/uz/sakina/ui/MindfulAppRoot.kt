@@ -148,6 +148,15 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
     LaunchedEffect(openRequest) {
         // "<mini-app id>" opens the mini-app; "<id>/<path>" opens one of its screens on top of it.
         val request = openRequest ?: return@LaunchedEffect
+        // From the home-screen widgets: Today, or Quick Add after a prayer ("quickadd/ISHA").
+        if (request == uz.sakina.widget.TODAY_PATH || request.substringBefore('/') == uz.sakina.widget.QUICK_ADD_PATH) {
+            goTab(TodayRoute)
+            if (request != uz.sakina.widget.TODAY_PATH) {
+                quickAdd = QuickAddRequest(Prayer.entries.firstOrNull { it.name == request.substringAfter('/', "") }, null)
+            }
+            onOpened()
+            return@LaunchedEffect
+        }
         val app = miniApps.firstOrNull { request == it.id || request.startsWith(it.id + "/") } ?: return@LaunchedEffect
         goTab(MoreRoute)
         nav.navigate(app.route) { launchSingleTop = true }

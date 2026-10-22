@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cupertino Icons glyph "Plus" (MIT, see docs/licenses/CupertinoIcons-MIT.txt), copied from ui/icons/CupertinoIcons.kt. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:pathData="M12.63 20.19Q12.38 20.44 12 20.44Q11.63 20.44 11.36 20.19Q11.11 19.92 11.11 19.59L11.11 12.89L4.59 12.89Q4.27 12.89 3.98 12.64Q3.7 12.38 3.7 12Q3.7 11.63 3.98 11.38Q4.27 11.11 4.59 11.11L11.11 11.11L11.11 4.41Q11.11 4.08 11.36 3.83Q11.63 3.56 12 3.56Q12.38 3.56 12.63 3.83Q12.89 4.08 12.89 4.41L12.89 11.11L19.36 11.11Q19.73 11.11 20.02 11.39Q20.3 11.67 20.3 12Q20.3 12.33 20.02 12.61Q19.73 12.89 19.36 12.89L12.89 12.89L12.89 19.59Q12.89 19.92 12.63 20.19Z" />
+</vector>

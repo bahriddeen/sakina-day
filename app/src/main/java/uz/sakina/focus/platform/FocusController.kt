@@ -90,6 +90,7 @@ class FocusController @Inject constructor(
             is FocusTimer.Idle -> { disarm(); cancel(ONGOING_ID) }
         }
         if (t.ended) alert(t)
+        uz.sakina.widget.refreshFocusWidget(context)
     }
 
     // --- Alarm ---------------------------------------------------------------------------------------------

@@ -339,11 +339,7 @@
     <string name="habit_detail_strength_90">Strength · 90 days</string>
     <string name="habit_detail_strength_explain">Rises with every check, dips slowly when you miss.</string>
     <string name="habit_detail_weekdays">By weekday</string>
-    <string name="widget_title">Today</string>
-    <string name="widget_name">Today\'s habits</string>
-    <string name="widget_description">Tick off today\'s habits from your home screen.</string>
-    <string name="widget_empty">No habits due today.</string>
-    <string name="settings_add_widget">Add habits widget to home screen</string>
+    <string name="settings_add_widget">Add Today widget to home screen</string>
 
     <!-- More hub and mini-apps (Pomodoro, Qazo) -->
     <string name="cd_back">Back</string>
