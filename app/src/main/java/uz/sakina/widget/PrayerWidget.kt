@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.ImageProvider
@@ -24,6 +25,7 @@ import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
@@ -48,11 +50,13 @@ class PrayerWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val data = prayerData(entry(context))
+        val e = entry(context)
+        val data = prayerData(e)
         val initial = data.first()
+        val settings = e.settings().current()
         provideContent {
             val current by remember { data }.collectAsState(initial)
-            PrayerContent(context, current)
+            ThemedWidget(e.settings().settings, settings) { PrayerContent(context, current) }
         }
     }
 
@@ -68,7 +72,9 @@ class PrayerWidget : GlanceAppWidget() {
 internal fun PrayerContent(context: Context, data: PrayerWidgetData) {
     val clock = data.clock
     Box(
-        GlanceModifier.fillMaxSize().appWidgetBackground().background(ImageProvider(R.drawable.widget_card)).clickable(openApp(context, TODAY_PATH)),
+        GlanceModifier.fillMaxSize().appWidgetBackground()
+            .background(ImageProvider(R.drawable.widget_card), ContentScale.FillBounds, ColorFilter.tint(WidgetColors.Card))
+            .clickable(openApp(context, TODAY_PATH)),
         contentAlignment = Alignment.Center,
     ) {
         if (clock == null) {
@@ -83,7 +89,7 @@ internal fun PrayerContent(context: Context, data: PrayerWidgetData) {
         val size = LocalSize.current
         val ring = min(size.width, size.height) - 28.dp
         val small = (ring.value * 0.09f).coerceIn(11f, 16f).sp
-        AndroidRemoteViews(ringViews(context, clock), GlanceModifier.size(ring))
+        AndroidRemoteViews(ringViews(context, clock, LocalWidgetPalette.current), GlanceModifier.size(ring))
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 context.getString(R.string.widget_in, context.getString(prayerName(clock.next))),
@@ -105,7 +111,7 @@ internal fun PrayerContent(context: Context, data: PrayerWidgetData) {
 }
 
 /** A plain ProgressBar draws the ring (see widget_ring_*.xml), sharp at any size, in the colours of the wait it shows. */
-private fun ringViews(context: Context, clock: PrayerClock): RemoteViews {
+private fun ringViews(context: Context, clock: PrayerClock, palette: WidgetPalette): RemoteViews {
     val layout = when (clock.since) {
         Prayer.FAJR, Prayer.SUNRISE -> R.layout.widget_ring_fajr
         Prayer.DHUHR -> R.layout.widget_ring_dhuhr
@@ -115,6 +121,8 @@ private fun ringViews(context: Context, clock: PrayerClock): RemoteViews {
     }
     return RemoteViews(context.packageName, layout).apply {
         setProgressBar(R.id.widget_ring, 1000, (clock.progress * 1000).roundToInt(), false)
+        // The pale track follows the theme; the arc keeps its sky colours.
+        tintRing(R.id.widget_ring, palette, track = { it.surfaceVariant })
     }
 }
 

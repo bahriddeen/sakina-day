@@ -46,9 +46,11 @@ import uz.sakina.R
 import uz.sakina.ui.components.ScreenHeader
 import uz.sakina.ui.components.screenPadding
 import uz.sakina.ui.icons.Cupertino
+import uz.sakina.ui.theme.LocalMindfulColors
 import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
 import uz.sakina.widget.WidgetKind
+import uz.sakina.widget.WidgetPalette
 import uz.sakina.widget.applyWidgetPreview
 import uz.sakina.widget.canPinWidgets
 import uz.sakina.widget.pinWidget
@@ -111,7 +113,7 @@ private fun WidgetCard(kind: WidgetKind, canPin: Boolean, onAdd: () -> Unit, pre
             .then(if (canPin) Modifier.clickable(onClick = onAdd) else Modifier),
     ) {
         // A fixed pure black, like the setup's photo pages, stands in for a wallpaper: light widgets stand out, and
-        // in the phone's dark mode the near-black widgets still keep their edges (a theme colour could match them).
+        // in dark mode the near-black widgets still keep their edges (a theme colour could match them).
         Box(Modifier.fillMaxWidth().background(Backdrop).padding(16.dp), contentAlignment = Alignment.Center) {
             preview(kind, Modifier)
             // The preview is the live widget, buttons and all, and its sample tasks have ids of their own: catch
@@ -142,20 +144,22 @@ private fun WidgetCard(kind: WidgetKind, canPin: Boolean, onAdd: () -> Unit, pre
 }
 
 /**
- * The widget drawn by its own code with sample data, at its home-screen size (narrower if the card is). It follows
- * the phone's dark mode, as the widget itself does.
+ * The widget drawn by its own code with sample data, at its home-screen size (narrower if the card is), in the
+ * app's current theme, as the widget itself will be.
  */
 @Composable
 private fun WidgetPreview(kind: WidgetKind, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
+    // In the colours the app shows now: the widget on the home screen will use the same theme.
+    val palette = WidgetPalette.fixed(LocalMindfulColors.current)
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val width = min(maxWidth, kind.size.width)
         // Narrower if the card is, but never shorter: the widget lays itself out for the room it gets.
         val size = DpSize(width, kind.size.height)
-        val views by produceState<RemoteViews?>(null, kind, size, configuration) {
+        val views by produceState<RemoteViews?>(null, kind, size, configuration, palette.light) {
             // Drawing a widget runs a whole composition; keep it off the main thread.
-            value = withContext(Dispatchers.Default) { widgetPreview(context, kind, size) }
+            value = withContext(Dispatchers.Default) { widgetPreview(context, kind, size, palette) }
         }
         AndroidView(
             factory = { FrameLayout(it) },

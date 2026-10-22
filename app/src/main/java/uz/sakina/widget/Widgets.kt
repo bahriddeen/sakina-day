@@ -10,7 +10,21 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.annotation.StringRes
+import android.widget.RemoteViews
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.glance.unit.ColorProvider
+import kotlinx.coroutines.flow.Flow
+import uz.sakina.data.settings.AppSettings
+import uz.sakina.data.settings.Appearance
+import uz.sakina.ui.theme.MindfulColors
+import uz.sakina.ui.theme.ThemeCatalog
 import androidx.glance.action.Action
 import androidx.glance.color.ColorProvider
 import androidx.glance.appwidget.GlanceAppWidgetManager
@@ -67,23 +81,73 @@ internal fun openApp(context: Context, path: String): Action = actionStartActivi
 )
 
 /**
- * Text and glyph colours, by day and by night (the system's dark mode, not the app theme: the launcher draws
- * widgets). The drawables' colours are in res/values(-night)/widget_colors.xml; keep the two in step.
+ * The widgets' colours for the app's theme and Appearance setting. Each is a day/night pair the launcher picks
+ * between by the phone's dark mode, so "System" switches with the phone; "Light" and "Dark" pair a colour with
+ * itself. The theme sets the accent (the + button, ticked boxes, Pomodoro); the prayer badges keep their sky colours.
  */
+class WidgetPalette(val light: MindfulColors, val dark: MindfulColors) {
+    private fun pair(pick: (MindfulColors) -> Color) = ColorProvider(day = pick(light), night = pick(dark))
+
+    /** The card: the app's paper by day, its raised surface by night (the page colour is near-black there). */
+    val card = pair { if (it.isDark) it.surface else it.background }
+    val ink = pair { it.onSurface }
+    val secondary = pair { it.onSurfaceVariant }
+    val line = pair { it.hairline }
+    val box = pair { it.label }
+    val outline = pair { it.outline }
+    val track = pair { it.surfaceVariant }
+    val button = pair { it.primary }
+    val onButton = pair { it.onPrimary }
+    val checked = pair { it.checkboxChecked }
+    val breakTime = pair { it.streakGreen }
+    val paused = pair { it.disabled }
+
+    companion object {
+        fun of(settings: AppSettings): WidgetPalette {
+            val theme = ThemeCatalog.byKey(settings.theme)
+            val light = ThemeCatalog.colors(theme, dark = false)
+            val dark = ThemeCatalog.colors(theme, dark = true)
+            return when (settings.appearance) {
+                Appearance.SYSTEM -> WidgetPalette(light, dark)
+                Appearance.LIGHT -> WidgetPalette(light, light)
+                Appearance.DARK -> WidgetPalette(dark, dark)
+            }
+        }
+
+        /** The colours the app shows right now (Settings › Widgets draws its previews in them). */
+        fun fixed(colors: MindfulColors) = WidgetPalette(colors, colors)
+
+        /** The default theme, by day and night: the widget picker's previews, which can't know the user's theme. */
+        val Default = of(AppSettings())
+    }
+}
+
+val LocalWidgetPalette = staticCompositionLocalOf { WidgetPalette.Default }
+
+/** Provides the palette for the user's theme, following settings changes while the widget's session lives. */
+@Composable
+internal fun ThemedWidget(settings: Flow<AppSettings>, initial: AppSettings, content: @Composable () -> Unit) {
+    val s by remember { settings }.collectAsState(initial)
+    val palette = remember(s.theme, s.appearance) { WidgetPalette.of(s) }
+    CompositionLocalProvider(LocalWidgetPalette provides palette, content = content)
+}
+
+/** The active palette's colours, read like the app's Tokens. */
 internal object WidgetColors {
-    val Card = ColorProvider(day = Color(0xFFFAF9F5), night = Color(0xFF1E1C1A))
-    val Ink = ColorProvider(day = Color(0xFF1C1A17), night = Color(0xFFF2EFE8))
-    val Secondary = ColorProvider(day = Color(0xFF6E6B65), night = Color(0xFFA6A39C))
-    val Line = ColorProvider(day = Color(0xFFECE9E3), night = Color(0xFF2E2C29))
-    val OnButton = ColorProvider(day = Color(0xFFFAF9F5), night = Color(0xFF1C1A17))
-    val Button = ColorProvider(day = Color(0xFF1E1C19), night = Color(0xFFEEEBE3))
-    val Track = ColorProvider(day = Color(0xFFE7E4DD), night = Color(0xFF34322E))
+    val Card: ColorProvider @Composable get() = LocalWidgetPalette.current.card
+    val Ink: ColorProvider @Composable get() = LocalWidgetPalette.current.ink
+    val Secondary: ColorProvider @Composable get() = LocalWidgetPalette.current.secondary
+    val Line: ColorProvider @Composable get() = LocalWidgetPalette.current.line
+    val Box: ColorProvider @Composable get() = LocalWidgetPalette.current.box
+    val Outline: ColorProvider @Composable get() = LocalWidgetPalette.current.outline
+    val Track: ColorProvider @Composable get() = LocalWidgetPalette.current.track
+    val Button: ColorProvider @Composable get() = LocalWidgetPalette.current.button
+    val OnButton: ColorProvider @Composable get() = LocalWidgetPalette.current.onButton
+    val Checked: ColorProvider @Composable get() = LocalWidgetPalette.current.checked
+    val Break: ColorProvider @Composable get() = LocalWidgetPalette.current.breakTime
+    val Paused: ColorProvider @Composable get() = LocalWidgetPalette.current.paused
 
-    /** Pomodoro: a break, and a paused session. */
-    val Break = ColorProvider(day = Color(0xFF2E6E52), night = Color(0xFF7CC29C))
-    val Paused = ColorProvider(day = Color(0xFF928B7E), night = Color(0xFF8C8679))
-
-    /** The prayer badge in the Today widget's header: a disc in the prayer's sky colour, the same by day and night. */
+    /** The prayer badge in the Today widget's header: a disc in the prayer's sky colour, in every theme. */
     private fun fixed(c: Long) = ColorProvider(day = Color(c), night = Color(c))
     val BadgeGlyph = fixed(0xFFF2EFE8)
     val BadgeFajr = fixed(0xFF8A6B86)
@@ -92,6 +156,17 @@ internal object WidgetColors {
     val BadgeAsr = fixed(0xFFB5733A)
     val BadgeMaghrib = fixed(0xFFA45A49)
     val BadgeIsha = fixed(0xFF2B3B6B)
+}
+
+/**
+ * Tints a ring's ProgressBar (Android 12 and later; older versions keep the drawable's neutral colours): [track]
+ * for the pale ring and, when given, [progress] for the arc. Day and night as the palette pairs them.
+ */
+internal fun RemoteViews.tintRing(id: Int, palette: WidgetPalette, track: (MindfulColors) -> Color, progress: ((MindfulColors) -> Color)? = null) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    fun csl(c: Color) = android.content.res.ColorStateList.valueOf(c.toArgb())
+    setColorStateList(id, "setProgressBackgroundTintList", csl(track(palette.light)), csl(track(palette.dark)))
+    progress?.let { setColorStateList(id, "setProgressTintList", csl(it(palette.light)), csl(it(palette.dark))) }
 }
 
 internal fun DayState.prayerClock(): PrayerClock? =

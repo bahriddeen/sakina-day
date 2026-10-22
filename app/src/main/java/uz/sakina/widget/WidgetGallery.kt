@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.RemoteViews
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
@@ -34,9 +35,9 @@ enum class WidgetKind(
     FOCUS(FocusWidgetReceiver::class.java, R.string.widget_focus_name, R.string.widget_focus_description, "4 × 2", DpSize(358.dp, 170.dp)),
 }
 
-/** Draws [kind] with the widget picker's sample data, exactly as the launcher would (it is the widget's own code). */
-suspend fun widgetPreview(context: Context, kind: WidgetKind, size: DpSize = kind.size): RemoteViews =
-    Sample { c ->
+/** Draws [kind] with the widget picker's sample data in [palette], exactly as the launcher would (it is the widget's own code). */
+suspend fun widgetPreview(context: Context, kind: WidgetKind, size: DpSize = kind.size, palette: WidgetPalette = WidgetPalette.Default): RemoteViews =
+    Sample(palette) { c ->
         when (kind) {
             WidgetKind.TODAY -> TodayContent(c, WidgetSamples.today(c), preview = true)
             WidgetKind.PRAYER -> PrayerContent(c, WidgetSamples.prayer())
@@ -59,7 +60,9 @@ fun canPinWidgets(context: Context): Boolean = AppWidgetManager.getInstance(cont
 fun pinWidget(context: Context, kind: WidgetKind): Boolean =
     AppWidgetManager.getInstance(context).requestPinAppWidget(ComponentName(context, kind.receiver), null, null)
 
-private class Sample(private val content: @Composable (Context) -> Unit) : GlanceAppWidget() {
+private class Sample(private val palette: WidgetPalette, private val content: @Composable (Context) -> Unit) : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
-    override suspend fun provideGlance(context: Context, id: GlanceId) = provideContent { content(context) }
+    override suspend fun provideGlance(context: Context, id: GlanceId) = provideContent {
+        CompositionLocalProvider(LocalWidgetPalette provides palette) { content(context) }
+    }
 }
