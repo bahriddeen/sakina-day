@@ -42,6 +42,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import uz.sakina.sound.SoundPreview
 import kotlinx.coroutines.launch
 import uz.sakina.R
 import uz.sakina.data.settings.AdhanSound
@@ -92,7 +98,13 @@ fun PrayerRemindersContent(
         AdhanSound.ADHAN1 to stringResource(R.string.reminders_adhan1_short),
         AdhanSound.ADHAN2 to stringResource(R.string.reminders_adhan2_short),
         AdhanSound.VIBRATE to stringResource(R.string.reminders_vibrate_short),
+        AdhanSound.PHONE to stringResource(R.string.reminders_phone_short),
     )
+    // Each sound can be heard before it is picked; nothing keeps playing once the sheet closes or the app is left.
+    val context = LocalContext.current
+    val preview = remember { SoundPreview(context) }
+    DisposableEffect(Unit) { onDispose { preview.stop() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { preview.stop() }
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(R.string.settings_prayer_reminders)) {
             Icon(Cupertino.ChevronBack, null, tint = Tokens.Ink, modifier = Modifier.clickable(onClick = onBack).padding(6.dp))
@@ -115,8 +127,9 @@ fun PrayerRemindersContent(
             prayer = p,
             pref = reminders[p] ?: ReminderPref(),
             soundOptions = soundOptions,
+            preview = preview,
             onChange = { f -> onChange(p, f) },
-            onDismiss = { editing = null },
+            onDismiss = { preview.stop(); editing = null },
         )
     }
 }
@@ -153,6 +166,7 @@ private fun ReminderSheet(
     prayer: Prayer,
     pref: ReminderPref,
     soundOptions: List<Pair<AdhanSound, String>>,
+    preview: SoundPreview,
     onChange: ((ReminderPref) -> ReminderPref) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -183,11 +197,13 @@ private fun ReminderSheet(
                     soundOptions.forEachIndexed { i, (sound, label) ->
                         if (i > 0) RowDivider()
                         Row(
-                            Modifier.fillMaxWidth().clickable(role = Role.RadioButton) { onChange { it.copy(sound = sound) } }.padding(horizontal = 16.dp, vertical = 15.dp),
+                            Modifier.fillMaxWidth().clickable(role = Role.RadioButton) { onChange { it.copy(sound = sound) } }
+                                .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Radio(sound == pref.sound)
-                            Text(label, style = Type.Body, modifier = Modifier.padding(start = 14.dp))
+                            Text(label, style = Type.Body, modifier = Modifier.padding(start = 14.dp).weight(1f))
+                            PlayButton(playing = preview.playing == sound, label = label) { preview.toggle(sound) }
                         }
                     }
                 }
@@ -197,6 +213,26 @@ private fun ReminderSheet(
                     .clickable(role = Role.Button, onClick = onDismiss),
                 contentAlignment = Alignment.Center,
             ) { Text(stringResource(R.string.reminders_done), style = Type.Body.copy(color = Tokens.OnSelected, fontWeight = FontWeight.SemiBold)) }
+        }
+    }
+}
+
+/** Plays the sound (or the vibration) once; tapping it again while it plays stops it. */
+@Composable
+private fun PlayButton(playing: Boolean, label: String, onClick: () -> Unit) {
+    val description = if (playing) stringResource(R.string.reminders_stop) else stringResource(R.string.reminders_play, label)
+    Box(
+        Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = description, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier.size(32.dp).clip(CircleShape).background(if (playing) Tokens.Selected else Tokens.Inset),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                if (playing) Cupertino.PauseFill else Cupertino.PlayFill, description,
+                tint = if (playing) Tokens.OnSelected else Tokens.Ink, modifier = Modifier.size(14.dp),
+            )
         }
     }
 }

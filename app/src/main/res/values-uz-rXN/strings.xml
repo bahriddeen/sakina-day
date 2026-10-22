@@ -297,6 +297,10 @@
     <string name="reminders_adhan1_short">Azon, Qassos</string>
     <string name="reminders_adhan2_short">Azon, Yarrohiy</string>
     <string name="reminders_vibrate_short">Faqat tebraniş</string>
+    <string name="reminders_phone_short">Telefon ovozi</string>
+    <string name="notif_channel_phone">Namoz vaqtlari (telefon ovozi)</string>
+    <string name="reminders_play">Tinglaş: %1$s</string>
+    <string name="reminders_stop">Töxtatiş</string>
     <string name="today_zone_title">Telefoningiz endi %1$s vaqtida</string>
     <string name="today_zone_body">Namoz vaqtlari hali ham %1$s uçun. Safarda bölsangiz, joylaşuvni yangilang.</string>
     <string name="today_zone_cta">Joylaşuvni yangilaş</string>

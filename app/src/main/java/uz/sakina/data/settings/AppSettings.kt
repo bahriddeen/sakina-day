@@ -11,7 +11,8 @@ import uz.sakina.prayer.PrayerSettings
 import uz.sakina.util.InstantSerializer
 
 @Serializable enum class ReminderMode { OFF, ON_TIME, LEAD }
-@Serializable enum class AdhanSound { ADHAN1, ADHAN2, VIBRATE }
+/** A prayer reminder's sound. PHONE is the phone's default notification sound, whatever it is set to. */
+@Serializable enum class AdhanSound { ADHAN1, ADHAN2, VIBRATE, PHONE }
 @Serializable enum class LocationMode { GPS, MANUAL }
 
 /** First day of the week for calendars, habit weeks and "next week" (Monday by default, as in Uzbekistan). */
