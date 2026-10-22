@@ -311,6 +311,10 @@
     <string name="reminders_adhan1_short">Adhan, Qassas</string>
     <string name="reminders_adhan2_short">Adhan, Yarrahi</string>
     <string name="reminders_vibrate_short">Vibrate only</string>
+    <string name="reminders_phone_short">Phone’s sound</string>
+    <string name="notif_channel_phone">Prayer times (phone’s sound)</string>
+    <string name="reminders_play">Play %1$s</string>
+    <string name="reminders_stop">Stop</string>
     <string name="today_zone_title">Your phone is now on %1$s</string>
     <string name="today_zone_body">Prayer times are still for %1$s. Update your location if you have travelled.</string>
     <string name="today_zone_cta">Update location</string>
