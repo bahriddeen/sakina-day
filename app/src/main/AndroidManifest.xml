@@ -416,6 +416,7 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/focus_widget_info" />
         </receiver>
         <receiver android:name=".widget.WidgetTickReceiver" android:exported="false" />
+        <receiver android:name=".widget.WidgetPinnedReceiver" android:exported="false" />
 
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

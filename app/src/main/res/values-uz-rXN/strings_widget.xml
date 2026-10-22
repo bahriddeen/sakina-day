@@ -43,6 +43,12 @@
     <string name="widgets_nothing_title">Boş ekran «Qöşiş» oynasini oçmadi</string>
     <string name="widgets_nothing_body">Baʼzi telefonlar, masalan Xiaomi, Redmi va POCO, ilovaga boş ekranga yorliq qöşişga ruxsat berilgandagina vidjet qöşişga imkon beradi: ilova sozlamalarida «Boşqa ruxsatlar»ni oçing va «Boş ekran yorliqlari»ga ruxsat bering. Yoki özingiz qöşing: boş ekrandagi böş joyni bosib turing, «Vidjetlar»ni tanlang va Sakinani toping.</string>
     <string name="widgets_open_app_settings">Ilova sozlamalarini oçiş</string>
+    <string name="widgets_added">%1$s vidjeti boş ekranga qöşildi</string>
+    <string name="widgets_on_home">Boş ekranda bor</string>
+    <string name="widgets_add_another">Yana qöşiş</string>
+    <string name="widgets_permission_title">Sakinaga boş ekranga qöşişga ruxsat bering</string>
+    <string name="widgets_permission_body">Telefoningiz ilova boş ekranga biror narsa qöyişidan oldin ruxsat söraydi. Keyingi ekranda «Boş ekran yorliqlari»ga ruxsat bering va qayting: vidjet qöşiladi.</string>
+    <string name="widgets_permission_allow">Sozlamalarni oçiş</string>
     <!-- Sample tasks in the widget picker's preview. -->
     <string name="widget_sample_dhikr">Keçki zikr</string>
     <string name="widget_sample_book">Kitob öqiş</string>

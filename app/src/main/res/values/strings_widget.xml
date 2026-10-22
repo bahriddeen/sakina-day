@@ -42,6 +42,12 @@
     <string name="widgets_nothing_title">Your home screen didn’t open its Add window</string>
     <string name="widgets_nothing_body">Some phones, such as Xiaomi, Redmi and POCO, only let an app add widgets once it may add home-screen shortcuts: in the app’s settings, open Other permissions and allow “Home screen shortcuts”. Or add one yourself: touch and hold an empty spot on your home screen, choose Widgets, then find Sakina.</string>
     <string name="widgets_open_app_settings">Open app settings</string>
+    <string name="widgets_added">%1$s widget added to your home screen</string>
+    <string name="widgets_on_home">On your home screen</string>
+    <string name="widgets_add_another">Add another</string>
+    <string name="widgets_permission_title">Let Sakina add to your home screen</string>
+    <string name="widgets_permission_body">Your phone asks before an app puts anything on the home screen. On the next screen, allow “Home screen shortcuts”, then come back: the widget will be added.</string>
+    <string name="widgets_permission_allow">Open settings</string>
     <!-- Sample tasks in the widget picker's preview. -->
     <string name="widget_sample_dhikr">Night Dhikr</string>
     <string name="widget_sample_book">Read a book</string>
