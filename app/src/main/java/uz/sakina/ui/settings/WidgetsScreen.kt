@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -34,6 +35,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
@@ -41,6 +43,16 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
 import kotlinx.serialization.Serializable
 import uz.sakina.R
 import uz.sakina.ui.components.ScreenHeader
@@ -66,20 +78,61 @@ private val Backdrop = androidx.compose.ui.graphics.Color.Black
 fun WidgetsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val canPin = remember { canPinWidgets(context) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val scope = rememberCoroutineScope()
+    var nothingShown by remember { mutableStateOf(false) }
     WidgetsContent(
         canPin = canPin,
-        onAdd = { pinWidget(context, it) },
+        onAdd = { kind ->
+            nothingShown = false
+            // Android reports a request as sent even when the launcher then shows nothing (Xiaomi's does until the app
+            // may add home-screen shortcuts). Its dialog takes the screen, so if this page is still in front after
+            // two seconds, nothing appeared: say what to do instead.
+            if (!pinWidget(context, kind)) {
+                nothingShown = true
+            } else {
+                scope.launch {
+                    val left = withTimeoutOrNull(2_000) { lifecycle.currentStateFlow.first { !it.isAtLeast(Lifecycle.State.RESUMED) } }
+                    if (left == null) nothingShown = true
+                }
+            }
+        },
         onBack = onBack,
+        nothingShown = nothingShown,
+        onOpenAppSettings = {
+            context.startActivity(
+                android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                    .setData(android.net.Uri.fromParts("package", context.packageName, null)),
+            )
+        },
     )
 }
 
-/** [preview] draws one widget: by default the widget's own rendering, as on the home screen. */
+/** [preview] draws one widget; by default each widget's own rendering, as on the home screen ([rememberPreviews]). */
 @Composable
 fun WidgetsContent(
     canPin: Boolean,
     onAdd: (WidgetKind) -> Unit,
     onBack: (() -> Unit)? = null,
-    preview: @Composable (WidgetKind, Modifier) -> Unit = { kind, modifier -> WidgetPreview(kind, modifier) },
+    preview: (@Composable (WidgetKind, Modifier) -> Unit)? = null,
+    nothingShown: Boolean = false,
+    onOpenAppSettings: () -> Unit = {},
+) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // The room inside a card: the list's and the backdrop's 16 dp on each side.
+        val previews = rememberPreviews(maxWidth - 64.dp)
+        WidgetsList(canPin, onAdd, onBack, preview ?: { kind, modifier -> WidgetPreview(previews, kind, modifier) }, nothingShown, onOpenAppSettings)
+    }
+}
+
+@Composable
+private fun WidgetsList(
+    canPin: Boolean,
+    onAdd: (WidgetKind) -> Unit,
+    onBack: (() -> Unit)?,
+    preview: @Composable (WidgetKind, Modifier) -> Unit,
+    nothingShown: Boolean,
+    onOpenAppSettings: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(R.string.widgets_title), stringResource(R.string.widgets_subtitle)) {
@@ -90,7 +143,11 @@ fun WidgetsContent(
                 )
             }
         }
-        LazyColumn(contentPadding = screenPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        val list = rememberLazyListState()
+        // The help appears at the top; the button tapped may be far below it.
+        LaunchedEffect(nothingShown) { if (nothingShown) list.animateScrollToItem(0) }
+        LazyColumn(state = list, contentPadding = screenPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (nothingShown) item { NothingShown(onOpenAppSettings) }
             items(WidgetKind.entries) { kind -> WidgetCard(kind, canPin, { onAdd(kind) }, preview) }
             if (!canPin) {
                 item {
@@ -102,6 +159,25 @@ fun WidgetsContent(
                 }
             }
         }
+    }
+}
+
+/** The launcher was asked to add a widget and showed nothing: the permission some phones need, or the manual way. */
+@Composable
+private fun NothingShown(onOpenAppSettings: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Column(
+        Modifier.fillMaxWidth().clip(shape).background(Tokens.Card).border(1.dp, Tokens.Border, shape).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(stringResource(R.string.widgets_nothing_title), style = Type.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.Medium))
+        Text(stringResource(R.string.widgets_nothing_body), style = Type.Secondary.copy(fontSize = 14.sp))
+        Text(
+            stringResource(R.string.widgets_open_app_settings),
+            style = Type.Body.copy(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Tokens.OnSelected),
+            modifier = Modifier.clip(CircleShape).background(Tokens.Selected).clickable(onClick = onOpenAppSettings)
+                .padding(horizontal = 16.dp, vertical = 9.dp),
+        )
     }
 }
 
@@ -144,30 +220,53 @@ private fun WidgetCard(kind: WidgetKind, canPin: Boolean, onAdd: () -> Unit, pre
 }
 
 /**
- * The widget drawn by its own code with sample data, at its home-screen size (narrower if the card is), in the
- * app's current theme, as the widget itself will be.
+ * One background thread for drawing previews. Glance's composition must stay on one thread: on a pool, drawing and
+ * copying a widget's views could run at once and fail (ConcurrentModificationException in RemoteViewsRoot.copy).
+ */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+private val PreviewThread = Dispatchers.Default.limitedParallelism(1)
+
+/** Each widget's preview, sized for a card [width] wide, being drawn or drawn. */
+private class Previews(val sizes: Map<WidgetKind, DpSize>, val views: Map<WidgetKind, State<RemoteViews?>>)
+
+/**
+ * Draws all three widgets as soon as the page opens, one after another off the main thread, and keeps them while it
+ * stays open. Drawing each only when its card scrolled into view left the last one, Pomodoro, blank for a while,
+ * and again every time it scrolled away and back. They are drawn by their own code with the picker's sample data,
+ * at their home-screen size (narrower if the card is), in the app's current theme, as the widgets themselves are.
  */
 @Composable
-private fun WidgetPreview(kind: WidgetKind, modifier: Modifier = Modifier) {
+private fun rememberPreviews(width: Dp): Previews {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
-    // In the colours the app shows now: the widget on the home screen will use the same theme.
-    val palette = WidgetPalette.fixed(LocalMindfulColors.current)
-    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val width = min(maxWidth, kind.size.width)
+    val colors = LocalMindfulColors.current
+    val sizes = remember(width) {
         // Narrower if the card is, but never shorter: the widget lays itself out for the room it gets.
-        val size = DpSize(width, kind.size.height)
-        val views by produceState<RemoteViews?>(null, kind, size, configuration, palette.light) {
-            // Drawing a widget runs a whole composition; keep it off the main thread.
-            value = withContext(Dispatchers.Default) { widgetPreview(context, kind, size, palette) }
-        }
-        AndroidView(
-            factory = { FrameLayout(it) },
-            update = { frame ->
-                frame.removeAllViews()
-                views?.let { frame.addView(applyWidgetPreview(it, frame)) }
-            },
-            modifier = Modifier.size(size),
-        )
+        WidgetKind.entries.associateWith { DpSize(min(width, it.size.width), it.size.height) }
     }
+    val views = WidgetKind.entries.associateWith { kind ->
+        produceState<RemoteViews?>(null, kind, sizes, configuration, colors) {
+            value = withContext(PreviewThread) { widgetPreview(context, kind, sizes.getValue(kind), WidgetPalette.fixed(colors)) }
+        }
+    }
+    return Previews(sizes, views)
+}
+
+/** One widget's preview, or a card-shaped placeholder of the same size while it is being drawn. */
+@Composable
+private fun WidgetPreview(previews: Previews, kind: WidgetKind, modifier: Modifier = Modifier) {
+    val size = previews.sizes.getValue(kind)
+    val views = previews.views.getValue(kind).value
+    if (views == null) {
+        Box(modifier.size(size).clip(RoundedCornerShape(24.dp)).background(Tokens.Card.copy(alpha = 0.12f)))
+        return
+    }
+    AndroidView(
+        factory = { FrameLayout(it) },
+        update = { frame ->
+            frame.removeAllViews()
+            frame.addView(applyWidgetPreview(views, frame))
+        },
+        modifier = modifier.size(size),
+    )
 }
