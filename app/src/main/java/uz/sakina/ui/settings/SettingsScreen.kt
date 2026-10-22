@@ -58,8 +58,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationManagerCompat
@@ -227,7 +229,7 @@ fun SettingsScreen(
                         )
                     }
                 },
-                export = { exportLauncher.launch("sakina-day-backup-${LocalDate.now(ui?.settings?.zone ?: ZoneId.systemDefault())}.json") },
+                export = { exportLauncher.launch("sakina-backup-${LocalDate.now(ui?.settings?.zone ?: ZoneId.systemDefault())}.json") },
                 import = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
                 undo = { scope.launch { if (vm.undo()) say("undone") } },
                 reset = { scope.launch { vm.reset(); say("reset") } },
@@ -238,26 +240,14 @@ fun SettingsScreen(
     }
 
     pendingImport?.let { file ->
-        AlertDialog(
-            onDismissRequest = { pendingImport = null },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.settings_import_confirm,
-                        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").format(file.exportedAt.atZone(ZoneId.systemDefault())),
-                        file.activities.size,
-                        file.books.size,
-                    ),
-                )
+        ImportConfirmDialog(
+            file = file,
+            zone = ui?.settings?.zone ?: ZoneId.systemDefault(),
+            onCancel = { pendingImport = null },
+            onReplace = {
+                pendingImport = null
+                scope.launch { vm.import(file); say("imported") }
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    pendingImport = null
-                    scope.launch { vm.import(file); say("imported") }
-                }) { Text(stringResource(R.string.confirm), color = Tokens.Ink) }
-            },
-            dismissButton = { TextButton(onClick = { pendingImport = null }) { Text(stringResource(R.string.cancel), color = Tokens.Ink) } },
-            containerColor = Tokens.Card,
         )
     }
 }
@@ -490,7 +480,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                     SettingsRow(
                         label = stringResource(R.string.settings_reset),
                         icon = Cupertino.Trash,
-                        labelColor = Tokens.Danger,
+                        labelColor = Tokens.Now,
                         onClick = { confirmReset = true },
                         trailing = null,
                     )
@@ -519,6 +509,46 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
             containerColor = Tokens.Card,
         )
     }
+}
+
+/** What the chosen backup holds, and a last chance to back out: importing replaces everything on the phone. */
+@Composable
+private fun ImportConfirmDialog(file: BackupFile, zone: ZoneId, onCancel: () -> Unit, onReplace: () -> Unit) {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val parts = buildList {
+        add(pluralStringResource(R.plurals.settings_import_tasks, file.activities.size, file.activities.size))
+        add(pluralStringResource(R.plurals.settings_import_books, file.books.size, file.books.size))
+        if (file.notes.isNotEmpty()) add(pluralStringResource(R.plurals.settings_import_notes, file.notes.size, file.notes.size))
+        if (file.hasQazoCounts()) add(stringResource(R.string.settings_import_qazo))
+    }
+    val date = DateTimeFormatter.ofPattern("EEE d MMM yyyy, HH:mm", locale).format(file.exportedAt.atZone(zone))
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(stringResource(R.string.settings_import_title), style = Type.Body.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold)) },
+        text = {
+            Column {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Tokens.Inset).padding(16.dp)) {
+                    Text(date, style = Type.Body.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
+                    Text(parts.joinToString(" · ") { it.replace(' ', '\u00A0') }, style = Type.Secondary.copy(fontSize = 16.sp), modifier = Modifier.padding(top = 4.dp))
+                }
+                Text(stringResource(R.string.settings_import_body), style = Type.Body.copy(fontSize = 17.sp, lineHeight = 24.sp), modifier = Modifier.padding(top = 20.dp))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onReplace) { Text(stringResource(R.string.settings_import_replace), style = Type.Body.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel), style = Type.Body.copy(fontSize = 17.sp, fontWeight = FontWeight.Medium, color = Tokens.TextSecondary)) }
+        },
+        containerColor = Tokens.Card,
+    )
+}
+
+/** The Qazo section of a backup has counts or history in it (it is present, but empty, when the tracker was never used). */
+private fun BackupFile.hasQazoCounts(): Boolean {
+    val data = extras["qazo"] ?: return false
+    val d = runCatching { uz.sakina.util.MindfulJson.decodeFromJsonElement(uz.sakina.qazo.QazoBackupData.serializer(), data) }.getOrNull() ?: return false
+    return d.counters.isNotEmpty() || d.log.isNotEmpty()
 }
 
 /** Search the offline list (and the phone's geocoder); or use the current location. */
@@ -575,14 +605,14 @@ private fun Field(value: String, onValue: (String) -> Unit, placeholder: String,
     )
 }
 
-/** A destructive action that only fires after a 1.5 s press, with a fill that shows progress. */
+/** A destructive action that only fires after a 1.5 s press, with a fill that shows progress. Red (`Now`), not the brown `Danger`. */
 @Composable
 private fun HoldToConfirm(label: String, onConfirm: () -> Unit) {
     val progress = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val shape = RoundedCornerShape(8.dp)
     Box(
-        Modifier.fillMaxWidth().height(46.dp).clip(shape).background(Tokens.Danger.copy(alpha = 0.12f))
+        Modifier.fillMaxWidth().height(46.dp).clip(shape).background(Tokens.Now.copy(alpha = 0.12f))
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown()
@@ -599,8 +629,8 @@ private fun HoldToConfirm(label: String, onConfirm: () -> Unit) {
                 }
             },
     ) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(progress.value).background(Tokens.Danger))
-        Text(label, style = Type.Body.copy(color = if (progress.value > 0.5f) Tokens.OnDanger else Tokens.Danger), modifier = Modifier.align(Alignment.Center))
+        Box(Modifier.fillMaxHeight().fillMaxWidth(progress.value).background(Tokens.Now))
+        Text(label, style = Type.Body.copy(color = if (progress.value > 0.5f) Tokens.OnNow else Tokens.Now), modifier = Modifier.align(Alignment.Center))
     }
 }
 

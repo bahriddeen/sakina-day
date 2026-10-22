@@ -253,11 +253,26 @@
     <string name="settings_export">Export</string>
     <string name="settings_import">Import</string>
     <string name="settings_undo_import">Undo last import or reset</string>
-    <string name="settings_import_confirm">Replace all data with this backup from %1$s? (%2$d activities, %3$d books)</string>
+    <string name="settings_import_title">Replace your data with this backup?</string>
+    <string name="settings_import_body">What is on this phone now is replaced. You can undo it from Settings.</string>
+    <string name="settings_import_replace">Replace</string>
+    <string name="settings_import_qazo">Qazo counts</string>
+    <plurals name="settings_import_tasks">
+        <item quantity="one">%1$d task or habit</item>
+        <item quantity="other">%1$d tasks and habits</item>
+    </plurals>
+    <plurals name="settings_import_books">
+        <item quantity="one">%1$d book</item>
+        <item quantity="other">%1$d books</item>
+    </plurals>
+    <plurals name="settings_import_notes">
+        <item quantity="one">%1$d note</item>
+        <item quantity="other">%1$d notes</item>
+    </plurals>
     <string name="settings_import_done">Backup imported</string>
     <string name="settings_export_done">Backup saved</string>
-    <string name="settings_import_invalid">This file is not a Sakina Day backup.</string>
-    <string name="settings_import_newer">This backup is from a newer version of Sakina Day.</string>
+    <string name="settings_import_invalid">This file is not a Sakina backup.</string>
+    <string name="settings_import_newer">This backup is from a newer version of Sakina.</string>
     <string name="settings_import_corrupt">This backup file is damaged.</string>
     <string name="settings_undo_done">Restored your previous data</string>
     <string name="settings_reset">Reset all data</string>
@@ -266,15 +281,16 @@
     <string name="settings_reset_done">All data reset</string>
 
     <!-- Prayer reminders -->
-    <string name="reminders_title">Prayer times</string>
-    <string name="reminders_subtitle">how each prayer reminds you</string>
-    <string name="reminders_footnote">Each prayer is announced on this device only. Sunrise never notifies.</string>
+    <string name="reminders_each_prayer">Each prayer</string>
+    <string name="reminders_footnote">Sunrise never sends a reminder. Reminders play on this phone only.</string>
+    <string name="reminders_sheet_title">%1$s reminder</string>
+    <string name="reminders_when">When</string>
+    <string name="reminders_sound">Sound</string>
+    <string name="reminders_done">Done</string>
     <string name="reminders_summary_lead">" · %1$d min before"</string>
-    <string name="reminders_remind_me">Remind me</string>
     <string name="reminders_off">Off</string>
     <string name="reminders_on_time">On time</string>
     <string name="reminders_lead_option">%1$d min</string>
-    <string name="reminders_how">How</string>
     <string name="reminders_adhan1">Adhan · Muhammad Marwan Qassas</string>
     <string name="reminders_adhan2">Adhan · Mehdi Yarrahi</string>
     <string name="reminders_vibrate">Remind silently · vibrate only</string>
@@ -282,8 +298,8 @@
     <string name="reminders_note_lead">%1$d minutes before %2$s.</string>
 
     <!-- Notifications -->
-    <string name="notif_channel_adhan1">Prayer times (Adhan · Qassas)</string>
-    <string name="notif_channel_adhan2">Prayer times (Adhan · Yarrahi)</string>
+    <string name="notif_channel_adhan1">Prayer times (Adhan, Qassas)</string>
+    <string name="notif_channel_adhan2">Prayer times (Adhan, Yarrahi)</string>
     <string name="notif_channel_vibrate">Prayer times (silent)</string>
     <string name="notif_channel_tasks">Task reminders</string>
     <string name="notif_prayer_on_time">%1$s — it is time to pray.</string>
@@ -292,8 +308,8 @@
     <string name="notif_done">✓ Done</string>
     <string name="notif_snooze">Snooze 10 min</string>
     <string name="notif_task_body">Time to start — bismillah.</string>
-    <string name="reminders_adhan1_short">Adhan · Qassas</string>
-    <string name="reminders_adhan2_short">Adhan · Yarrahi</string>
+    <string name="reminders_adhan1_short">Adhan, Qassas</string>
+    <string name="reminders_adhan2_short">Adhan, Yarrahi</string>
     <string name="reminders_vibrate_short">Vibrate only</string>
     <string name="today_zone_title">Your phone is now on %1$s</string>
     <string name="today_zone_body">Prayer times are still for %1$s. Update your location if you have travelled.</string>
@@ -639,7 +655,7 @@
 
     <!-- First-run setup -->
     <string name="onb_language">Language</string>
-    <string name="onb_welcome">Welcome to Sakina Day</string>
+    <string name="onb_welcome">Welcome to Sakina</string>
     <string name="onb_title">A calm day, built around your prayers</string>
     <string name="onb_body">Plan what you will do after each prayer, keep good habits and watch yourself grow.</string>
     <string name="onb_start">Let’s start</string>
@@ -665,7 +681,7 @@
     <string name="onb_allowed">Allowed</string>
     <string name="onb_open_settings">Open settings</string>
     <string name="onb_battery_title">Turn off battery optimisation</string>
-    <string name="onb_battery_body">Some phones stop reminders to save battery. Let Sakina Day run so adhan alerts come on time.</string>
+    <string name="onb_battery_body">Some phones stop reminders to save battery. Let Sakina run so adhan alerts come on time.</string>
     <string name="onb_turn_off">Turn off</string>
     <string name="onb_done">Done</string>
     <string name="onb_continue">Continue</string>

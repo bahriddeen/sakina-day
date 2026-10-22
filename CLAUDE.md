@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Sakina Day (formerly "Mindful"; package `uz.sakina.app`) is a personal, offline-only Android planner (Kotlin, Jetpack Compose, Room, Hilt). It is a rebuild of the mindful.so Expo app. Days are organised around the five daily prayers. It also has habits, books, statistics, and a "More" hub of mini-apps (Qazo tracker, Pomodoro, Notes). The app has no backend: data lives on the phone, in Google Auto Backup and in JSON export/import. UI languages are English and Uzbek (Latin script). There are nine colour themes, each in light and dark (see `docs/THEMES.md`).
+Sakina (formerly "Mindful"; package `uz.sakina.app`) is a personal, offline-only Android planner (Kotlin, Jetpack Compose, Room, Hilt). It is a rebuild of the mindful.so Expo app. Days are organised around the five daily prayers. It also has habits, books, statistics, and a "More" hub of mini-apps (Qazo tracker, Pomodoro, Notes). The app has no backend: data lives on the phone, in Google Auto Backup and in JSON export/import. UI languages are English and Uzbek (Latin script). There are nine colour themes, each in light and dark (see `docs/THEMES.md`).
 
 ## Commands
 

@@ -240,11 +240,26 @@
     <string name="settings_export">Eksport</string>
     <string name="settings_import">Import</string>
     <string name="settings_undo_import">Oxirgi import yoki tozalashni qaytarish</string>
-    <string name="settings_import_confirm">Barcha maʼlumotlar %1$s sanasidagi zaxira bilan almashtirilsinmi? (%2$d faoliyat, %3$d kitob)</string>
+    <string name="settings_import_title">Maʼlumotlaringiz shu zaxira bilan almashtirilsinmi?</string>
+    <string name="settings_import_body">Hozir telefondagi maʼlumotlar almashtiriladi. Buni Sozlamalardan bekor qilishingiz mumkin.</string>
+    <string name="settings_import_replace">Almashtirish</string>
+    <string name="settings_import_qazo">Qazo hisoblari</string>
+    <plurals name="settings_import_tasks">
+        <item quantity="one">%1$d vazifa va odat</item>
+        <item quantity="other">%1$d vazifa va odat</item>
+    </plurals>
+    <plurals name="settings_import_books">
+        <item quantity="one">%1$d kitob</item>
+        <item quantity="other">%1$d kitob</item>
+    </plurals>
+    <plurals name="settings_import_notes">
+        <item quantity="one">%1$d izoh</item>
+        <item quantity="other">%1$d izoh</item>
+    </plurals>
     <string name="settings_import_done">Zaxira tiklandi</string>
     <string name="settings_export_done">Zaxira saqlandi</string>
-    <string name="settings_import_invalid">Bu fayl Sakina Day zaxirasi emas.</string>
-    <string name="settings_import_newer">Bu zaxira Sakina Dayning yangiroq versiyasidan.</string>
+    <string name="settings_import_invalid">Bu fayl Sakina zaxirasi emas.</string>
+    <string name="settings_import_newer">Bu zaxira Sakinaning yangiroq versiyasidan.</string>
     <string name="settings_import_corrupt">Zaxira fayli buzilgan.</string>
     <string name="settings_undo_done">Oldingi maʼlumotlar tiklandi</string>
     <string name="settings_reset">Barcha maʼlumotlarni tozalash</string>
@@ -252,23 +267,24 @@
     <string name="settings_reset_hold">Tozalash uchun bosib turing</string>
     <string name="settings_reset_done">Barcha maʼlumotlar tozalandi</string>
 
-    <string name="reminders_title">Namoz vaqtlari</string>
-    <string name="reminders_subtitle">har bir namoz sizga qanday eslatadi</string>
-    <string name="reminders_footnote">Har bir namoz faqat shu qurilmada eʼlon qilinadi. Quyosh chiqishi hech qachon eslatma yubormaydi.</string>
+    <string name="reminders_each_prayer">Har bir namoz</string>
+    <string name="reminders_footnote">Quyosh chiqishi hech qachon eslatma yubormaydi. Eslatmalar faqat shu telefonda chalinadi.</string>
+    <string name="reminders_sheet_title">%1$s eslatmasi</string>
+    <string name="reminders_when">Qachon</string>
+    <string name="reminders_sound">Ovoz</string>
+    <string name="reminders_done">Tayyor</string>
     <string name="reminders_summary_lead">" · %1$d daqiqa oldin"</string>
-    <string name="reminders_remind_me">Qachon eslatilsin</string>
     <string name="reminders_off">Eslatilmasin</string>
     <string name="reminders_on_time">Oʻz vaqtida</string>
     <string name="reminders_lead_option">%1$d daq</string>
-    <string name="reminders_how">Qanday eslatilsin</string>
     <string name="reminders_adhan1">Azon · Muhammad Marvon Qassos</string>
     <string name="reminders_adhan2">Azon · Mehdi Yarrohiy</string>
     <string name="reminders_vibrate">Ovozsiz · faqat tebranish</string>
     <string name="reminders_note_on_time">%1$s azoni aytilganda.</string>
     <string name="reminders_note_lead">%2$sdan %1$d daqiqa oldin.</string>
 
-    <string name="notif_channel_adhan1">Namoz vaqtlari (Azon · Qassos)</string>
-    <string name="notif_channel_adhan2">Namoz vaqtlari (Azon · Yarrohiy)</string>
+    <string name="notif_channel_adhan1">Namoz vaqtlari (Azon, Qassos)</string>
+    <string name="notif_channel_adhan2">Namoz vaqtlari (Azon, Yarrohiy)</string>
     <string name="notif_channel_vibrate">Namoz vaqtlari (ovozsiz)</string>
     <string name="notif_channel_tasks">Vazifa eslatmalari</string>
     <string name="notif_prayer_on_time">%1$s namozining vaqti kirdi.</string>
@@ -277,8 +293,8 @@
     <string name="notif_done">✓ Bajarildi</string>
     <string name="notif_snooze">10 daqiqaga kechiktirish</string>
     <string name="notif_task_body">Vaqti keldi — bismillah, boshladik.</string>
-    <string name="reminders_adhan1_short">Azon · Qassos</string>
-    <string name="reminders_adhan2_short">Azon · Yarrohiy</string>
+    <string name="reminders_adhan1_short">Azon, Qassos</string>
+    <string name="reminders_adhan2_short">Azon, Yarrohiy</string>
     <string name="reminders_vibrate_short">Faqat tebranish</string>
     <string name="today_zone_title">Telefoningiz endi %1$s vaqtida</string>
     <string name="today_zone_body">Namoz vaqtlari hali ham %1$s uchun. Safarda boʻlsangiz, joylashuvni yangilang.</string>
@@ -624,7 +640,7 @@
 
     <!-- Birinchi ishga tushirish -->
     <string name="onb_language">Til</string>
-    <string name="onb_welcome">Sakina Day ilovasiga xush kelibsiz</string>
+    <string name="onb_welcome">Sakina ilovasiga xush kelibsiz</string>
     <string name="onb_title">Namozlaringiz atrofida tartibli va xotirjam kun</string>
     <string name="onb_body">Har bir namozdan keyin nima qilishni rejalang, yaxshi odatlarni saqlang va oʻsishingizni kuzating.</string>
     <string name="onb_start">Boshladik</string>
@@ -650,7 +666,7 @@
     <string name="onb_allowed">Ruxsat berildi</string>
     <string name="onb_open_settings">Sozlamalarni ochish</string>
     <string name="onb_battery_title">Batareya tejashni oʻchiring</string>
-    <string name="onb_battery_body">Baʼzi telefonlar batareyani tejash uchun eslatmalarni toʻxtatadi. Azon eslatmalari oʻz vaqtida kelishi uchun Sakina Day ishlashiga ruxsat bering.</string>
+    <string name="onb_battery_body">Baʼzi telefonlar batareyani tejash uchun eslatmalarni toʻxtatadi. Azon eslatmalari oʻz vaqtida kelishi uchun Sakina ishlashiga ruxsat bering.</string>
     <string name="onb_turn_off">Oʻchirish</string>
     <string name="onb_done">Bajarildi</string>
     <string name="onb_continue">Davom etish</string>
