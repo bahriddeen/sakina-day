@@ -49,11 +49,15 @@ import uz.sakina.ui.icons.Cupertino
 import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
 import uz.sakina.widget.WidgetKind
+import uz.sakina.widget.applyWidgetPreview
 import uz.sakina.widget.canPinWidgets
 import uz.sakina.widget.pinWidget
 import uz.sakina.widget.widgetPreview
 
 @Serializable data object WidgetsRoute
+
+/** The previews' backdrop: the page's own fixed colour, not the theme's (see [WidgetCard]). */
+private val Backdrop = androidx.compose.ui.graphics.Color.Black
 
 /** Settings › Widgets: every home-screen widget as it will look, and a tap puts it on the home screen. */
 @Composable
@@ -106,8 +110,9 @@ private fun WidgetCard(kind: WidgetKind, canPin: Boolean, onAdd: () -> Unit, pre
         Modifier.fillMaxWidth().clip(shape).background(Tokens.Card).border(1.dp, Tokens.Border, shape)
             .then(if (canPin) Modifier.clickable(onClick = onAdd) else Modifier),
     ) {
-        // The night-sky colour stands in for a wallpaper, so a light widget still shows its edges.
-        Box(Modifier.fillMaxWidth().background(Tokens.DialNight).padding(16.dp), contentAlignment = Alignment.Center) {
+        // A fixed pure black, like the setup's photo pages, stands in for a wallpaper: light widgets stand out, and
+        // in the phone's dark mode the near-black widgets still keep their edges (a theme colour could match them).
+        Box(Modifier.fillMaxWidth().background(Backdrop).padding(16.dp), contentAlignment = Alignment.Center) {
             preview(kind, Modifier)
             // The preview is the live widget, buttons and all, and its sample tasks have ids of their own: catch
             // every touch so none of them reaches a widget action (a tap adds the widget instead).
@@ -146,7 +151,8 @@ private fun WidgetPreview(kind: WidgetKind, modifier: Modifier = Modifier) {
     val configuration = LocalConfiguration.current
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val width = min(maxWidth, kind.size.width)
-        val size = DpSize(width, kind.size.height * (width / kind.size.width))
+        // Narrower if the card is, but never shorter: the widget lays itself out for the room it gets.
+        val size = DpSize(width, kind.size.height)
         val views by produceState<RemoteViews?>(null, kind, size, configuration) {
             // Drawing a widget runs a whole composition; keep it off the main thread.
             value = withContext(Dispatchers.Default) { widgetPreview(context, kind, size) }
@@ -155,7 +161,7 @@ private fun WidgetPreview(kind: WidgetKind, modifier: Modifier = Modifier) {
             factory = { FrameLayout(it) },
             update = { frame ->
                 frame.removeAllViews()
-                views?.let { frame.addView(it.apply(frame.context, frame)) }
+                views?.let { frame.addView(applyWidgetPreview(it, frame)) }
             },
             modifier = Modifier.size(size),
         )

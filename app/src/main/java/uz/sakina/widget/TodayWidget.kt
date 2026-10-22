@@ -69,7 +69,7 @@ class TodayWidget : GlanceAppWidget() {
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        provideContent { TodayContent(context, WidgetSamples.today(context)) }
+        provideContent { TodayContent(context, WidgetSamples.today(context), preview = true) }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -87,7 +87,7 @@ class TodayWidget : GlanceAppWidget() {
 }
 
 @Composable
-internal fun TodayContent(context: Context, data: TodayWidgetData) {
+internal fun TodayContent(context: Context, data: TodayWidgetData, preview: Boolean = false) {
     Column(GlanceModifier.fillMaxSize().appWidgetBackground().background(ImageProvider(R.drawable.widget_card))) {
         Header(context, data)
         Line()
@@ -110,11 +110,18 @@ internal fun TodayContent(context: Context, data: TodayWidgetData) {
                 )
             }
         } else {
-            LazyColumn(GlanceModifier.defaultWeight().fillMaxWidth()) {
-                items(data.tasks, itemId = { it.id }) { TaskRow(it) }
+            if (preview) {
+                // A scrolling list is only filled in by a launcher; drawn anywhere else (Settings › Widgets, the
+                // widget picker) it stays empty. A preview's three sample rows don't need to scroll.
+                Column(GlanceModifier.defaultWeight().fillMaxWidth()) { data.tasks.forEach { TaskRow(it) } }
+            } else {
+                LazyColumn(GlanceModifier.defaultWeight().fillMaxWidth()) {
+                    items(data.tasks, itemId = { it.id }) { TaskRow(it) }
+                }
             }
-            // Below about three rows the count would crowd out the tasks themselves.
-            if (LocalSize.current.height >= 190.dp) {
+            // Below about three rows the count would crowd out the tasks themselves. A preview always shows it: the
+            // picker draws it at the widget's smallest size and then stretches it.
+            if (preview || LocalSize.current.height >= 190.dp) {
                 Text(
                     context.getString(R.string.widget_done_today, data.done, data.total),
                     style = TextStyle(fontSize = 13.sp, color = WidgetColors.Secondary),

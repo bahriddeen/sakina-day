@@ -78,7 +78,7 @@ class FocusWidget : GlanceAppWidget() {
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        provideContent { FocusContent(context, WidgetSamples.focus(context)) }
+        provideContent { FocusContent(context, WidgetSamples.focus(context), preview = true) }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -94,22 +94,22 @@ class FocusWidget : GlanceAppWidget() {
 }
 
 @Composable
-internal fun FocusContent(context: Context, data: FocusWidgetData) {
+internal fun FocusContent(context: Context, data: FocusWidgetData, preview: Boolean = false) {
     val size = LocalSize.current
     Box(
         GlanceModifier.fillMaxSize().appWidgetBackground().background(ImageProvider(R.drawable.widget_card))
             .clickable(openApp(context, FocusController.FOCUS_ID)),
     ) {
         when {
-            size.height < 110.dp -> Strip(context, data)
-            size.width < 250.dp -> Square(context, data, min(size.width, size.height))
-            else -> Wide(context, data)
+            size.height < 110.dp -> Strip(context, data, preview)
+            size.width < 250.dp -> Square(context, data, min(size.width, size.height), preview)
+            else -> Wide(context, data, preview)
         }
     }
 }
 
 @Composable
-private fun Wide(context: Context, data: FocusWidgetData) {
+private fun Wide(context: Context, data: FocusWidgetData, preview: Boolean) {
     Column(GlanceModifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp)) {
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(GlanceModifier.size(32.dp), contentAlignment = Alignment.Center) {
@@ -129,7 +129,7 @@ private fun Wide(context: Context, data: FocusWidgetData) {
         Spacer(GlanceModifier.defaultWeight())
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(GlanceModifier.defaultWeight()) {
-                Clock(data, 44f, modifier = GlanceModifier.fillMaxWidth())
+                Clock(data, 44f, live = !preview, modifier = GlanceModifier.fillMaxWidth())
                 Text(subLine(context, data), style = TextStyle(fontSize = 13.sp, color = WidgetColors.Secondary), maxLines = 1)
             }
             Primary(context, data, 52.dp)
@@ -149,7 +149,7 @@ private fun Wide(context: Context, data: FocusWidgetData) {
 }
 
 @Composable
-private fun Square(context: Context, data: FocusWidgetData, side: Dp) {
+private fun Square(context: Context, data: FocusWidgetData, side: Dp, preview: Boolean) {
     val ring = side - 24.dp
     Box(GlanceModifier.fillMaxSize().padding(10.dp)) {
         Text(
@@ -165,7 +165,7 @@ private fun Square(context: Context, data: FocusWidgetData, side: Dp) {
                 style = TextStyle(fontSize = (ring.value * 0.085f).coerceIn(11f, 15f).sp, color = label(data)),
                 maxLines = 1,
             )
-            Clock(data, (ring.value * 0.2f).coerceIn(20f, 40f), centred = true, modifier = GlanceModifier.width(ring * 0.8f))
+            Clock(data, (ring.value * 0.2f).coerceIn(20f, 40f), centred = true, live = !preview, modifier = GlanceModifier.width(ring * 0.8f))
             Spacer(GlanceModifier.height(6.dp))
             Primary(context, data, (ring.value * 0.3f).coerceIn(36f, 56f).dp)
         }
@@ -173,7 +173,7 @@ private fun Square(context: Context, data: FocusWidgetData, side: Dp) {
 }
 
 @Composable
-private fun Strip(context: Context, data: FocusWidgetData) {
+private fun Strip(context: Context, data: FocusWidgetData, preview: Boolean) {
     Row(GlanceModifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(GlanceModifier.size(46.dp), contentAlignment = Alignment.Center) {
             AndroidRemoteViews(ringViews(context, data, if (data.goal == 0) 0f else data.doneToday.toFloat() / data.goal, goal = true), GlanceModifier.size(46.dp))
@@ -192,7 +192,7 @@ private fun Strip(context: Context, data: FocusWidgetData) {
                     maxLines = 1,
                 )
             } else {
-                Clock(data, 20f, modifier = GlanceModifier.fillMaxWidth())
+                Clock(data, 20f, live = !preview, modifier = GlanceModifier.fillMaxWidth())
                 Text(roundLine(context, data), style = TextStyle(fontSize = 13.sp, color = label(data)), maxLines = 1)
             }
         }
@@ -217,10 +217,10 @@ private fun Strip(context: Context, data: FocusWidgetData) {
     }
 }
 
-/** The time left: a self-ticking chronometer while running, plain text otherwise. */
+/** The time left: a self-ticking chronometer while running, plain text otherwise (and in a preview, which holds still). */
 @Composable
-private fun Clock(data: FocusWidgetData, sizeSp: Float, centred: Boolean = false, modifier: GlanceModifier = GlanceModifier) {
-    if (data.status == FocusStatus.RUNNING) {
+private fun Clock(data: FocusWidgetData, sizeSp: Float, centred: Boolean = false, live: Boolean = true, modifier: GlanceModifier = GlanceModifier) {
+    if (data.status == FocusStatus.RUNNING && live) {
         val views = RemoteViews(LocalContext.current.packageName, R.layout.widget_focus_clock).apply {
             setChronometer(R.id.widget_clock, SystemClock.elapsedRealtime() + data.remainingMs, null, true)
             setChronometerCountDown(R.id.widget_clock, true)
