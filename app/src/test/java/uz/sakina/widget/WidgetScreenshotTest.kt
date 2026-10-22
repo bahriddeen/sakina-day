@@ -76,4 +76,29 @@ class WidgetScreenshotTest {
         val c = WidgetSamples.prayer()
         PrayerContent(it, c.copy(clock = c.clock!!.copy(current = uz.sakina.prayer.Prayer.ASR, since = uz.sakina.prayer.Prayer.ASR, next = uz.sakina.prayer.Prayer.MAGHRIB, minutesLeft = 42, progress = 0.78f)))
     }
+
+    private fun focus(context: Context, status: FocusStatus, mode: uz.sakina.focus.FocusMode = uz.sakina.focus.FocusMode.FOCUS): FocusWidgetData {
+        val running = WidgetSamples.focus(context)
+        return when (status) {
+            FocusStatus.RUNNING -> if (mode == uz.sakina.focus.FocusMode.FOCUS) running
+                else running.copy(mode = mode, label = null, remainingMs = 250_000, plannedMs = 300_000, round = 4, filledRounds = 3)
+            FocusStatus.PAUSED -> running.copy(status = status, endsAt = null, remainingMs = (18 * 60 + 42) * 1000L, round = 4, filledRounds = 4)
+            FocusStatus.IDLE -> running.copy(status = status, endsAt = null, label = null, remainingMs = 25 * 60_000L, round = 4, filledRounds = 3)
+        }
+    }
+
+    private val focusWide = DpSize(358.dp, 170.dp)
+    private val focusStrip = DpSize(358.dp, 72.dp)
+
+    @Test fun focusWideIdle() = snap("focus-wide-idle", focusWide) { FocusContent(it, focus(it, FocusStatus.IDLE)) }
+    @Test fun focusWideRunning() = snap("focus-wide-running", focusWide) { FocusContent(it, focus(it, FocusStatus.RUNNING)) }
+    @Test fun focusWideBreak() = snap("focus-wide-break", focusWide) { FocusContent(it, focus(it, FocusStatus.RUNNING, uz.sakina.focus.FocusMode.SHORT_BREAK)) }
+    @Test fun focusWidePaused() = snap("focus-wide-paused", focusWide) { FocusContent(it, focus(it, FocusStatus.PAUSED)) }
+    @Test fun focusWideDark() = snap("focus-wide-dark", focusWide, dark = true) { FocusContent(it, focus(it, FocusStatus.RUNNING)) }
+    @Test fun focusSquareIdle() = snap("focus-square-idle", square) { FocusContent(it, focus(it, FocusStatus.IDLE)) }
+    @Test fun focusSquareRunning() = snap("focus-square-running", square) { FocusContent(it, focus(it, FocusStatus.RUNNING)) }
+    @Test fun focusSquareBreak() = snap("focus-square-break", square) { FocusContent(it, focus(it, FocusStatus.RUNNING, uz.sakina.focus.FocusMode.SHORT_BREAK)) }
+    @Test fun focusSquarePaused() = snap("focus-square-paused", square) { FocusContent(it, focus(it, FocusStatus.PAUSED)) }
+    @Test fun focusStripIdle() = snap("focus-strip-idle", focusStrip) { FocusContent(it, focus(it, FocusStatus.IDLE)) }
+    @Test fun focusStripRunning() = snap("focus-strip-running", focusStrip) { FocusContent(it, focus(it, FocusStatus.RUNNING)) }
 }

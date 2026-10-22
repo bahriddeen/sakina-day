@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cupertino Icons glyph "PlayFill" (MIT, see docs/licenses/CupertinoIcons-MIT.txt), copied from ui/icons/CupertinoIcons.kt. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:pathData="M5.63 20.48Q4.41 20.48 4.41 19.08L4.41 4.92Q4.41 3.52 5.63 3.52Q6.09 3.52 6.75 3.89L18.47 10.64Q19.59 11.25 19.59 12Q19.59 12.75 18.47 13.36L6.75 20.11Q6.09 20.48 5.63 20.48Z" />
+</vector>

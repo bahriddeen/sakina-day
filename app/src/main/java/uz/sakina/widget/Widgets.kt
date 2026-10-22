@@ -48,6 +48,8 @@ interface WidgetEntryPoint {
     fun settings(): SettingsRepository
     fun clock(): Clock
     fun dayState(): DayStateSource
+    fun focus(): uz.sakina.focus.data.FocusRepository
+    fun focusController(): uz.sakina.focus.platform.FocusController
 }
 
 internal fun entry(context: Context) = EntryPointAccessors.fromApplication(context.applicationContext, WidgetEntryPoint::class.java)
@@ -74,6 +76,12 @@ internal object WidgetColors {
     val Secondary = ColorProvider(day = Color(0xFF6E6B65), night = Color(0xFFA6A39C))
     val Line = ColorProvider(day = Color(0xFFECE9E3), night = Color(0xFF2E2C29))
     val OnButton = ColorProvider(day = Color(0xFFFAF9F5), night = Color(0xFF1C1A17))
+    val Button = ColorProvider(day = Color(0xFF1E1C19), night = Color(0xFFEEEBE3))
+    val Track = ColorProvider(day = Color(0xFFE7E4DD), night = Color(0xFF34322E))
+
+    /** Pomodoro: a break, and a paused session. */
+    val Break = ColorProvider(day = Color(0xFF2E6E52), night = Color(0xFF7CC29C))
+    val Paused = ColorProvider(day = Color(0xFF928B7E), night = Color(0xFF8C8679))
 
     /** The prayer badge in the Today widget's header: a disc in the prayer's sky colour, the same by day and night. */
     private fun fixed(c: Long) = ColorProvider(day = Color(c), night = Color(c))
@@ -136,7 +144,7 @@ object WidgetTicker {
 
     private fun anyPlaced(context: Context): Boolean {
         val manager = AppWidgetManager.getInstance(context)
-        return listOf(HabitsWidgetReceiver::class.java, PrayerWidgetReceiver::class.java)
+        return listOf(HabitsWidgetReceiver::class.java, PrayerWidgetReceiver::class.java, FocusWidgetReceiver::class.java)
             .any { manager.getAppWidgetIds(ComponentName(context, it)).isNotEmpty() }
     }
 }
@@ -157,7 +165,13 @@ class WidgetTickReceiver : BroadcastReceiver() {
 private suspend fun refreshWidgets(context: Context) {
     runCatching { TodayWidget().updateAll(context) }
     runCatching { PrayerWidget().updateAll(context) }
+    runCatching { FocusWidget().updateAll(context) }
     WidgetTicker.schedule(context)
+}
+
+/** The Pomodoro timer changed (from the screen, a notification button, the alarm or the widget itself). */
+suspend fun refreshFocusWidget(context: Context) {
+    runCatching { FocusWidget().updateAll(context) }
 }
 
 /** Refreshes every placed widget; called when data changes, at midnight, after reboot, and every minute. */
@@ -179,7 +193,7 @@ class WidgetUpdater @Inject constructor(@ApplicationContext private val context:
         val key = "$version|${context.resources.configuration.locales[0].toLanguageTag()}"
         if (prefs.getString(PREVIEWS_KEY, null) == key) return
         val manager = GlanceAppWidgetManager(context)
-        val results = listOf(HabitsWidgetReceiver::class, PrayerWidgetReceiver::class).map { manager.setWidgetPreviews(it) }
+        val results = listOf(HabitsWidgetReceiver::class, PrayerWidgetReceiver::class, FocusWidgetReceiver::class).map { manager.setWidgetPreviews(it) }
         if (results.all { it == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS }) prefs.edit().putString(PREVIEWS_KEY, key).apply()
     }
 
@@ -217,4 +231,20 @@ internal object WidgetSamples {
     )
 
     fun prayer() = PrayerWidgetData(clock, zone)
+
+    fun focus(context: Context) = FocusWidgetData(
+        status = FocusStatus.RUNNING,
+        mode = uz.sakina.focus.FocusMode.FOCUS,
+        remainingMs = (21 * 60 + 37) * 1000L,
+        plannedMs = 25 * 60_000L,
+        endsAt = now.plusSeconds(21 * 60 + 37),
+        label = context.getString(R.string.widget_sample_focus),
+        round = 1,
+        rounds = 4,
+        filledRounds = 1,
+        doneToday = 3,
+        goal = 8,
+        focusedTodayMs = 75 * 60_000L,
+        zone = zone,
+    )
 }

@@ -6,4 +6,10 @@
     <color name="widget_box">#8C8982</color>
     <color name="widget_button">#EEEBE3</color>
     <color name="widget_track">#34322E</color>
+    <!-- Pomodoro: a break, and a paused session. -->
+    <color name="widget_break">#7CC29C</color>
+    <color name="widget_paused">#8C8679</color>
+    <!-- Outlined buttons, and the round dots still to come. -->
+    <color name="widget_outline">#4A4743</color>
+    <color name="widget_dot">#77736C</color>
 </resources>

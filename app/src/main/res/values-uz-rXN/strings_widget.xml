@@ -19,8 +19,25 @@
     <string name="widget_add">Qöşiş</string>
     <string name="widget_add_task">Vazifa qöşiş</string>
     <string name="widget_no_city">Şaharni tanlang</string>
+    <!-- Pomodoro widget. -->
+    <string name="widget_focus_name">Pomodoro</string>
+    <string name="widget_focus_description">Ilovani oçmasdan boşlang, töxtating va qolgan vaqtni köring.</string>
+    <string name="widget_focus_round">%1$s · %2$d / %3$d</string>
+    <string name="widget_focus_pick">Ilovada vazifa tanlang</string>
+    <string name="widget_focus_short_hint">Kerişing, suv içing</string>
+    <string name="widget_focus_long_hint">Bir oz çetga çiqib, yaxşilab dam oling</string>
+    <string name="widget_focus_then">Keyin diqqat, %1$d / %2$d</string>
+    <string name="widget_focus_today">bugun %1$d / %2$d</string>
+    <string name="widget_focus_goal">%1$d/%2$d</string>
+    <string name="widget_focus_focused_today">bugun %1$s diqqat</string>
+    <string name="widget_focus_hours_minutes">%1$d s %2$d d</string>
+    <string name="widget_focus_minutes">%1$d d</string>
+    <string name="widget_focus_start_minutes">%1$d daq</string>
+    <string name="widget_focus_paused_left">Pauzada · %1$s qoldi</string>
+    <string name="widget_focus_paused_short">pauzada</string>
     <!-- Sample tasks in the widget picker's preview. -->
     <string name="widget_sample_dhikr">Keçki zikr</string>
     <string name="widget_sample_book">Kitob öqiş</string>
     <string name="widget_sample_gym">Sport zali</string>
+    <string name="widget_sample_focus">Arab tili sözlari</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cupertino Icons glyph "PauseFill" (MIT, see docs/licenses/CupertinoIcons-MIT.txt), copied from ui/icons/CupertinoIcons.kt. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:pathData="M7.22 20.2Q5.86 20.2 5.86 18.84L5.86 5.16Q5.86 3.8 7.22 3.8L9.47 3.8Q10.83 3.8 10.83 5.16L10.83 18.84Q10.83 20.2 9.47 20.2L7.22 20.2ZM14.48 20.2Q13.17 20.2 13.17 18.84L13.17 5.16Q13.17 3.8 14.48 3.8L16.78 3.8Q18.14 3.8 18.14 5.16L18.14 18.84Q18.14 20.2 16.78 20.2L14.48 20.2Z" />
+</vector>

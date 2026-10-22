@@ -18,8 +18,25 @@
     <string name="widget_add">Add</string>
     <string name="widget_add_task">Add a task</string>
     <string name="widget_no_city">Choose your city</string>
+    <!-- Pomodoro widget. -->
+    <string name="widget_focus_name">Pomodoro</string>
+    <string name="widget_focus_description">Start, pause and see the time left without opening the app.</string>
+    <string name="widget_focus_round">%1$s · %2$d of %3$d</string>
+    <string name="widget_focus_pick">Pick a task in the app</string>
+    <string name="widget_focus_short_hint">Stretch, drink water</string>
+    <string name="widget_focus_long_hint">Step away for a proper rest</string>
+    <string name="widget_focus_then">Then focus, %1$d of %2$d</string>
+    <string name="widget_focus_today">%1$d of %2$d today</string>
+    <string name="widget_focus_goal">%1$d/%2$d</string>
+    <string name="widget_focus_focused_today">%1$s of focus today</string>
+    <string name="widget_focus_hours_minutes">%1$d h %2$d m</string>
+    <string name="widget_focus_minutes">%1$d m</string>
+    <string name="widget_focus_start_minutes">%1$d min</string>
+    <string name="widget_focus_paused_left">Paused · %1$s left</string>
+    <string name="widget_focus_paused_short">paused</string>
     <!-- Sample tasks in the widget picker's preview. -->
     <string name="widget_sample_dhikr">Night Dhikr</string>
     <string name="widget_sample_book">Read a book</string>
     <string name="widget_sample_gym">Gym</string>
+    <string name="widget_sample_focus">Arabic vocabulary</string>
 </resources>
