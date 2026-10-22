@@ -159,6 +159,21 @@ internal object WidgetColors {
 }
 
 /**
+ * Colours a TextView inside RemoteViews from [palette]: as a day/night pair on Android 12 and later, and before
+ * that as the one [context]'s dark mode picks (as Glance itself does for its own text there).
+ */
+internal fun RemoteViews.setTextColor(id: Int, palette: WidgetPalette, context: Context, pick: (MindfulColors) -> Color) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        fun csl(c: Color) = android.content.res.ColorStateList.valueOf(c.toArgb())
+        setColorStateList(id, "setTextColor", csl(pick(palette.light)), csl(pick(palette.dark)))
+    } else {
+        val night = (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        setTextColor(id, pick(if (night) palette.dark else palette.light).toArgb())
+    }
+}
+
+/**
  * Tints a ring's ProgressBar (Android 12 and later; older versions keep the drawable's neutral colours): [track]
  * for the pale ring and, when given, [progress] for the arc. Day and night as the palette pairs them.
  */

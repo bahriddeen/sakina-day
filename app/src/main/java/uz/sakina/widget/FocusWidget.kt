@@ -234,6 +234,9 @@ private fun Clock(data: FocusWidgetData, sizeSp: Float, centred: Boolean = false
             setChronometerCountDown(R.id.widget_clock, true)
             setTextViewTextSize(R.id.widget_clock, TypedValue.COMPLEX_UNIT_SP, sizeSp)
             if (centred) setInt(R.id.widget_clock, "setGravity", Gravity.CENTER_HORIZONTAL)
+            // Drawn outside Glance, so its colour is set here: the layout's resource colour follows the phone's dark
+            // mode, and with the app set to Dark on a light phone the countdown was near-black on the dark card.
+            setTextColor(R.id.widget_clock, LocalWidgetPalette.current, LocalContext.current) { it.onSurface }
         }
         // Stretched to the room it has: the chronometer sets its text after it is measured.
         AndroidRemoteViews(views, modifier)
