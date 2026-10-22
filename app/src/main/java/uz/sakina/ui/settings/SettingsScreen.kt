@@ -112,7 +112,7 @@ data class SettingsCallbacks(
     val import: () -> Unit = {},
     val undo: () -> Unit = {},
     val reset: () -> Unit = {},
-    val addWidget: (() -> Unit)? = null,
+    val openWidgets: () -> Unit = {},
 )
 
 private fun notificationsOn(context: Context) = NotificationManagerCompat.from(context).areNotificationsEnabled()
@@ -125,6 +125,7 @@ fun SettingsScreen(
     onOpenReminders: () -> Unit,
     onOpenTheme: () -> Unit = {},
     onOpenAppIcon: () -> Unit = {},
+    onOpenWidgets: () -> Unit = {},
     onBack: (() -> Unit)? = null,
     vm: SettingsViewModel = hiltViewModel(),
 ) {
@@ -233,7 +234,7 @@ fun SettingsScreen(
                 import = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
                 undo = { scope.launch { if (vm.undo()) say("undone") } },
                 reset = { scope.launch { vm.reset(); say("reset") } },
-                addWidget = requestWidgetPin(context),
+                openWidgets = onOpenWidgets,
             ),
         )
         AppSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 8.dp))
@@ -250,13 +251,6 @@ fun SettingsScreen(
             },
         )
     }
-}
-
-/** Offers the system "Add to home screen" dialog for the habits widget, when the launcher supports it. */
-private fun requestWidgetPin(context: Context): (() -> Unit)? {
-    val manager = android.appwidget.AppWidgetManager.getInstance(context)
-    if (!manager.isRequestPinAppWidgetSupported) return null
-    return { manager.requestPinAppWidget(android.content.ComponentName(context, uz.sakina.widget.HabitsWidgetReceiver::class.java), null, null) }
 }
 
 private fun readLastBackup(context: Context): java.time.Instant? =
@@ -452,10 +446,8 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         onChange = { v -> cb.update { it.copy(completionSound = v) } },
                         icon = Cupertino.Speaker2,
                     )
-                    cb.addWidget?.let { add ->
-                        RowDivider()
-                        SettingsRow(stringResource(R.string.settings_add_widget), icon = Cupertino.SquareGrid2x2, onClick = add)
-                    }
+                    RowDivider()
+                    SettingsRow(stringResource(R.string.settings_add_widget), icon = Cupertino.SquareGrid2x2, onClick = cb.openWidgets)
                 }
             }
             item {

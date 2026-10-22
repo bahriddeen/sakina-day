@@ -325,7 +325,7 @@
     <string name="habit_detail_strength_90">Kuç · 90 kun</string>
     <string name="habit_detail_strength_explain">Har bajarilganda oşadi, ötkazib yuborilganda sekin pasayadi.</string>
     <string name="habit_detail_weekdays">Hafta kunlari böyiça</string>
-    <string name="settings_add_widget">Bugun vidjetini boş ekranga qöşiş</string>
+    <string name="settings_add_widget">Vidjetni boş ekranga qöşiş</string>
 
     <!-- More hub and mini-apps (Pomodoro, Qazo) -->
     <string name="cd_back">Orqaga</string>

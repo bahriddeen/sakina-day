@@ -35,6 +35,11 @@
     <string name="widget_focus_start_minutes">%1$d daq</string>
     <string name="widget_focus_paused_left">Pauzada · %1$s qoldi</string>
     <string name="widget_focus_paused_short">pauzada</string>
+    <!-- Settings › Widgets -->
+    <string name="widgets_title">Vidjetlar</string>
+    <string name="widgets_subtitle">Boş ekranga qöyiş uçun birini bosing</string>
+    <string name="widgets_add">Boş ekranga qöşiş</string>
+    <string name="widgets_manual">Boş ekraningiz bu yerdan vidjet qöşa olmaydi. Undagi böş joyni bosib turing, «Vidjetlar»ni tanlang va Sakinani toping.</string>
     <!-- Sample tasks in the widget picker's preview. -->
     <string name="widget_sample_dhikr">Keçki zikr</string>
     <string name="widget_sample_book">Kitob öqiş</string>
