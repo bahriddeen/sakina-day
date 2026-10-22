@@ -37,4 +37,18 @@ class CategoryClassifierTest {
         assertThat(classifier.classify("Read Quran and dua")).isEqualTo(Category.SPIRITUAL)
         assertThat(classifier.classify("Xyzzy")).isNull()
     }
+
+    @Test
+    fun russianKeywordsInTheirWordForms() {
+        assertThat(classifier.classify("Тренировка в зале")).isEqualTo(Category.PHYSICAL)
+        assertThat(classifier.classify("Утренняя пробежка")).isEqualTo(Category.PHYSICAL)
+        assertThat(classifier.classify("Позвонить маме")).isEqualTo(Category.SOCIAL)
+        assertThat(classifier.classify("Оплатить счета")).isEqualTo(Category.FINANCIAL)
+        assertThat(classifier.classify("Учить арабский")).isEqualTo(Category.EDUCATIONAL)
+        assertThat(classifier.classify("Читать книгу")).isEqualTo(Category.EDUCATIONAL)
+        assertThat(classifier.classify("Читать Коран и дуа")).isEqualTo(Category.SPIRITUAL)
+        assertThat(classifier.classify("Вечерний зикр")).isEqualTo(Category.SPIRITUAL)
+        // Short stems are whole words only: "брат" doesn't catch "брать", "пост" doesn't catch "поставить".
+        assertThat(classifier.classify("Брать поставить")).isNull()
+    }
 }

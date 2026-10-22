@@ -630,4 +630,4 @@ private fun HoldToConfirm(label: String, onConfirm: () -> Unit) {
 const val UZBEK_NEW_ALPHABET = "uz-XN"
 
 /** The app's languages, as (code, name in that language), for Settings and the first-run setup. */
-val APP_LANGUAGES = listOf("en" to "English", "uz" to "Oʻzbekcha", UZBEK_NEW_ALPHABET to "Özbekça")
+val APP_LANGUAGES = listOf("en" to "English", "uz" to "Oʻzbekcha", UZBEK_NEW_ALPHABET to "Özbekça", "ru" to "Русский")

@@ -131,6 +131,7 @@
     <string name="entry_weekly_hint">Kunlarni tanlang</string>
     <string name="entry_monthly_same">Oʻsha kuni</string>
     <string name="entry_monthly_first_friday">Birinchi juma</string>
+    <string name="entry_monthly_first_weekday">Birinchi %1$s</string>
     <string name="entry_monthly_last">Oxirgi kun</string>
     <string name="entry_every">har</string>
     <string name="entry_days">kun</string>

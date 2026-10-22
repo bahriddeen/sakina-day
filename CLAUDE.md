@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Sakina (formerly "Mindful"; package `uz.sakina.app`) is a personal, offline-only Android planner (Kotlin, Jetpack Compose, Room, Hilt). It is a rebuild of the mindful.so Expo app. Days are organised around the five daily prayers. It also has habits, books, statistics, and a "More" hub of mini-apps (Qazo tracker, Pomodoro, Notes). The app has no backend: data lives on the phone, in Google Auto Backup and in JSON export/import. UI languages are English and Uzbek (Latin script). There are nine colour themes, each in light and dark (see `docs/THEMES.md`).
+Sakina (formerly "Mindful"; package `uz.sakina.app`) is a personal, offline-only Android planner (Kotlin, Jetpack Compose, Room, Hilt). It is a rebuild of the mindful.so Expo app. Days are organised around the five daily prayers. It also has habits, books, statistics, and a "More" hub of mini-apps (Qazo tracker, Pomodoro, Notes). The app has no backend: data lives on the phone, in Google Auto Backup and in JSON export/import. UI languages are English, Uzbek (Latin script, in two alphabets) and Russian. There are nine colour themes, each in light and dark (see `docs/THEMES.md`).
 
 ## Commands
 
@@ -44,7 +44,7 @@ Package root: `app/src/main/java/uz/sakina/`.
   - `Activity`, `RecurrenceRule`, `Anchor` (after a prayer, or a fixed minute), `OccurrenceOverride` (per-day DONE / SKIPPED / SLIPPED / moved / reordered);
   - `DayPlanner`, which builds Today's blocks;
   - `HabitStats` / `HabitAnalytics` / `StatsCalculator`;
-  - `parse/SmartAddParser`, the Todoist-style quick-add parser for English and Uzbek.
+  - `parse/SmartAddParser`, the Todoist-style quick-add parser for English, Uzbek and Russian.
 - `focus/FocusEngine` and `qazo/QazoEstimator`: pure state machines and calculations behind the mini-apps.
 - `notes/doc/`: the Notes document model (`NoteDoc` = blocks with inline `Span`s) and all editing rules (`DocEditor`), plus `Markdown`, `NoteMath` and `Find`/`NoteOverview`.
 
@@ -89,7 +89,8 @@ Package root: `app/src/main/java/uz/sakina/`.
   - `NotesTopBar`, `BarIcon` / `CircleBarIcon` / `BarText`, `GroupCard` / `NotesRow`, `NotesBottomBar`;
   - `IosMenu` with `MenuTile` / `MenuItem` (items with `children` open in place), and `ComposeIcon`.
   - Material `Icons.Rounded` only for the text-format keys, as the reference does (all other icons: see Icons below).
-- Notes strings live in `res/values/strings_notes.xml` and `res/values-uz/strings_notes.xml`. Every key must be in both files.
+- Notes strings live in `res/values/strings_notes.xml`, `res/values-uz/strings_notes.xml` and `res/values-ru/strings_notes.xml`. Every key must be in all of them.
+- **Russian** (`values-ru`, 22 Oct): every string, list and plural is translated; plurals need all four Russian forms (one, few, many, other), and "one" also covers 21, 31…, so it keeps the number. Prayer names after a preposition are written "после намаза %s", so they never need declining. `RussianLanguageTest` fails if a key or list is missing. A new string needs a Russian line too. Quick Add, the category guess (`CategoryClassifier`, mostly stems that also match as a prefix) and icon and city search understand Russian; a city typed in Russian is shown in Russian.
 - **Two Uzbek options:** `values-uz` is Oʻzbekcha (the current alphabet, code "uz") and `values-uz-rXN` is Özbekça (the 2026 alphabet: ş, ç, ö, ğ; code "uz-XN"). Edit only `values-uz`, then run `tools/uz_new_alphabet.py` from the repo root to regenerate `values-uz-rXN`; never edit the latter by hand. `UzbekAlphabetsTest` checks both have every key and keep to their alphabet. Anything that matches what people type (Quick Add, category guess, city and icon search) must accept both spellings: compare through `planner/uzbekToDigraphs`, and in `SmartAddParser` keep keywords in sh/ch (rules match ş/ç automatically) because match positions are shown.
 - Exports (`notes/platform/NoteExport`, `doc/NoteHtml`) write to `cacheDir/exports` and share through the FileProvider `${applicationId}.notes.files` (`res/xml/notes_file_paths.xml`). A new shared folder needs a path entry there.
 

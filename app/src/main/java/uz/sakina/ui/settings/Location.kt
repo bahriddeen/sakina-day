@@ -74,35 +74,35 @@ object Cities {
     private data class C(val names: List<String>, val country: String, val lat: Double, val lng: Double, val tz: String)
 
     private val all = listOf(
-        C(listOf("Toshkent", "Tashkent"), "Uzbekistan", 41.2995, 69.2401, "Asia/Tashkent"),
-        C(listOf("Andijon", "Andijan"), "Uzbekistan", 40.7821, 72.3442, "Asia/Tashkent"),
-        C(listOf("Namangan"), "Uzbekistan", 40.9983, 71.6726, "Asia/Tashkent"),
-        C(listOf("Fargʻona", "Fergana", "Farg'ona"), "Uzbekistan", 40.3864, 71.7864, "Asia/Tashkent"),
-        C(listOf("Qoʻqon", "Kokand", "Qo'qon"), "Uzbekistan", 40.5286, 70.9425, "Asia/Tashkent"),
-        C(listOf("Margʻilon", "Margilan", "Marg'ilon"), "Uzbekistan", 40.4711, 71.7247, "Asia/Tashkent"),
-        C(listOf("Samarqand", "Samarkand"), "Uzbekistan", 39.6542, 66.9597, "Asia/Samarkand"),
-        C(listOf("Buxoro", "Bukhara"), "Uzbekistan", 39.7747, 64.4286, "Asia/Samarkand"),
-        C(listOf("Qarshi", "Karshi"), "Uzbekistan", 38.8606, 65.7891, "Asia/Samarkand"),
-        C(listOf("Navoiy", "Navoi"), "Uzbekistan", 40.0844, 65.3792, "Asia/Samarkand"),
-        C(listOf("Jizzax", "Jizzakh"), "Uzbekistan", 40.1158, 67.8422, "Asia/Samarkand"),
-        C(listOf("Guliston", "Gulistan"), "Uzbekistan", 40.4897, 68.7842, "Asia/Tashkent"),
-        C(listOf("Termiz", "Termez"), "Uzbekistan", 37.2242, 67.2783, "Asia/Samarkand"),
-        C(listOf("Urganch", "Urgench"), "Uzbekistan", 41.5500, 60.6333, "Asia/Samarkand"),
-        C(listOf("Xiva", "Khiva"), "Uzbekistan", 41.3783, 60.3639, "Asia/Samarkand"),
-        C(listOf("Nukus"), "Uzbekistan", 42.4531, 59.6103, "Asia/Samarkand"),
-        C(listOf("Chirchiq", "Chirchik"), "Uzbekistan", 41.4689, 69.5822, "Asia/Tashkent"),
-        C(listOf("Makkah", "Mecca"), "Saudi Arabia", 21.4225, 39.8262, "Asia/Riyadh"),
-        C(listOf("Madinah", "Medina"), "Saudi Arabia", 24.4672, 39.6111, "Asia/Riyadh"),
-        C(listOf("Istanbul"), "Türkiye", 41.0082, 28.9784, "Europe/Istanbul"),
-        C(listOf("Dubai"), "UAE", 25.2048, 55.2708, "Asia/Dubai"),
-        C(listOf("Moscow", "Moskva"), "Russia", 55.7558, 37.6173, "Europe/Moscow"),
-        C(listOf("London"), "United Kingdom", 51.5074, -0.1278, "Europe/London"),
-        C(listOf("Almaty"), "Kazakhstan", 43.2389, 76.8897, "Asia/Almaty"),
-        C(listOf("Bishkek"), "Kyrgyzstan", 42.8746, 74.5698, "Asia/Bishkek"),
-        C(listOf("Osh"), "Kyrgyzstan", 40.5283, 72.7985, "Asia/Bishkek"),
-        C(listOf("Dushanbe"), "Tajikistan", 38.5598, 68.7870, "Asia/Dushanbe"),
-        C(listOf("Seoul"), "South Korea", 37.5665, 126.9780, "Asia/Seoul"),
-        C(listOf("New York"), "USA", 40.7128, -74.0060, "America/New_York"),
+        C(listOf("Toshkent", "Tashkent", "Ташкент"), "Uzbekistan", 41.2995, 69.2401, "Asia/Tashkent"),
+        C(listOf("Andijon", "Andijan", "Андижан"), "Uzbekistan", 40.7821, 72.3442, "Asia/Tashkent"),
+        C(listOf("Namangan", "Наманган"), "Uzbekistan", 40.9983, 71.6726, "Asia/Tashkent"),
+        C(listOf("Fargʻona", "Fergana", "Farg'ona", "Фергана"), "Uzbekistan", 40.3864, 71.7864, "Asia/Tashkent"),
+        C(listOf("Qoʻqon", "Kokand", "Qo'qon", "Коканд"), "Uzbekistan", 40.5286, 70.9425, "Asia/Tashkent"),
+        C(listOf("Margʻilon", "Margilan", "Marg'ilon", "Маргилан"), "Uzbekistan", 40.4711, 71.7247, "Asia/Tashkent"),
+        C(listOf("Samarqand", "Samarkand", "Самарканд"), "Uzbekistan", 39.6542, 66.9597, "Asia/Samarkand"),
+        C(listOf("Buxoro", "Bukhara", "Бухара"), "Uzbekistan", 39.7747, 64.4286, "Asia/Samarkand"),
+        C(listOf("Qarshi", "Karshi", "Карши"), "Uzbekistan", 38.8606, 65.7891, "Asia/Samarkand"),
+        C(listOf("Navoiy", "Navoi", "Навои"), "Uzbekistan", 40.0844, 65.3792, "Asia/Samarkand"),
+        C(listOf("Jizzax", "Jizzakh", "Джизак"), "Uzbekistan", 40.1158, 67.8422, "Asia/Samarkand"),
+        C(listOf("Guliston", "Gulistan", "Гулистан"), "Uzbekistan", 40.4897, 68.7842, "Asia/Tashkent"),
+        C(listOf("Termiz", "Termez", "Термез"), "Uzbekistan", 37.2242, 67.2783, "Asia/Samarkand"),
+        C(listOf("Urganch", "Urgench", "Ургенч"), "Uzbekistan", 41.5500, 60.6333, "Asia/Samarkand"),
+        C(listOf("Xiva", "Khiva", "Хива"), "Uzbekistan", 41.3783, 60.3639, "Asia/Samarkand"),
+        C(listOf("Nukus", "Нукус"), "Uzbekistan", 42.4531, 59.6103, "Asia/Samarkand"),
+        C(listOf("Chirchiq", "Chirchik", "Чирчик"), "Uzbekistan", 41.4689, 69.5822, "Asia/Tashkent"),
+        C(listOf("Makkah", "Mecca", "Мекка"), "Saudi Arabia", 21.4225, 39.8262, "Asia/Riyadh"),
+        C(listOf("Madinah", "Medina", "Медина"), "Saudi Arabia", 24.4672, 39.6111, "Asia/Riyadh"),
+        C(listOf("Istanbul", "Стамбул"), "Türkiye", 41.0082, 28.9784, "Europe/Istanbul"),
+        C(listOf("Dubai", "Дубай"), "UAE", 25.2048, 55.2708, "Asia/Dubai"),
+        C(listOf("Moscow", "Moskva", "Москва"), "Russia", 55.7558, 37.6173, "Europe/Moscow"),
+        C(listOf("London", "Лондон"), "United Kingdom", 51.5074, -0.1278, "Europe/London"),
+        C(listOf("Almaty", "Алматы"), "Kazakhstan", 43.2389, 76.8897, "Asia/Almaty"),
+        C(listOf("Bishkek", "Бишкек"), "Kyrgyzstan", 42.8746, 74.5698, "Asia/Bishkek"),
+        C(listOf("Osh", "Ош"), "Kyrgyzstan", 40.5283, 72.7985, "Asia/Bishkek"),
+        C(listOf("Dushanbe", "Душанбе"), "Tajikistan", 38.5598, 68.7870, "Asia/Dushanbe"),
+        C(listOf("Seoul", "Сеул"), "South Korea", 37.5665, 126.9780, "Asia/Seoul"),
+        C(listOf("New York", "Нью-Йорк"), "USA", 40.7128, -74.0060, "America/New_York"),
     )
 
     // Either alphabet, with or without apostrophes: "Farğona", "Fargʻona" and "Fargona" all find Fargʻona.
@@ -112,11 +112,14 @@ object Cities {
     fun suggested(): List<Place> = all.filter { it.country == "Uzbekistan" }.take(10)
         .map { Place(it.names.first(), it.country, it.lat, it.lng, it.tz) }
 
+    /** Shown by its usual name, or by its Russian one when that is what was typed ("Таш" finds Ташкент). */
     fun search(query: String): List<Place> {
         val q = norm(query.trim())
         if (q.isEmpty()) return emptyList()
-        return all.filter { c -> c.names.any { norm(it).startsWith(q) } }
-            .map { Place(it.names.first(), it.country, it.lat, it.lng, it.tz) }
+        return all.mapNotNull { c ->
+            val hit = c.names.firstOrNull { norm(it).startsWith(q) } ?: return@mapNotNull null
+            Place(if (hit.any { it in 'А'..'я' }) hit else c.names.first(), c.country, c.lat, c.lng, c.tz)
+        }
     }
 }
 
