@@ -13,8 +13,8 @@ import uz.sakina.ui.theme.MindfulTheme
 class WidgetsScreenScreenshotTest : ScreenshotTestBase() {
 
     /** The previews are drawn off the main thread; give them a moment before the capture. */
-    private fun snapWithPreviews(name: String, canPin: Boolean) {
-        compose.setContent { MindfulTheme(colors) { WidgetsContent(canPin = canPin, onAdd = {}, onBack = {}) } }
+    private fun snapWithPreviews(name: String, canPin: Boolean, nothingShown: Boolean = false) {
+        compose.setContent { MindfulTheme(colors) { WidgetsContent(canPin = canPin, onAdd = {}, onBack = {}, nothingShown = nothingShown) } }
         repeat(40) {
             Thread.sleep(50)
             compose.waitForIdle()
@@ -25,4 +25,7 @@ class WidgetsScreenScreenshotTest : ScreenshotTestBase() {
     @Test fun widgets() = snapWithPreviews("settings-widgets", canPin = true)
 
     @Test fun widgetsWithoutPinning() = snapWithPreviews("settings-widgets-manual", canPin = false)
+
+    /** The launcher was asked and showed nothing (Xiaomi without the home-screen shortcuts permission). */
+    @Test fun widgetsWhenTheLauncherShowedNothing() = snapWithPreviews("settings-widgets-nothing-shown", canPin = true, nothingShown = true)
 }
