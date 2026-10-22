@@ -50,6 +50,8 @@ class HabitsViewModelTest {
         vm.ui.await { it != null && it.habits.size == 2 }
         vm.toggle(dhikr, today)
         chimes.await { it == 1 }
+        // toggle() reads the screen's state to choose between ticking and clearing, so let the tick show up first.
+        vm.ui.await { it != null && today in it.doneDates[dhikr].orEmpty() }
         vm.toggle(dhikr, today)
         vm.toggle(tueOnly, today.minusDays(1)) // Monday: not scheduled, nothing is ticked
         vm.ui.await { it != null && it.todayProgress.done == 0 }
