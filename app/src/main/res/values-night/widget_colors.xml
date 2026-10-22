@@ -1,15 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The home-screen widgets' drawables, by day and night; text colours are in widget/Widgets.kt (WidgetColors). -->
+<!-- The rings' colours on Android 11 and older, which can't tint them; newer versions use the app theme (WidgetPalette). -->
 <resources>
-    <color name="widget_card">#1E1C1A</color>
     <color name="widget_ink">#F2EFE8</color>
-    <color name="widget_box">#8C8982</color>
-    <color name="widget_button">#EEEBE3</color>
     <color name="widget_track">#34322E</color>
     <!-- Pomodoro: a break, and a paused session. -->
     <color name="widget_break">#7CC29C</color>
     <color name="widget_paused">#8C8679</color>
-    <!-- Outlined buttons, and the round dots still to come. -->
-    <color name="widget_outline">#4A4743</color>
-    <color name="widget_dot">#77736C</color>
 </resources>

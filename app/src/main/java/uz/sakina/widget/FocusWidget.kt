@@ -59,6 +59,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import uz.sakina.R
 import uz.sakina.focus.FocusMode
 import uz.sakina.focus.platform.FocusController
+import uz.sakina.ui.theme.MindfulColors
 
 /**
  * Home-screen widget for the Pomodoro mini-app: start, pause, skip and the time left without opening the app.
@@ -69,11 +70,13 @@ class FocusWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val data = focusData(entry(context))
+        val e = entry(context)
+        val data = focusData(e)
         val initial = data.first()
+        val settings = e.settings().current()
         provideContent {
             val current by remember { data }.collectAsState(initial)
-            FocusContent(context, current)
+            ThemedWidget(e.settings().settings, settings) { FocusContent(context, current) }
         }
     }
 
@@ -101,7 +104,8 @@ class FocusWidget : GlanceAppWidget() {
 internal fun FocusContent(context: Context, data: FocusWidgetData, preview: Boolean = false) {
     val size = LocalSize.current
     Box(
-        GlanceModifier.fillMaxSize().appWidgetBackground().background(ImageProvider(R.drawable.widget_card))
+        GlanceModifier.fillMaxSize().appWidgetBackground()
+            .background(ImageProvider(R.drawable.widget_card), ContentScale.FillBounds, ColorFilter.tint(WidgetColors.Card))
             .clickable(openApp(context, FocusController.FOCUS_ID)),
     ) {
         when {
@@ -162,7 +166,7 @@ private fun Square(context: Context, data: FocusWidgetData, side: Dp, preview: B
         )
     }
     Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        AndroidRemoteViews(ringViews(context, data, data.left), GlanceModifier.size(ring))
+        AndroidRemoteViews(ringViews(context, data, data.left, LocalWidgetPalette.current), GlanceModifier.size(ring))
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 if (data.status == FocusStatus.PAUSED) context.getString(R.string.widget_focus_paused_short) else modeName(context, data.mode),
@@ -180,7 +184,7 @@ private fun Square(context: Context, data: FocusWidgetData, side: Dp, preview: B
 private fun Strip(context: Context, data: FocusWidgetData, preview: Boolean) {
     Row(GlanceModifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(GlanceModifier.size(46.dp), contentAlignment = Alignment.Center) {
-            AndroidRemoteViews(ringViews(context, data, if (data.goal == 0) 0f else data.doneToday.toFloat() / data.goal, goal = true), GlanceModifier.size(46.dp))
+            AndroidRemoteViews(ringViews(context, data, if (data.goal == 0) 0f else data.doneToday.toFloat() / data.goal, LocalWidgetPalette.current, goal = true), GlanceModifier.size(46.dp))
             Text(
                 context.getString(R.string.widget_focus_goal, data.doneToday, data.goal),
                 style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WidgetColors.Ink),
@@ -265,18 +269,16 @@ private fun Secondary(context: Context, data: FocusWidgetData): Triple<Int, Acti
     FocusStatus.PAUSED -> Triple(R.drawable.widget_stop, focusAction(FocusOp.RESET), context.getString(R.string.focus_reset))
 }
 
-/** A filled disc ([fill]), or an outlined one when [fill] is null. */
+/** A filled disc ([fill]), or an outlined one when [fill] is null (the outline colour with the card's inside). */
 @Composable
 private fun RoundButton(glyph: Int, fill: ColorProvider?, action: Action, description: String, size: Dp) {
     Box(
         GlanceModifier.size(size)
-            .then(
-                if (fill != null) GlanceModifier.background(ImageProvider(R.drawable.widget_badge), ContentScale.FillBounds, ColorFilter.tint(fill))
-                else GlanceModifier.background(ImageProvider(R.drawable.widget_circle_outline)),
-            )
+            .background(ImageProvider(R.drawable.widget_badge), ContentScale.FillBounds, ColorFilter.tint(fill ?: WidgetColors.Outline))
             .clickable(action),
         contentAlignment = Alignment.Center,
     ) {
+        if (fill == null) Disc(size - 3.dp, WidgetColors.Card)
         Image(
             ImageProvider(glyph), description,
             GlanceModifier.size(if (glyph == R.drawable.widget_stop) size * 0.26f else size * 0.42f),
@@ -285,39 +287,55 @@ private fun RoundButton(glyph: Int, fill: ColorProvider?, action: Action, descri
     }
 }
 
+@Composable
+private fun Disc(size: Dp, color: ColorProvider) {
+    Image(ImageProvider(R.drawable.widget_badge), null, GlanceModifier.size(size), colorFilter = ColorFilter.tint(color))
+}
+
 /** One dot per focus round before the long break. */
 @Composable
 private fun Dots(data: FocusWidgetData) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         repeat(data.rounds) { i ->
             if (i > 0) Spacer(GlanceModifier.width(5.dp))
-            if (i < data.filledRounds) {
-                Image(ImageProvider(R.drawable.widget_badge), null, GlanceModifier.size(9.dp), colorFilter = ColorFilter.tint(WidgetColors.Ink))
-            } else {
-                Image(ImageProvider(R.drawable.widget_dot_open), null, GlanceModifier.size(9.dp))
+            Box(GlanceModifier.size(9.dp), contentAlignment = Alignment.Center) {
+                Disc(9.dp, if (i < data.filledRounds) WidgetColors.Button else WidgetColors.Secondary)
+                if (i >= data.filledRounds) Disc(6.dp, WidgetColors.Card)
             }
         }
     }
 }
 
-private fun ringViews(context: Context, data: FocusWidgetData, share: Float, goal: Boolean = false): RemoteViews {
+/** The ring in the session's colour on a pale track, both from the theme (Android 12 and later). */
+private fun ringViews(context: Context, data: FocusWidgetData, share: Float, palette: WidgetPalette, goal: Boolean = false): RemoteViews {
     val layout = when {
         goal -> R.layout.widget_focus_ring_focus
         data.status == FocusStatus.PAUSED -> R.layout.widget_focus_ring_paused
         data.isBreak -> R.layout.widget_focus_ring_break
         else -> R.layout.widget_focus_ring_focus
     }
-    return RemoteViews(context.packageName, layout).apply { setProgressBar(R.id.widget_ring, 1000, (share * 1000).roundToInt(), false) }
+    return RemoteViews(context.packageName, layout).apply {
+        setProgressBar(R.id.widget_ring, 1000, (share * 1000).roundToInt(), false)
+        tintRing(R.id.widget_ring, palette, track = { it.surfaceVariant }, progress = { c -> if (goal) c.primary else sessionColor(data, c) })
+    }
 }
 
-/** The session's colour: ink for focus, green for a break, grey while paused. */
+/** The session's colour: the theme's for focus, green for a break, grey while paused. */
+@Composable
 private fun fill(data: FocusWidgetData): ColorProvider = when {
     data.status == FocusStatus.PAUSED -> WidgetColors.Paused
     data.isBreak -> WidgetColors.Break
     else -> WidgetColors.Button
 }
 
+private fun sessionColor(data: FocusWidgetData, c: MindfulColors): androidx.compose.ui.graphics.Color = when {
+    data.status == FocusStatus.PAUSED -> c.disabled
+    data.isBreak -> c.streakGreen
+    else -> c.primary
+}
+
 /** The small line above the title: green in a break, grey otherwise. */
+@Composable
 private fun label(data: FocusWidgetData): ColorProvider =
     if (data.isBreak && data.status != FocusStatus.PAUSED) WidgetColors.Break else WidgetColors.Secondary
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The inside of an empty tick box, tinted with the card colour. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="4.5dp" />
+    <solid android:color="#FFFFFFFF" />
+</shape>

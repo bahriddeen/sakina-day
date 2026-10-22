@@ -101,4 +101,16 @@ class WidgetScreenshotTest {
     @Test fun focusSquarePaused() = snap("focus-square-paused", square) { FocusContent(it, focus(it, FocusStatus.PAUSED)) }
     @Test fun focusStripIdle() = snap("focus-strip-idle", focusStrip) { FocusContent(it, focus(it, FocusStatus.IDLE)) }
     @Test fun focusStripRunning() = snap("focus-strip-running", focusStrip) { FocusContent(it, focus(it, FocusStatus.RUNNING)) }
+
+    /** The widgets in another theme and the app's dark appearance: the accent and the neutrals both follow it. */
+    private fun themed(theme: String, content: @Composable (Context) -> Unit): @Composable (Context) -> Unit = { c ->
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalWidgetPalette provides WidgetPalette.of(uz.sakina.data.settings.AppSettings(theme = theme, appearance = uz.sakina.data.settings.Appearance.DARK)),
+        ) { content(c) }
+    }
+
+    @Test fun todayKaleDark() = snap("today-kale-dark", wide, content = themed("kale") { TodayContent(it, WidgetSamples.today(it), preview = true) })
+    @Test fun focusRaspberryDark() = snap("focus-raspberry-dark", focusWide, content = themed("raspberry") { FocusContent(it, focus(it, FocusStatus.RUNNING), preview = true) })
+    @Test fun focusSquareBlueberryDark() = snap("focus-square-blueberry-dark", square, content = themed("blueberry") { FocusContent(it, focus(it, FocusStatus.IDLE), preview = true) })
+    @Test fun prayerLagoonDark() = snap("prayer-lagoon-dark", square, content = themed("lagoon") { PrayerContent(it, WidgetSamples.prayer()) })
 }

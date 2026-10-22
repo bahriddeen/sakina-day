@@ -30,6 +30,7 @@ import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
@@ -58,13 +59,15 @@ class TodayWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val data = todayData(entry(context))
+        val e = entry(context)
+        val data = todayData(e)
         val initial = data.first()
+        val settings = e.settings().current()
         // provideGlance runs once per session; updates must flow through composition state, or a tick
         // (or midnight) re-composes the same stale snapshot while the session is alive.
         provideContent {
             val current by remember { data }.collectAsState(initial)
-            TodayContent(context, current)
+            ThemedWidget(e.settings().settings, settings) { TodayContent(context, current) }
         }
     }
 
@@ -88,7 +91,7 @@ class TodayWidget : GlanceAppWidget() {
 
 @Composable
 internal fun TodayContent(context: Context, data: TodayWidgetData, preview: Boolean = false) {
-    Column(GlanceModifier.fillMaxSize().appWidgetBackground().background(ImageProvider(R.drawable.widget_card))) {
+    Column(GlanceModifier.fillMaxSize().appWidgetBackground().background(ImageProvider(R.drawable.widget_card), ContentScale.FillBounds, ColorFilter.tint(WidgetColors.Card))) {
         Header(context, data)
         Line()
         if (data.tasks.isEmpty()) {
@@ -160,7 +163,8 @@ private fun Header(context: Context, data: TodayWidgetData) {
         }
         Spacer(GlanceModifier.width(8.dp))
         Box(
-            GlanceModifier.size(44.dp).background(ImageProvider(R.drawable.widget_button)).clickable(openApp(context, quickAddPath(clock))),
+            GlanceModifier.size(44.dp).background(ImageProvider(R.drawable.widget_button), ContentScale.FillBounds, ColorFilter.tint(WidgetColors.Button))
+                .clickable(openApp(context, quickAddPath(clock))),
             contentAlignment = Alignment.Center,
         ) {
             Image(
@@ -201,15 +205,21 @@ private fun TaskRow(task: WidgetTask) {
                 .clickable(actionRunCallback<ToggleHabitAction>(actionParametersOf(ToggleHabitAction.ID to task.id))),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // Ticked: a box in the theme's colour with a tick. Empty: the outline colour with the card's inside.
             Box(
-                GlanceModifier.size(20.dp).background(ImageProvider(if (task.done) R.drawable.widget_box_done else R.drawable.widget_box_open)),
+                GlanceModifier.size(20.dp).background(
+                    ImageProvider(R.drawable.widget_box), ContentScale.FillBounds,
+                    ColorFilter.tint(if (task.done) WidgetColors.Checked else WidgetColors.Box),
+                ),
                 contentAlignment = Alignment.Center,
             ) {
                 if (task.done) {
                     Image(
                         ImageProvider(R.drawable.widget_glyph_check), null, GlanceModifier.size(14.dp),
-                        colorFilter = ColorFilter.tint(WidgetColors.Card),
+                        colorFilter = ColorFilter.tint(WidgetColors.OnButton),
                     )
+                } else {
+                    Spacer(GlanceModifier.size(17.dp).background(ImageProvider(R.drawable.widget_box_inner), ContentScale.FillBounds, ColorFilter.tint(WidgetColors.Card)))
                 }
             }
             Spacer(GlanceModifier.width(20.dp))
