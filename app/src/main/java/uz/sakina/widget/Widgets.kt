@@ -183,22 +183,43 @@ class WidgetUpdater @Inject constructor(@ApplicationContext private val context:
     }
 
     /**
-     * The widget picker's previews (Android 15 and later) are drawn from sample data. Published again after an
-     * update or a language change; the system allows only a few publishes an hour, so a refused one is retried later.
+     * The widget picker's previews (Android 15 and later) are drawn from sample data, each widget published on its
+     * own after an update or a language change. The system allows only a few publishes an hour, so a refused one
+     * waits an hour before trying again (retrying on every refresh would keep it refused). Until one lands, and on
+     * older Android, the picker shows the widget's preview image instead.
      */
     private suspend fun publishPreviews() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
         val prefs = context.getSharedPreferences("widgets", Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        if (now - prefs.getLong(PREVIEWS_REFUSED_AT, 0) < RETRY_MS) return
         val version = context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode
-        val key = "$version|${context.resources.configuration.locales[0].toLanguageTag()}"
-        if (prefs.getString(PREVIEWS_KEY, null) == key) return
+        val key = "$version|${context.resources.configuration.locales[0].toLanguageTag()}|$PREVIEW_REVISION"
         val manager = GlanceAppWidgetManager(context)
-        val results = listOf(HabitsWidgetReceiver::class, PrayerWidgetReceiver::class, FocusWidgetReceiver::class).map { manager.setWidgetPreviews(it) }
-        if (results.all { it == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS }) prefs.edit().putString(PREVIEWS_KEY, key).apply()
+        for (receiver in listOf(HabitsWidgetReceiver::class, PrayerWidgetReceiver::class, FocusWidgetReceiver::class)) {
+            val done = "$PREVIEW_PREFIX${receiver.simpleName}"
+            if (prefs.getString(done, null) == key) continue
+            val result = runCatching { manager.setWidgetPreviews(receiver) }
+                .onFailure { android.util.Log.w(TAG, "Couldn't publish the ${receiver.simpleName} preview", it) }
+                .getOrNull()
+            if (result == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS) {
+                prefs.edit().putString(done, key).apply()
+            } else {
+                android.util.Log.i(TAG, "The ${receiver.simpleName} preview wasn't published ($result); trying again in an hour")
+                prefs.edit().putLong(PREVIEWS_REFUSED_AT, now).apply()
+                return
+            }
+        }
     }
 
     private companion object {
-        const val PREVIEWS_KEY = "previews_for"
+        const val TAG = "SakinaWidgets"
+        const val PREVIEW_PREFIX = "preview_for_"
+        const val PREVIEWS_REFUSED_AT = "previews_refused_at"
+        const val RETRY_MS = 60 * 60_000L
+
+        /** Raise when a widget's preview changes, so phones with this version publish the new one. */
+        const val PREVIEW_REVISION = 2
     }
 }
 

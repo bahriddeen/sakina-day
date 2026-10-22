@@ -3,6 +3,8 @@ package uz.sakina.widget
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.view.View
+import android.view.ViewGroup
 import android.widget.RemoteViews
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
@@ -27,7 +29,7 @@ enum class WidgetKind(
     val cells: String,
     val size: DpSize,
 ) {
-    TODAY(HabitsWidgetReceiver::class.java, R.string.widget_today_name, R.string.widget_today_description, "4 × 3", DpSize(358.dp, 256.dp)),
+    TODAY(HabitsWidgetReceiver::class.java, R.string.widget_today_name, R.string.widget_today_description, "4 × 3", DpSize(358.dp, 264.dp)),
     PRAYER(PrayerWidgetReceiver::class.java, R.string.widget_prayer_name, R.string.widget_prayer_description, "2 × 2", DpSize(170.dp, 170.dp)),
     FOCUS(FocusWidgetReceiver::class.java, R.string.widget_focus_name, R.string.widget_focus_description, "4 × 2", DpSize(358.dp, 170.dp)),
 }
@@ -36,11 +38,19 @@ enum class WidgetKind(
 suspend fun widgetPreview(context: Context, kind: WidgetKind, size: DpSize = kind.size): RemoteViews =
     Sample { c ->
         when (kind) {
-            WidgetKind.TODAY -> TodayContent(c, WidgetSamples.today(c))
+            WidgetKind.TODAY -> TodayContent(c, WidgetSamples.today(c), preview = true)
             WidgetKind.PRAYER -> PrayerContent(c, WidgetSamples.prayer())
-            WidgetKind.FOCUS -> FocusContent(c, WidgetSamples.focus(c))
+            WidgetKind.FOCUS -> FocusContent(c, WidgetSamples.focus(c), preview = true)
         }
     }.compose(context, size = size)
+
+/**
+ * Puts a widget preview into [parent], as the launcher would. It inflates with a plain context of the same
+ * configuration (language, dark mode): an AppCompat screen's inflater swaps ImageView for AppCompatImageView,
+ * which RemoteViews refuses to drive, and that crashed the app.
+ */
+fun applyWidgetPreview(views: RemoteViews, parent: ViewGroup): View =
+    views.apply(parent.context.createConfigurationContext(parent.context.resources.configuration), parent)
 
 /** Whether the launcher can place a widget for us (most do since Android 8; some third-party ones don't). */
 fun canPinWidgets(context: Context): Boolean = AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
