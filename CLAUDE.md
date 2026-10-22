@@ -109,7 +109,7 @@ Package root: `app/src/main/java/uz/sakina/`.
 - `testing/TestEnv` provides an in-memory DB, a temp DataStore, repositories, and a fixed clock (Tashkent, Tue 2026-10-13 23:11). Create ViewModels through `env.vm { … }` so they are cleared at teardown, and wait on flows with `flow.await { predicate }`. The predicate must describe the final state; awaiting an intermediate value makes tests flaky.
 - Robolectric runs a plain `Application` (`app/src/test/resources/robolectric.properties`) so `MindfulApp` start-up work can't race tests.
 - `@Test` functions written as `= runBlocking { … }` must end in `Unit` (or a non-assert expression), or JUnit rejects the class.
-- R8 keep rules in `app/proguard-rules.pro` (WorkManager, Glance `ActionCallback`) exist because the widget broke in release builds without them. Check the release build when touching the widget or reflection.
+- R8 keep rules in `app/proguard-rules.pro` (WorkManager, Glance `ActionCallback`, every `GlanceAppWidget`) exist because the widgets broke in release builds without them: R8 merged the three widget classes into one, and Glance, which tells widget kinds apart by class name, then drew Today's content in the Pomodoro widget. Check the release build on a device when touching the widgets or reflection.
 
 ## Docs
 

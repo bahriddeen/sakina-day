@@ -89,7 +89,11 @@ class FocusWidget : GlanceAppWidget() {
                 e.focus().settings,
                 e.focus().sessionsSince(today.atStartOfDay(zone).toInstant()),
                 e.dayState().state,
-            ) { timer, settings, sessions, s -> FocusWidgetModel.build(timer, settings, sessions.map { it.session }, s.now, s.zone) }
+            ) { timer, settings, sessions, s ->
+                // The actual time, not the minute tick's: the countdown starts from it, and a tap seconds into a
+                // minute would otherwise show up to a minute too much (25:36 for a 25-minute session).
+                FocusWidgetModel.build(timer, settings, sessions.map { it.session }, e.clock().instant(), s.zone)
+            }
         }
 }
 
