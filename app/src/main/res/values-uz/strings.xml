@@ -324,11 +324,7 @@
     <string name="habit_detail_strength_90">Kuch · 90 kun</string>
     <string name="habit_detail_strength_explain">Har bajarilganda oshadi, oʻtkazib yuborilganda sekin pasayadi.</string>
     <string name="habit_detail_weekdays">Hafta kunlari boʻyicha</string>
-    <string name="widget_title">Bugun</string>
-    <string name="widget_name">Bugungi odatlar</string>
-    <string name="widget_description">Bugungi odatlarni bosh ekrandan belgilang.</string>
-    <string name="widget_empty">Bugun odatlar yoʻq.</string>
-    <string name="settings_add_widget">Odatlar vidjetini bosh ekranga qoʻshish</string>
+    <string name="settings_add_widget">Bugun vidjetini bosh ekranga qoʻshish</string>
 
     <!-- More hub and mini-apps (Pomodoro, Qazo) -->
     <string name="cd_back">Orqaga</string>

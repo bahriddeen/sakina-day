@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Next prayer widget's ring: the pale track, and the wait since asr drawn clockwise from the top in its sky
+     colours. ProgressBar sets the level; a ring shape with useLevel sweeps that share, and the sweep gradient follows it. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="ring" android:innerRadiusRatio="2.25" android:thicknessRatio="18" android:useLevel="false">
+            <solid android:color="@color/widget_track" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <rotate android:fromDegrees="270" android:toDegrees="270" android:pivotX="50%" android:pivotY="50%">
+            <shape android:shape="ring" android:innerRadiusRatio="2.25" android:thicknessRatio="18" android:useLevel="true">
+                <gradient android:type="sweep" android:useLevel="true"
+                    android:startColor="#D78744" android:centerColor="#CC7351" android:endColor="#B75C4D" />
+            </shape>
+        </rotate>
+    </item>
+</layer-list>

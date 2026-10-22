@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cupertino Icons glyph "MoonFill" (MIT, see docs/licenses/CupertinoIcons-MIT.txt), copied from ui/icons/CupertinoIcons.kt. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:pathData="M17.65 15.52Q18.96 15.52 20.88 14.95Q21.07 14.91 21.3 14.91Q21.91 14.91 21.91 15.52Q21.91 15.75 21.77 16.08Q20.79 18.61 18.21 20.3Q15.63 21.98 12.49 21.98Q8.04 21.98 5.05 19.13Q2.09 16.27 2.09 11.86Q2.09 8.67 3.79 5.98Q5.51 3.28 8.27 2.16Q8.65 2.02 8.88 2.02Q9.45 2.02 9.45 2.63Q9.45 2.86 9.35 3.09Q8.7 4.59 8.7 6.66Q8.7 10.73 11.13 13.13Q13.57 15.52 17.65 15.52Z" />
+</vector>

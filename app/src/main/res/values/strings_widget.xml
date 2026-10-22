@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widgets. -->
+<resources>
+    <string name="widget_today_name">Today</string>
+    <string name="widget_today_description">What to do after the current prayer, and the time until the next one.</string>
+    <string name="widget_prayer_name">Next prayer</string>
+    <string name="widget_prayer_description">The time until the next prayer.</string>
+    <string name="widget_now">%1$s now</string>
+    <string name="widget_morning">Morning</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_next">%1$s in %2$s · %3$s</string>
+    <string name="widget_in">%1$s in</string>
+    <string name="widget_hours_minutes">%1$dh %2$02dm</string>
+    <string name="widget_minutes">%1$dm</string>
+    <string name="widget_done_today">%1$d of %2$d done today</string>
+    <string name="widget_nothing_after">Nothing planned after %1$s</string>
+    <string name="widget_nothing_today">Nothing planned today</string>
+    <string name="widget_add">Add</string>
+    <string name="widget_add_task">Add a task</string>
+    <string name="widget_no_city">Choose your city</string>
+    <!-- Sample tasks in the widget picker's preview. -->
+    <string name="widget_sample_dhikr">Night Dhikr</string>
+    <string name="widget_sample_book">Read a book</string>
+    <string name="widget_sample_gym">Gym</string>
+</resources>

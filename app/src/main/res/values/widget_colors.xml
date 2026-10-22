@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home-screen widgets' drawables, by day and night; text colours are in widget/Widgets.kt (WidgetColors). -->
+<resources>
+    <color name="widget_card">#FAF9F5</color>
+    <color name="widget_ink">#1C1A17</color>
+    <color name="widget_box">#7A7770</color>
+    <color name="widget_button">#1E1C19</color>
+    <color name="widget_track">#E7E4DD</color>
+</resources>
