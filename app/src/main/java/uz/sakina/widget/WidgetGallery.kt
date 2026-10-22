@@ -1,0 +1,55 @@
+package uz.sakina.widget
+
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.widget.RemoteViews
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.glance.GlanceId
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.compose
+import androidx.glance.appwidget.provideContent
+import uz.sakina.R
+
+/**
+ * The widgets Settings › Widgets offers, in the order shown. [size] is the size the in-app preview is drawn at
+ * (its default home-screen size); [cells] is how many launcher cells it takes.
+ */
+enum class WidgetKind(
+    val receiver: Class<out GlanceAppWidgetReceiver>,
+    @param:StringRes val title: Int,
+    @param:StringRes val description: Int,
+    val cells: String,
+    val size: DpSize,
+) {
+    TODAY(HabitsWidgetReceiver::class.java, R.string.widget_today_name, R.string.widget_today_description, "4 × 3", DpSize(358.dp, 256.dp)),
+    PRAYER(PrayerWidgetReceiver::class.java, R.string.widget_prayer_name, R.string.widget_prayer_description, "2 × 2", DpSize(170.dp, 170.dp)),
+    FOCUS(FocusWidgetReceiver::class.java, R.string.widget_focus_name, R.string.widget_focus_description, "4 × 2", DpSize(358.dp, 170.dp)),
+}
+
+/** Draws [kind] with the widget picker's sample data, exactly as the launcher would (it is the widget's own code). */
+suspend fun widgetPreview(context: Context, kind: WidgetKind, size: DpSize = kind.size): RemoteViews =
+    Sample { c ->
+        when (kind) {
+            WidgetKind.TODAY -> TodayContent(c, WidgetSamples.today(c))
+            WidgetKind.PRAYER -> PrayerContent(c, WidgetSamples.prayer())
+            WidgetKind.FOCUS -> FocusContent(c, WidgetSamples.focus(c))
+        }
+    }.compose(context, size = size)
+
+/** Whether the launcher can place a widget for us (most do since Android 8; some third-party ones don't). */
+fun canPinWidgets(context: Context): Boolean = AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
+
+/** Opens the launcher's "Add to home screen" dialog for [kind]. */
+fun pinWidget(context: Context, kind: WidgetKind): Boolean =
+    AppWidgetManager.getInstance(context).requestPinAppWidget(ComponentName(context, kind.receiver), null, null)
+
+private class Sample(private val content: @Composable (Context) -> Unit) : GlanceAppWidget() {
+    override val sizeMode: SizeMode = SizeMode.Exact
+    override suspend fun provideGlance(context: Context, id: GlanceId) = provideContent { content(context) }
+}
