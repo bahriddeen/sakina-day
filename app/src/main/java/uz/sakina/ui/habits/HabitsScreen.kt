@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
@@ -47,6 +48,8 @@ import uz.sakina.planner.HabitSummary
 import uz.sakina.planner.RecurrenceRule
 import uz.sakina.planner.WeekProgress
 import uz.sakina.ui.components.MCard
+import uz.sakina.ui.components.SlicePos
+import uz.sakina.ui.components.cardSlice
 import uz.sakina.ui.components.OutlineButton
 import uz.sakina.ui.components.ScreenHeader
 import uz.sakina.ui.repeatText
@@ -89,10 +92,12 @@ fun HabitsContent(
                 )
             }
         }
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (ui.habits.isNotEmpty()) item { TodayCard(ui) }
-            item {
-                MCard(padding = 0.dp) {
+        LazyColumn(contentPadding = PaddingValues(16.dp)) {
+            if (ui.habits.isNotEmpty()) item(key = "today") { Box(Modifier.padding(bottom = 12.dp)) { TodayCard(ui) } }
+            // One card, but each habit is its own list item, so only the rows on screen are built. Building all
+            // of them at once made opening Habits stutter.
+            item(key = "header") {
+                Column(Modifier.cardSlice(if (ui.habits.isEmpty()) SlicePos.ALONE else SlicePos.TOP, Tokens.Card, Tokens.Border)) {
                     Column(Modifier.padding(18.dp)) {
                         val n = ui.habits.size
                         Text(
@@ -108,13 +113,15 @@ fun HabitsContent(
                             OutlineButton(stringResource(R.string.open_today), onClick = onOpenToday)
                         }
                     }
-                    ui.habits.forEachIndexed { i, h ->
-                        if (i > 0) HorizontalDivider(color = Tokens.Border)
-                        HabitRow(h, ui.today, ui.week[h.activity.id], ui.slips[h.activity.id].orEmpty(), onToggle, onOpen = { onOpenHabit(h.activity.id) })
-                    }
                 }
             }
-            if (ui.stopped.isNotEmpty()) item { StoppedCard(ui.stopped, onOpenHabit) }
+            itemsIndexed(ui.habits, key = { _, h -> h.activity.id }) { i, h ->
+                Column(Modifier.cardSlice(if (i == ui.habits.lastIndex) SlicePos.BOTTOM else SlicePos.MIDDLE, Tokens.Card, Tokens.Border)) {
+                    if (i > 0) HorizontalDivider(color = Tokens.Border)
+                    HabitRow(h, ui.today, ui.week[h.activity.id], ui.slips[h.activity.id].orEmpty(), onToggle, onOpen = { onOpenHabit(h.activity.id) })
+                }
+            }
+            if (ui.stopped.isNotEmpty()) item(key = "stopped") { Box(Modifier.padding(top = 12.dp)) { StoppedCard(ui.stopped, onOpenHabit) } }
         }
     }
 }
@@ -208,7 +215,9 @@ private fun HabitStrip(
         items(cells, key = { it.date.toEpochDay() }) { c ->
             val shape = RoundedCornerShape(3.dp)
             Box(
-                Modifier.width(13.dp).height(30.dp).clip(shape)
+                // The shape goes on the background, not a clip: a clip gives each of the hundreds of cells its own
+                // layer, and drawing those made opening Habits stutter.
+                Modifier.width(13.dp).height(30.dp)
                     .background(
                         when {
                             c.date in slips -> Tokens.Danger.copy(alpha = 0.55f)
@@ -216,6 +225,7 @@ private fun HabitStrip(
                             c.scheduled -> Tokens.StripMid
                             else -> Tokens.StripFaint
                         },
+                        shape,
                     )
                     .then(if (c.date == today) Modifier.border(1.5.dp, Tokens.Ink, shape) else Modifier)
                     .semantics {
