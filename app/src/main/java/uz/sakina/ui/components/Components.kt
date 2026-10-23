@@ -27,6 +27,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -40,7 +47,8 @@ import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
 import uz.sakina.ui.theme.color
 
-val CardShape = RoundedCornerShape(12.dp)
+private val CARD_RADIUS = 12.dp
+val CardShape = RoundedCornerShape(CARD_RADIUS)
 
 /** Card (white in light themes) with the thin warm border used on every screen. */
 @Composable
@@ -58,6 +66,36 @@ fun MCard(
             .padding(padding),
         content = content,
     )
+}
+
+/** Where a piece of a card split across lazy-list items sits ([cardSlice]). */
+enum class SlicePos { TOP, MIDDLE, BOTTOM, ALONE }
+
+/**
+ * One piece of an [MCard] split into lazy-list items, so a long card builds only the rows on screen. Each piece
+ * draws its part of the card: rounded at the card's top and bottom, just the sides in between.
+ */
+fun Modifier.cardSlice(pos: SlicePos, card: Color, border: Color): Modifier {
+    val shape = when (pos) {
+        SlicePos.TOP -> RoundedCornerShape(topStart = CARD_RADIUS, topEnd = CARD_RADIUS)
+        SlicePos.MIDDLE -> RectangleShape
+        SlicePos.BOTTOM -> RoundedCornerShape(bottomStart = CARD_RADIUS, bottomEnd = CARD_RADIUS)
+        SlicePos.ALONE -> CardShape
+    }
+    return fillMaxWidth().clip(shape).background(card).drawWithContent {
+        drawContent()
+        // The whole card's outline, reaching past this piece's ends and cut to it, so no line shows where pieces meet.
+        val stroke = 1.dp.toPx()
+        val radius = CARD_RADIUS.toPx()
+        val top = if (pos == SlicePos.TOP || pos == SlicePos.ALONE) 0f else -2 * radius
+        val bottom = if (pos == SlicePos.BOTTOM || pos == SlicePos.ALONE) size.height else size.height + 2 * radius
+        clipRect {
+            drawRoundRect(
+                border, topLeft = Offset(stroke / 2, top + stroke / 2), size = Size(size.width - stroke, bottom - top - stroke),
+                cornerRadius = CornerRadius(radius - stroke / 2), style = Stroke(stroke),
+            )
+        }
+    }
 }
 
 /** Top bar on the card colour: title, grey subtitle, optional trailing actions, hairline below. */
