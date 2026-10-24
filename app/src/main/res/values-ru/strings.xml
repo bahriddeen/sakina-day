@@ -173,9 +173,9 @@
 
     <!-- Stats -->
     <string name="stats_title">Статистика</string>
-    <string name="stats_7d">7 дн.</string>
-    <string name="stats_30d">30 дн.</string>
-    <string name="stats_90d">90 дн.</string>
+    <string name="stats_7d">7 дней</string>
+    <string name="stats_30d">30 дней</string>
+    <string name="stats_90d">90 дней</string>
     <string name="stats_sessions">Занятия</string>
     <string name="stats_sessions_sub">за %1$d дн.</string>
     <string name="stats_minutes">Минуты</string>
@@ -186,11 +186,10 @@
     <string name="stats_compact_h">%1$dч</string>
     <string name="stats_compact_hm">%1$dч %2$dм</string>
     <string name="stats_radar_title">Баланс пяти сфер · %1$d дн.</string>
-    <string name="stats_radar_sub">сплошная = сейчас · пунктир = прошлый период</string>
-    <string name="stats_shifts">Заметные перемены</string>
-    <string name="stats_vs_prior">по сравнению с прошлыми %1$d дн.</string>
     <string name="stats_new">новое</string>
-    <string name="stats_score">%1$s/10</string>
+    <string name="stats_score">Балл %1$s / 10</string>
+    <string name="stats_score_none">Балл —</string>
+    <string name="stats_about_same">примерно так же</string>
     <string name="stats_axis_physical">Тело</string>
     <string name="stats_axis_social">Люди</string>
     <string name="stats_axis_financial">Финансы</string>
@@ -201,7 +200,7 @@
     <string name="stats_empty_body">Выполните несколько дел — здесь появятся диаграмма баланса и тенденции.</string>
 
     <!-- Books -->
-    <string name="books_title">Учёба · знания</string>
+    <string name="books_title">Книги</string>
     <string name="books_reading">Читаю сейчас</string>
     <string name="books_count">Книг: %1$d</string>
     <string name="books_count_one">1 книга</string>

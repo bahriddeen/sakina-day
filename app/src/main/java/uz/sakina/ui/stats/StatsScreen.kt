@@ -1,6 +1,5 @@
 package uz.sakina.ui.stats
 
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.layout.width
@@ -22,21 +21,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -86,10 +86,11 @@ fun StatsContent(ui: StatsUi, onWindow: (StatsWindow) -> Unit, onSelect: (Catego
     val s = ui.summary
     val days = s.window.days
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.stats_title)) {
-            Pill(stringResource(R.string.stats_7d), s.window == StatsWindow.WEEK, { onWindow(StatsWindow.WEEK) })
-            Pill(stringResource(R.string.stats_30d), s.window == StatsWindow.MONTH, { onWindow(StatsWindow.MONTH) })
-            Pill(stringResource(R.string.stats_90d), s.window == StatsWindow.QUARTER, { onWindow(StatsWindow.QUARTER) })
+        // The periods are written in full ("30 days", "30 дней"); slimmer pills keep "Статистика" whole beside them.
+        ScreenHeader(stringResource(R.string.stats_title), actionSpacing = 6.dp) {
+            Pill(stringResource(R.string.stats_7d), s.window == StatsWindow.WEEK, { onWindow(StatsWindow.WEEK) }, horizontalPadding = 8.dp)
+            Pill(stringResource(R.string.stats_30d), s.window == StatsWindow.MONTH, { onWindow(StatsWindow.MONTH) }, horizontalPadding = 8.dp)
+            Pill(stringResource(R.string.stats_90d), s.window == StatsWindow.QUARTER, { onWindow(StatsWindow.QUARTER) }, horizontalPadding = 8.dp)
         }
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
@@ -106,13 +107,9 @@ fun StatsContent(ui: StatsUi, onWindow: (StatsWindow) -> Unit, onSelect: (Catego
             }
             item {
                 MCard {
-                    Text(stringResource(R.string.stats_radar_title, days), style = Type.CardTitle.copy(fontWeight = FontWeight.Normal))
-                    Text(stringResource(R.string.stats_radar_sub), style = Type.Secondary)
-                    Radar(s.categories, Modifier.fillMaxWidth().aspectRatio(1.15f).padding(vertical = 8.dp))
-                    SectionLabel(stringResource(R.string.stats_shifts), Modifier.padding(top = 6.dp, bottom = 8.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        s.shifts.take(4).forEach { c -> ShiftRow(c, days) }
-                    }
+                    // No visible title (owner): the chart speaks for itself. TalkBack still reads what it shows.
+                    val label = stringResource(R.string.stats_radar_title, days)
+                    Radar(s.categories, Modifier.fillMaxWidth().aspectRatio(1.32f).semantics { contentDescription = label })
                 }
             }
             for (c in s.categories) {
@@ -146,23 +143,18 @@ private fun Tile(label: String, value: String, sub: String, modifier: Modifier) 
 @Composable
 private fun TileDivider() = Box(Modifier.padding(vertical = 14.dp).width(1.dp).fillMaxHeight().background(Tokens.Hairline))
 
-@Composable
-private fun deltaText(c: CategoryStats): String? = c.changePercent?.let { (if (it >= 0) "+" else "") + "$it%" }
+/** A change within this many percent either way reads "about the same" rather than a jittery +3% / -2%. */
+private const val SAME_PERCENT = 5
 
+/** The change against the prior period: "new", "about the same" or a signed percent; nothing when both are empty. */
 @Composable
-private fun ShiftRow(c: CategoryStats, days: Int) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Tokens.Inset).padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CategoryDot(c.category, size = 7.dp)
-        Column(Modifier.padding(start = 10.dp).weight(1f)) {
-            Text(categoryName(c.category), style = Type.Body)
-            Text(stringResource(R.string.stats_vs_prior, days), style = Type.Secondary.copy(fontSize = 12.5.sp))
-        }
-        val d = deltaText(c)
-        if (d == null) Badge(stringResource(R.string.stats_new), Tokens.NewBadgeBg, Tokens.Positive)
-        else Text(d, style = Type.Body.copy(color = if ((c.changePercent ?: 0) < 0) Tokens.Now else Tokens.Positive, fontSize = 15.sp))
+private fun Delta(c: CategoryStats, style: TextStyle) {
+    val change = c.changePercent
+    when {
+        change == null -> Badge(stringResource(R.string.stats_new), Tokens.NewBadgeBg, Tokens.Positive)
+        c.minutes == 0 && c.previousMinutes == 0 -> Unit
+        kotlin.math.abs(change) <= SAME_PERCENT -> Text(stringResource(R.string.stats_about_same), style = style.copy(color = Tokens.TextSecondary))
+        else -> Text((if (change > 0) "+" else "") + "$change%", style = style.copy(color = if (change < 0) Tokens.Now else Tokens.Positive))
     }
 }
 
@@ -178,8 +170,9 @@ private fun Radar(categories: List<CategoryStats>, modifier: Modifier) {
     val faded = Tokens.TextSecondary
     val labelColors = Category.entries.associateWith { it.color.readable }
     Canvas(modifier) {
-        val center = Offset(size.width / 2, size.height / 2 + 6.dp.toPx())
-        val r = size.minDimension * 0.36f
+        // A pentagon reaches a full radius up but only 0.81 of it down, so the centre sits below the middle.
+        val center = Offset(size.width / 2, size.height * 0.55f)
+        val r = minOf(size.width * 0.31f, size.height * 0.41f)
         fun at(i: Int, frac: Float): Offset {
             val a = Math.toRadians(-90.0 + i * 72.0)
             return Offset(center.x + (r * frac * cos(a)).toFloat(), center.y + (r * frac * sin(a)).toFloat())
@@ -215,14 +208,16 @@ private fun Radar(categories: List<CategoryStats>, modifier: Modifier) {
 @Composable
 private fun CategoryCard(c: CategoryStats, selected: Boolean, top: List<Pair<uz.sakina.planner.Activity, Int>>, onClick: () -> Unit) {
     MCard(Modifier.clickable(onClick = onClick)) {
-        Text(categoryName(c.category), style = Type.CardTitle.copy(fontWeight = FontWeight.Normal))
-        Text(durationText(c.minutes), style = Type.Secondary)
-        Sparkline(c.daily, c.category.color, Modifier.fillMaxWidth().height(90.dp).padding(vertical = 10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.stats_score, "%.1f".format(c.score)), style = Type.Secondary, modifier = Modifier.weight(1f))
-            val d = deltaText(c)
-            if (d == null) Badge(stringResource(R.string.stats_new), Tokens.NewBadgeBg, Tokens.Positive)
-            else Text(d, style = Type.Secondary.copy(color = if ((c.changePercent ?: 0) < 0) Tokens.Now else Tokens.Positive))
+            CategoryDot(c.category, size = 8.dp)
+            Text(categoryName(c.category), style = Type.CardTitle, modifier = Modifier.padding(start = 10.dp).weight(1f))
+            Text(durationText(c.minutes), style = Type.CardTitle.copy(fontFeatureSettings = "tnum"))
+        }
+        Sparkline(c.daily, c.category.color.readable, Modifier.fillMaxWidth().height(72.dp).padding(top = 12.dp, bottom = 10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val score = if (c.minutes == 0) stringResource(R.string.stats_score_none) else stringResource(R.string.stats_score, "%.1f".format(c.score))
+            Text(score, style = Type.Secondary.copy(fontSize = 13.sp), modifier = Modifier.weight(1f))
+            Delta(c, Type.Secondary.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold))
         }
         if (selected && top.isNotEmpty()) {
             SectionLabel(stringResource(R.string.stats_top_activities), Modifier.padding(top = 14.dp, bottom = 6.dp))
@@ -236,28 +231,55 @@ private fun CategoryCard(c: CategoryStats, selected: Boolean, top: List<Pair<uz.
     }
 }
 
+/**
+ * The day-by-day minutes as a smooth line in the category's [color], over a light wash of the same colour.
+ * Monotone cubic (Fritsch–Carlson) curves round the corners without overshooting: the line never dips below
+ * zero or rises above a real peak. An empty window is a flat line along the bottom.
+ */
 @Composable
 private fun Sparkline(values: List<Int>, color: Color, modifier: Modifier) {
-    val accent = Tokens.Selected
-    Box(modifier) {
-        Canvas(Modifier.fillMaxSize()) {
-            if (values.isEmpty()) return@Canvas
-            val max = (values.maxOrNull() ?: 0).coerceAtLeast(1)
-            val stepX = if (values.size > 1) size.width / (values.size - 1) else size.width
-            val path = Path()
-            values.forEachIndexed { i, v ->
-                val x = i * stepX
-                val y = size.height - (v.toFloat() / max) * size.height
-                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-            }
-            if (values.all { it == 0 }) {
-                drawPath(path, color, style = Stroke(1.6.dp.toPx(), join = StrokeJoin.Round))
-                return@Canvas
-            }
-            // A soft wash of the theme colour under the line, fading to nothing at the bottom.
-            val area = Path().apply { addPath(path); lineTo((values.size - 1) * stepX, size.height); lineTo(0f, size.height); close() }
-            drawPath(area, Brush.verticalGradient(listOf(accent.copy(alpha = 0.22f), accent.copy(alpha = 0f))))
-            drawPath(path, accent, style = Stroke(1.8.dp.toPx(), join = StrokeJoin.Round))
+    Canvas(modifier) {
+        if (values.isEmpty()) return@Canvas
+        val stroke = 1.8.dp.toPx()
+        val max = (values.maxOrNull() ?: 0).coerceAtLeast(1)
+        val bottom = size.height - stroke / 2
+        val stepX = if (values.size > 1) size.width / (values.size - 1) else size.width
+        val ys = values.map { bottom - (it.toFloat() / max) * (bottom - stroke / 2) }
+        if (values.all { it == 0 } || values.size == 1) {
+            drawLine(color, Offset(0f, bottom), Offset(size.width, bottom), stroke)
+            return@Canvas
+        }
+        val line = smoothPath(stepX, ys)
+        val area = Path().apply { addPath(line); lineTo(size.width, size.height); lineTo(0f, size.height); close() }
+        drawPath(area, color.copy(alpha = 0.14f))
+        drawPath(line, color, style = Stroke(stroke, join = StrokeJoin.Round, cap = StrokeCap.Round))
+    }
+}
+
+/** A monotone cubic through (i·[stepX], ys[i]). */
+private fun smoothPath(stepX: Float, ys: List<Float>): Path {
+    val n = ys.size
+    val slopes = FloatArray(n - 1) { (ys[it + 1] - ys[it]) / stepX }
+    val tangents = FloatArray(n) { i ->
+        when (i) {
+            0 -> slopes[0]
+            n - 1 -> slopes[n - 2]
+            else -> if (slopes[i - 1] * slopes[i] <= 0f) 0f else (slopes[i - 1] + slopes[i]) / 2
+        }
+    }
+    for (i in 0 until n - 1) {
+        if (slopes[i] == 0f) { tangents[i] = 0f; tangents[i + 1] = 0f; continue }
+        val a = tangents[i] / slopes[i]
+        val b = tangents[i + 1] / slopes[i]
+        val h = a * a + b * b
+        if (h > 9f) { val t = 3f / kotlin.math.sqrt(h); tangents[i] = t * a * slopes[i]; tangents[i + 1] = t * b * slopes[i] }
+    }
+    return Path().apply {
+        moveTo(0f, ys[0])
+        for (i in 0 until n - 1) {
+            val x0 = i * stepX
+            val x1 = x0 + stepX
+            cubicTo(x0 + stepX / 3, ys[i] + tangents[i] * stepX / 3, x1 - stepX / 3, ys[i + 1] - tangents[i + 1] * stepX / 3, x1, ys[i + 1])
         }
     }
 }

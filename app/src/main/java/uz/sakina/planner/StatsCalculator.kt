@@ -2,7 +2,6 @@ package uz.sakina.planner
 
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 enum class StatsWindow(val days: Int) { WEEK(7), MONTH(30), QUARTER(90) }
@@ -27,7 +26,6 @@ data class StatsSummary(
     val minutes: Int,
     val dailyAverage: Int,
     val categories: List<CategoryStats>,
-    val shifts: List<CategoryStats>,
 )
 
 object StatsCalculator {
@@ -75,16 +73,11 @@ object StatsCalculator {
             )
         }
 
-        val shifts = categories.sortedWith(
-            compareBy<CategoryStats> { if (it.changePercent == null) 0 else 1 }
-                .thenByDescending { abs(it.changePercent ?: 0) },
-        )
-
         val minutes = curMinutes.values.sum()
         // Average over the days you've actually been tracking (since the first activity started),
         // so a new app or new habits aren't diluted.
         val trackingSince = activities.values.minOfOrNull { it.startDate } ?: currentStart
         val activeDays = (ChronoUnit.DAYS.between(maxOf(currentStart, trackingSince), today) + 1).toInt().coerceIn(1, n)
-        return StatsSummary(window, current.size, minutes, minutes / activeDays, categories, shifts)
+        return StatsSummary(window, current.size, minutes, minutes / activeDays, categories)
     }
 }
