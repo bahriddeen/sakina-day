@@ -92,7 +92,6 @@
     <string name="today_calendar">Kalendar</string>
     <string name="today_back_to_today">Bugun</string>
     <string name="today_choose_day">Kunni tanlang</string>
-    <string name="today_go_to_today">Bugunga qaytiş</string>
     <string name="today_set_location_title">Namoz vaqtlarini köriş uçun şaharni tanlang</string>
     <string name="today_set_location_body">Namoz vaqtlari joylaşuvingiz böyiça telefonda hisoblanadi.</string>
     <string name="today_set_location_cta">Sozlamalarni oçiş</string>

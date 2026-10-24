@@ -537,7 +537,7 @@ private fun TaskRow(task: PlannedTask, ui: TodayUi, onToggle: () -> Unit, onOpen
     }
 }
 
-/** "Choose a day" in a bottom sheet; picking a day (or "Go to today") slides it away first. */
+/** "Choose a day" in a bottom sheet; picking a day (or "Today") slides it away first. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarPopup(selected: LocalDate, today: LocalDate, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {
@@ -548,7 +548,7 @@ fun CalendarPopup(selected: LocalDate, today: LocalDate, onPick: (LocalDate) -> 
     }
 }
 
-/** A month of days, the user's week start first: the shown day filled, today in bold, "Go to today" at the bottom. */
+/** A month of days, the user's week start first: the shown day filled, today in bold, "Today" at the bottom. */
 @Composable
 fun CalendarSheetContent(selected: LocalDate, today: LocalDate, onPick: (LocalDate) -> Unit) {
     var month by rememberSaveable { mutableStateOf(selected.withDayOfMonth(1).toEpochDay()) }
@@ -606,7 +606,7 @@ fun CalendarSheetContent(selected: LocalDate, today: LocalDate, onPick: (LocalDa
                 Modifier.heightIn(min = 48.dp).clip(CircleShape).border(1.dp, Tokens.Label, CircleShape)
                     .clickable(role = Role.Button) { onPick(today) }.padding(horizontal = 20.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(stringResource(R.string.today_go_to_today), style = Type.Body.copy(fontWeight = FontWeight.SemiBold)) }
+            ) { Text(stringResource(R.string.today_back_to_today), style = Type.Body.copy(fontWeight = FontWeight.SemiBold)) }
         }
     }
 }
