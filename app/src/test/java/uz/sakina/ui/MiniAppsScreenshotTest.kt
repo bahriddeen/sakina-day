@@ -1,5 +1,8 @@
 package uz.sakina.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.time.Duration
 import java.time.Instant
@@ -161,11 +164,46 @@ open class MiniAppsScreenshotTest : ScreenshotTestBase() {
         )
     }
 
+    @Test fun qazoProfileEmpty() = snap("qazo-profile-empty") {
+        QazoProfileContent(QazoProfileDraft(QazoProfile(pubertyAge = 15, startAge = 15), emptyList()), today, {}, {}, { _, _, _ -> }, {}, {})
+    }
+
     @Test fun qazoSettings() = snap("qazo-settings") {
         QazoSettingsContent(
             QazoState(true, profile, counts, emptyList()),
             listOf(QazoReminder(1, 6 * 60 + 30, true), QazoReminder(2, 21 * 60, false)),
             {}, {}, {}, {}, {}, { _, _ -> }, {}, {},
         )
+    }
+
+    @Test fun qazoCountSheet() = snap("qazo-count-sheet") {
+        sheet { uz.sakina.qazo.ui.CountSheetContent(QazoPrayer.FAJR, 843, {}, {}, {}) }
+    }
+
+    @Test fun qazoRangeSheet() = snap("qazo-range-sheet") {
+        sheet {
+            uz.sakina.qazo.ui.QazoRangeContent(
+                "Add a period you prayed", today, LocalDate.of(1996, 9, 1), {}, { _, _ -> },
+                initialStart = LocalDate.of(2026, 9, 21), initialEnd = LocalDate.of(2026, 10, 6),
+            )
+        }
+    }
+
+    @Test fun qazoResetDialog() = snap("qazo-reset-dialog") {
+        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(uz.sakina.ui.theme.Tokens.Page).padding(24.dp)) {
+            uz.sakina.ui.components.ConfirmCard(
+                androidx.compose.ui.res.stringResource(R.string.qazo_reset_title),
+                androidx.compose.ui.res.stringResource(R.string.qazo_reset_body),
+                androidx.compose.ui.res.stringResource(R.string.delete), {}, {},
+            )
+        }
+    }
+
+    /** A bottom sheet's content on its card, as it sits on the phone. */
+    @androidx.compose.runtime.Composable
+    private fun sheet(content: @androidx.compose.runtime.Composable () -> Unit) {
+        androidx.compose.foundation.layout.Column(
+            androidx.compose.ui.Modifier.background(uz.sakina.ui.theme.Tokens.Card).padding(top = 28.dp),
+        ) { content() }
     }
 }

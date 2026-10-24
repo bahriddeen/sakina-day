@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,13 +20,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,23 +55,22 @@ import uz.sakina.qazo.QazoEstimateResult
 import uz.sakina.qazo.QazoIssue
 import uz.sakina.qazo.QazoNote
 import uz.sakina.qazo.QazoPeriod
+import uz.sakina.qazo.QazoPrayer
 import uz.sakina.qazo.QazoProfile
 import uz.sakina.qazo.data.Recalc
-import uz.sakina.ui.components.MCard
 import uz.sakina.ui.components.OutlineButton
-import uz.sakina.ui.components.Pill
 import uz.sakina.ui.components.PrimaryButton
 import uz.sakina.ui.components.RowDivider
 import uz.sakina.ui.components.ScreenHeader
-import uz.sakina.ui.components.SectionLabel
 import uz.sakina.ui.components.SettingsRow
-import uz.sakina.ui.components.SettingsSection
 import uz.sakina.ui.components.Stepper
-import uz.sakina.ui.components.SwitchRow
 import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
 
 private val DATE = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+
+/** "Oct 2016". */
+private val MONTH = DateTimeFormatter.ofPattern("MMM yyyy")
 
 @Composable
 fun QazoProfileScreen(onDone: () -> Unit, vm: QazoProfileViewModel = hiltViewModel()) {
@@ -128,18 +124,28 @@ fun QazoProfileContent(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            SettingsSection(stringResource(R.string.qazo_section_you)) {
+            QazoSection(stringResource(R.string.qazo_section_you)) {
                 SettingsRow(
                     stringResource(R.string.qazo_birth_date),
-                    value = p.birthDate?.format(DATE) ?: stringResource(R.string.qazo_choose),
                     onClick = { pickBirth = true },
+                    trailing = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                p.birthDate?.format(DATE) ?: stringResource(R.string.qazo_choose),
+                                style = if (p.birthDate != null) Type.Body.copy(fontWeight = FontWeight.SemiBold) else Type.Body.copy(color = Tokens.TextSecondary),
+                            )
+                            Icon(Cupertino.ChevronForward, null, tint = Tokens.Label, modifier = Modifier.padding(start = 6.dp).size(18.dp))
+                        }
+                    },
                 )
                 RowDivider()
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.qazo_gender), style = Type.Body, modifier = Modifier.weight(1f))
-                    Pill(stringResource(R.string.qazo_male), p.gender == Gender.MALE, { onEdit { it.copy(gender = Gender.MALE) } })
-                    Spacer(Modifier.size(8.dp))
-                    Pill(stringResource(R.string.qazo_female), p.gender == Gender.FEMALE, { onEdit { it.copy(gender = Gender.FEMALE) } })
+                    Segmented(
+                        listOf(Gender.MALE to stringResource(R.string.qazo_male), Gender.FEMALE to stringResource(R.string.qazo_female)),
+                        selected = p.gender,
+                        onSelect = { g -> onEdit { it.copy(gender = g) } },
+                    )
                 }
                 RowDivider()
                 SettingsRow(
@@ -159,14 +165,8 @@ fun QazoProfileContent(
                     },
                 )
             }
-            SettingsSection(stringResource(R.string.qazo_section_prayers)) {
-                SwitchRow(
-                    stringResource(R.string.qazo_include_witr), p.includeWitr, { v -> onEdit { it.copy(includeWitr = v) } },
-                    supporting = stringResource(R.string.qazo_include_witr_hint),
-                )
-            }
             if (p.gender == Gender.FEMALE) {
-                SettingsSection(stringResource(R.string.qazo_section_women)) {
+                QazoSection(stringResource(R.string.qazo_section_women)) {
                     SettingsRow(
                         stringResource(R.string.qazo_avg_hayz),
                         supporting = stringResource(R.string.qazo_avg_hayz_hint),
@@ -176,17 +176,17 @@ fun QazoProfileContent(
                     )
                     RowDivider()
                     PeriodList(d.periods, PeriodKind.NIFAS, onRemovePeriod)
-                    AddRow(stringResource(R.string.qazo_add_nifas), stringResource(R.string.qazo_nifas_hint)) { pickRange = PeriodKind.NIFAS }
+                    QazoAddRow(stringResource(R.string.qazo_add_nifas), stringResource(R.string.qazo_nifas_hint)) { pickRange = PeriodKind.NIFAS }
                     RowDivider()
                     PeriodList(d.periods, PeriodKind.HAYZ, onRemovePeriod)
-                    AddRow(stringResource(R.string.qazo_add_hayz), stringResource(R.string.qazo_hayz_hint)) { pickRange = PeriodKind.HAYZ }
+                    QazoAddRow(stringResource(R.string.qazo_add_hayz), stringResource(R.string.qazo_hayz_hint)) { pickRange = PeriodKind.HAYZ }
                 }
             }
-            SettingsSection(stringResource(R.string.qazo_section_prayed)) {
+            QazoSection(stringResource(R.string.qazo_section_prayed)) {
                 PeriodList(d.periods, PeriodKind.PRAYED, onRemovePeriod)
-                AddRow(stringResource(R.string.qazo_add_prayed), stringResource(R.string.qazo_prayed_hint)) { pickRange = PeriodKind.PRAYED }
+                QazoAddRow(stringResource(R.string.qazo_add_prayed), stringResource(R.string.qazo_prayed_hint)) { pickRange = PeriodKind.PRAYED }
             }
-            EstimateCard(result)
+            QazoSection(stringResource(R.string.qazo_estimate)) { EstimateCard(p, result) }
         }
         Column(Modifier.background(Tokens.Card).navigationBarsPadding().imePadding().padding(16.dp)) {
             PrimaryButton(
@@ -213,21 +213,19 @@ fun QazoProfileContent(
         ) { DatePicker(state) }
     }
     pickRange?.let { kind ->
-        val state = rememberDateRangePickerState()
-        DatePickerDialog(
-            onDismissRequest = { pickRange = null },
-            confirmButton = {
-                val start = state.selectedStartDateMillis
-                TextButton(
-                    onClick = {
-                        if (start != null) onAddPeriod(kind, utcDate(start), utcDate(state.selectedEndDateMillis ?: start))
-                        pickRange = null
-                    },
-                    enabled = start != null,
-                ) { Text(stringResource(R.string.save), style = Type.Body) }
-            },
-            dismissButton = { TextButton(onClick = { pickRange = null }) { Text(stringResource(R.string.cancel), style = Type.Body.copy(color = Tokens.TextSecondary)) } },
-        ) { DateRangePicker(state, modifier = Modifier.height(520.dp)) }
+        QazoRangeSheet(
+            title = stringResource(
+                when (kind) {
+                    PeriodKind.PRAYED -> R.string.qazo_add_prayed
+                    PeriodKind.HAYZ -> R.string.qazo_add_hayz
+                    PeriodKind.NIFAS -> R.string.qazo_add_nifas
+                },
+            ),
+            max = today,
+            min = draft?.profile?.birthDate,
+            onDismiss = { pickRange = null },
+            onSave = { start, end -> onAddPeriod(kind, start, end) },
+        )
     }
 }
 
@@ -253,64 +251,85 @@ private fun PeriodList(periods: List<QazoPeriod>, kind: PeriodKind, onRemove: (Q
     }
 }
 
+/** Every line of the estimate, the prayers it counts and the notes; or what's still missing; then a reminder that it is an estimate. */
 @Composable
-private fun AddRow(label: String, hint: String, onClick: () -> Unit) {
-    SettingsRow("+ $label", supporting = hint, onClick = onClick, trailing = {})
+private fun EstimateCard(p: QazoProfile, result: QazoEstimateResult) {
+    Column(Modifier.padding(16.dp)) {
+        when (result) {
+            is QazoEstimateResult.Invalid -> Missing(result.issues)
+            is QazoEstimateResult.Ok -> Breakdown(p, result.estimate)
+        }
+        androidx.compose.material3.HorizontalDivider(color = Tokens.Border, modifier = Modifier.padding(vertical = 10.dp))
+        Text(stringResource(R.string.qazo_disclaimer), style = Type.Secondary.copy(fontSize = 12.sp))
+    }
 }
 
-/** Every line of the estimate, then the notes and a reminder that it is an estimate. */
+/** "Add these to see your estimate:" and a list of what's missing; a wrong value is said in a sentence, in red. */
 @Composable
-private fun EstimateCard(result: QazoEstimateResult) {
-    MCard {
-        SectionLabel(stringResource(R.string.qazo_estimate))
-        Spacer(Modifier.height(10.dp))
-        when (result) {
-            is QazoEstimateResult.Invalid -> for (issue in result.issues) {
-                Text("• " + issueText(issue), style = Type.Body.copy(fontSize = 14.sp, color = Tokens.Danger), modifier = Modifier.padding(vertical = 2.dp))
-            }
-            is QazoEstimateResult.Ok -> Breakdown(result.estimate)
+private fun Missing(issues: Set<QazoIssue>) {
+    val missing = issues.mapNotNull {
+        when (it) {
+            QazoIssue.MISSING_BIRTH_DATE -> R.string.qazo_need_birth
+            QazoIssue.MISSING_GENDER -> R.string.qazo_need_gender
+            QazoIssue.MISSING_AGES -> R.string.qazo_need_ages
+            else -> null
         }
-        Text(
-            stringResource(R.string.qazo_disclaimer),
-            style = Type.Secondary.copy(fontSize = 12.sp),
-            modifier = Modifier.padding(top = 14.dp),
-        )
+    }
+    if (missing.isNotEmpty()) {
+        Text(stringResource(R.string.qazo_estimate_needs), style = Type.Body.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium))
+        for (res in missing) {
+            Text("•  " + stringResource(res), style = Type.Body.copy(fontSize = 15.sp), modifier = Modifier.padding(top = 4.dp, start = 2.dp))
+        }
+    }
+    for (issue in issues) {
+        val res = when (issue) {
+            QazoIssue.BIRTH_DATE_IN_FUTURE -> R.string.qazo_issue_birth_future
+            QazoIssue.PUBERTY_AGE_OUT_OF_RANGE -> R.string.qazo_issue_puberty
+            QazoIssue.START_BEFORE_PUBERTY -> R.string.qazo_issue_start
+            else -> continue
+        }
+        Text("• " + stringResource(res), style = Type.Body.copy(fontSize = 14.sp, color = Tokens.Danger), modifier = Modifier.padding(top = 4.dp))
     }
 }
 
 @Composable
-private fun Breakdown(e: QazoEstimate) {
-    Line(stringResource(R.string.qazo_line_days, e.from.format(DATE), e.until.format(DATE)), grouped(e.days))
-    if (e.prayedDays > 0) Line(stringResource(R.string.qazo_line_prayed), "−" + grouped(e.prayedDays))
-    if (e.datedHayzNifasDays > 0) Line(stringResource(R.string.qazo_line_dated), "−" + grouped(e.datedHayzNifasDays))
-    if (e.averageHayzDays > 0) Line(stringResource(R.string.qazo_line_average), "−" + grouped(e.averageHayzDays))
+private fun Breakdown(p: QazoProfile, e: QazoEstimate) {
+    val untilToday = QazoNote.COUNTED_UNTIL_TODAY in e.notes
+    Line(stringResource(R.string.qazo_line_from), p.pubertyAge?.let { stringResource(R.string.qazo_line_age, e.from.format(MONTH), it) } ?: e.from.format(MONTH))
+    Line(
+        stringResource(if (untilToday) R.string.qazo_line_until_today else R.string.qazo_line_until),
+        p.startAge?.takeUnless { untilToday }?.let { stringResource(R.string.qazo_line_age, e.until.format(MONTH), it) } ?: e.until.format(MONTH),
+    )
+    Line(stringResource(R.string.qazo_line_days), grouped(e.days))
+    if (e.prayedDays > 0) Line(stringResource(R.string.qazo_line_prayed), "− " + grouped(e.prayedDays))
+    if (e.datedHayzNifasDays > 0) Line(stringResource(R.string.qazo_line_dated), "− " + grouped(e.datedHayzNifasDays))
+    if (e.averageHayzDays > 0) {
+        val perMonth = (p.avgHayzDays ?: 0).coerceIn(QazoProfile.HAYZ_RANGE)
+        Line(stringResource(R.string.qazo_line_average, perMonth), "− " + grouped(e.averageHayzDays))
+    }
     androidx.compose.material3.HorizontalDivider(color = Tokens.Border, modifier = Modifier.padding(vertical = 8.dp))
-    Line(stringResource(R.string.qazo_line_per_prayer), grouped(e.perPrayer), strong = true)
-    Line(stringResource(R.string.qazo_line_total, e.prayers.size), grouped(e.total), strong = true)
+    Line(stringResource(R.string.qazo_line_per_prayer), grouped(e.perPrayer))
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.qazo_line_total, e.prayers.size), style = Type.Body.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
+        Text(grouped(e.total), style = Type.FiguresStrong.copy(fontSize = 28.sp, fontWeight = FontWeight.SemiBold))
+    }
+    Text(
+        stringResource(if (QazoPrayer.WITR in e.prayers) R.string.qazo_counted_witr else R.string.qazo_counted_no_witr),
+        style = Type.Secondary.copy(fontSize = 12.sp),
+        modifier = Modifier.padding(top = 6.dp),
+    )
     for (note in e.notes) {
         Text("• " + noteText(note), style = Type.Secondary.copy(fontSize = 12.sp, color = Tokens.Danger), modifier = Modifier.padding(top = 6.dp))
     }
 }
 
 @Composable
-private fun Line(label: String, value: String, strong: Boolean = false) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = Type.Body.copy(fontSize = 14.sp, fontWeight = if (strong) FontWeight.Medium else FontWeight.Normal), modifier = Modifier.weight(1f))
-        Text(value, style = if (strong) Type.FiguresStrong else Type.Figures.copy(fontSize = 15.sp))
+private fun Line(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = Type.Body.copy(fontSize = 14.sp), modifier = Modifier.weight(1f))
+        Text(value, style = Type.Figures.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
     }
 }
-
-@Composable
-private fun issueText(issue: QazoIssue): String = stringResource(
-    when (issue) {
-        QazoIssue.MISSING_BIRTH_DATE -> R.string.qazo_issue_birth
-        QazoIssue.MISSING_GENDER -> R.string.qazo_issue_gender
-        QazoIssue.MISSING_AGES -> R.string.qazo_issue_ages
-        QazoIssue.BIRTH_DATE_IN_FUTURE -> R.string.qazo_issue_birth_future
-        QazoIssue.PUBERTY_AGE_OUT_OF_RANGE -> R.string.qazo_issue_puberty
-        QazoIssue.START_BEFORE_PUBERTY -> R.string.qazo_issue_start
-    },
-)
 
 @Composable
 private fun noteText(note: QazoNote): String = stringResource(
