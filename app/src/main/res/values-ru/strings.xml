@@ -190,7 +190,9 @@
     <string name="stats_shifts">Заметные перемены</string>
     <string name="stats_vs_prior">по сравнению с прошлыми %1$d дн.</string>
     <string name="stats_new">новое</string>
-    <string name="stats_score">%1$s/10</string>
+    <string name="stats_score">Балл %1$s / 10</string>
+    <string name="stats_score_none">Балл —</string>
+    <string name="stats_about_same">примерно так же</string>
     <string name="stats_axis_physical">Тело</string>
     <string name="stats_axis_social">Люди</string>
     <string name="stats_axis_financial">Финансы</string>

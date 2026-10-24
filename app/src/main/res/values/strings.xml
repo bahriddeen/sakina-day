@@ -190,7 +190,9 @@
     <string name="stats_shifts">Notable shifts</string>
     <string name="stats_vs_prior">vs the previous %1$d days</string>
     <string name="stats_new">new</string>
-    <string name="stats_score">%1$s/10</string>
+    <string name="stats_score">Score %1$s / 10</string>
+    <string name="stats_score_none">Score —</string>
+    <string name="stats_about_same">about the same</string>
     <string name="stats_axis_physical">Physical</string>
     <string name="stats_axis_social">Social</string>
     <string name="stats_axis_financial">Finance</string>

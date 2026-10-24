@@ -109,6 +109,7 @@ open class ScreensScreenshotTest : ScreenshotTestBase() {
         )
     }
 
+    @Config(qualifiers = "w360dp-h1900dp-xxhdpi")
     @Test fun stats() = snap("stats") {
         val a = mapOf(1L to act(1, "Night Dhikr", Category.SPIRITUAL, RecurrenceRule.Daily), 2L to act(2, "Gym", Category.PHYSICAL, RecurrenceRule.Daily, 90), 3L to act(3, "Read", Category.EDUCATIONAL, RecurrenceRule.Daily, 20))
         val done = (0..29).flatMap { d -> listOfNotNull(DoneOccurrence(1, today.minusDays(d.toLong())).takeIf { d % 2 == 0 }, DoneOccurrence(2, today.minusDays(d.toLong())).takeIf { d % 3 == 0 }, DoneOccurrence(3, today.minusDays(d.toLong())).takeIf { d % 4 == 0 }) } +
