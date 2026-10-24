@@ -175,7 +175,6 @@
     <string name="stats_compact_h">%1$ds</string>
     <string name="stats_compact_hm">%1$ds %2$dd</string>
     <string name="stats_radar_title">5 yoʻnalish muvozanati · %1$d kun</string>
-    <string name="stats_radar_sub">toʻliq chiziq = joriy · punktir = oldingi davr</string>
     <string name="stats_new">yangi</string>
     <string name="stats_score">Ball %1$s / 10</string>
     <string name="stats_score_none">Ball —</string>

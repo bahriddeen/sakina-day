@@ -84,10 +84,13 @@ fun StatsContent(ui: StatsUi, onWindow: (StatsWindow) -> Unit, onSelect: (Catego
     val s = ui.summary
     val days = s.window.days
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.stats_title)) {
-            Pill(stringResource(R.string.stats_7d), s.window == StatsWindow.WEEK, { onWindow(StatsWindow.WEEK) })
-            Pill(stringResource(R.string.stats_30d), s.window == StatsWindow.MONTH, { onWindow(StatsWindow.MONTH) })
-            Pill(stringResource(R.string.stats_90d), s.window == StatsWindow.QUARTER, { onWindow(StatsWindow.QUARTER) })
+        ScreenHeader(stringResource(R.string.stats_title))
+        // The periods are written in full ("30 days", "30 дней"), so they get their own row: next to the title
+        // they would squeeze it. Fixed above the list, so the period can be changed from anywhere on the page.
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Pill(stringResource(R.string.stats_7d), s.window == StatsWindow.WEEK, { onWindow(StatsWindow.WEEK) }, Modifier.weight(1f))
+            Pill(stringResource(R.string.stats_30d), s.window == StatsWindow.MONTH, { onWindow(StatsWindow.MONTH) }, Modifier.weight(1f))
+            Pill(stringResource(R.string.stats_90d), s.window == StatsWindow.QUARTER, { onWindow(StatsWindow.QUARTER) }, Modifier.weight(1f))
         }
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
@@ -105,7 +108,6 @@ fun StatsContent(ui: StatsUi, onWindow: (StatsWindow) -> Unit, onSelect: (Catego
             item {
                 MCard {
                     Text(stringResource(R.string.stats_radar_title, days), style = Type.CardTitle.copy(fontWeight = FontWeight.Normal))
-                    Text(stringResource(R.string.stats_radar_sub), style = Type.Secondary)
                     Radar(s.categories, Modifier.fillMaxWidth().aspectRatio(1.32f).padding(top = 8.dp))
                 }
             }

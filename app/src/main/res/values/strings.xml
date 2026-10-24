@@ -173,9 +173,9 @@
 
     <!-- Stats -->
     <string name="stats_title">Statistics</string>
-    <string name="stats_7d">7d</string>
-    <string name="stats_30d">30d</string>
-    <string name="stats_90d">90d</string>
+    <string name="stats_7d">7 days</string>
+    <string name="stats_30d">30 days</string>
+    <string name="stats_90d">90 days</string>
     <string name="stats_sessions">Sessions</string>
     <string name="stats_sessions_sub">last %1$dd</string>
     <string name="stats_minutes">Minutes</string>
@@ -186,7 +186,6 @@
     <string name="stats_compact_h">%1$dh</string>
     <string name="stats_compact_hm">%1$dh %2$dm</string>
     <string name="stats_radar_title">5-axis balance · %1$dd</string>
-    <string name="stats_radar_sub">solid = current · dashed = prior period</string>
     <string name="stats_new">new</string>
     <string name="stats_score">Score %1$s / 10</string>
     <string name="stats_score_none">Score —</string>
