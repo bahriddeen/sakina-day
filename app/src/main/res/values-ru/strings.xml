@@ -88,6 +88,10 @@
     <string name="state_collapsed">Свёрнуто</string>
     <string name="today_empty">Пока ничего не запланировано. Нажмите +, чтобы добавить первое дело.</string>
     <string name="today_empty_past">В этот день ничего не было запланировано.</string>
+    <string name="today_plan_title">Спланируйте, что будет после каждого намаза</string>
+    <string name="today_plan_body">Нажмите + у намаза или начните с одного из этих:</string>
+    <string name="today_suggest_plan">План на завтра</string>
+    <string name="today_suggest_add">Добавить: %1$s</string>
     <string name="today_next">ДАЛЕЕ · %1$s</string>
     <string name="today_at">В %1$s</string>
     <string name="today_countdown">%1$dч %2$02dм</string>

@@ -81,6 +81,10 @@
     <string name="state_collapsed">Yopiq</string>
     <string name="today_empty">Hozircha hech narsa rejalashtirilmagan. Birinchi faoliyatingizni yozib qoʻyish uchun + tugmasini bosing.</string>
     <string name="today_empty_past">Bu kuni hech narsa rejalashtirilmagan.</string>
+    <string name="today_plan_title">Har namozdan keyin nima qilishni rejalang</string>
+    <string name="today_plan_body">Namozdagi + ni bosing yoki shulardan biridan boshlang:</string>
+    <string name="today_suggest_plan">Ertangi kunni rejalash</string>
+    <string name="today_suggest_add">%1$s qoʻshish</string>
     <string name="today_next">KEYINGI · %1$s</string>
     <string name="today_at">SOAT %1$s</string>
     <string name="today_countdown">%1$ds %2$02dd</string>
@@ -582,7 +586,7 @@
     <string name="habit_advanced">Qoʻshimcha sozlamalar</string>
     <string name="habit_days">Kunlar</string>
     <string name="habit_when">Qachon</string>
-    <string name="habit_after_prayer">%1$s dan keyin</string>
+    <string name="habit_after_prayer">%1$sdan keyin</string>
     <string name="habit_duration">Davomiylik</string>
     <string name="habit_category">Turkum</string>
     <string name="habit_streak_goal">Ketma-ketlik maqsadi</string>

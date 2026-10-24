@@ -52,6 +52,12 @@ open class TodayScreenshotTest : ScreenshotTestBase() {
     @org.robolectric.annotation.Config(qualifiers = "w360dp-h1700dp-xxhdpi")
     @Test fun today() = snap("today") { TodayContent(ui(settings), TodayActions()) }
 
+    @Test fun emptyDay() = snap("today-empty") {
+        val state = DayState.from(settings, now)
+        val plan = DayPlanner.plan(state.today, state.schedule(state.today), zone, emptyList(), emptyList())
+        TodayContent(TodayUi(state, state.today, true, plan, emptySet()), TodayActions())
+    }
+
     @Test fun todayWithoutLocation() = snap("today-no-location") {
         TodayContent(ui(AppSettings(timezone = zone.id)), TodayActions())
     }

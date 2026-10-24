@@ -88,6 +88,10 @@
     <string name="state_collapsed">Collapsed</string>
     <string name="today_empty">Nothing scheduled yet. Tap + Add to log your first activity.</string>
     <string name="today_empty_past">Nothing was scheduled this day.</string>
+    <string name="today_plan_title">Plan what comes after each prayer</string>
+    <string name="today_plan_body">Tap + on a prayer, or start with one of these:</string>
+    <string name="today_suggest_plan">Plan tomorrow</string>
+    <string name="today_suggest_add">Add %1$s</string>
     <string name="today_next">NEXT · %1$s</string>
     <string name="today_at">AT %1$s</string>
     <string name="today_countdown">%1$dh %2$02dm</string>

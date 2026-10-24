@@ -93,6 +93,7 @@ data class TodayActions(
     val onOpenSettings: () -> Unit = {},
     val onUndoDelete: () -> Unit = {},
     val onDismissUndo: () -> Unit = {},
+    val onSuggest: (TodaySuggestion, String) -> Unit = { _, _ -> },
 )
 
 @Composable
@@ -119,6 +120,7 @@ fun TodayScreen(
             onOpenSettings = onOpenSettings,
             onUndoDelete = vm::undoDelete,
             onDismissUndo = vm::dismissUndo,
+            onSuggest = vm::addSuggestion,
         ),
     )
 }
@@ -217,7 +219,10 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
                 }
 
                 val totalTasks = ui.plan.blocks.sumOf { it.tasks.size } + ui.plan.looseTasks.size
-                if (totalTasks == 0) {
+                // An empty day from today on, with prayer times: how to plan it, and three tasks to start with.
+                if (totalTasks == 0 && ui.day >= ui.state.today && ui.state.schedule(ui.day) != null) {
+                    item(key = "plan") { PlanDayCard(actions.onSuggest) }
+                } else if (totalTasks == 0) {
                     item(key = "empty") {
                         Text(
                             stringResource(if (ui.day < ui.state.today) R.string.today_empty_past else R.string.today_empty),

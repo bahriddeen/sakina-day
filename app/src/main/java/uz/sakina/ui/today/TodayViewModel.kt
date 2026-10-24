@@ -22,10 +22,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import uz.sakina.data.PlannerRepository
+import uz.sakina.planner.Activity
+import uz.sakina.planner.Anchor
 import uz.sakina.planner.DayPlan
 import uz.sakina.planner.DayPlanner
 import uz.sakina.planner.OccurrenceStatus
 import uz.sakina.planner.PlannedTask
+import uz.sakina.planner.RecurrenceRule
 import uz.sakina.prayer.Prayer
 import uz.sakina.sound.DoneSound
 import uz.sakina.ui.state.DayState
@@ -101,6 +104,19 @@ class TodayViewModel @Inject constructor(
     fun setDone(task: PlannedTask, done: Boolean) {
         if (done) doneSound.play()
         setStatus(task, if (done) OccurrenceStatus.DONE else null)
+    }
+
+    /** Adds [s] as a one-time task on the shown day, named [title] in the app's language. */
+    fun addSuggestion(s: TodaySuggestion, title: String) {
+        viewModelScope.launch {
+            val day = loaded().day
+            planner.saveActivity(
+                Activity(
+                    id = 0, title = title, category = s.category, anchor = Anchor.AfterPrayer(s.prayer), durationMin = s.durationMin,
+                    rule = RecurrenceRule.Once(day), startDate = day, endDate = null, sortOrder = planner.nextSortOrder(), createdAt = clock.instant(),
+                ),
+            )
+        }
     }
 
     fun skip(task: PlannedTask) = setStatus(task, OccurrenceStatus.SKIPPED)
