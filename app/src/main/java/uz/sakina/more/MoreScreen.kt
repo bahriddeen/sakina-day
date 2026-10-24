@@ -75,7 +75,7 @@ fun MoreScreen(onOpen: (MiniApp) -> Unit, vm: MoreViewModel = hiltViewModel()) {
 @Composable
 fun MoreContent(cards: List<MoreCard>, onOpen: (MiniApp) -> Unit) {
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.more_title), stringResource(R.string.more_subtitle))
+        ScreenHeader(stringResource(R.string.more_title))
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             for (section in MiniAppSection.entries) {
                 val inSection = cards.filter { it.app.section == section }

@@ -5,6 +5,7 @@
 
     <!-- Common -->
     <string name="cancel">Отмена</string>
+    <string name="done">Готово</string>
     <string name="save">Сохранить</string>
     <string name="delete">Удалить</string>
     <string name="undo">Отменить</string>
@@ -160,7 +161,6 @@
 
     <!-- Habits -->
     <string name="habits_title">Привычки</string>
-    <string name="habits_subtitle">ритм дел · %1$d дн.</string>
     <string name="habits_tracking">Привычек: %1$d</string>
     <string name="habits_tracking_one">Привычек: 1</string>
     <string name="habits_legend">закрашено = сделано · бледно = не запланировано</string>
@@ -173,7 +173,6 @@
 
     <!-- Stats -->
     <string name="stats_title">Статистика</string>
-    <string name="stats_subtitle">баланс и тренды</string>
     <string name="stats_7d">7 дн.</string>
     <string name="stats_30d">30 дн.</string>
     <string name="stats_90d">90 дн.</string>
@@ -203,7 +202,6 @@
 
     <!-- Books -->
     <string name="books_title">Учёба · знания</string>
-    <string name="books_subtitle">книги</string>
     <string name="books_reading">Читаю сейчас</string>
     <string name="books_count">Книг: %1$d</string>
     <string name="books_count_one">1 книга</string>
@@ -220,7 +218,6 @@
 
     <!-- Settings -->
     <string name="settings_title">Настройки</string>
-    <string name="settings_subtitle">параметры</string>
     <string name="settings_location_title">Место и намаз</string>
     <string name="settings_city">Город</string>
     <string name="settings_city_placeholder">напр., Андижан</string>
@@ -360,7 +357,6 @@
     <string name="unit_min">мин</string>
     <string name="nav_more">Ещё</string>
     <string name="more_title">Ещё</string>
-    <string name="more_subtitle">мини-приложения · настройки</string>
     <string name="more_section_tools">Мини-приложения</string>
     <string name="more_section_app">Приложение</string>
     <string name="more_settings_description">Время намазов, напоминания, язык, копии</string>

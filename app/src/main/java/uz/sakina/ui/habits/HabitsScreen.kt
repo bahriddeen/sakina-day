@@ -79,7 +79,7 @@ fun HabitsContent(
     onNewHabit: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.habits_title), stringResource(R.string.habits_subtitle, HabitsViewModel.WINDOW_DAYS)) {
+        ScreenHeader(stringResource(R.string.habits_title)) {
             androidx.compose.foundation.layout.Box(
                 Modifier.size(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).background(Tokens.Selected)
                     .clickable(onClick = onNewHabit),
