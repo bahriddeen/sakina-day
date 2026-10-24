@@ -73,10 +73,13 @@
         <item>yanvar</item><item>fevral</item><item>mart</item><item>aprel</item><item>may</item><item>iyun</item>
         <item>iyul</item><item>avgust</item><item>sentabr</item><item>oktabr</item><item>noyabr</item><item>dekabr</item>
     </string-array>
-    <string name="today_now_badge">HOZIR</string>
-    <string name="today_add_after">+ %1$sdan keyin vazifa qöşiş</string>
-    <string name="today_show_done">%1$d ta bajarilganni körsatiş</string>
-    <string name="today_hide_done">%1$d ta bajarilganni yaşiriş</string>
+    <string name="today_now_badge">Hozir</string>
+    <string name="today_add_after">%1$sdan keyin vazifa qöşiş</string>
+    <string name="today_show_done">%1$d ta bajarildi</string>
+    <string name="today_done_of">%2$d tadan %1$d bajarildi</string>
+    <string name="today_left">%1$d ta qoldi</string>
+    <string name="state_expanded">Oçiq</string>
+    <string name="state_collapsed">Yopiq</string>
     <string name="today_empty">Hozirça heç narsa rejalaştirilmagan. Birinçi faoliyatingizni yozib qöyiş uçun + tugmasini bosing.</string>
     <string name="today_empty_past">Bu kuni heç narsa rejalaştirilmagan.</string>
     <string name="today_next">KEYINGI · %1$s</string>
@@ -89,7 +92,7 @@
     <string name="today_set_location_cta">Sozlamalarni oçiş</string>
     <string name="task_meta">%1$s · %2$d daq · %3$s</string>
     <string name="task_skip_today">Bugun ötkaziş</string>
-    <string name="task_done_snack">Bajarildi</string>
+    <string name="task_done_snack">%1$s bajarildi</string>
     <string name="task_skipped_snack">Bugun uçun ötkazildi</string>
     <string name="task_deleted_snack">Vazifa öçirildi</string>
     <string name="unscheduled">Vaqtsiz</string>
@@ -323,7 +326,7 @@
     <string name="today_zone_title">Telefoningiz endi %1$s vaqtida</string>
     <string name="today_zone_body">Namoz vaqtlari hali ham %1$s uçun. Safarda bölsangiz, joylaşuvni yangilang.</string>
     <string name="today_zone_cta">Joylaşuvni yangilaş</string>
-    <string name="today_night_group">Tun · bomdoddan oldin</string>
+    <string name="today_night_group">Tun</string>
     <string name="settings_section_location">Joylaşuv</string>
     <string name="settings_section_app">Ilova</string>
     <string name="settings_city_not_set">Tanlanmagan</string>

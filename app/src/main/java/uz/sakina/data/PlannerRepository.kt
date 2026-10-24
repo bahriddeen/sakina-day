@@ -180,13 +180,6 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
             }
         }
 
-    suspend fun reorder(date: LocalDate, orderedActivityIds: List<Long>) = db.withTransaction {
-        orderedActivityIds.forEachIndexed { index, id ->
-            val current = overrides.get(id, date) ?: OccurrenceOverrideEntity(id, date, null, null, null, null)
-            overrides.upsert(current.copy(sortOrderOverride = index))
-        }
-    }
-
     fun observePrayerLog(from: LocalDate, to: LocalDate): Flow<List<PrayerLogEntry>> =
         prayerLog.observeRange(from, to).map { list -> list.map { it.toDomain() } }
 

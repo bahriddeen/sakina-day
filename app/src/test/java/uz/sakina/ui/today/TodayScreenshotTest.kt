@@ -38,11 +38,18 @@ open class TodayScreenshotTest : ScreenshotTestBase() {
             a(2, "Gym/Workout", Prayer.ISHA, 90, Category.PHYSICAL, 1),
             a(3, "Morning Dhikr", Prayer.FAJR, 15, Category.SPIRITUAL),
             a(4, "Quran", Prayer.MAGHRIB, 20, Category.SPIRITUAL),
+            a(5, "Morning walk", Prayer.FAJR, 20, Category.PHYSICAL, 1),
+            a(6, "Arabic vocabulary", Prayer.ASR, 20, Category.EDUCATIONAL),
+            a(7, "Call parents", Prayer.ASR, 15, Category.SOCIAL, 1),
+            a(8, "Tahajjud", Prayer.FAJR, 20, Category.SPIRITUAL).copy(anchor = Anchor.Fixed(4 * 60)),
         )
-        val overrides = listOf(OccurrenceOverride(4, day, OccurrenceStatus.DONE, now))
-        return TodayUi(state, day, true, DayPlanner.plan(day, state.schedule(day), zone, activities, overrides), setOf(Prayer.MAGHRIB))
+        // Night and Fajr all done (they fold away), Asr half done, Maghrib done, Isha (now) still open.
+        val overrides = listOf(4L, 3L, 5L, 7L, 8L, 2L).map { OccurrenceOverride(it, day, OccurrenceStatus.DONE, now) }
+        val prayed = setOf(Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB)
+        return TodayUi(state, day, true, DayPlanner.plan(day, state.schedule(day), zone, activities, overrides), prayed)
     }
 
+    @org.robolectric.annotation.Config(qualifiers = "w360dp-h1700dp-xxhdpi")
     @Test fun today() = snap("today") { TodayContent(ui(settings), TodayActions()) }
 
     @Test fun todayWithoutLocation() = snap("today-no-location") {

@@ -79,10 +79,13 @@
         <item>Jan</item><item>Feb</item><item>Mar</item><item>Apr</item><item>May</item><item>Jun</item>
         <item>Jul</item><item>Aug</item><item>Sep</item><item>Oct</item><item>Nov</item><item>Dec</item>
     </string-array>
-    <string name="today_now_badge">NOW</string>
-    <string name="today_add_after">+ add task after %1$s</string>
-    <string name="today_show_done">show %1$d done</string>
-    <string name="today_hide_done">hide %1$d done</string>
+    <string name="today_now_badge">Now</string>
+    <string name="today_add_after">Add a task after %1$s</string>
+    <string name="today_show_done">%1$d done</string>
+    <string name="today_done_of">%1$d of %2$d done</string>
+    <string name="today_left">%1$d left</string>
+    <string name="state_expanded">Expanded</string>
+    <string name="state_collapsed">Collapsed</string>
     <string name="today_empty">Nothing scheduled yet. Tap + Add to log your first activity.</string>
     <string name="today_empty_past">Nothing was scheduled this day.</string>
     <string name="today_next">NEXT · %1$s</string>
@@ -95,7 +98,7 @@
     <string name="today_set_location_cta">Open Settings</string>
     <string name="task_meta">%1$s · %2$dm · %3$s</string>
     <string name="task_skip_today">Skip today</string>
-    <string name="task_done_snack">Marked done</string>
+    <string name="task_done_snack">%1$s done</string>
     <string name="task_skipped_snack">Skipped for today</string>
     <string name="task_deleted_snack">Task deleted</string>
     <string name="unscheduled">Unscheduled</string>
@@ -337,7 +340,7 @@
     <string name="today_zone_title">Your phone is now on %1$s</string>
     <string name="today_zone_body">Prayer times are still for %1$s. Update your location if you have travelled.</string>
     <string name="today_zone_cta">Update location</string>
-    <string name="today_night_group">Night · before Fajr</string>
+    <string name="today_night_group">Night</string>
     <string name="settings_section_location">Location</string>
     <string name="settings_section_app">App</string>
     <string name="settings_city_not_set">Not set</string>

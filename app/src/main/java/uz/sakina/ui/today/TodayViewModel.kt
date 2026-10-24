@@ -109,11 +109,6 @@ class TodayViewModel @Inject constructor(
         viewModelScope.launch { planner.setStatus(task.activity.id, task.date, status, clock.instant()) }
     }
 
-    /** Persists the order of one prayer block's anchored tasks for the shown day. */
-    fun reorder(orderedActivityIds: List<Long>) {
-        viewModelScope.launch { planner.reorder(loaded().day, orderedActivityIds) }
-    }
-
     fun delete(activityId: Long) {
         inFlightDelete = viewModelScope.async { planner.deleteWithSnapshot(activityId)?.also(undo::post) }
     }

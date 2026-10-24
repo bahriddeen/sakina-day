@@ -79,10 +79,13 @@
         <item>января</item><item>февраля</item><item>марта</item><item>апреля</item><item>мая</item><item>июня</item>
         <item>июля</item><item>августа</item><item>сентября</item><item>октября</item><item>ноября</item><item>декабря</item>
     </string-array>
-    <string name="today_now_badge">СЕЙЧАС</string>
-    <string name="today_add_after">+ задача после намаза %1$s</string>
-    <string name="today_show_done">показать выполненные (%1$d)</string>
-    <string name="today_hide_done">скрыть выполненные (%1$d)</string>
+    <string name="today_now_badge">Сейчас</string>
+    <string name="today_add_after">Задача после намаза %1$s</string>
+    <string name="today_show_done">Выполнено: %1$d</string>
+    <string name="today_done_of">%1$d из %2$d готово</string>
+    <string name="today_left">Осталось: %1$d</string>
+    <string name="state_expanded">Развёрнуто</string>
+    <string name="state_collapsed">Свёрнуто</string>
     <string name="today_empty">Пока ничего не запланировано. Нажмите +, чтобы добавить первое дело.</string>
     <string name="today_empty_past">В этот день ничего не было запланировано.</string>
     <string name="today_next">ДАЛЕЕ · %1$s</string>
@@ -95,7 +98,7 @@
     <string name="today_set_location_cta">Открыть настройки</string>
     <string name="task_meta">%1$s · %2$d мин · %3$s</string>
     <string name="task_skip_today">Пропустить сегодня</string>
-    <string name="task_done_snack">Выполнено</string>
+    <string name="task_done_snack">«%1$s» выполнено</string>
     <string name="task_skipped_snack">Пропущено на сегодня</string>
     <string name="task_deleted_snack">Задача удалена</string>
     <string name="unscheduled">Без времени</string>
@@ -343,7 +346,7 @@
     <string name="today_zone_title">Телефон сейчас в поясе %1$s</string>
     <string name="today_zone_body">Время намазов всё ещё для города %1$s. Если вы в поездке, обновите местоположение.</string>
     <string name="today_zone_cta">Обновить местоположение</string>
-    <string name="today_night_group">Ночь · до Фаджра</string>
+    <string name="today_night_group">Ночь</string>
     <string name="settings_section_location">Местоположение</string>
     <string name="settings_section_app">Приложение</string>
     <string name="settings_city_not_set">Не выбран</string>

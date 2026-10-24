@@ -71,13 +71,6 @@ class TodayViewModelTest {
         assertThat(chimes.get()).isEqualTo(2)
     }
 
-    @Test fun reorderPersistsForThatDayOnly() {
-        vm.reorder(listOf(ids[1], ids[0]))
-        vm.ui.await { it != null && it.plan.blocks.single { b -> b.prayer == Prayer.ISHA }.tasks.first().activity.title == "Gym" }
-        vm.selectDate(day.plusDays(1))
-        vm.ui.await { it != null && it.day == day.plusDays(1) && it.plan.blocks.single { b -> b.prayer == Prayer.ISHA }.tasks.first().activity.title == "Night Dhikr" }
-    }
-
     @Test fun deleteCanBeUndone() {
         vm.delete(ids[0])
         vm.ui.await { it != null && it.plan.blocks.flatMap { b -> b.tasks }.size == 1 }
