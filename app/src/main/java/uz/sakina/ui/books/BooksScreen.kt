@@ -110,7 +110,7 @@ fun BooksContent(ui: BooksUi, actions: BookActions, initiallyAdding: Boolean = f
 
     Box(Modifier.fillMaxSize().background(Tokens.Page)) {
         Column(Modifier.fillMaxSize()) {
-            ScreenHeader(stringResource(R.string.books_title), stringResource(R.string.books_subtitle))
+            ScreenHeader(stringResource(R.string.books_title))
             LazyColumn(contentPadding = PaddingValues(16.dp)) {
                 item {
                     MCard {

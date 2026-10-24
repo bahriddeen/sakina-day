@@ -86,7 +86,7 @@ fun StatsContent(ui: StatsUi, onWindow: (StatsWindow) -> Unit, onSelect: (Catego
     val s = ui.summary
     val days = s.window.days
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.stats_title), stringResource(R.string.stats_subtitle)) {
+        ScreenHeader(stringResource(R.string.stats_title)) {
             Pill(stringResource(R.string.stats_7d), s.window == StatsWindow.WEEK, { onWindow(StatsWindow.WEEK) })
             Pill(stringResource(R.string.stats_30d), s.window == StatsWindow.MONTH, { onWindow(StatsWindow.MONTH) })
             Pill(stringResource(R.string.stats_90d), s.window == StatsWindow.QUARTER, { onWindow(StatsWindow.QUARTER) })

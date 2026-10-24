@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -107,7 +108,7 @@ fun SettingsRow(
 
 /**
  * A setting with a list of choices: [leadingIcon], [title] and an optional one-line [supporting] note on the left,
- * the current [value] and a chevron on the right. The whole row is one button; long values wrap, never cut off.
+ * the current [value] and a [trailingIcon] on the right. The whole row is one button; long values wrap, never cut off.
  */
 @Composable
 fun SettingsValueRow(
@@ -116,6 +117,8 @@ fun SettingsValueRow(
     onClick: () -> Unit,
     leadingIcon: ImageVector? = null,
     supporting: String? = null,
+    /** › for a row that opens a screen, ⌄ for one that opens a list of choices ([ChoiceRow]). */
+    trailingIcon: ImageVector = Cupertino.ChevronForward,
 ) {
     val colors = MaterialTheme.colorScheme
     ListItem(
@@ -123,7 +126,10 @@ fun SettingsValueRow(
         supportingContent = supporting?.let {
             { Text(it, style = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurfaceVariant, fontSize = 13.sp)) }
         },
-        leadingContent = leadingIcon?.let { { Icon(it, null, tint = colors.onSurface, modifier = Modifier.size(22.dp)) } },
+        // ListItem puts 16dp after the icon, SettingsRow 14dp: a 20dp slot keeps the titles of both kinds of row in line.
+        leadingContent = leadingIcon?.let {
+            { Icon(it, null, tint = colors.onSurface, modifier = Modifier.width(20.dp).wrapContentWidth(Alignment.Start, unbounded = true).size(22.dp)) }
+        },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -133,7 +139,7 @@ fun SettingsValueRow(
                     modifier = Modifier.widthIn(max = 150.dp),
                 )
                 Spacer(Modifier.width(6.dp))
-                Icon(Cupertino.ChevronForward, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                Icon(trailingIcon, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(if (trailingIcon == Cupertino.ChevronForward) 20.dp else 16.dp))
             }
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -165,6 +171,7 @@ fun <T> ChoiceRow(
         onClick = { open = true },
         leadingIcon = leadingIcon,
         supporting = supporting,
+        trailingIcon = Cupertino.ChevronDown,
     )
     if (open) {
         ChoiceSheet(

@@ -294,7 +294,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
     val hijriMonths = stringArrayResource(R.array.hijri_months)
 
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.settings_title), stringResource(R.string.settings_subtitle)) {
+        ScreenHeader(stringResource(R.string.settings_title)) {
             if (onBack != null) {
                 Icon(
                     Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
@@ -413,7 +413,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                     ChoiceRow(
                         title = stringResource(R.string.settings_language),
                         selected = s.language,
-                        options = APP_LANGUAGES.map { (code, name) -> Option(code, name, supporting = languageNote(code)) },
+                        options = APP_LANGUAGES.map { (code, name) -> Option(code, name) },
                         onSelect = cb.setLanguage,
                         leadingIcon = Cupertino.BubbleLeftBubbleRight,
                         sheetSubtitle = stringResource(R.string.settings_language_note),
@@ -653,14 +653,6 @@ private fun FajrIshaPreview(s: AppSettings, today: LocalDate, change: (AppSettin
         style = MaterialTheme.typography.bodyMedium
             .copy(color = MaterialTheme.colorScheme.onSurfaceVariant, fontFeatureSettings = "tnum"),
     )
-}
-
-/** Which alphabet each Uzbek option writes in. The letters are passed in, so the Özbekça strings can't respell them. */
-@Composable
-private fun languageNote(code: String): String? = when (code) {
-    "uz" -> stringResource(R.string.settings_language_uz_note, "oʻ, gʻ, sh, ch")
-    UZBEK_NEW_ALPHABET -> stringResource(R.string.settings_language_uz_xn_note, "ö, ğ, ş, ç")
-    else -> null
 }
 
 /** "Özbekça": Uzbek in the 2026 Latin alphabet (values-uz-rXN). XN is a private-use region code. */
