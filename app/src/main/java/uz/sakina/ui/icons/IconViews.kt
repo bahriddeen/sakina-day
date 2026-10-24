@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -59,11 +60,18 @@ import uz.sakina.ui.theme.Type
 
 /** A habit's or book's icon on a soft tile of its colour (ink when no colour was picked). */
 @Composable
-fun IconTile(iconKey: String?, colorKey: String?, category: Category?, modifier: Modifier = Modifier, size: Dp = 44.dp) {
+fun IconTile(
+    iconKey: String?,
+    colorKey: String?,
+    category: Category?,
+    modifier: Modifier = Modifier,
+    size: Dp = 44.dp,
+    shape: Shape = RoundedCornerShape(size * 0.3f),
+) {
     val color = HabitPalette.color(colorKey)
     val emoji = IconCatalog.emojiOf(iconKey)
     Box(
-        modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(if (colorKey == null) Tokens.Inset else color.copy(alpha = 0.14f)),
+        modifier.size(size).clip(shape).background(if (colorKey == null) Tokens.Inset else color.copy(alpha = 0.14f)),
         contentAlignment = Alignment.Center,
     ) {
         if (emoji != null) {

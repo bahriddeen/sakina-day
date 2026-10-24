@@ -72,6 +72,10 @@ open class RichHabitsBooksScreenshotTest : ScreenshotTestBase() {
         )
     }
 
+    @Test fun habitsEmpty() = snap("rich-habits-empty") {
+        HabitsContent(HabitsUi(today = today, habits = emptyList(), doneDates = emptyMap()), onToggle = { _, _ -> }, onOpenToday = {})
+    }
+
     @Test fun habitPage() = snap("rich-habit-page") {
         val d = good(quran)
         val first = today.minusDays(364).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))

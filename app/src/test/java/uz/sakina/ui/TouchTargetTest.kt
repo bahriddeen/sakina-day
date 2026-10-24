@@ -118,7 +118,7 @@ class TouchTargetTest {
         compose.setContent { MindfulTheme { HabitsContent(habitsUi, { _, _ -> }, {}) } }
         assertTouchAtLeast(hasContentDescription("New habit") and hasClickAction(), 48.dp, 48.dp)
         assertTouchAtLeast(hasContentDescription("Reorder habits") and hasClickAction(), 48.dp, 48.dp)
-        // Day cells are 13 dp wide, 3 dp apart: a cell can take the gap (16 dp), and 48 dp of height.
+        // Day cells are 22 dp wide with the gaps stretched between them: at least 16 dp, and 48 dp of height.
         assertTouchAtLeast(hasContentDescription("Morning Dhikr, Tuesday 13 October"), 16.dp, 48.dp)
     }
 

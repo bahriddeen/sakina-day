@@ -53,9 +53,11 @@ class HabitsViewModelTest {
         // toggle() reads the screen's state to choose between ticking and clearing, so let the tick show up first.
         vm.ui.await { it != null && today in it.doneDates[dhikr].orEmpty() }
         vm.toggle(dhikr, today)
-        vm.toggle(tueOnly, today.minusDays(1)) // Monday: not scheduled, nothing is ticked
         vm.ui.await { it != null && it.todayProgress.done == 0 }
         assertThat(chimes.value).isEqualTo(1)
+        vm.toggle(tueOnly, today.minusDays(1)) // Monday, a day off done anyway: still a tick
+        chimes.await { it == 2 }
+        Unit
     }
 
     @Test fun todayRingAndWeekRings() = runBlocking {
@@ -66,14 +68,32 @@ class HabitsViewModelTest {
         assertThat(ui.best?.activity?.title).isEqualTo("Morning Dhikr")
     }
 
-    @Test fun notScheduledDaysCannotBeTicked() = runBlocking {
+    @Test fun aDayOffCanBeTickedButDoesNotCountTowardTheStreak() = runBlocking {
         val tueOnly = env.planner.saveActivity(act("Class", RecurrenceRule.Weekly(setOf(2))))
         vm.ui.await { it != null && it.habits.size == 2 }
-        vm.toggle(tueOnly, today.minusDays(1)) // Monday: not scheduled
-        vm.toggle(tueOnly, today) // Tuesday: allowed
-        val ui = vm.ui.await { it != null && today in it.doneDates[tueOnly].orEmpty() }!!
-        assertThat(ui.doneDates.getValue(tueOnly)).containsExactly(today)
+        vm.toggle(tueOnly, today.minusDays(1)) // Monday: a day off, done anyway
+        vm.ui.await { it != null && today.minusDays(1) in it.doneDates[tueOnly].orEmpty() }
+        vm.toggle(tueOnly, today) // Tuesday: scheduled
+        val ui = vm.ui.await { it != null && it.doneDates[tueOnly].orEmpty().size == 2 }!!
+        val h = ui.habits.single { it.activity.id == tueOnly }
+        assertThat(h.cells.single { it.date == today.minusDays(1) }.let { !it.scheduled && it.done }).isTrue()
+        assertThat(h.streak).isEqualTo(1)
+        vm.toggle(tueOnly, today.minusDays(1)) // and it clears again
+        vm.ui.await { it != null && it.doneDates[tueOnly].orEmpty() == setOf(today) }
         Unit
+    }
+
+    @Test fun aSuggestionBecomesAFullHabitFromToday() = runBlocking {
+        vm.ui.await { it != null }
+        vm.addSuggestion(HabitSuggestion.NO_PHONE, "No phone at night", "Phone away from Isha until morning.")
+        val ui = vm.ui.await { it != null && it.habits.size == 2 }!!
+        val a = ui.habits.single { it.activity.title == "No phone at night" }.activity
+        assertThat(a.description).isEqualTo("Phone away from Isha until morning.")
+        assertThat(a.anchor).isEqualTo(uz.sakina.planner.Anchor.AfterPrayer(uz.sakina.prayer.Prayer.ISHA))
+        assertThat(a.kind).isEqualTo(uz.sakina.planner.HabitKind.QUIT)
+        assertThat(a.iconKey to a.colorKey).isEqualTo("material:no-phone" to "violet")
+        assertThat(a.rule).isEqualTo(RecurrenceRule.Daily)
+        assertThat(a.startDate).isEqualTo(today)
     }
 
     @Test fun aSkippedDayDoesNotBreakTheStreakOrCountToday() = runBlocking {

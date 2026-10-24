@@ -2,7 +2,6 @@ package uz.sakina.ui.habits
 
 import uz.sakina.ui.icons.Cupertino
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +28,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringArrayResource
@@ -50,7 +54,6 @@ import uz.sakina.planner.WeekProgress
 import uz.sakina.ui.components.MCard
 import uz.sakina.ui.components.SlicePos
 import uz.sakina.ui.components.cardSlice
-import uz.sakina.ui.components.OutlineButton
 import uz.sakina.ui.components.ScreenHeader
 import uz.sakina.ui.repeatText
 import uz.sakina.ui.components.ProgressRing
@@ -66,7 +69,7 @@ fun HabitsScreen(
     vm: HabitsViewModel = hiltViewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
-    HabitsContent(ui ?: return, onToggle = vm::toggle, onOpenToday = onOpenToday, onOpenHabit = onOpenHabit, onReorder = onReorder, onNewHabit = onNewHabit)
+    HabitsContent(ui ?: return, onToggle = vm::toggle, onOpenToday = onOpenToday, onOpenHabit = onOpenHabit, onReorder = onReorder, onNewHabit = onNewHabit, onSuggest = vm::addSuggestion)
 }
 
 @Composable
@@ -77,6 +80,7 @@ fun HabitsContent(
     onOpenHabit: (Long) -> Unit = {},
     onReorder: () -> Unit = {},
     onNewHabit: () -> Unit = {},
+    onSuggest: (HabitSuggestion, String, String) -> Unit = { _, _, _ -> },
 ) {
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(R.string.habits_title)) {
@@ -96,8 +100,9 @@ fun HabitsContent(
             if (ui.habits.isNotEmpty()) item(key = "today") { Box(Modifier.padding(bottom = 12.dp)) { TodayCard(ui) } }
             // One card, but each habit is its own list item, so only the rows on screen are built. Building all
             // of them at once made opening Habits stutter.
-            item(key = "header") {
-                Column(Modifier.cardSlice(if (ui.habits.isEmpty()) SlicePos.ALONE else SlicePos.TOP, Tokens.Card, Tokens.Border)) {
+            if (ui.habits.isEmpty()) item(key = "empty") { EmptyHabitsCard(onNewHabit, onSuggest) }
+            else item(key = "header") {
+                Column(Modifier.cardSlice(SlicePos.TOP, Tokens.Card, Tokens.Border)) {
                     Column(Modifier.padding(18.dp)) {
                         val n = ui.habits.size
                         Text(
@@ -105,13 +110,6 @@ fun HabitsContent(
                             style = Type.CardTitle.copy(fontWeight = FontWeight.Normal),
                         )
                         Text(stringResource(R.string.habits_legend), style = Type.Secondary)
-                    }
-                    if (ui.habits.isEmpty()) {
-                        Column(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 18.dp)) {
-                            Text(stringResource(R.string.habits_empty_title), style = Type.BodyStrong)
-                            Text(stringResource(R.string.habits_empty_body), style = Type.Secondary, modifier = Modifier.padding(vertical = 8.dp))
-                            OutlineButton(stringResource(R.string.open_today), onClick = onOpenToday)
-                        }
                     }
                 }
             }
@@ -167,14 +165,15 @@ private fun TodayCard(ui: HabitsUi) {
 private fun HabitRow(h: HabitSummary, today: LocalDate, week: WeekProgress?, slips: Set<LocalDate>, onToggle: (Long, LocalDate) -> Unit, onOpen: () -> Unit) {
     Column(Modifier.clickable(onClick = onOpen).padding(horizontal = 18.dp, vertical = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // The habit's icon inside its week ring (ring in the habit's colour).
+            // The habit's icon inside its week ring (ring in the habit's colour), its tint filling the ring's inside
+            // with a 2dp gap: 46dp less two 3dp strokes and two 2dp gaps.
             val color = uz.sakina.ui.icons.HabitPalette.color(h.activity.colorKey)
             ProgressRing(
                 progress = if (week != null && week.scheduled > 0) week.done.toFloat() / week.scheduled else 0f,
                 size = 46.dp,
                 stroke = 3.dp,
                 color = color,
-                center = { uz.sakina.ui.icons.IconTile(h.activity.iconKey, h.activity.colorKey, h.activity.category, size = 32.dp) },
+                center = { uz.sakina.ui.icons.IconTile(h.activity.iconKey, h.activity.colorKey, h.activity.category, size = 36.dp, shape = androidx.compose.foundation.shape.CircleShape) },
             )
             Column(Modifier.padding(start = 12.dp).weight(1f)) {
                 Text(h.activity.title, style = Type.CardTitle.copy(fontWeight = FontWeight.Normal))
@@ -211,23 +210,42 @@ private fun HabitStrip(
         .map { stringResource(it) }
     // Start scrolled to the newest days; swipe right for older ones.
     val state = rememberLazyListState(initialFirstVisibleItemIndex = maxOf(0, cells.size - 1))
-    LazyRow(state = state, modifier = Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    val ink = Tokens.Ink
+    val open = Tokens.StripMid
+    val off = Tokens.Label
+    val slipped = Tokens.Danger.copy(alpha = 0.55f)
+    // Spread the gaps so a whole number of days fits: no half-cut day at the left edge.
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(top = 10.dp).fillMaxWidth()) {
+    val fit = ((maxWidth + 3.dp) / 25.dp).toInt().coerceAtLeast(2)
+    val gap = (maxWidth - 22.dp * fit) / (fit - 1)
+    LazyRow(state = state, horizontalArrangement = Arrangement.spacedBy(gap)) {
         items(cells, key = { it.date.toEpochDay() }) { c ->
-            val shape = RoundedCornerShape(3.dp)
+            // A scheduled day is a rounded square (the habit's colour once done), a day off a small dot, today ringed.
+            // Drawn rather than built from nested boxes: there are hundreds of cells, and layers made Habits stutter.
+            val fill = when {
+                c.date in slips -> slipped
+                c.done -> color
+                c.scheduled -> open
+                else -> null
+            }
+            val isToday = c.date == today
             Box(
-                // The shape goes on the background, not a clip: a clip gives each of the hundreds of cells its own
-                // layer, and drawing those made opening Habits stutter.
-                Modifier.width(13.dp).height(30.dp)
-                    .background(
-                        when {
-                            c.date in slips -> Tokens.Danger.copy(alpha = 0.55f)
-                            c.done -> color
-                            c.scheduled -> Tokens.StripMid
-                            else -> Tokens.StripFaint
-                        },
-                        shape,
-                    )
-                    .then(if (c.date == today) Modifier.border(1.5.dp, Tokens.Ink, shape) else Modifier)
+                Modifier.width(22.dp).height(30.dp)
+                    .drawBehind {
+                        val side = 22.dp.toPx()
+                        val top = (size.height - side) / 2
+                        if (isToday) {
+                            val w = 1.5.dp.toPx()
+                            drawRoundRect(ink, Offset(w / 2, top + w / 2), Size(side - w, side - w), CornerRadius(7.dp.toPx()), Stroke(w))
+                        }
+                        if (fill != null) {
+                            val inset = if (isToday) 3.dp.toPx() else 1.dp.toPx()
+                            val radius = if (isToday) 4.dp.toPx() else 5.dp.toPx()
+                            drawRoundRect(fill, Offset(inset, top + inset), Size(side - 2 * inset, side - 2 * inset), CornerRadius(radius))
+                        } else {
+                            drawCircle(off, 2.5.dp.toPx(), Offset(size.width / 2, size.height / 2))
+                        }
+                    }
                     .semantics {
                         contentDescription = "$title, ${dayFormat.format(c.date)}"
                         stateDescription = when {
@@ -243,6 +261,7 @@ private fun HabitStrip(
                     },
             )
         }
+    }
     }
 }
 
