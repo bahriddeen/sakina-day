@@ -403,7 +403,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         selected = s.language,
                         options = APP_LANGUAGES,
                         onSelect = cb.setLanguage,
-                        icon = Cupertino.Globe,
+                        icon = Cupertino.BubbleLeftBubbleRight,
                     )
                     RowDivider()
                     val themeName = stringResource(uz.sakina.ui.theme.ThemeCatalog.byKey(s.theme).name)
