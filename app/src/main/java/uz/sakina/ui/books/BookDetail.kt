@@ -90,6 +90,8 @@ import uz.sakina.ui.habits.YearHeatmap
 import uz.sakina.ui.icons.ColorGrid
 import uz.sakina.ui.icons.HabitPalette
 import uz.sakina.ui.icons.IconPicker
+import uz.sakina.ui.components.ConfirmDialog
+import uz.sakina.ui.components.SettingsRow
 import uz.sakina.ui.icons.IconTile
 import uz.sakina.ui.state.DayStateSource
 import uz.sakina.ui.theme.Tokens
@@ -294,19 +296,34 @@ class BookEditorViewModel @Inject constructor(private val books: BookRepository)
         books.updateBook(id, d.title, d.pages.toInt(), d.description, d.iconKey, d.colorKey)
         return true
     }
+
+    /** Deletes the book with its reading days and notes. */
+    suspend fun delete() {
+        books.deleteWithSnapshot(id)
+    }
 }
 
 @Composable
-fun BookEditorScreen(bookId: Long, onClose: () -> Unit, vm: BookEditorViewModel = hiltViewModel()) {
+fun BookEditorScreen(bookId: Long, onClose: () -> Unit, onDeleted: () -> Unit, vm: BookEditorViewModel = hiltViewModel()) {
     LaunchedEffect(bookId) { vm.load(bookId) }
     val draft by vm.draft.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    BookEditorContent(draft ?: return, vm::update, onSave = { scope.launch { if (vm.save()) onClose() } }, onClose = onClose)
+    BookEditorContent(
+        draft ?: return, vm::update, onSave = { scope.launch { if (vm.save()) onClose() } }, onClose = onClose,
+        onDelete = { scope.launch { vm.delete(); onDeleted() } },
+    )
 }
 
 @Composable
-fun BookEditorContent(draft: BookDraft, onChange: ((BookDraft) -> BookDraft) -> Unit, onSave: () -> Unit, onClose: () -> Unit) {
+fun BookEditorContent(
+    draft: BookDraft,
+    onChange: ((BookDraft) -> BookDraft) -> Unit,
+    onSave: () -> Unit,
+    onClose: () -> Unit,
+    onDelete: () -> Unit = {},
+) {
     var picking by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(R.string.book_edit_title), null) {
             Icon(Cupertino.Xmark, stringResource(R.string.cancel), tint = Tokens.Ink, modifier = Modifier.clip(CircleShape).clickable(onClick = onClose).padding(6.dp))
@@ -323,6 +340,12 @@ fun BookEditorContent(draft: BookDraft, onChange: ((BookDraft) -> BookDraft) -> 
                 SectionLabel(stringResource(R.string.habit_color), Modifier.padding(start = 4.dp, bottom = 8.dp))
                 ColorGrid(draft.colorKey ?: "plum", { key -> onChange { it.copy(colorKey = key) } })
             }
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Tokens.Card)) {
+                SettingsRow(
+                    stringResource(R.string.book_delete), icon = Cupertino.Trash, labelColor = Tokens.Danger,
+                    onClick = { confirmDelete = true }, trailing = null,
+                )
+            }
         }
         Column(Modifier.background(Tokens.Card).navigationBarsPadding().imePadding().padding(16.dp)) {
             PrimaryButton(stringResource(R.string.save), onClick = onSave, enabled = draft.canSave, modifier = Modifier.fillMaxWidth())
@@ -337,6 +360,15 @@ fun BookEditorContent(draft: BookDraft, onChange: ((BookDraft) -> BookDraft) -> 
                 IconPicker(draft.iconKey, draft.colorKey ?: "plum", { key -> onChange { it.copy(iconKey = key) }; picking = false })
             }
         }
+    }
+    if (confirmDelete) {
+        ConfirmDialog(
+            title = stringResource(R.string.book_delete_title),
+            body = stringResource(R.string.book_delete_body),
+            confirm = stringResource(R.string.delete),
+            onConfirm = { confirmDelete = false; onDelete() },
+            onDismiss = { confirmDelete = false },
+        )
     }
 }
 

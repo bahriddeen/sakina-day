@@ -24,7 +24,15 @@ import uz.sakina.planner.WeekProgress
 import uz.sakina.ui.books.BookDetailContent
 import uz.sakina.ui.books.BookDetailUi
 import uz.sakina.ui.books.BookDraft
+import uz.sakina.ui.books.AddBookContent
+import uz.sakina.ui.books.BookActions
 import uz.sakina.ui.books.BookEditorContent
+import uz.sakina.ui.books.BooksContent
+import uz.sakina.ui.books.BooksUi
+import uz.sakina.ui.books.NewBook
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import uz.sakina.ui.habits.HabitDetailContent
 import uz.sakina.ui.habits.HabitDetailUi
 import uz.sakina.ui.habits.HabitDraft
@@ -109,5 +117,17 @@ open class RichHabitsBooksScreenshotTest : ScreenshotTestBase() {
 
     @Test fun bookEditor() = snap("rich-book-editor") {
         BookEditorContent(BookDraft("Riyad as-Salihin", "600", "Imam an-Nawawi", "material:stories", "brown"), {}, {}, {})
+    }
+
+    @Config(qualifiers = "w360dp-h640dp-xxhdpi")
+    @Test fun booksEmpty() = snap("rich-books-empty") {
+        BooksContent(BooksUi(), BookActions())
+    }
+
+    @Config(qualifiers = "w360dp-h720dp-xxhdpi")
+    @Test fun addBook() = snap("rich-add-book") {
+        androidx.compose.foundation.layout.Column(
+            androidx.compose.ui.Modifier.background(uz.sakina.ui.theme.Tokens.Card).padding(top = 28.dp),
+        ) { AddBookContent(onCancel = {}, onAdd = {}, initial = NewBook(title = "Riyad as-Salihin")) }
     }
 }

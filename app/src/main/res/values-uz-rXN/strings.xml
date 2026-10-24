@@ -204,6 +204,16 @@
     <string name="books_set_page">Joriy sahifa</string>
     <string name="books_deleted">Kitob öçirildi</string>
     <string name="books_finished_snack">Tugatildi — barakalla</string>
+    <string name="books_empty_title">Nimani öqiyapsiz?</string>
+    <string name="books_empty_body">Kitobni sahifalar soni bilan qöşing. Öqiganingizça sahifalarni belgilang, Sakina öqigan kunlaringiz va izohlaringizni saqlab boradi.</string>
+    <string name="books_author_label">Muallif (ixtiyoriy)</string>
+    <string name="books_author_placeholder">masalan, Imom Navaviy</string>
+    <string name="books_pages_hint">Davom etiş uçun sahifalar sonini kiriting. Qaysi sahifadaligingizni keyin belgilaysiz.</string>
+    <string name="books_look_label">Belgi va rang</string>
+    <string name="books_more_icons">Boşqa belgilar</string>
+    <string name="book_delete">Kitobni öçiriş</string>
+    <string name="book_delete_title">Kitob öçirilsinmi?</string>
+    <string name="book_delete_body">Öqilgan kunlari va izohlari ham öçadi. Buni qaytarib bölmaydi.</string>
 
     <string name="settings_title">Sozlamalar</string>
     <string name="settings_location_title">Manzil va namoz</string>

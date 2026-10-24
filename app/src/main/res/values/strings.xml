@@ -210,11 +210,21 @@
     <string name="books_hide_finished">Hide finished · %1$d</string>
     <string name="books_progress">%1$d / %2$d · %3$d%%</string>
     <string name="books_title_placeholder">Book title</string>
-    <string name="books_pages_placeholder">Total pages</string>
-    <string name="books_submit">Add book</string>
+    <string name="books_pages_placeholder">Number of pages</string>
+    <string name="books_submit">Add a book</string>
     <string name="books_set_page">Current page</string>
     <string name="books_deleted">Book deleted</string>
     <string name="books_finished_snack">Finished — well done</string>
+    <string name="books_empty_title">What are you reading?</string>
+    <string name="books_empty_body">Add a book with its number of pages. Log pages as you go and Sakina keeps your reading days and notes.</string>
+    <string name="books_author_label">Author (optional)</string>
+    <string name="books_author_placeholder">e.g. Imam an-Nawawi</string>
+    <string name="books_pages_hint">Add the number of pages to continue. You can set the page you\'re on after.</string>
+    <string name="books_look_label">Icon and colour</string>
+    <string name="books_more_icons">More icons</string>
+    <string name="book_delete">Delete book</string>
+    <string name="book_delete_title">Delete this book?</string>
+    <string name="book_delete_body">Its reading days and notes go with it. This can\'t be undone.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>

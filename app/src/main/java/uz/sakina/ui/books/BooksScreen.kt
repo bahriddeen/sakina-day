@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,6 +48,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -57,14 +59,12 @@ import kotlinx.coroutines.launch
 import uz.sakina.R
 import uz.sakina.data.db.Book
 import uz.sakina.ui.components.MCard
-import uz.sakina.ui.components.OutlineButton
-import uz.sakina.ui.components.PrimaryButton
 import uz.sakina.ui.components.ScreenHeader
 import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
 
 data class BookActions(
-    val onAdd: (String, String) -> Boolean = { _, _ -> true },
+    val onAdd: (NewBook) -> Boolean = { true },
     val onAdvance: (Book, Int) -> Unit = { _, _ -> },
     val onSetPage: (Book, Int) -> Unit = { _, _ -> },
     val onDelete: (Book) -> Unit = {},
@@ -75,7 +75,7 @@ data class BookActions(
 @Composable
 fun BooksScreen(onOpenBook: (Long) -> Unit = {}, vm: BooksViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
-    BooksContent(ui, BookActions(vm::add, vm::advance, vm::setPage, vm::delete, vm::undoDelete, onOpen = { onOpenBook(it.id) }))
+    BooksContent(ui, BookActions({ vm.add(it) }, vm::advance, vm::setPage, vm::delete, vm::undoDelete, onOpen = { onOpenBook(it.id) }))
 }
 
 @Composable
@@ -110,20 +110,21 @@ fun BooksContent(ui: BooksUi, actions: BookActions, initiallyAdding: Boolean = f
 
     Box(Modifier.fillMaxSize().background(Tokens.Page)) {
         Column(Modifier.fillMaxSize()) {
-            ScreenHeader(stringResource(R.string.books_title))
+            ScreenHeader(stringResource(R.string.books_title)) {
+                Box(
+                    Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).background(Tokens.Selected)
+                        .clickable(role = Role.Button) { adding = true },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Cupertino.Plus, stringResource(R.string.books_submit), tint = Tokens.OnSelected) }
+            }
             LazyColumn(contentPadding = PaddingValues(16.dp)) {
-                item {
+                if (ui.reading.isEmpty() && ui.finished.isEmpty()) item { EmptyBooksCard(onAdd = { adding = true }) }
+                else item {
                     MCard {
-                        Row(verticalAlignment = Alignment.Top) {
-                            Column(Modifier.weight(1f)) {
-                                Text(stringResource(R.string.books_reading), style = Type.CardTitle.copy(fontWeight = FontWeight.Normal))
-                                val n = ui.reading.size
-                                Text(if (n == 1) stringResource(R.string.books_count_one) else stringResource(R.string.books_count, n), style = Type.Secondary)
-                            }
-                            Icon(Cupertino.Plus, stringResource(R.string.books_submit), tint = Tokens.Ink, modifier = Modifier.clickable { adding = !adding }.padding(4.dp))
-                        }
-                        if (adding) AddBookForm(onSubmit = { t, p -> actions.onAdd(t, p).also { if (it) adding = false } }, onCancel = { adding = false })
-                        if (ui.reading.isEmpty() && !adding) {
+                        Text(stringResource(R.string.books_reading), style = Type.CardTitle.copy(fontWeight = FontWeight.Normal))
+                        val count = ui.reading.size
+                        Text(if (count == 1) stringResource(R.string.books_count_one) else stringResource(R.string.books_count, count), style = Type.Secondary)
+                        if (ui.reading.isEmpty()) {
                             Text(stringResource(R.string.books_empty), style = Type.Secondary, modifier = Modifier.padding(top = 16.dp))
                         }
                         ui.reading.forEach { book ->
@@ -155,6 +156,8 @@ fun BooksContent(ui: BooksUi, actions: BookActions, initiallyAdding: Boolean = f
         }
         AppSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
     }
+
+    if (adding) AddBookSheet(onDismiss = { adding = false }, onAdd = actions.onAdd)
 
     editing?.let { book ->
         var value by remember(book.id) { mutableStateOf(book.currentPage.toString()) }
@@ -227,20 +230,6 @@ private fun SwipeToDelete(onDelete: () -> Unit, content: @Composable () -> Unit)
             scope.launch { state.snapTo(SwipeToDismissBoxValue.Settled) }
         },
     ) { content() }
-}
-
-@Composable
-private fun AddBookForm(onSubmit: (String, String) -> Boolean, onCancel: () -> Unit) {
-    var title by rememberSaveable { mutableStateOf("") }
-    var pages by rememberSaveable { mutableStateOf("") }
-    Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Field(title, { title = it }, stringResource(R.string.books_title_placeholder), KeyboardType.Text)
-        Field(pages, { pages = it.filter(Char::isDigit).take(6) }, stringResource(R.string.books_pages_placeholder), KeyboardType.Number)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PrimaryButton(stringResource(R.string.books_submit), enabled = title.isNotBlank() && (pages.toIntOrNull() ?: 0) > 0, onClick = { if (onSubmit(title, pages)) { title = ""; pages = "" } })
-            OutlineButton(stringResource(R.string.cancel), onClick = onCancel)
-        }
-    }
 }
 
 @Composable
