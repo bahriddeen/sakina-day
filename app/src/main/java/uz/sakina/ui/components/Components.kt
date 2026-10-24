@@ -104,6 +104,7 @@ fun ScreenHeader(
     title: String,
     subtitle: String? = null,
     modifier: Modifier = Modifier,
+    actionSpacing: Dp = 8.dp,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Column(modifier.fillMaxWidth().background(Tokens.Card).statusBarsPadding()) {
@@ -120,7 +121,7 @@ fun ScreenHeader(
                 )
                 if (subtitle != null) Text(subtitle, style = Type.ScreenSubtitle)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = actions)
+            Row(Modifier.padding(start = 8.dp), horizontalArrangement = Arrangement.spacedBy(actionSpacing), verticalAlignment = Alignment.CenterVertically, content = actions)
         }
         HorizontalDivider(color = Tokens.Hairline, thickness = 1.dp)
     }
@@ -135,6 +136,7 @@ fun Pill(
     modifier: Modifier = Modifier,
     mono: Boolean = false,
     shape: androidx.compose.ui.graphics.Shape = CircleShape,
+    horizontalPadding: Dp = 14.dp,
 ) {
     val haptics = LocalHapticFeedback.current
     Box(
@@ -146,7 +148,7 @@ fun Pill(
                 haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                 onClick()
             }
-            .padding(horizontal = 14.dp, vertical = 7.dp),
+            .padding(horizontal = horizontalPadding, vertical = 7.dp),
         contentAlignment = Alignment.Center,
     ) {
         val base = if (mono) Type.MonoStrong.copy(fontSize = 15.sp) else Type.Body.copy(fontSize = 15.sp)

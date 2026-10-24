@@ -35,6 +35,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -84,13 +86,11 @@ fun StatsContent(ui: StatsUi, onWindow: (StatsWindow) -> Unit, onSelect: (Catego
     val s = ui.summary
     val days = s.window.days
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.stats_title))
-        // The periods are written in full ("30 days", "30 дней"), so they get their own row: next to the title
-        // they would squeeze it. Fixed above the list, so the period can be changed from anywhere on the page.
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Pill(stringResource(R.string.stats_7d), s.window == StatsWindow.WEEK, { onWindow(StatsWindow.WEEK) }, Modifier.weight(1f))
-            Pill(stringResource(R.string.stats_30d), s.window == StatsWindow.MONTH, { onWindow(StatsWindow.MONTH) }, Modifier.weight(1f))
-            Pill(stringResource(R.string.stats_90d), s.window == StatsWindow.QUARTER, { onWindow(StatsWindow.QUARTER) }, Modifier.weight(1f))
+        // The periods are written in full ("30 days", "30 дней"); slimmer pills keep "Статистика" whole beside them.
+        ScreenHeader(stringResource(R.string.stats_title), actionSpacing = 6.dp) {
+            Pill(stringResource(R.string.stats_7d), s.window == StatsWindow.WEEK, { onWindow(StatsWindow.WEEK) }, horizontalPadding = 8.dp)
+            Pill(stringResource(R.string.stats_30d), s.window == StatsWindow.MONTH, { onWindow(StatsWindow.MONTH) }, horizontalPadding = 8.dp)
+            Pill(stringResource(R.string.stats_90d), s.window == StatsWindow.QUARTER, { onWindow(StatsWindow.QUARTER) }, horizontalPadding = 8.dp)
         }
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
@@ -107,8 +107,9 @@ fun StatsContent(ui: StatsUi, onWindow: (StatsWindow) -> Unit, onSelect: (Catego
             }
             item {
                 MCard {
-                    Text(stringResource(R.string.stats_radar_title, days), style = Type.CardTitle.copy(fontWeight = FontWeight.Normal))
-                    Radar(s.categories, Modifier.fillMaxWidth().aspectRatio(1.32f).padding(top = 8.dp))
+                    // No visible title (owner): the chart speaks for itself. TalkBack still reads what it shows.
+                    val label = stringResource(R.string.stats_radar_title, days)
+                    Radar(s.categories, Modifier.fillMaxWidth().aspectRatio(1.32f).semantics { contentDescription = label })
                 }
             }
             for (c in s.categories) {
