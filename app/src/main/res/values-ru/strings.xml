@@ -5,6 +5,7 @@
 
     <!-- Common -->
     <string name="cancel">Отмена</string>
+    <string name="done">Готово</string>
     <string name="save">Сохранить</string>
     <string name="delete">Удалить</string>
     <string name="undo">Отменить</string>
@@ -243,6 +244,8 @@
     <string name="settings_hijri_note">сверьте с местным наблюдением луны</string>
     <string name="settings_language">Язык</string>
     <string name="settings_language_note">только для этого устройства</string>
+    <string name="settings_language_uz_xn_note">Латиница 2026 года: %1$s</string>
+    <string name="settings_language_uz_note">Действующая латиница: %1$s</string>
     <string name="settings_reminders">Напоминания</string>
     <string name="settings_prayer_times">Время намазов</string>
     <string name="settings_prayers_on">Включено: %1$d из %2$d</string>

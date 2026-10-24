@@ -4,6 +4,7 @@
     <string name="app_name">Sakina</string>
 
     <string name="cancel">Bekor qilish</string>
+    <string name="done">Tayyor</string>
     <string name="save">Saqlash</string>
     <string name="delete">Oʻchirish</string>
     <string name="undo">Qaytarish</string>
@@ -230,6 +231,8 @@
     <string name="settings_hijri_note">mahalliy oy koʻrinishiga moslang</string>
     <string name="settings_language">Til</string>
     <string name="settings_language_note">faqat shu qurilmaga tegishli</string>
+    <string name="settings_language_uz_xn_note">2026-yilgi lotin alifbosi: %1$s</string>
+    <string name="settings_language_uz_note">Amaldagi lotin alifbosi: %1$s</string>
     <string name="settings_reminders">Eslatmalar</string>
     <string name="settings_prayer_times">Namoz vaqtlari</string>
     <string name="settings_prayers_on">%2$d namozdan %1$d tasi yoqilgan</string>

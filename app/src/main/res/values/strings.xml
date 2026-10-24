@@ -5,6 +5,7 @@
 
     <!-- Common -->
     <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
     <string name="save">Save</string>
     <string name="delete">Delete</string>
     <string name="undo">Undo</string>
@@ -243,6 +244,8 @@
     <string name="settings_hijri_note">match your local moon sighting</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_note">applies to this device only</string>
+    <string name="settings_language_uz_xn_note">2026 Latin alphabet: %1$s</string>
+    <string name="settings_language_uz_note">Current Latin alphabet: %1$s</string>
     <string name="settings_reminders">Reminders</string>
     <string name="settings_prayer_times">Prayer times</string>
     <string name="settings_prayers_on">%1$d of %2$d prayers on</string>
