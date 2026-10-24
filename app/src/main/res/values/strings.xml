@@ -108,12 +108,12 @@
     <string name="unscheduled">Unscheduled</string>
 
     <!-- Quick add -->
-    <string name="quick_add_title">Quick add</string>
     <string name="quick_add_placeholder">What will you do? e.g. read 20 mins after Isha</string>
-    <string name="quick_add_submit">Log ↵</string>
+    <string name="quick_add_submit">Add</string>
+    <string name="quick_add_today">Today</string>
+    <string name="quick_add_tomorrow">Tomorrow</string>
+    <string name="quick_add_once">once</string>
     <string name="quick_add_after_prayer">after %1$s</string>
-    <string name="quick_add_preview">Next: %1$s</string>
-    <string name="quick_add_repeats">repeats %1$s</string>
     <string name="duration_min">%1$d min</string>
     <string name="duration_h">%1$dh</string>
     <string name="duration_hm">%1$dh %2$dm</string>

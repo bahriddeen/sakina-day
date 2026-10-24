@@ -108,12 +108,12 @@
     <string name="unscheduled">Без времени</string>
 
     <!-- Quick add -->
-    <string name="quick_add_title">Быстрое добавление</string>
     <string name="quick_add_placeholder">Что будете делать? напр., читать 20 мин после иши</string>
-    <string name="quick_add_submit">Записать ↵</string>
+    <string name="quick_add_submit">Добавить</string>
+    <string name="quick_add_today">Сегодня</string>
+    <string name="quick_add_tomorrow">Завтра</string>
+    <string name="quick_add_once">один раз</string>
     <string name="quick_add_after_prayer">после намаза %1$s</string>
-    <string name="quick_add_preview">Далее: %1$s</string>
-    <string name="quick_add_repeats">повтор: %1$s</string>
     <string name="duration_min">%1$d мин</string>
     <string name="duration_h">%1$d ч</string>
     <string name="duration_hm">%1$d ч %2$d мин</string>

@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
@@ -18,14 +18,12 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,7 +39,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -59,9 +59,6 @@ import uz.sakina.planner.parse.TokenKind
 import uz.sakina.prayer.Prayer
 import uz.sakina.ui.categoryName
 import uz.sakina.ui.clock
-import uz.sakina.ui.components.OutlineButton
-import uz.sakina.ui.components.PrimaryButton
-import uz.sakina.ui.components.SectionLabel
 import uz.sakina.ui.durationText
 import uz.sakina.ui.prayerName
 import uz.sakina.ui.repeatText
@@ -80,16 +77,13 @@ private fun tokenColor(kind: TokenKind, category: Category?): Color = when (kind
     TokenKind.CATEGORY -> category?.color ?: Tokens.Ink
 }.readable
 
-/** Colours recognised tokens inside the text field, Todoist-style. */
+/** Tints recognised words inside the text field, Todoist-style; the words themselves stay ink. */
 private class TokenHighlight(private val tokens: List<Token>, private val colors: Map<TokenKind, Color>) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val styled = buildAnnotatedString {
             append(text.text)
             for (t in tokens) {
-                if (t.range.last < text.length) {
-                    val c = colors.getValue(t.kind)
-                    addStyle(SpanStyle(color = c, background = c.copy(alpha = 0.12f)), t.range.first, t.range.last + 1)
-                }
+                if (t.range.last < text.length) addStyle(SpanStyle(background = colors.getValue(t.kind).copy(alpha = 0.16f)), t.range.first, t.range.last + 1)
             }
         }
         return TransformedText(styled, OffsetMapping.Identity)
@@ -120,24 +114,22 @@ fun QuickAddContent(
 
     // Clear of the keyboard when it's up, of the navigation bar when it's down.
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)).padding(bottom = 16.dp)) {
-        SectionLabel(stringResource(R.string.quick_add_title), Modifier.padding(bottom = 10.dp))
-
         if (state.presetPrayer != null) {
             Row(
                 Modifier.padding(bottom = 10.dp).clip(CircleShape).background(Tokens.Inset)
-                    .border(1.dp, Tokens.PillBorder, CircleShape).clickable(onClick = onClearPreset)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .clickable(onClick = onClearPreset).padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(R.string.quick_add_after_prayer, prayerName(state.presetPrayer)), style = Type.Body.copy(fontSize = 14.sp))
+                Text(stringResource(R.string.quick_add_after_prayer, prayerName(state.presetPrayer)), style = Type.Body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
                 Icon(Cupertino.Xmark, null, tint = Tokens.TextSecondary, modifier = Modifier.padding(start = 6.dp).size(14.dp))
             }
         }
 
         val enabledTokens = state.parse.tokens
+        val fieldShape = RoundedCornerShape(14.dp)
         BasicTextField(
             value = state.text,
-            // The text wraps, so the keyboard shows an Enter key; treat Enter as "Log" rather than a new line.
+            // The text wraps, so the keyboard shows an Enter key; treat Enter as "Add" rather than a new line.
             onValueChange = { v ->
                 if ('\n' in v) {
                     onText(v.replace("\n", ""))
@@ -154,8 +146,8 @@ fun QuickAddContent(
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
             decorationBox = { inner ->
                 Box(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Tokens.Inset)
-                        .border(1.dp, Tokens.Border, RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 14.dp),
+                    Modifier.fillMaxWidth().clip(fieldShape).background(Tokens.Inset)
+                        .border(1.5.dp, Tokens.Ink, fieldShape).padding(horizontal = 14.dp, vertical = 14.dp),
                 ) {
                     if (state.text.isEmpty()) Text(stringResource(R.string.quick_add_placeholder), style = Type.Body.copy(color = Tokens.Label, fontSize = 17.sp), maxLines = 1)
                     inner()
@@ -163,12 +155,20 @@ fun QuickAddContent(
             },
         )
 
-        // Recognised tokens and disabled ones: tap to turn a match back into plain text, or re-enable it.
+        // What was understood, one chip per recognised word: tap to turn it back into plain text, or back on.
+        // The category always shows, typed or guessed from the title.
         val disabledTokens = state.disabled.map { r -> Token(TokenKind.DATE, r, state.text.substring(r.first, minOf(r.last + 1, state.text.length))) }
-        if (enabledTokens.isNotEmpty() || disabledTokens.isNotEmpty()) {
-            Row(Modifier.padding(top = 10.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                enabledTokens.forEach { t -> TokenChip(t.text, tokenColor(t.kind, state.parse.category), struck = false) { onToggleToken(t) } }
+        val category = state.draft?.category ?: state.parse.category
+        if (enabledTokens.isNotEmpty() || disabledTokens.isNotEmpty() || category != null) {
+            Row(Modifier.padding(top = 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                enabledTokens.filter { it.kind != TokenKind.CATEGORY }.forEach { t ->
+                    TokenChip(tokenLabel(t, state), tokenColor(t.kind, state.parse.category), struck = false) { onToggleToken(t) }
+                }
                 disabledTokens.forEach { t -> TokenChip(t.text, Tokens.TextSecondary, struck = true) { onToggleToken(t) } }
+                if (category != null) {
+                    val typed = enabledTokens.firstOrNull { it.kind == TokenKind.CATEGORY }
+                    CategoryChip(category, onClick = typed?.let { t -> { onToggleToken(t) } })
+                }
             }
         }
 
@@ -178,36 +178,73 @@ fun QuickAddContent(
         if (draft != null && state.preview != null) {
             val p = state.preview
             val months = stringArrayResource(R.array.months)
-            val parts = buildList {
-                add("${weekdayShort(p.date.dayOfWeek.value)} ${p.date.dayOfMonth} ${months[p.date.monthValue - 1].take(3)}")
-                p.start?.let { add(clock(it, p.zone)) }
-                add(durationText(draft.durationMin))
-                add(categoryName(draft.category))
-                repeatText(draft.rule)?.let { add(stringResource(R.string.quick_add_repeats, it)) }
-            }
+            // "Fri 16 Oct, 18:00 · once": when it next happens, and whether it repeats.
+            val date = "${weekdayShort(p.date.dayOfWeek.value)} ${p.date.dayOfMonth} ${months[p.date.monthValue - 1].take(3)}"
+            val whenText = p.start?.let { "$date, ${clock(it, p.zone)}" } ?: date
             Text(
-                stringResource(R.string.quick_add_preview, parts.joinToString(" · ")),
-                style = Type.Mono.copy(fontSize = 13.sp),
-                modifier = Modifier.padding(top = 10.dp),
+                "$whenText · ${repeatText(draft.rule) ?: stringResource(R.string.quick_add_once)}",
+                style = Type.Secondary,
+                modifier = Modifier.padding(top = 12.dp),
             )
         }
 
-        Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.End) {
-            OutlineButton(stringResource(R.string.edit_details), onClick = onEditDetails)
-            Spacer(Modifier.width(8.dp))
-            PrimaryButton(stringResource(R.string.quick_add_submit), onClick = onLog, enabled = state.canLog)
+        Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val pill = Modifier.weight(1f).heightIn(min = 52.dp).clip(CircleShape)
+            Box(
+                pill.background(Tokens.Card).border(1.dp, Tokens.PillBorder, CircleShape).clickable(role = Role.Button, onClick = onEditDetails),
+                contentAlignment = Alignment.Center,
+            ) { Text(stringResource(R.string.edit_details), style = Type.Body.copy(fontWeight = FontWeight.SemiBold)) }
+            Box(
+                pill.background(if (state.canLog) Tokens.Selected else Tokens.Disabled)
+                    .clickable(enabled = state.canLog, role = Role.Button, onClick = onLog),
+                contentAlignment = Alignment.Center,
+            ) { Text(stringResource(R.string.quick_add_submit), style = Type.Body.copy(fontWeight = FontWeight.SemiBold, color = if (state.canLog) Tokens.OnSelected else Tokens.Card)) }
         }
     }
+}
+
+/** A recognised word as the app understood it: "tomorrow" reads "Tomorrow", "at 18:00" reads "18:00", "15m" reads "15 min". */
+@Composable
+private fun tokenLabel(t: Token, state: QuickAddState): String {
+    val p = state.parse
+    return when (t.kind) {
+        TokenKind.DATE -> p.date?.let { d ->
+            when (d) {
+                state.today -> stringResource(R.string.quick_add_today)
+                state.today?.plusDays(1) -> stringResource(R.string.quick_add_tomorrow)
+                else -> "${weekdayShort(d.dayOfWeek.value)} ${d.dayOfMonth} ${stringArrayResource(R.array.months)[d.monthValue - 1].take(3)}"
+            }
+        }
+        TokenKind.TIME -> p.minuteOfDay?.let { "%02d:%02d".format(it / 60, it % 60) }
+        TokenKind.DURATION -> p.durationMin?.let { durationText(it) }
+        TokenKind.PRAYER -> p.prayer?.let { stringResource(R.string.quick_add_after_prayer, prayerName(it)) }
+        TokenKind.REPEAT -> p.rule?.let { repeatText(it) }
+        else -> null
+    } ?: t.text
 }
 
 @Composable
 private fun TokenChip(text: String, color: Color, struck: Boolean, onClick: () -> Unit) {
     Text(
         text,
-        style = Type.Body.copy(fontSize = 13.sp, color = color, textDecoration = if (struck) TextDecoration.LineThrough else null),
-        modifier = Modifier.clip(CircleShape).background(color.copy(alpha = 0.10f)).clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+        style = Type.Body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = color, textDecoration = if (struck) TextDecoration.LineThrough else null),
+        modifier = Modifier.clip(CircleShape).background(color.copy(alpha = 0.14f)).clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
     )
+}
+
+/** The category, outlined with its dot; tappable only when it was typed ("#social"), to turn that off. */
+@Composable
+private fun CategoryChip(category: Category, onClick: (() -> Unit)?) {
+    Row(
+        Modifier.clip(CircleShape).border(1.dp, Tokens.PillBorder, CircleShape)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(category.color))
+        Text(categoryName(category), style = Type.Body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(start = 6.dp))
+    }
 }
 
 /** Autocomplete: "#" offers categories, "after " offers prayers. */

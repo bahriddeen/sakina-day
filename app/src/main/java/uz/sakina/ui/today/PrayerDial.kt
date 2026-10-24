@@ -74,8 +74,9 @@ fun PrayerDial(
     )
     val sunPainter = rememberVectorPainter(Cupertino.SunMaxFill)
     val moonPainter = rememberVectorPainter(Cupertino.MoonFill)
-    val markerInk = Tokens.CheckboxChecked
-    val onMarkerInk = Tokens.OnSelected
+    // Ink, not the theme's colour: the ring has its own sky colours, and a raspberry or blue marker fights them.
+    val markerInk = Tokens.Ink
+    val onMarkerInk = LocalMindfulColors.current.surface
     val measurer = rememberTextMeasurer()
     val labelStyle = TextStyle(fontSize = 12.sp, color = Tokens.TextSecondary)
     val c = LocalMindfulColors.current

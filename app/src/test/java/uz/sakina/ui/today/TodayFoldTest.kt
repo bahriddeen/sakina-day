@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -38,6 +39,24 @@ class TodayFoldTest {
         compose.onAllNodesWithText("Call parents").assertCountEquals(0)
         compose.onAllNodesWithText("1 done").onFirst().performClick()
         compose.onAllNodesWithText("Call parents").assertCountEquals(1)
+    }
+
+    @Test fun theCurrentPrayerFoldsOnceAllItsTasksAreDone() {
+        val allDone = ui.copy(
+            plan = ui.plan.copy(
+                blocks = ui.plan.blocks.map { b ->
+                    if (b.prayer == uz.sakina.prayer.Prayer.ISHA) b.copy(tasks = b.tasks.map { it.copy(status = uz.sakina.planner.OccurrenceStatus.DONE) }) else b
+                },
+            ),
+        )
+        compose.setContent { MindfulTheme { TodayContent(allDone, TodayActions()) } }
+        val list = compose.onAllNodes(hasScrollAction()).onFirst()
+        list.performScrollToNode(hasText("Isha"))
+        compose.onAllNodesWithText("Night Dhikr").assertCountEquals(0)
+        // Fajr reads "2 of 2 done" too; Isha's is the last one.
+        compose.onAllNodesWithText("2 of 2 done").onLast().performClick()
+        list.performScrollToNode(hasText("Night Dhikr"))
+        compose.onAllNodesWithText("Night Dhikr").assertCountEquals(1)
     }
 
     @Test fun theCurrentPrayerShowsItsDoneTasks() {

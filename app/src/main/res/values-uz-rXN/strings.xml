@@ -101,12 +101,12 @@
     <string name="task_deleted_snack">Vazifa öçirildi</string>
     <string name="unscheduled">Vaqtsiz</string>
 
-    <string name="quick_add_title">Tez qöşiş</string>
     <string name="quick_add_placeholder">Nima qilasiz? masalan, xuftondan keyin 20 daqiqa kitob</string>
-    <string name="quick_add_submit">Yozib qöyiş ↵</string>
+    <string name="quick_add_submit">Qöşiş</string>
+    <string name="quick_add_today">Bugun</string>
+    <string name="quick_add_tomorrow">Ertaga</string>
+    <string name="quick_add_once">bir marta</string>
     <string name="quick_add_after_prayer">%1$sdan keyin</string>
-    <string name="quick_add_preview">Keyingi: %1$s</string>
-    <string name="quick_add_repeats">takror: %1$s</string>
     <string name="duration_min">%1$d daq</string>
     <string name="duration_h">%1$d s</string>
     <string name="duration_hm">%1$d s %2$d daq</string>

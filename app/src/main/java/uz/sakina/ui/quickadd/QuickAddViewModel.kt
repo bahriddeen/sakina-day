@@ -40,6 +40,8 @@ data class QuickAddState(
     val parse: ParseResult = ParseResult("", emptyList(), null, null, null, null, null, null),
     val draft: Draft? = null,
     val preview: QuickAddPreview? = null,
+    /** The real today, for naming a typed date "Today" or "Tomorrow". */
+    val today: LocalDate? = null,
 ) {
     val canLog: Boolean get() = draft != null
 }
@@ -95,7 +97,7 @@ class QuickAddViewModel @Inject constructor(
             )
             val draft = resolver.resolve(parse, ctx)
             val preview = draft?.let { preview(it, today) }
-            _state.update { if (it.text == s.text && it.disabled == s.disabled && it.presetPrayer == s.presetPrayer) it.copy(parse = parse, draft = draft, preview = preview) else it }
+            _state.update { if (it.text == s.text && it.disabled == s.disabled && it.presetPrayer == s.presetPrayer) it.copy(parse = parse, draft = draft, preview = preview, today = day.today) else it }
         }
     }
 

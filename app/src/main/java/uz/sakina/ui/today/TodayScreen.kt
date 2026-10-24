@@ -342,8 +342,9 @@ private fun DialCard(ui: TodayUi, actions: TodayActions) {
 
 /**
  * One prayer (or Night) and the tasks after it, on one card. The header has the tick circle, the name and time,
- * "Now" for the current prayer, how far along its tasks are and a + to add one. Once the prayer's time has passed
- * its done tasks fold away: behind "1 done ⌄" while some are still open, into the header's "4 of 4 done ⌄" once all are.
+ * "Now" for the current prayer, how far along its tasks are and a + to add one. Done tasks fold away: once the
+ * prayer's time has passed, behind "1 done ⌄" while some are still open; and for any prayer, into the header's
+ * "4 of 4 done ⌄" once all are.
  */
 @Composable
 private fun TaskGroupCard(
@@ -364,7 +365,8 @@ private fun TaskGroupCard(
 ) {
     val doneCount = tasks.count { it.isDone }
     val open = tasks.size - doneCount
-    val folds = isPast && doneCount > 0
+    // A passed prayer folds its done tasks; any prayer folds once all its tasks are done, the current one too.
+    val folds = doneCount > 0 && (isPast || open == 0)
     val shown = if (folds && !expanded) tasks.filterNot { it.isDone } else tasks
     val shape = RoundedCornerShape(14.dp)
     Column(
@@ -389,8 +391,7 @@ private fun TaskGroupCard(
             when {
                 tasks.isEmpty() -> Unit
                 open > 0 -> Text(stringResource(R.string.today_left, open), style = Type.Secondary, modifier = Modifier.padding(start = 8.dp))
-                folds -> FoldToggle(stringResource(R.string.today_done_of, doneCount, tasks.size), expanded, onToggleExpanded)
-                else -> Text(stringResource(R.string.today_done_of, doneCount, tasks.size), style = Type.Secondary, modifier = Modifier.padding(start = 8.dp))
+                else -> FoldToggle(stringResource(R.string.today_done_of, doneCount, tasks.size), expanded, onToggleExpanded)
             }
             if (onAdd != null) {
                 Box(
