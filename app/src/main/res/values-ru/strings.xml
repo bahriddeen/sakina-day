@@ -187,8 +187,6 @@
     <string name="stats_compact_hm">%1$dч %2$dм</string>
     <string name="stats_radar_title">Баланс пяти сфер · %1$d дн.</string>
     <string name="stats_radar_sub">сплошная = сейчас · пунктир = прошлый период</string>
-    <string name="stats_shifts">Заметные перемены</string>
-    <string name="stats_vs_prior">по сравнению с прошлыми %1$d дн.</string>
     <string name="stats_new">новое</string>
     <string name="stats_score">Балл %1$s / 10</string>
     <string name="stats_score_none">Балл —</string>
@@ -203,7 +201,7 @@
     <string name="stats_empty_body">Выполните несколько дел — здесь появятся диаграмма баланса и тенденции.</string>
 
     <!-- Books -->
-    <string name="books_title">Учёба · знания</string>
+    <string name="books_title">Книги</string>
     <string name="books_reading">Читаю сейчас</string>
     <string name="books_count">Книг: %1$d</string>
     <string name="books_count_one">1 книга</string>

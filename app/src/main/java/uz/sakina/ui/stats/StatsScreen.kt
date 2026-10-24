@@ -21,14 +21,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -108,11 +106,7 @@ fun StatsContent(ui: StatsUi, onWindow: (StatsWindow) -> Unit, onSelect: (Catego
                 MCard {
                     Text(stringResource(R.string.stats_radar_title, days), style = Type.CardTitle.copy(fontWeight = FontWeight.Normal))
                     Text(stringResource(R.string.stats_radar_sub), style = Type.Secondary)
-                    Radar(s.categories, Modifier.fillMaxWidth().aspectRatio(1.15f).padding(vertical = 8.dp))
-                    SectionLabel(stringResource(R.string.stats_shifts), Modifier.padding(top = 6.dp, bottom = 8.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        s.shifts.take(4).forEach { c -> ShiftRow(c, days) }
-                    }
+                    Radar(s.categories, Modifier.fillMaxWidth().aspectRatio(1.32f).padding(top = 8.dp))
                 }
             }
             for (c in s.categories) {
@@ -162,21 +156,6 @@ private fun Delta(c: CategoryStats, style: TextStyle) {
 }
 
 @Composable
-private fun ShiftRow(c: CategoryStats, days: Int) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(Tokens.Inset).padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CategoryDot(c.category, size = 7.dp)
-        Column(Modifier.padding(start = 10.dp).weight(1f)) {
-            Text(categoryName(c.category), style = Type.Body)
-            Text(stringResource(R.string.stats_vs_prior, days), style = Type.Secondary.copy(fontSize = 12.5.sp))
-        }
-        Delta(c, Type.Body.copy(fontSize = 15.sp))
-    }
-}
-
-@Composable
 private fun Radar(categories: List<CategoryStats>, modifier: Modifier) {
     val measurer = rememberTextMeasurer()
     val names = Category.entries.associateWith { axisName(it) }
@@ -188,8 +167,9 @@ private fun Radar(categories: List<CategoryStats>, modifier: Modifier) {
     val faded = Tokens.TextSecondary
     val labelColors = Category.entries.associateWith { it.color.readable }
     Canvas(modifier) {
-        val center = Offset(size.width / 2, size.height / 2 + 6.dp.toPx())
-        val r = size.minDimension * 0.36f
+        // A pentagon reaches a full radius up but only 0.81 of it down, so the centre sits below the middle.
+        val center = Offset(size.width / 2, size.height * 0.55f)
+        val r = minOf(size.width * 0.31f, size.height * 0.41f)
         fun at(i: Int, frac: Float): Offset {
             val a = Math.toRadians(-90.0 + i * 72.0)
             return Offset(center.x + (r * frac * cos(a)).toFloat(), center.y + (r * frac * sin(a)).toFloat())

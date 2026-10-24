@@ -49,8 +49,7 @@ class StatsCalculatorTest {
         assertThat(cat(Category.PHYSICAL).daily).containsExactly(0, 0, 0, 90, 0, 90, 0).inOrder()
     }
 
-    @Test fun shiftsPutNewFirstThenLargestChange() {
-        assertThat(s.shifts.map { it.category }.take(2)).containsExactly(Category.SPIRITUAL, Category.PHYSICAL).inOrder()
+    @Test fun categoriesComeInAxisOrder() {
         assertThat(s.categories.map { it.category }).containsExactlyElementsIn(Category.entries).inOrder()
     }
 

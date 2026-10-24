@@ -176,8 +176,6 @@
     <string name="stats_compact_hm">%1$ds %2$dd</string>
     <string name="stats_radar_title">5 yoʻnalish muvozanati · %1$d kun</string>
     <string name="stats_radar_sub">toʻliq chiziq = joriy · punktir = oldingi davr</string>
-    <string name="stats_shifts">Sezilarli oʻzgarishlar</string>
-    <string name="stats_vs_prior">oldingi %1$d kunga nisbatan</string>
     <string name="stats_new">yangi</string>
     <string name="stats_score">Ball %1$s / 10</string>
     <string name="stats_score_none">Ball —</string>
@@ -191,7 +189,7 @@
     <string name="stats_empty_title">Ochish uchun faoliyat qoʻsha boshlang</string>
     <string name="stats_empty_body">Bir nechta faoliyatni bajaring — diagramma va tendensiyalaringiz shu yerda paydo boʻladi.</string>
 
-    <string name="books_title">Taʼlim · ilm</string>
+    <string name="books_title">Kitoblar</string>
     <string name="books_reading">Hozir oʻqilmoqda</string>
     <string name="books_count">%1$d ta kitob</string>
     <string name="books_count_one">1 ta kitob</string>

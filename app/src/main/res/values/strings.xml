@@ -187,8 +187,6 @@
     <string name="stats_compact_hm">%1$dh %2$dm</string>
     <string name="stats_radar_title">5-axis balance · %1$dd</string>
     <string name="stats_radar_sub">solid = current · dashed = prior period</string>
-    <string name="stats_shifts">Notable shifts</string>
-    <string name="stats_vs_prior">vs the previous %1$d days</string>
     <string name="stats_new">new</string>
     <string name="stats_score">Score %1$s / 10</string>
     <string name="stats_score_none">Score —</string>
@@ -203,7 +201,7 @@
     <string name="stats_empty_body">Complete a few activities — your spider chart and trends appear here.</string>
 
     <!-- Books -->
-    <string name="books_title">Learning · knowledge</string>
+    <string name="books_title">Books</string>
     <string name="books_reading">Currently reading</string>
     <string name="books_count">%1$d books</string>
     <string name="books_count_one">1 book</string>
