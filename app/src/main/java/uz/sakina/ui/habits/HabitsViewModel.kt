@@ -16,6 +16,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import uz.sakina.data.PlannerRepository
+import uz.sakina.planner.Activity
+import uz.sakina.planner.Anchor
+import uz.sakina.planner.RecurrenceRule
 import uz.sakina.planner.HabitAnalytics
 import uz.sakina.planner.HabitDays
 import uz.sakina.planner.HabitKind
@@ -105,6 +108,30 @@ class HabitsViewModel @Inject constructor(
         }
     }
 
+    /** Adds [s] as a habit from today, named and described in the app's language ([title], [description]). */
+    fun addSuggestion(s: HabitSuggestion, title: String, description: String) {
+        viewModelScope.launch {
+            planner.saveActivity(
+                Activity(
+                    id = 0,
+                    title = title,
+                    category = s.category,
+                    anchor = Anchor.AfterPrayer(s.prayer),
+                    durationMin = s.durationMin,
+                    rule = RecurrenceRule.Daily,
+                    startDate = ui.filterNotNull().first().today,
+                    endDate = null,
+                    sortOrder = planner.nextSortOrder(),
+                    createdAt = clock.instant(),
+                    kind = s.kind,
+                    iconKey = s.iconKey,
+                    colorKey = s.colorKey,
+                    description = description,
+                ),
+            )
+        }
+    }
+
     /** [currentIds]: the habits' current activity ids in the new order. */
     fun reorder(currentIds: List<Long>) {
         viewModelScope.launch { planner.reorderHabits(currentIds) }
@@ -115,7 +142,8 @@ class HabitsViewModel @Inject constructor(
 
 /**
  * Ticks or clears one day of a habit, on whichever part of the habit owns that day.
- * Only days the habit existed and that have happened count; faint (not scheduled) days can be cleared but not ticked.
+ * Only days the habit existed and that have happened count. A day off (a dot) can be ticked too, for doing it anyway;
+ * it fills in but never counts toward the streak or the rate, which follow the schedule.
  * Returns true when the day was ticked done.
  */
 internal suspend fun toggleHabitDay(
@@ -143,7 +171,10 @@ internal suspend fun toggleHabitDay(
         planner.setStatus(owner.id, date, null, clock.instant())
         return false
     }
-    if (!series.occursOn(date)) return false
-    planner.setStatus(series.memberFor(date).id, date, OccurrenceStatus.DONE, clock.instant())
+    // A day off belongs to the part whose dates cover it; a gap while the habit was stopped belongs to none.
+    val owner = series.members.firstOrNull { it.occursOn(date) }
+        ?: series.members.firstOrNull { !it.archived && date >= it.startDate && (it.endDate == null || date <= it.endDate) }
+        ?: return false
+    planner.setStatus(owner.id, date, OccurrenceStatus.DONE, clock.instant())
     return true
 }

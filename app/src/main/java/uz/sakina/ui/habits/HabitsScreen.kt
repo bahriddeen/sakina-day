@@ -54,7 +54,6 @@ import uz.sakina.planner.WeekProgress
 import uz.sakina.ui.components.MCard
 import uz.sakina.ui.components.SlicePos
 import uz.sakina.ui.components.cardSlice
-import uz.sakina.ui.components.OutlineButton
 import uz.sakina.ui.components.ScreenHeader
 import uz.sakina.ui.repeatText
 import uz.sakina.ui.components.ProgressRing
@@ -70,7 +69,7 @@ fun HabitsScreen(
     vm: HabitsViewModel = hiltViewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
-    HabitsContent(ui ?: return, onToggle = vm::toggle, onOpenToday = onOpenToday, onOpenHabit = onOpenHabit, onReorder = onReorder, onNewHabit = onNewHabit)
+    HabitsContent(ui ?: return, onToggle = vm::toggle, onOpenToday = onOpenToday, onOpenHabit = onOpenHabit, onReorder = onReorder, onNewHabit = onNewHabit, onSuggest = vm::addSuggestion)
 }
 
 @Composable
@@ -81,6 +80,7 @@ fun HabitsContent(
     onOpenHabit: (Long) -> Unit = {},
     onReorder: () -> Unit = {},
     onNewHabit: () -> Unit = {},
+    onSuggest: (HabitSuggestion, String, String) -> Unit = { _, _, _ -> },
 ) {
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
         ScreenHeader(stringResource(R.string.habits_title)) {
@@ -100,8 +100,9 @@ fun HabitsContent(
             if (ui.habits.isNotEmpty()) item(key = "today") { Box(Modifier.padding(bottom = 12.dp)) { TodayCard(ui) } }
             // One card, but each habit is its own list item, so only the rows on screen are built. Building all
             // of them at once made opening Habits stutter.
-            item(key = "header") {
-                Column(Modifier.cardSlice(if (ui.habits.isEmpty()) SlicePos.ALONE else SlicePos.TOP, Tokens.Card, Tokens.Border)) {
+            if (ui.habits.isEmpty()) item(key = "empty") { EmptyHabitsCard(onNewHabit, onSuggest) }
+            else item(key = "header") {
+                Column(Modifier.cardSlice(SlicePos.TOP, Tokens.Card, Tokens.Border)) {
                     Column(Modifier.padding(18.dp)) {
                         val n = ui.habits.size
                         Text(
@@ -109,13 +110,6 @@ fun HabitsContent(
                             style = Type.CardTitle.copy(fontWeight = FontWeight.Normal),
                         )
                         Text(stringResource(R.string.habits_legend), style = Type.Secondary)
-                    }
-                    if (ui.habits.isEmpty()) {
-                        Column(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 18.dp)) {
-                            Text(stringResource(R.string.habits_empty_title), style = Type.BodyStrong)
-                            Text(stringResource(R.string.habits_empty_body), style = Type.Secondary, modifier = Modifier.padding(vertical = 8.dp))
-                            OutlineButton(stringResource(R.string.open_today), onClick = onOpenToday)
-                        }
                     }
                 }
             }

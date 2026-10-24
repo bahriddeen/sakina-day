@@ -158,9 +158,21 @@
     <string name="habits_cadence_rate">%1$s · %2$d%%</string>
     <string name="habits_streak_unit">k</string>
     <string name="habits_best">eng yaxşi %1$d</string>
-    <string name="habits_empty_title">Öz ritmingizni şakllantiring</string>
-    <string name="habits_empty_body">Kunlik yoki haftalik faoliyat rejalaştiring — ketma-ketlik va tarix şu yerda körinadi.</string>
-    <string name="open_today">Bugunni oçiş</string>
+    <string name="habits_empty_title">Birinçi odatingizni boşlang</string>
+    <string name="habits_empty_body">Namozdan keyin takrorlanadigan iş.</string>
+    <string name="habits_empty_try">Yoki birini tanlang</string>
+    <string name="habit_suggest_adhkar">Bomdoddan keyin zikr</string>
+    <string name="habit_suggest_adhkar_title">Ertalabki zikrlar</string>
+    <string name="habit_suggest_adhkar_note">Bomdoddan söng ertalabki zikrlar.</string>
+    <string name="habit_suggest_quran">Xuftondan keyin Qurʼon</string>
+    <string name="habit_suggest_quran_title">Qurʼon öqiş</string>
+    <string name="habit_suggest_quran_note">Uxlaşdan oldin bir neça sahifa.</string>
+    <string name="habit_suggest_walk">Asrdan keyin sayr</string>
+    <string name="habit_suggest_walk_title">Sayr</string>
+    <string name="habit_suggest_walk_note">Asrdan keyin yigirma daqiqa oçiq havoda.</string>
+    <string name="habit_suggest_no_phone">Xuftondan keyin telefonsiz</string>
+    <string name="habit_suggest_no_phone_title">Keçasi telefonsiz</string>
+    <string name="habit_suggest_no_phone_note">Xuftondan tonggaça telefon çetda.</string>
 
     <string name="stats_title">Tahlil</string>
     <string name="stats_7d">7 k</string>

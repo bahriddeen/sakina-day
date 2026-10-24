@@ -167,9 +167,21 @@
     <string name="habits_cadence_rate">%1$s · %2$d%%</string>
     <string name="habits_streak_unit">дн.</string>
     <string name="habits_best">рекорд %1$d</string>
-    <string name="habits_empty_title">Задайте свой ритм</string>
-    <string name="habits_empty_body">Запланируйте ежедневное или еженедельное дело — серии и история появятся здесь.</string>
-    <string name="open_today">Открыть «Сегодня»</string>
+    <string name="habits_empty_title">Заведите первую привычку</string>
+    <string name="habits_empty_body">То, что вы повторяете после намаза.</string>
+    <string name="habits_empty_try">Или выберите готовую</string>
+    <string name="habit_suggest_adhkar">Азкары после намаза Фаджр</string>
+    <string name="habit_suggest_adhkar_title">Утренние азкары</string>
+    <string name="habit_suggest_adhkar_note">Утренние поминания сразу после намаза Фаджр.</string>
+    <string name="habit_suggest_quran">Коран после намаза Иша</string>
+    <string name="habit_suggest_quran_title">Чтение Корана</string>
+    <string name="habit_suggest_quran_note">Несколько страниц перед сном.</string>
+    <string name="habit_suggest_walk">Прогулка после намаза Аср</string>
+    <string name="habit_suggest_walk_title">Прогулка</string>
+    <string name="habit_suggest_walk_note">Двадцать минут на улице после намаза Аср.</string>
+    <string name="habit_suggest_no_phone">Без телефона после намаза Иша</string>
+    <string name="habit_suggest_no_phone_title">Без телефона вечером</string>
+    <string name="habit_suggest_no_phone_note">Телефон в стороне от намаза Иша до утра.</string>
 
     <!-- Stats -->
     <string name="stats_title">Статистика</string>

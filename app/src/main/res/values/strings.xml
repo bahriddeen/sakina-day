@@ -167,9 +167,21 @@
     <string name="habits_cadence_rate">%1$s · %2$d%%</string>
     <string name="habits_streak_unit">d</string>
     <string name="habits_best">best %1$d</string>
-    <string name="habits_empty_title">Build your rhythm</string>
-    <string name="habits_empty_body">Schedule a daily or weekly activity — streaks and history land here.</string>
-    <string name="open_today">Open Today</string>
+    <string name="habits_empty_title">Build your first habit</string>
+    <string name="habits_empty_body">Something you repeat after a prayer.</string>
+    <string name="habits_empty_try">Or try one</string>
+    <string name="habit_suggest_adhkar">Adhkar after Fajr</string>
+    <string name="habit_suggest_adhkar_title">Morning adhkar</string>
+    <string name="habit_suggest_adhkar_note">The morning remembrances, right after Fajr.</string>
+    <string name="habit_suggest_quran">Quran after Isha</string>
+    <string name="habit_suggest_quran_title">Read Quran</string>
+    <string name="habit_suggest_quran_note">A few pages before sleep.</string>
+    <string name="habit_suggest_walk">Walk after Asr</string>
+    <string name="habit_suggest_walk_title">Walk</string>
+    <string name="habit_suggest_walk_note">Twenty minutes outdoors after Asr.</string>
+    <string name="habit_suggest_no_phone">No phone after Isha</string>
+    <string name="habit_suggest_no_phone_title">No phone at night</string>
+    <string name="habit_suggest_no_phone_note">Phone away from Isha until morning.</string>
 
     <!-- Stats -->
     <string name="stats_title">Statistics</string>
