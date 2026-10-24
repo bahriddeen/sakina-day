@@ -31,12 +31,14 @@ class BooksViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, BooksUi())
 
     /** Returns false (and saves nothing) when the title is blank or the page count is not a positive number. */
-    fun add(title: String, pages: String): Boolean {
+    fun add(title: String, pages: String, author: String = "", iconKey: String? = null, colorKey: String? = null): Boolean {
         val total = pages.trim().toIntOrNull() ?: return false
         if (title.isBlank() || total <= 0 || total > 100_000) return false
-        viewModelScope.launch { books.addBook(title, total, clock.instant()) }
+        viewModelScope.launch { books.addBook(title, total, clock.instant(), author, iconKey, colorKey) }
         return true
     }
+
+    fun add(book: NewBook): Boolean = add(book.title, book.pages, book.author, book.iconKey, book.colorKey)
 
     fun advance(book: Book, delta: Int) {
         viewModelScope.launch { books.advance(book.id, delta, clock.instant(), dayState.day.first().today) }

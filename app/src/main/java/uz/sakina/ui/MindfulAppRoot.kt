@@ -228,7 +228,12 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                     )
                 }
                 composable<uz.sakina.ui.books.BookEditorRoute> { back ->
-                    uz.sakina.ui.books.BookEditorScreen(back.toRoute<uz.sakina.ui.books.BookEditorRoute>().bookId, onClose = { nav.popBackStack() })
+                    uz.sakina.ui.books.BookEditorScreen(
+                        back.toRoute<uz.sakina.ui.books.BookEditorRoute>().bookId,
+                        onClose = { nav.popBackStack() },
+                        // Back past the book's page too: it's gone.
+                        onDeleted = { nav.popBackStack<uz.sakina.ui.books.BookDetailRoute>(inclusive = true) },
+                    )
                 }
                 composable<MoreRoute> { MoreScreen(onOpen = { nav.navigate(it.route) { launchSingleTop = true } }) }
                 composable<SettingsRoute> {

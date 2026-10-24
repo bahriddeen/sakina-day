@@ -23,10 +23,19 @@ class BookRepository @Inject constructor(private val db: MindfulDatabase) {
 
     fun observeBooks(): Flow<List<Book>> = books.observeAll().map { list -> list.map { it.toDomain() } }
 
-    suspend fun addBook(title: String, totalPages: Int, now: Instant): Long {
+    /** [description] is the "Author or description" line; blank means none. */
+    suspend fun addBook(
+        title: String, totalPages: Int, now: Instant,
+        description: String? = null, iconKey: String? = null, colorKey: String? = null,
+    ): Long {
         require(title.isNotBlank()) { "Title is required" }
         require(totalPages > 0) { "Total pages must be positive" }
-        return books.insert(BookEntity(title = title.trim(), totalPages = totalPages, currentPage = 0, startedAt = now, finishedAt = null))
+        return books.insert(
+            BookEntity(
+                title = title.trim(), totalPages = totalPages, currentPage = 0, startedAt = now, finishedAt = null,
+                iconKey = iconKey, colorKey = colorKey, description = description?.trim()?.takeIf { it.isNotEmpty() },
+            ),
+        )
     }
 
     fun observeLog(id: Long): Flow<List<BookLogEntity>> = books.observeLog(id)

@@ -23,6 +23,21 @@ class BooksViewModelTest {
         assertThat(vm.ui.await { it.reading.singleOrNull()?.currentPage == 15 }.reading.single().percent).isEqualTo(8)
     }
 
+    @Test fun addKeepsAuthorIconAndColour() {
+        assertThat(vm.add(NewBook("Riyad as-Salihin", "  Imam an-Nawawi ", "600", "material:stories", "brown"))).isTrue()
+        val book = vm.ui.await { it.reading.isNotEmpty() }.reading.single()
+        assertThat(book.description).isEqualTo("Imam an-Nawawi")
+        assertThat(book.iconKey).isEqualTo("material:stories")
+        assertThat(book.colorKey).isEqualTo("brown")
+    }
+
+    @Test fun blankAuthorIsStoredAsNone() {
+        vm.add(NewBook("Book", " ", "100"))
+        val book = vm.ui.await { it.reading.isNotEmpty() }.reading.single()
+        assertThat(book.description).isNull()
+        assertThat(book.iconKey).isNull()
+    }
+
     @Test fun invalidInputIsRejected() {
         assertThat(vm.add("", "100")).isFalse()
         assertThat(vm.add("Book", "0")).isFalse()

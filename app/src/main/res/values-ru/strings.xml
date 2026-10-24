@@ -210,11 +210,21 @@
     <string name="books_hide_finished">Скрыть прочитанные · %1$d</string>
     <string name="books_progress">%1$d / %2$d · %3$d%%</string>
     <string name="books_title_placeholder">Название книги</string>
-    <string name="books_pages_placeholder">Всего страниц</string>
+    <string name="books_pages_placeholder">Количество страниц</string>
     <string name="books_submit">Добавить книгу</string>
     <string name="books_set_page">Текущая страница</string>
     <string name="books_deleted">Книга удалена</string>
     <string name="books_finished_snack">Прочитано — отлично!</string>
+    <string name="books_empty_title">Что вы читаете?</string>
+    <string name="books_empty_body">Добавьте книгу и число страниц в ней. Отмечайте прочитанные страницы, а Sakina сохранит дни чтения и заметки.</string>
+    <string name="books_author_label">Автор (необязательно)</string>
+    <string name="books_author_placeholder">например, имам ан-Навави</string>
+    <string name="books_pages_hint">Укажите число страниц, чтобы продолжить. Текущую страницу можно отметить потом.</string>
+    <string name="books_look_label">Значок и цвет</string>
+    <string name="books_more_icons">Другие значки</string>
+    <string name="book_delete">Удалить книгу</string>
+    <string name="book_delete_title">Удалить эту книгу?</string>
+    <string name="book_delete_body">Дни чтения и заметки удалятся вместе с ней. Это нельзя отменить.</string>
 
     <!-- Settings -->
     <string name="settings_title">Настройки</string>
