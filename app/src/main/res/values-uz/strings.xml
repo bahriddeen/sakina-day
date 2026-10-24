@@ -153,7 +153,7 @@
     <string name="habits_title">Odatlar</string>
     <string name="habits_tracking">%1$d ta odat kuzatilmoqda</string>
     <string name="habits_tracking_one">1 ta odat kuzatilmoqda</string>
-    <string name="habits_legend">toʻldirilgan = bajarilgan · xira = rejalashtirilmagan</string>
+    <string name="habits_legend">toʻldirilgan = bajarilgan · nuqta = rejalashtirilmagan</string>
     <string name="habits_cadence_rate">%1$s · %2$d%%</string>
     <string name="habits_streak_unit">k</string>
     <string name="habits_best">eng yaxshi %1$d</string>

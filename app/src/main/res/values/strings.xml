@@ -163,7 +163,7 @@
     <string name="habits_title">Habits</string>
     <string name="habits_tracking">Tracking %1$d routines</string>
     <string name="habits_tracking_one">Tracking 1 routine</string>
-    <string name="habits_legend">filled = done · faint = not scheduled</string>
+    <string name="habits_legend">filled = done · dot = not scheduled</string>
     <string name="habits_cadence_rate">%1$s · %2$d%%</string>
     <string name="habits_streak_unit">d</string>
     <string name="habits_best">best %1$d</string>

@@ -251,3 +251,8 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 145. **Add a book is a sheet, opened from a + in the Books header** (owner's mock and "like Today's"). Title, Author (optional) and Pages as outlined fields whose label and outline turn ink while focused, then icon and colour, the hint "Add the number of pages to continue…" until the book can be added, and Cancel / Add. The author goes into the existing "Author or description" field, so no database change. Icons: five book-ish ones in the chosen colour plus a tile for the full picker (a key picked there joins the row). Colours: the whole palette as dots, all in view, so the default (plum) is visibly picked.
 146. **An empty Books tab shows "What are you reading?"** with one line on what the tab does and a full-width "+ Add a book" pill (owner's mock). Once any book exists, reading or finished, the usual Currently reading card returns.
 147. **Edit book has Delete book** (owner), a red trash row under Colour with the red-pill confirm (142). It deletes the book with its reading days and notes, with no Undo (the confirm says so), and goes back past the book's page to Books. Swipe-to-delete with Undo on the Books list stays.
+
+## Habit strip (24 Oct)
+
+151. **The habit strip is squares and dots** (owner's reference): a scheduled day is a rounded square, in the habit's colour once done and beige while open; a day off is a small grey dot; today has an ink ring around its square. The gaps stretch so a whole number of days fits the card, with no half day at the left edge. The legend reads "filled = done · dot = not scheduled".
+152. **A habit's icon tint fills the inside of its week ring** (owner): a circle 2dp inside the ring instead of a small rounded square.
