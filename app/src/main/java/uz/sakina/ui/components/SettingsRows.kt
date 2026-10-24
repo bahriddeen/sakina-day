@@ -4,7 +4,6 @@ import uz.sakina.ui.icons.Cupertino
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -15,12 +14,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -34,8 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -108,50 +106,83 @@ fun SettingsRow(
     }
 }
 
-/** A row whose value opens a dropdown of [options]; the selected one is ticked. */
+/**
+ * A setting with a list of choices: [leadingIcon], [title] and an optional one-line [supporting] note on the left,
+ * the current [value] and a [trailingIcon] on the right. The whole row is one button; long values wrap, never cut off.
+ */
 @Composable
-fun <T> DropdownRow(
-    label: String,
-    selected: T,
-    options: List<Pair<T, String>>,
-    onSelect: (T) -> Unit,
+fun SettingsValueRow(
+    title: String,
+    value: String,
+    onClick: () -> Unit,
+    leadingIcon: ImageVector? = null,
     supporting: String? = null,
-    icon: ImageVector? = null,
-    /** Short form shown on the row (the menu keeps the full option text). */
+    /** › for a row that opens a screen, ⌄ for one that opens a list of choices ([ChoiceRow]). */
+    trailingIcon: ImageVector = Cupertino.ChevronForward,
+) {
+    val colors = MaterialTheme.colorScheme
+    ListItem(
+        headlineContent = { Text(title, style = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface)) },
+        supportingContent = supporting?.let {
+            { Text(it, style = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurfaceVariant, fontSize = 13.sp)) }
+        },
+        // ListItem puts 16dp after the icon, SettingsRow 14dp: a 20dp slot keeps the titles of both kinds of row in line.
+        leadingContent = leadingIcon?.let {
+            { Icon(it, null, tint = colors.onSurface, modifier = Modifier.width(20.dp).wrapContentWidth(Alignment.Start, unbounded = true).size(22.dp)) }
+        },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    value,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurfaceVariant, fontSize = 15.sp),
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.widthIn(max = 150.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Icon(trailingIcon, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(if (trailingIcon == Cupertino.ChevronForward) 20.dp else 16.dp))
+            }
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onClick),
+    )
+}
+
+/**
+ * A [SettingsValueRow] that opens a [ChoiceSheet] of [options] and saves the pick with [onSelect] when Done is tapped.
+ * [display] is the short form for the row (the sheet keeps each option's full title); [sheetSubtitle] and
+ * [preview] go to the sheet.
+ */
+@Composable
+fun <T> ChoiceRow(
+    title: String,
+    selected: T,
+    options: List<Option<T>>,
+    onSelect: (T) -> Unit,
+    leadingIcon: ImageVector? = null,
+    supporting: String? = null,
     display: ((T) -> String)? = null,
+    sheetSubtitle: String? = supporting,
+    preview: (@Composable (T) -> Unit)? = null,
 ) {
     var open by remember { mutableStateOf(false) }
-    val haptics = LocalHapticFeedback.current
-    Box {
-        SettingsRow(
-            label = label,
-            value = display?.invoke(selected) ?: options.firstOrNull { it.first == selected }?.second,
-            supporting = supporting,
-            icon = icon,
-            onClick = { open = true },
-            trailing = { Icon(Cupertino.ChevronUpChevronDown, null, tint = Tokens.Label, modifier = Modifier.size(18.dp)) },
+    SettingsValueRow(
+        title = title,
+        value = display?.invoke(selected) ?: options.firstOrNull { it.value == selected }?.title.orEmpty(),
+        onClick = { open = true },
+        leadingIcon = leadingIcon,
+        supporting = supporting,
+        trailingIcon = Cupertino.ChevronDown,
+    )
+    if (open) {
+        ChoiceSheet(
+            title = title,
+            subtitle = sheetSubtitle,
+            options = options,
+            selected = selected,
+            onConfirm = { if (it != selected) onSelect(it) },
+            onDismiss = { open = false },
+            preview = preview,
         )
-        DropdownMenu(
-            expanded = open,
-            onDismissRequest = { open = false },
-            shape = RoundedCornerShape(12.dp),
-            containerColor = Tokens.Card,
-            modifier = Modifier.align(Alignment.TopEnd),
-        ) {
-            options.forEach { (value, text) ->
-                DropdownMenuItem(
-                    text = { Text(text, style = Type.Body) },
-                    trailingIcon = {
-                        if (value == selected) Icon(Cupertino.Checkmark, null, tint = Tokens.Ink, modifier = Modifier.size(18.dp))
-                    },
-                    onClick = {
-                        open = false
-                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                        onSelect(value)
-                    },
-                )
-            }
-        }
     }
 }
 

@@ -39,6 +39,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -83,11 +84,17 @@ import uz.sakina.data.backup.BackupError
 import uz.sakina.data.backup.BackupFile
 import uz.sakina.data.backup.BackupParseResult
 import uz.sakina.data.settings.AppSettings
+import uz.sakina.prayer.AdhanPrayerTimesSource
 import uz.sakina.prayer.CalcMethod
+import uz.sakina.prayer.CivilPrayerTimes
 import uz.sakina.prayer.Hijri
 import uz.sakina.prayer.HighLatRule
 import uz.sakina.prayer.Madhhab
-import uz.sakina.ui.components.DropdownRow
+import uz.sakina.prayer.Prayer
+import uz.sakina.ui.clock
+import uz.sakina.ui.prayerName
+import uz.sakina.ui.components.ChoiceRow
+import uz.sakina.ui.components.Option
 import uz.sakina.ui.components.OutlineButton
 import uz.sakina.ui.components.PrimaryButton
 import uz.sakina.ui.components.RowDivider
@@ -287,7 +294,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
     val hijriMonths = stringArrayResource(R.array.hijri_months)
 
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.settings_title), stringResource(R.string.settings_subtitle)) {
+        ScreenHeader(stringResource(R.string.settings_title)) {
             if (onBack != null) {
                 Icon(
                     Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
@@ -321,51 +328,56 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
             }
             item {
                 SettingsSection(stringResource(R.string.settings_prayer_times)) {
-                    DropdownRow(
-                        label = stringResource(R.string.settings_method),
+                    ChoiceRow(
+                        title = stringResource(R.string.settings_method),
                         selected = s.method,
-                        options = METHOD_LABELS,
+                        options = METHOD_LABELS.map { (m, label) -> Option(m, label) },
                         display = { METHOD_SHORT.getValue(it) },
                         onSelect = { m -> cb.update { it.copy(method = m) } },
-                        icon = Cupertino.SliderHorizontal3,
+                        leadingIcon = Cupertino.SliderHorizontal3,
+                        preview = { m -> FajrIshaPreview(s, today) { it.copy(method = m) } },
                     )
                     RowDivider()
-                    DropdownRow(
-                        label = stringResource(R.string.settings_madhhab),
+                    ChoiceRow(
+                        title = stringResource(R.string.settings_madhhab),
                         supporting = stringResource(R.string.settings_madhhab_note),
                         selected = s.madhhab,
                         options = listOf(
                             Madhhab.HANAFI to stringResource(R.string.settings_hanafi),
                             Madhhab.SHAFII to stringResource(R.string.settings_shafii),
-                        ),
+                        ).map { (m, label) ->
+                            Option(m, label, trailing = timesWith(s, today) { it.copy(madhhab = m) }?.let { t -> clock(t.asr, s.zone) })
+                        },
                         onSelect = { m -> cb.update { it.copy(madhhab = m) } },
-                        icon = Cupertino.SunMax,
+                        leadingIcon = Cupertino.SunMax,
                     )
                     RowDivider()
-                    DropdownRow(
-                        label = stringResource(R.string.settings_high_lat),
+                    ChoiceRow(
+                        title = stringResource(R.string.settings_high_lat),
                         selected = s.effectiveHighLatRule,
                         options = listOf(
-                            HighLatRule.MIDDLE_OF_NIGHT to stringResource(R.string.settings_high_lat_middle),
-                            HighLatRule.SEVENTH_OF_NIGHT to stringResource(R.string.settings_high_lat_seventh),
-                            HighLatRule.ANGLE_BASED to stringResource(R.string.settings_high_lat_angle),
+                            Option(HighLatRule.MIDDLE_OF_NIGHT, stringResource(R.string.settings_high_lat_middle)),
+                            Option(HighLatRule.SEVENTH_OF_NIGHT, stringResource(R.string.settings_high_lat_seventh)),
+                            Option(HighLatRule.ANGLE_BASED, stringResource(R.string.settings_high_lat_angle)),
                         ),
                         onSelect = { r -> cb.update { it.choosingHighLatRule(r) } },
-                        icon = Cupertino.Sunrise,
+                        leadingIcon = Cupertino.Sunrise,
+                        preview = { r -> FajrIshaPreview(s, today) { it.choosingHighLatRule(r) } },
                     )
                     RowDivider()
                     val shown = Hijri.of(today, s.hijriOffset)
-                    DropdownRow(
-                        label = stringResource(R.string.settings_hijri_adjust),
+                    ChoiceRow(
+                        title = stringResource(R.string.settings_hijri_adjust),
                         supporting = stringResource(R.string.settings_hijri_today, "${shown.day} ${hijriMonths[shown.month - 1]}"),
+                        sheetSubtitle = stringResource(R.string.settings_hijri_note),
                         selected = s.hijriOffset,
                         display = { o -> if (o > 0) "+$o" else "$o" },
                         options = (-2..2).map { o ->
                             val h = Hijri.of(today, o)
-                            o to "${if (o > 0) "+$o" else "$o"} · ${h.day} ${hijriMonths[h.month - 1]}"
+                            Option(o, "${h.day} ${hijriMonths[h.month - 1]}", trailing = if (o > 0) "+$o" else "$o")
                         },
                         onSelect = { o -> cb.update { it.copy(hijriOffset = o) } },
-                        icon = Cupertino.Calendar,
+                        leadingIcon = Cupertino.Calendar,
                     )
                 }
             }
@@ -398,12 +410,13 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
             }
             item {
                 SettingsSection(stringResource(R.string.settings_section_app)) {
-                    DropdownRow(
-                        label = stringResource(R.string.settings_language),
+                    ChoiceRow(
+                        title = stringResource(R.string.settings_language),
                         selected = s.language,
-                        options = APP_LANGUAGES,
+                        options = APP_LANGUAGES.map { (code, name) -> Option(code, name) },
                         onSelect = cb.setLanguage,
-                        icon = Cupertino.Globe,
+                        leadingIcon = Cupertino.BubbleLeftBubbleRight,
+                        sheetSubtitle = stringResource(R.string.settings_language_note),
                     )
                     RowDivider()
                     val themeName = stringResource(uz.sakina.ui.theme.ThemeCatalog.byKey(s.theme).name)
@@ -428,16 +441,16 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         onClick = cb.openAppIcon,
                     )
                     RowDivider()
-                    DropdownRow(
-                        label = stringResource(R.string.settings_week_start),
+                    ChoiceRow(
+                        title = stringResource(R.string.settings_week_start),
                         selected = s.weekStart,
                         options = listOf(
-                            uz.sakina.data.settings.WeekStart.MONDAY to stringResource(R.string.week_start_monday),
-                            uz.sakina.data.settings.WeekStart.SATURDAY to stringResource(R.string.week_start_saturday),
-                            uz.sakina.data.settings.WeekStart.SUNDAY to stringResource(R.string.week_start_sunday),
+                            Option(uz.sakina.data.settings.WeekStart.MONDAY, stringResource(R.string.week_start_monday)),
+                            Option(uz.sakina.data.settings.WeekStart.SATURDAY, stringResource(R.string.week_start_saturday)),
+                            Option(uz.sakina.data.settings.WeekStart.SUNDAY, stringResource(R.string.week_start_sunday)),
                         ),
                         onSelect = { ws -> cb.update { it.copy(weekStart = ws) } },
-                        icon = Cupertino.Calendar,
+                        leadingIcon = Cupertino.Calendar,
                     )
                     RowDivider()
                     SwitchRow(
@@ -624,6 +637,22 @@ private fun HoldToConfirm(label: String, onConfirm: () -> Unit) {
         Box(Modifier.fillMaxHeight().fillMaxWidth(progress.value).background(Tokens.Now))
         Text(label, style = Type.Body.copy(color = if (progress.value > 0.5f) Tokens.OnNow else Tokens.Now), modifier = Modifier.align(Alignment.Center))
     }
+}
+
+/** Today's prayer times as they would be after [change], for the choice sheets; null until a city is set. */
+private fun timesWith(s: AppSettings, today: LocalDate, change: (AppSettings) -> AppSettings): CivilPrayerTimes? =
+    change(s).prayerSettings()?.let { AdhanPrayerTimesSource(it).timesOn(today) }
+
+/** "Today: Fajr 05:06 · Isha 18:46" for the setting being considered: the times the method and night rule move. */
+@Composable
+private fun FajrIshaPreview(s: AppSettings, today: LocalDate, change: (AppSettings) -> AppSettings) {
+    val t = timesWith(s, today, change) ?: return
+    val times = "${prayerName(Prayer.FAJR)} ${clock(t.fajr, s.zone)} · ${prayerName(Prayer.ISHA)} ${clock(t.isha, s.zone)}"
+    Text(
+        stringResource(R.string.settings_hijri_today, times),
+        style = MaterialTheme.typography.bodyMedium
+            .copy(color = MaterialTheme.colorScheme.onSurfaceVariant, fontFeatureSettings = "tnum"),
+    )
 }
 
 /** "Özbekça": Uzbek in the 2026 Latin alphabet (values-uz-rXN). XN is a private-use region code. */

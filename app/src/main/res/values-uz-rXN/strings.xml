@@ -5,6 +5,7 @@
     <string name="app_name">Sakina</string>
 
     <string name="cancel">Bekor qiliş</string>
+    <string name="done">Tayyor</string>
     <string name="save">Saqlaş</string>
     <string name="delete">Öçiriş</string>
     <string name="undo">Qaytariş</string>
@@ -151,7 +152,6 @@
     <string name="entry_delete_confirm">Bu faoliyat va uning tarixi öçirilsinmi?</string>
 
     <string name="habits_title">Odatlar</string>
-    <string name="habits_subtitle">faoliyat ritmi · %1$d kun</string>
     <string name="habits_tracking">%1$d ta odat kuzatilmoqda</string>
     <string name="habits_tracking_one">1 ta odat kuzatilmoqda</string>
     <string name="habits_legend">töldirilgan = bajarilgan · xira = rejalaştirilmagan</string>
@@ -163,7 +163,6 @@
     <string name="open_today">Bugunni oçiş</string>
 
     <string name="stats_title">Tahlil</string>
-    <string name="stats_subtitle">muvozanat va tendensiyalar</string>
     <string name="stats_7d">7 k</string>
     <string name="stats_30d">30 k</string>
     <string name="stats_90d">90 k</string>
@@ -192,7 +191,6 @@
     <string name="stats_empty_body">Bir neçta faoliyatni bajaring — diagramma va tendensiyalaringiz şu yerda paydo böladi.</string>
 
     <string name="books_title">Taʼlim · ilm</string>
-    <string name="books_subtitle">kitoblar</string>
     <string name="books_reading">Hozir öqilmoqda</string>
     <string name="books_count">%1$d ta kitob</string>
     <string name="books_count_one">1 ta kitob</string>
@@ -208,7 +206,6 @@
     <string name="books_finished_snack">Tugatildi — barakalla</string>
 
     <string name="settings_title">Sozlamalar</string>
-    <string name="settings_subtitle">afzalliklar</string>
     <string name="settings_location_title">Manzil va namoz</string>
     <string name="settings_city">Şahar</string>
     <string name="settings_city_placeholder">masalan, Andijon</string>
@@ -340,7 +337,6 @@
     <string name="unit_min">daq</string>
     <string name="nav_more">Yana</string>
     <string name="more_title">Yana</string>
-    <string name="more_subtitle">mini ilovalar · sozlamalar</string>
     <string name="more_section_tools">Mini ilovalar</string>
     <string name="more_section_app">Ilova</string>
     <string name="more_settings_description">Namoz vaqtlari, eslatmalar, til, zaxira</string>
