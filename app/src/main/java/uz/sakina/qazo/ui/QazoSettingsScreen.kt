@@ -41,11 +41,10 @@ import uz.sakina.qazo.QazoProfile
 import uz.sakina.qazo.data.QazoReminder
 import uz.sakina.qazo.data.QazoState
 import uz.sakina.ui.clock
-import uz.sakina.ui.components.DangerButton
+import uz.sakina.ui.components.ConfirmDialog
 import uz.sakina.ui.components.RowDivider
 import uz.sakina.ui.components.ScreenHeader
 import uz.sakina.ui.components.SettingsRow
-import uz.sakina.ui.components.SettingsSection
 import uz.sakina.ui.components.Stepper
 import uz.sakina.ui.components.SwitchRow
 import uz.sakina.ui.theme.Tokens
@@ -94,7 +93,7 @@ fun QazoSettingsContent(
         }
         val s = state ?: return@Column
         Column(Modifier.verticalScroll(rememberScrollState()).padding(uz.sakina.ui.components.screenPadding()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            SettingsSection(stringResource(R.string.qazo_daily_goal)) {
+            QazoSection(stringResource(R.string.qazo_daily_goal)) {
                 SettingsRow(
                     stringResource(R.string.qazo_daily_goal),
                     supporting = stringResource(R.string.qazo_daily_goal_hint),
@@ -103,7 +102,7 @@ fun QazoSettingsContent(
                 RowDivider()
                 SwitchRow(stringResource(R.string.qazo_include_witr), s.profile.includeWitr, onWitr, supporting = stringResource(R.string.qazo_include_witr_hint))
             }
-            SettingsSection(stringResource(R.string.qazo_reminders)) {
+            QazoSection(stringResource(R.string.qazo_reminders)) {
                 if (reminders.isEmpty()) {
                     Text(stringResource(R.string.qazo_reminders_empty), style = Type.Secondary, modifier = Modifier.padding(16.dp))
                 }
@@ -123,12 +122,14 @@ fun QazoSettingsContent(
                     }
                 }
                 RowDivider()
-                SettingsRow("+ " + stringResource(R.string.qazo_add_reminder), supporting = stringResource(R.string.qazo_reminders_hint), onClick = { pickTime = true }, trailing = {})
+                QazoAddRow(stringResource(R.string.qazo_add_reminder), stringResource(R.string.qazo_reminders_hint)) { pickTime = true }
             }
-            SettingsSection(stringResource(R.string.qazo_section_you)) {
+            QazoSection(stringResource(R.string.qazo_section_you)) {
                 SettingsRow(stringResource(R.string.qazo_profile_title), supporting = stringResource(R.string.qazo_profile_row_hint), onClick = onOpenProfile)
             }
-            DangerButton(stringResource(R.string.qazo_reset), onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth())
+            QazoSection(null) {
+                SettingsRow(stringResource(R.string.qazo_reset), icon = Cupertino.Trash, labelColor = Tokens.Danger, onClick = { confirmReset = true }, trailing = null)
+            }
         }
     }
     if (pickTime) {
@@ -153,13 +154,12 @@ fun QazoSettingsContent(
         )
     }
     if (confirmReset) {
-        AlertDialog(
-            onDismissRequest = { confirmReset = false },
-            containerColor = Tokens.Card,
-            title = { Text(stringResource(R.string.qazo_reset_title), style = Type.CardTitle) },
-            text = { Text(stringResource(R.string.qazo_reset_body), style = Type.Secondary) },
-            confirmButton = { TextButton(onClick = { confirmReset = false; onReset() }) { Text(stringResource(R.string.delete), style = Type.Body.copy(color = Tokens.Danger)) } },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel), style = Type.Body.copy(color = Tokens.TextSecondary)) } },
+        ConfirmDialog(
+            title = stringResource(R.string.qazo_reset_title),
+            body = stringResource(R.string.qazo_reset_body),
+            confirm = stringResource(R.string.delete),
+            onConfirm = { confirmReset = false; onReset() },
+            onDismiss = { confirmReset = false },
         )
     }
 }
