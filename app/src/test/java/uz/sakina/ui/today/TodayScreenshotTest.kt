@@ -6,6 +6,9 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.junit.Test
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import org.junit.runner.RunWith
 import uz.sakina.data.settings.AppSettings
 import uz.sakina.planner.Activity
@@ -63,6 +66,9 @@ open class TodayScreenshotTest : ScreenshotTestBase() {
     }
 
     @Test fun calendar() = snap("today-calendar") {
-        CalendarPopup(selected = LocalDate.of(2026, 10, 13), today = LocalDate.of(2026, 10, 13), onPick = {}, onDismiss = {})
+        // The sheet's content on the card colour, as it shows inside the bottom sheet.
+        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(uz.sakina.ui.theme.Tokens.Card).padding(top = 24.dp)) {
+            CalendarSheetContent(selected = LocalDate.of(2026, 10, 15), today = LocalDate.of(2026, 10, 13), onPick = {})
+        }
     }
 }

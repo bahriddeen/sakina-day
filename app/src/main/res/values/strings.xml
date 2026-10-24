@@ -97,6 +97,8 @@
     <string name="today_countdown">%1$dh %2$02dm</string>
     <string name="today_calendar">Calendar</string>
     <string name="today_back_to_today">Today</string>
+    <string name="today_choose_day">Choose a day</string>
+    <string name="today_go_to_today">Go to today</string>
     <string name="today_set_location_title">Set your city to see prayer times</string>
     <string name="today_set_location_body">Prayer times are calculated on your phone from your location.</string>
     <string name="today_set_location_cta">Open Settings</string>

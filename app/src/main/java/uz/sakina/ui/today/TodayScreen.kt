@@ -537,57 +537,84 @@ private fun TaskRow(task: PlannedTask, ui: TodayUi, onToggle: () -> Unit, onOpen
     }
 }
 
+/** "Choose a day" in a bottom sheet; picking a day (or "Go to today") slides it away first. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarPopup(selected: LocalDate, today: LocalDate, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {
+    val sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = Tokens.Card) {
+        CalendarSheetContent(selected, today) { day -> scope.launch { sheetState.hide() }.invokeOnCompletion { onPick(day) } }
+    }
+}
+
+/** A month of days, the user's week start first: the shown day filled, today in bold, "Go to today" at the bottom. */
+@Composable
+fun CalendarSheetContent(selected: LocalDate, today: LocalDate, onPick: (LocalDate) -> Unit) {
     var month by rememberSaveable { mutableStateOf(selected.withDayOfMonth(1).toEpochDay()) }
     val first = LocalDate.ofEpochDay(month)
     val months = stringArrayResource(R.array.months)
     val dayNames = stringArrayResource(R.array.weekdays_min)
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.clip(RoundedCornerShape(20.dp)).background(Tokens.Card).padding(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("‹", style = Type.Big.copy(fontSize = 28.sp), modifier = Modifier.clickable { month = first.minusMonths(1).toEpochDay() }.padding(horizontal = 12.dp))
-                Text("${months[first.monthValue - 1]} ${first.year}", style = Type.CardTitle, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                Text("›", style = Type.Big.copy(fontSize = 28.sp), modifier = Modifier.clickable { month = first.plusMonths(1).toEpochDay() }.padding(horizontal = 12.dp))
-            }
-            Spacer(Modifier.height(12.dp))
-            val weekStart = uz.sakina.ui.LocalWeekStart.current
-            val order = uz.sakina.planner.weekOrder(weekStart)
-            Row { order.forEach { Text(dayNames[it - 1], style = Type.Secondary, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center) } }
-            val lead = uz.sakina.planner.calendarLead(first, weekStart)
-            val cells = List(lead) { null } + (1..first.lengthOfMonth()).map { first.withDayOfMonth(it) }
-            cells.chunked(7).forEach { week ->
-                Row(Modifier.padding(top = 6.dp)) {
-                    for (i in 0 until 7) {
-                        val d = week.getOrNull(i)
-                        Box(Modifier.weight(1f).height(44.dp), contentAlignment = Alignment.Center) {
-                            if (d != null) {
-                                val isSel = d == selected
-                                Box(
-                                    Modifier.size(40.dp).clip(CircleShape).background(if (isSel) Tokens.Selected else Color.Transparent)
-                                        .clickable { onPick(d) },
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        "${d.dayOfMonth}",
-                                        style = Type.Body.copy(
-                                            color = if (isSel) Tokens.OnSelected else Tokens.Ink,
-                                            fontWeight = if (d == today) androidx.compose.ui.text.font.FontWeight.Bold else null,
-                                        ),
-                                    )
-                                }
+    val center = androidx.compose.ui.text.style.TextAlign.Center
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
+        Text(stringResource(R.string.today_choose_day), style = Type.CardTitle.copy(fontWeight = FontWeight.SemiBold))
+        Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            MonthArrow(Cupertino.ChevronBack, stringResource(R.string.cd_previous_month)) { month = first.minusMonths(1).toEpochDay() }
+            Text(
+                "${months[first.monthValue - 1]} ${first.year}",
+                style = Type.BodyStrong.copy(fontWeight = FontWeight.SemiBold),
+                textAlign = center, modifier = Modifier.weight(1f),
+            )
+            MonthArrow(Cupertino.ChevronForward, stringResource(R.string.cd_next_month)) { month = first.plusMonths(1).toEpochDay() }
+        }
+        val weekStart = uz.sakina.ui.LocalWeekStart.current
+        val order = uz.sakina.planner.weekOrder(weekStart)
+        Row(Modifier.padding(top = 8.dp, bottom = 4.dp)) {
+            order.forEach { Text(dayNames[it - 1], style = Type.Secondary.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f), textAlign = center) }
+        }
+        val lead = uz.sakina.planner.calendarLead(first, weekStart)
+        val cells = List(lead) { null } + (1..first.lengthOfMonth()).map { first.withDayOfMonth(it) }
+        // Always six rows, so the sheet keeps its height from month to month.
+        val weeks = cells.chunked(7).let { it + List(6 - it.size) { emptyList() } }
+        weeks.forEach { week ->
+            Row {
+                for (i in 0 until 7) {
+                    val d = week.getOrNull(i)
+                    Box(Modifier.weight(1f).height(52.dp), contentAlignment = Alignment.Center) {
+                        if (d != null) {
+                            val isSel = d == selected
+                            Box(
+                                Modifier.size(44.dp).clip(CircleShape).background(if (isSel) Tokens.Selected else Color.Transparent)
+                                    .clickable { onPick(d) },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    "${d.dayOfMonth}",
+                                    style = Type.Body.copy(
+                                        color = if (isSel) Tokens.OnSelected else Tokens.Ink,
+                                        fontWeight = if (isSel || d == today) FontWeight.Bold else null,
+                                    ),
+                                )
                             }
                         }
                     }
                 }
             }
-            androidx.compose.material3.HorizontalDivider(Modifier.padding(top = 12.dp), color = Tokens.Hairline)
-            Text(
-                stringResource(R.string.today_back_to_today),
-                style = Type.Body,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().clickable { onPick(today) }.padding(top = 14.dp, bottom = 4.dp),
-            )
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.End) {
+            Box(
+                Modifier.heightIn(min = 48.dp).clip(CircleShape).border(1.dp, Tokens.Label, CircleShape)
+                    .clickable(role = Role.Button) { onPick(today) }.padding(horizontal = 20.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(stringResource(R.string.today_go_to_today), style = Type.Body.copy(fontWeight = FontWeight.SemiBold)) }
         }
     }
+}
+
+@Composable
+private fun MonthArrow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, null, tint = Tokens.Ink, modifier = Modifier.size(20.dp)) }
 }
