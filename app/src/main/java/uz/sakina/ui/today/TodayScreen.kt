@@ -320,6 +320,7 @@ private fun DialCard(ui: TodayUi, actions: TodayActions) {
                 nextLabel = stringResource(R.string.today_next, prayerName(c.prayer).uppercase()),
                 countdown = stringResource(R.string.today_countdown, c.minutes / 60, c.minutes % 60),
                 atLabel = stringResource(R.string.today_at, clock(c.at, zone)),
+                prayed = ui.prayed,
             )
             // Another day: its Fajr in the middle and its Maghrib below, no countdown.
             is DialCenter.Times -> PrayerDial(
@@ -328,6 +329,7 @@ private fun DialCard(ui: TodayUi, actions: TodayActions) {
                 nextLabel = prayerName(Prayer.FAJR).uppercase(),
                 countdown = clock(c.fajr, zone),
                 atLabel = "${prayerName(Prayer.MAGHRIB).uppercase()} ${clock(c.maghrib, zone)}",
+                prayed = ui.prayed,
             )
         }
     }
