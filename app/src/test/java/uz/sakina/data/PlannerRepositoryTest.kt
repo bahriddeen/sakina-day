@@ -61,15 +61,6 @@ class PlannerRepositoryTest {
         assertThat(repo.observeOverrides(day, day).first()).isEmpty()
     }
 
-    @Test fun reorderWritesPerDaySortOverrides() = runBlocking {
-        val a = repo.saveActivity(activity("A"))
-        val b = repo.saveActivity(activity("B"))
-        repo.reorder(day, listOf(b, a))
-        val overrides = repo.observeOverrides(day, day).first().associateBy { it.activityId }
-        assertThat(overrides.getValue(b).sortOrderOverride).isEqualTo(0)
-        assertThat(overrides.getValue(a).sortOrderOverride).isEqualTo(1)
-    }
-
     @Test fun deletingActivityCascadesToOverrides() = runBlocking {
         val id = repo.saveActivity(activity("Gym"))
         repo.setStatus(id, day, OccurrenceStatus.DONE, now)

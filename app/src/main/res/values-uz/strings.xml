@@ -72,33 +72,41 @@
         <item>yanvar</item><item>fevral</item><item>mart</item><item>aprel</item><item>may</item><item>iyun</item>
         <item>iyul</item><item>avgust</item><item>sentabr</item><item>oktabr</item><item>noyabr</item><item>dekabr</item>
     </string-array>
-    <string name="today_now_badge">HOZIR</string>
-    <string name="today_add_after">+ %1$sdan keyin vazifa qoʻshish</string>
-    <string name="today_show_done">%1$d ta bajarilganni koʻrsatish</string>
-    <string name="today_hide_done">%1$d ta bajarilganni yashirish</string>
+    <string name="today_now_badge">Hozir</string>
+    <string name="today_add_after">%1$sdan keyin vazifa qoʻshish</string>
+    <string name="today_show_done">%1$d ta bajarildi</string>
+    <string name="today_done_of">%2$d tadan %1$d bajarildi</string>
+    <string name="today_left">%1$d ta qoldi</string>
+    <string name="state_expanded">Ochiq</string>
+    <string name="state_collapsed">Yopiq</string>
     <string name="today_empty">Hozircha hech narsa rejalashtirilmagan. Birinchi faoliyatingizni yozib qoʻyish uchun + tugmasini bosing.</string>
     <string name="today_empty_past">Bu kuni hech narsa rejalashtirilmagan.</string>
+    <string name="today_plan_title">Har namozdan keyin nima qilishni rejalang</string>
+    <string name="today_plan_body">Namozdagi + ni bosing yoki shulardan biridan boshlang:</string>
+    <string name="today_suggest_plan">Ertangi kunni rejalash</string>
+    <string name="today_suggest_add">%1$s qoʻshish</string>
     <string name="today_next">KEYINGI · %1$s</string>
     <string name="today_at">SOAT %1$s</string>
     <string name="today_countdown">%1$ds %2$02dd</string>
     <string name="today_calendar">Kalendar</string>
     <string name="today_back_to_today">Bugun</string>
+    <string name="today_choose_day">Kunni tanlang</string>
     <string name="today_set_location_title">Namoz vaqtlarini koʻrish uchun shaharni tanlang</string>
     <string name="today_set_location_body">Namoz vaqtlari joylashuvingiz boʻyicha telefonda hisoblanadi.</string>
     <string name="today_set_location_cta">Sozlamalarni ochish</string>
     <string name="task_meta">%1$s · %2$d daq · %3$s</string>
     <string name="task_skip_today">Bugun oʻtkazish</string>
-    <string name="task_done_snack">Bajarildi</string>
+    <string name="task_done_snack">%1$s bajarildi</string>
     <string name="task_skipped_snack">Bugun uchun oʻtkazildi</string>
     <string name="task_deleted_snack">Vazifa oʻchirildi</string>
     <string name="unscheduled">Vaqtsiz</string>
 
-    <string name="quick_add_title">Tez qoʻshish</string>
     <string name="quick_add_placeholder">Nima qilasiz? masalan, xuftondan keyin 20 daqiqa kitob</string>
-    <string name="quick_add_submit">Yozib qoʻyish ↵</string>
+    <string name="quick_add_submit">Qoʻshish</string>
+    <string name="quick_add_today">Bugun</string>
+    <string name="quick_add_tomorrow">Ertaga</string>
+    <string name="quick_add_once">bir marta</string>
     <string name="quick_add_after_prayer">%1$sdan keyin</string>
-    <string name="quick_add_preview">Keyingi: %1$s</string>
-    <string name="quick_add_repeats">takror: %1$s</string>
     <string name="duration_min">%1$d daq</string>
     <string name="duration_h">%1$d s</string>
     <string name="duration_hm">%1$d s %2$d daq</string>
@@ -322,7 +330,7 @@
     <string name="today_zone_title">Telefoningiz endi %1$s vaqtida</string>
     <string name="today_zone_body">Namoz vaqtlari hali ham %1$s uchun. Safarda boʻlsangiz, joylashuvni yangilang.</string>
     <string name="today_zone_cta">Joylashuvni yangilash</string>
-    <string name="today_night_group">Tun · bomdoddan oldin</string>
+    <string name="today_night_group">Tun</string>
     <string name="settings_section_location">Joylashuv</string>
     <string name="settings_section_app">Ilova</string>
     <string name="settings_city_not_set">Tanlanmagan</string>
@@ -579,7 +587,7 @@
     <string name="habit_advanced">Qoʻshimcha sozlamalar</string>
     <string name="habit_days">Kunlar</string>
     <string name="habit_when">Qachon</string>
-    <string name="habit_after_prayer">%1$s dan keyin</string>
+    <string name="habit_after_prayer">%1$sdan keyin</string>
     <string name="habit_duration">Davomiylik</string>
     <string name="habit_category">Turkum</string>
     <string name="habit_streak_goal">Ketma-ketlik maqsadi</string>

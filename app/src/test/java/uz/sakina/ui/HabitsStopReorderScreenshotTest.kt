@@ -21,7 +21,7 @@ import uz.sakina.ui.habits.HabitDetailUi
 import uz.sakina.ui.habits.HabitsContent
 import uz.sakina.ui.habits.HabitsReorderContent
 import uz.sakina.ui.habits.HabitsUi
-import uz.sakina.ui.today.CalendarPopup
+import uz.sakina.ui.today.CalendarSheetContent
 
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w360dp-h1100dp-xxhdpi")
@@ -73,7 +73,7 @@ class HabitsStopReorderScreenshotTest : ScreenshotTestBase() {
 
     @Test fun calendarSundayFirst() = snap("calendar-sunday") {
         CompositionLocalProvider(LocalWeekStart provides DayOfWeek.SUNDAY) {
-            CalendarPopup(selected = today, today = today, onPick = {}, onDismiss = {})
+            CalendarSheetContent(selected = today, today = today, onPick = {})
         }
     }
 }

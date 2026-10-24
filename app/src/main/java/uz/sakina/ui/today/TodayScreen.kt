@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import uz.sakina.ui.components.AppSnackbarHost
 import uz.sakina.ui.icons.Cupertino
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,15 +19,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -47,12 +47,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringArrayResource
@@ -62,24 +58,22 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import kotlinx.coroutines.launch
-import sh.calvin.reorderable.ReorderableItem
-import sh.calvin.reorderable.rememberReorderableLazyListState
 import uz.sakina.R
-import uz.sakina.planner.Anchor
 import uz.sakina.planner.OccurrenceStatus
 import uz.sakina.planner.PlannedTask
-import uz.sakina.planner.PrayerBlock
 import uz.sakina.prayer.Prayer
 import uz.sakina.ui.categoryName
 import uz.sakina.ui.clock
-import uz.sakina.ui.components.Badge
+import uz.sakina.ui.durationText
+import uz.sakina.ui.components.CategoryDot
 import uz.sakina.ui.components.MCard
 import uz.sakina.ui.components.OutlineButton
 import uz.sakina.ui.components.ScreenHeader
@@ -95,11 +89,11 @@ data class TodayActions(
     val onToggleDone: (PlannedTask) -> Unit = {},
     val onSkip: (PlannedTask) -> Unit = {},
     val onRestoreStatus: (PlannedTask, OccurrenceStatus?) -> Unit = { _, _ -> },
-    val onReorder: (List<Long>) -> Unit = {},
     val onSelectDate: (LocalDate?) -> Unit = {},
     val onOpenSettings: () -> Unit = {},
     val onUndoDelete: () -> Unit = {},
     val onDismissUndo: () -> Unit = {},
+    val onSuggest: (TodaySuggestion, String) -> Unit = { _, _ -> },
 )
 
 @Composable
@@ -122,11 +116,11 @@ fun TodayScreen(
             onToggleDone = { vm.setDone(it, !it.isDone) },
             onSkip = vm::skip,
             onRestoreStatus = vm::setStatus,
-            onReorder = vm::reorder,
             onSelectDate = vm::selectDate,
             onOpenSettings = onOpenSettings,
             onUndoDelete = vm::undoDelete,
             onDismissUndo = vm::dismissUndo,
+            onSuggest = vm::addSuggestion,
         ),
     )
 }
@@ -137,8 +131,7 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var showCalendar by remember { mutableStateOf(false) }
-    val expandedDone = remember { mutableStateMapOf<Prayer, Boolean>() }
-    val localOrder = remember { mutableStateMapOf<Prayer, List<Long>>() }
+    val expanded = remember { mutableStateMapOf<String, Boolean>() }
     val skippedText = stringResource(R.string.task_skipped_snack)
     val doneText = stringResource(R.string.task_done_snack)
     val undoText = stringResource(R.string.undo)
@@ -158,22 +151,19 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
         }
     }
 
-    val listState = rememberLazyListState()
-    val reorderState = rememberReorderableLazyListState(listState) { from, to ->
-        val a = from.key as? String ?: return@rememberReorderableLazyListState
-        val b = to.key as? String ?: return@rememberReorderableLazyListState
-        val (pa, ida) = parseTaskKey(a) ?: return@rememberReorderableLazyListState
-        val (pb, idb) = parseTaskKey(b) ?: return@rememberReorderableLazyListState
-        if (pa != pb) return@rememberReorderableLazyListState
-        val block = ui.plan.blocks.single { it.prayer == pa }
-        val ids = localOrder[pa] ?: block.tasks.filter { it.activity.anchor is Anchor.AfterPrayer }.map { it.activity.id }
-        if (ida !in ids || idb !in ids) return@rememberReorderableLazyListState
-        localOrder[pa] = ids.toMutableList().apply { add(indexOf(idb), removeAt(indexOf(ida))) }
-        haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+    LaunchedEffect(ui.day) { expanded.clear() }
+
+    fun done(task: PlannedTask) {
+        haptics.performHapticFeedback(HapticFeedbackType.ToggleOn)
+        if (!task.isDone) announce(doneText.format(task.activity.title), task, task.status)
+        actions.onToggleDone(task)
     }
 
-    LaunchedEffect(ui.plan) { settledReorders(localOrder.toMap(), ui.plan).forEach { localOrder.remove(it) } }
-    LaunchedEffect(ui.day) { localOrder.clear() }
+    fun skip(task: PlannedTask) {
+        haptics.performHapticFeedback(HapticFeedbackType.ToggleOff)
+        actions.onSkip(task)
+        announce(skippedText, task, task.status)
+    }
 
     val hijri = ui.state.hijri(ui.day)
     // Short names in English ("Thu 15 Oct"), full ones in Uzbek ("Payshanba, 15-oktabr") and Russian ("Четверг, 15 октября").
@@ -201,7 +191,6 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
             }
 
             LazyColumn(
-                state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -230,7 +219,10 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
                 }
 
                 val totalTasks = ui.plan.blocks.sumOf { it.tasks.size } + ui.plan.looseTasks.size
-                if (totalTasks == 0) {
+                // An empty day from today on, with prayer times: how to plan it, and three tasks to start with.
+                if (totalTasks == 0 && ui.day >= ui.state.today && ui.state.schedule(ui.day) != null) {
+                    item(key = "plan") { PlanDayCard(actions.onSuggest) }
+                } else if (totalTasks == 0) {
                     item(key = "empty") {
                         Text(
                             stringResource(if (ui.day < ui.state.today) R.string.today_empty_past else R.string.today_empty),
@@ -241,50 +233,55 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
                 }
 
                 val hasSchedule = ui.state.schedule(ui.day) != null
+                // Night: fixed-time tasks before Fajr, under a moon instead of a prayer's tick circle.
                 if (hasSchedule && ui.plan.looseTasks.isNotEmpty()) {
-                    item(key = "night-label") { Text(stringResource(R.string.today_night_group), style = Type.Label, modifier = Modifier.padding(top = 4.dp, start = 4.dp)) }
-                    for (task in ui.plan.looseTasks) {
-                        item(key = "night-${task.activity.id}") {
-                            TaskCard(task, ui, handle = null, onToggle = { actions.onToggleDone(task) }, onOpen = { actions.onOpenTask(task) })
-                        }
+                    item(key = "night") {
+                        val fajr = ui.plan.blocks.firstOrNull()?.time
+                        TaskGroupCard(
+                            title = stringResource(R.string.today_night_group),
+                            tasks = ui.plan.looseTasks, ui = ui,
+                            isPast = ui.isToday && fajr != null && fajr <= ui.state.now,
+                            expanded = expanded["night"] == true, onToggleExpanded = { expanded["night"] = expanded["night"] != true },
+                            onDone = ::done, onSkip = ::skip, onOpen = actions.onOpenTask,
+                            leading = { Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) { Icon(Cupertino.Moon, null, tint = Tokens.TextSecondary, modifier = Modifier.size(20.dp)) } },
+                        )
                     }
                 }
 
                 for ((index, block) in ui.plan.blocks.withIndex()) {
                     val nextTime = ui.plan.blocks.getOrNull(index + 1)?.time ?: ui.state.schedule(ui.day)?.end
-                    val isPast = ui.isToday && nextTime != null && nextTime <= ui.state.now
-                    val isNow = ui.isToday && ui.state.currentPeriod == block.prayer
-                    blockItems(
-                        block = block,
-                        ui = ui,
-                        isNow = isNow,
-                        isPast = isPast,
-                        expanded = expandedDone[block.prayer] == true,
-                        onToggleExpanded = { expandedDone[block.prayer] = expandedDone[block.prayer] != true },
-                        order = localOrder[block.prayer],
-                        reorderState = reorderState,
-                        actions = actions,
-                        // Keep the dragged order on screen until the database emits it (see settledReorders).
-                        onDragStopped = { localOrder[block.prayer]?.let(actions.onReorder) },
-                        onDone = { task ->
-                            haptics.performHapticFeedback(HapticFeedbackType.ToggleOn)
-                            if (!task.isDone) announce(doneText, task, task.status)
-                            actions.onToggleDone(task)
-                        },
-                        onSkip = { task ->
-                            haptics.performHapticFeedback(HapticFeedbackType.ToggleOff)
-                            actions.onSkip(task)
-                            announce(skippedText, task, task.status)
-                        },
-                    )
+                    val key = block.prayer.name
+                    item(key = "prayer-$key") {
+                        val prayed = block.prayer in ui.prayed
+                        val name = prayerName(block.prayer)
+                        TaskGroupCard(
+                            title = name,
+                            time = block.time?.let { clock(it, ui.state.zone) },
+                            isNow = ui.isToday && ui.state.currentPeriod == block.prayer,
+                            tasks = block.tasks, ui = ui,
+                            isPast = ui.isToday && nextTime != null && nextTime <= ui.state.now,
+                            expanded = expanded[key] == true, onToggleExpanded = { expanded[key] = expanded[key] != true },
+                            onDone = ::done, onSkip = ::skip, onOpen = actions.onOpenTask,
+                            onAdd = if (hasSchedule) ({ actions.onAdd(block.prayer) }) else null,
+                            addLabel = stringResource(R.string.today_add_after, name),
+                            leading = {
+                                CheckCircle(prayed, name) {
+                                    haptics.performHapticFeedback(if (prayed) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+                                    actions.onTogglePrayer(block.prayer)
+                                }
+                            },
+                        )
+                    }
                 }
 
                 if (!hasSchedule && ui.plan.looseTasks.isNotEmpty()) {
-                    item(key = "loose-label") { Text(stringResource(R.string.unscheduled), style = Type.Label, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) }
-                    for (task in ui.plan.looseTasks) {
-                        item(key = "loose-${task.activity.id}") {
-                            TaskCard(task, ui, handle = null, onToggle = { actions.onToggleDone(task) }, onOpen = { actions.onOpenTask(task) })
-                        }
+                    item(key = "loose") {
+                        TaskGroupCard(
+                            title = stringResource(R.string.unscheduled),
+                            tasks = ui.plan.looseTasks, ui = ui, isPast = false,
+                            expanded = false, onToggleExpanded = {},
+                            onDone = ::done, onSkip = ::skip, onOpen = actions.onOpenTask,
+                        )
                     }
                 }
             }
@@ -303,14 +300,6 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
             onDismiss = { showCalendar = false },
         )
     }
-}
-
-private fun taskKey(p: Prayer, id: Long) = "task-${p.name}-$id"
-
-private fun parseTaskKey(key: String): Pair<Prayer, Long>? {
-    val parts = key.split('-')
-    if (parts.size != 3 || parts[0] != "task") return null
-    return runCatching { Prayer.valueOf(parts[1]) to parts[2].toLong() }.getOrNull()
 }
 
 @Composable
@@ -336,6 +325,7 @@ private fun DialCard(ui: TodayUi, actions: TodayActions) {
                 nextLabel = stringResource(R.string.today_next, prayerName(c.prayer).uppercase()),
                 countdown = stringResource(R.string.today_countdown, c.minutes / 60, c.minutes % 60),
                 atLabel = stringResource(R.string.today_at, clock(c.at, zone)),
+                prayed = ui.prayed,
             )
             // Another day: its Fajr in the middle and its Maghrib below, no countdown.
             is DialCenter.Times -> PrayerDial(
@@ -344,104 +334,114 @@ private fun DialCard(ui: TodayUi, actions: TodayActions) {
                 nextLabel = prayerName(Prayer.FAJR).uppercase(),
                 countdown = clock(c.fajr, zone),
                 atLabel = "${prayerName(Prayer.MAGHRIB).uppercase()} ${clock(c.maghrib, zone)}",
+                prayed = ui.prayed,
             )
         }
     }
 }
 
-private fun LazyListScope.blockItems(
-    block: PrayerBlock,
+/**
+ * One prayer (or Night) and the tasks after it, on one card. The header has the tick circle, the name and time,
+ * "Now" for the current prayer, how far along its tasks are and a + to add one. Done tasks fold away: once the
+ * prayer's time has passed, behind "1 done ⌄" while some are still open; and for any prayer, into the header's
+ * "4 of 4 done ⌄" once all are.
+ */
+@Composable
+private fun TaskGroupCard(
+    title: String,
+    tasks: List<PlannedTask>,
     ui: TodayUi,
-    isNow: Boolean,
     isPast: Boolean,
     expanded: Boolean,
     onToggleExpanded: () -> Unit,
-    order: List<Long>?,
-    reorderState: sh.calvin.reorderable.ReorderableLazyListState,
-    actions: TodayActions,
-    onDragStopped: () -> Unit,
     onDone: (PlannedTask) -> Unit,
     onSkip: (PlannedTask) -> Unit,
+    onOpen: (PlannedTask) -> Unit,
+    time: String? = null,
+    isNow: Boolean = false,
+    onAdd: (() -> Unit)? = null,
+    addLabel: String? = null,
+    leading: (@Composable () -> Unit)? = null,
 ) {
-    item(key = "prayer-${block.prayer}") {
-        PrayerRow(block, ui, prayed = block.prayer in ui.prayed, isNow = isNow, onToggle = { actions.onTogglePrayer(block.prayer) })
-    }
-
-    val anchoredIds = order ?: block.tasks.filter { it.activity.anchor is Anchor.AfterPrayer }.map { it.activity.id }
-    val ordered = if (order == null) block.tasks else {
-        val byId = block.tasks.associateBy { it.activity.id }
-        order.mapNotNull { byId[it] } + block.tasks.filter { it.activity.id !in order }
-    }
-    val doneCount = ordered.count { it.isDone }
-    val collapse = isPast && doneCount > 0 && !expanded
-    val visible = if (collapse) ordered.filterNot { it.isDone } else ordered
-
-    for (task in visible) {
-        val key = taskKey(block.prayer, task.activity.id)
-        item(key = key) {
-            ReorderableItem(reorderState, key = key) { dragging ->
-                val draggable = task.activity.anchor is Anchor.AfterPrayer && task.activity.id in anchoredIds
-                SwipeTask(task, onDone = onDone, onSkip = onSkip) {
-                    TaskCard(
-                        task, ui,
-                        dragging = dragging,
-                        handle = if (draggable) Modifier.draggableHandle(onDragStopped = { onDragStopped() }) else null,
-                        onToggle = { onDone(task) },
-                        onOpen = { actions.onOpenTask(task) },
-                    )
-                }
+    val doneCount = tasks.count { it.isDone }
+    val open = tasks.size - doneCount
+    // A passed prayer folds its done tasks; any prayer folds once all its tasks are done, the current one too.
+    val folds = doneCount > 0 && (isPast || open == 0)
+    val shown = if (folds && !expanded) tasks.filterNot { it.isDone } else tasks
+    val shape = RoundedCornerShape(14.dp)
+    Column(
+        Modifier.fillMaxWidth().clip(shape).background(Tokens.Card)
+            .border(if (isNow) 1.5.dp else 1.dp, if (isNow) Tokens.Selected else Tokens.Border, shape)
+            .animateContentSize(),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 14.dp, end = if (onAdd != null) 2.dp else 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (leading != null) {
+                leading()
+                Spacer(Modifier.width(12.dp))
+            }
+            Text(title, style = Type.BodyStrong.copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
+            if (time != null) {
+                Text(time, style = Type.Secondary.copy(fontSize = 15.sp, fontFeatureSettings = "tnum"), modifier = Modifier.padding(start = 8.dp))
+            }
+            if (isNow) NowPill(Modifier.padding(start = 10.dp))
+            Spacer(Modifier.weight(1f))
+            when {
+                tasks.isEmpty() -> Unit
+                open > 0 -> Text(stringResource(R.string.today_left, open), style = Type.Secondary, modifier = Modifier.padding(start = 8.dp))
+                else -> FoldToggle(stringResource(R.string.today_done_of, doneCount, tasks.size), expanded, onToggleExpanded)
+            }
+            if (onAdd != null) {
+                Box(
+                    Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onAdd)
+                        .semantics { contentDescription = addLabel.orEmpty() },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Cupertino.Plus, null, tint = Tokens.Ink, modifier = Modifier.size(20.dp)) }
             }
         }
-    }
-
-    if (isPast && doneCount > 0) {
-        item(key = "done-toggle-${block.prayer}") {
-            // A chevron shows it opens and closes: down while the done tasks are hidden, up while they're shown.
-            val turn by androidx.compose.animation.core.animateFloatAsState(if (expanded) 180f else 0f, label = "doneChevron")
-            Row(
-                Modifier.padding(start = 20.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onToggleExpanded)
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    stringResource(if (expanded) R.string.today_hide_done else R.string.today_show_done, doneCount),
-                    style = Type.Secondary.copy(fontSize = 13.sp),
-                )
-                Icon(
-                    Cupertino.ChevronDown, null, tint = Tokens.TextSecondary,
-                    modifier = Modifier.padding(start = 4.dp).size(13.dp).graphicsLayer { rotationZ = turn },
-                )
+        for (task in shown) {
+            HorizontalDivider(color = Tokens.Hairline)
+            SwipeTask(task, onDone = onDone, onSkip = onSkip) {
+                TaskRow(task, ui, onToggle = { onDone(task) }, onOpen = { onOpen(task) })
             }
         }
-    }
-
-    if (ui.state.schedule(ui.day) != null) {
-        item(key = "add-${block.prayer}") {
-            AddAfterRow(prayerName(block.prayer)) { actions.onAdd(block.prayer) }
+        if (folds && open > 0) {
+            HorizontalDivider(color = Tokens.Hairline)
+            // 46 dp + the toggle's own 8 dp: in line with the task titles.
+            Box(Modifier.padding(start = 46.dp, top = 4.dp, bottom = 4.dp)) {
+                FoldToggle(stringResource(R.string.today_show_done, doneCount), expanded, onToggleExpanded)
+            }
         }
     }
 }
 
+/** "1 done ⌄": shows or hides a prayer's done tasks; the chevron turns up while they're shown. */
 @Composable
-private fun PrayerRow(block: PrayerBlock, ui: TodayUi, prayed: Boolean, isNow: Boolean, onToggle: () -> Unit) {
-    val haptics = LocalHapticFeedback.current
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(20.dp)) { Box(Modifier.size(6.dp).clip(CircleShape).background(Tokens.Ink)) }
-        MCard(Modifier.weight(1f), padding = 14.dp) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                CheckCircle(
-                    checked = prayed,
-                    label = prayerName(block.prayer),
-                    onClick = {
-                        haptics.performHapticFeedback(if (prayed) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
-                        onToggle()
-                    },
-                )
-                Text(prayerName(block.prayer), style = Type.BodyStrong.copy(fontSize = 19.sp), modifier = Modifier.padding(start = 12.dp).weight(1f))
-                if (block.time != null) Text(clock(block.time!!, ui.state.zone), style = Type.MonoStrong.copy(fontSize = 17.sp))
-                if (isNow) Badge(stringResource(R.string.today_now_badge), Tokens.Now, Tokens.OnNow, Modifier.padding(start = 10.dp))
-            }
-        }
+private fun FoldToggle(text: String, expanded: Boolean, onClick: () -> Unit) {
+    val turn by animateFloatAsState(if (expanded) 180f else 0f, label = "foldChevron")
+    val stateText = stringResource(if (expanded) R.string.state_expanded else R.string.state_collapsed)
+    Row(
+        Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(8.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { stateDescription = stateText }
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text, style = Type.Secondary)
+        Icon(Cupertino.ChevronDown, null, tint = Tokens.TextSecondary, modifier = Modifier.padding(start = 6.dp).size(13.dp).graphicsLayer { rotationZ = turn })
+    }
+}
+
+@Composable
+private fun NowPill(modifier: Modifier = Modifier) {
+    Row(
+        modifier.clip(CircleShape).background(Tokens.Inset).padding(horizontal = 10.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(7.dp).clip(CircleShape).background(Tokens.Gold))
+        Text(stringResource(R.string.today_now_badge), style = Type.Secondary.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Tokens.Ink), modifier = Modifier.padding(start = 6.dp))
     }
 }
 
@@ -469,8 +469,7 @@ private fun SwipeTask(task: PlannedTask, onDone: (PlannedTask) -> Unit, onSkip: 
     SwipeToDismissBox(
         state = state,
         // Swiping is the only other way to skip, and TalkBack can't swipe a row.
-        modifier = Modifier.padding(start = 20.dp)
-            .semantics { customActions = listOf(CustomAccessibilityAction(skipLabel) { onSkip(task); true }) },
+        modifier = Modifier.semantics { customActions = listOf(CustomAccessibilityAction(skipLabel) { onSkip(task); true }) },
         backgroundContent = {
             val dir = state.dismissDirection
             val color by animateColorAsState(
@@ -482,7 +481,7 @@ private fun SwipeTask(task: PlannedTask, onDone: (PlannedTask) -> Unit, onSkip: 
                 label = "swipe",
             )
             Box(
-                Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(color).padding(horizontal = 18.dp),
+                Modifier.fillMaxSize().background(color).padding(horizontal = 18.dp),
                 contentAlignment = if (dir == SwipeToDismissBoxValue.EndToStart) Alignment.CenterEnd else Alignment.CenterStart,
             ) {
                 if (dir == SwipeToDismissBoxValue.StartToEnd) Icon(Cupertino.Checkmark, null, tint = Tokens.OnSelected)
@@ -505,120 +504,117 @@ private fun SwipeTask(task: PlannedTask, onDone: (PlannedTask) -> Unit, onSkip: 
     ) { content() }
 }
 
+/** A task inside its prayer's card: tick box, title, then "16:07 · 20 min · ● Educational". */
 @Composable
-private fun TaskCard(
-    task: PlannedTask,
-    ui: TodayUi,
-    dragging: Boolean = false,
-    handle: Modifier?,
-    onToggle: () -> Unit,
-    onOpen: () -> Unit,
-) {
-    val shape = RoundedCornerShape(10.dp)
+private fun TaskRow(task: PlannedTask, ui: TodayUi, onToggle: () -> Unit, onOpen: () -> Unit) {
+    val boxShape = RoundedCornerShape(6.dp)
     Row(
-        Modifier.fillMaxWidth().clip(shape).background(Tokens.Card)
-            .border(1.dp, if (dragging) Tokens.Selected else Tokens.Border, shape)
-            .clickable(onClick = onOpen)
-            .padding(horizontal = 10.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().background(Tokens.Card).clickable(onClick = onOpen).padding(horizontal = 14.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
-            if (handle != null) Icon(Cupertino.DragDots, null, tint = Tokens.Label, modifier = handle)
-            else Icon(Cupertino.Clock, null, tint = Tokens.Label, modifier = Modifier.size(16.dp))
+        // Lined up under the prayer's 28 dp circle.
+        Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.size(22.dp).clip(boxShape)
+                    .background(if (task.isDone) Tokens.CheckboxChecked else Color.Transparent)
+                    .border(1.5.dp, if (task.isDone) Tokens.CheckboxChecked else Tokens.TextSecondary, boxShape)
+                    .toggleable(value = task.isDone, role = Role.Checkbox, onValueChange = { onToggle() })
+                    .semantics { contentDescription = task.activity.title },
+                contentAlignment = Alignment.Center,
+            ) { if (task.isDone) Icon(Cupertino.Checkmark, null, tint = Tokens.OnSelected, modifier = Modifier.size(16.dp)) }
         }
-        Box(
-            Modifier.padding(start = 6.dp).size(22.dp).clip(RoundedCornerShape(5.dp))
-                .background(if (task.isDone) Tokens.CheckboxChecked else Color.Transparent)
-                .border(1.5.dp, if (task.isDone) Tokens.CheckboxChecked else Tokens.TextSecondary, RoundedCornerShape(5.dp))
-                .toggleable(value = task.isDone, role = Role.Checkbox, onValueChange = { onToggle() })
-                .semantics { contentDescription = task.activity.title },
-            contentAlignment = Alignment.Center,
-        ) { if (task.isDone) Icon(Cupertino.Checkmark, null, tint = Tokens.OnSelected, modifier = Modifier.size(16.dp)) }
         Column(Modifier.padding(start = 12.dp).weight(1f)) {
-            Text(
-                task.activity.title,
-                style = Type.TaskTitle.copy(
-                    color = if (task.isDone) Tokens.TextSecondary else Tokens.Ink,
-                    textDecoration = if (task.isDone) TextDecoration.LineThrough else null,
-                ),
-            )
-            val start = task.start?.let { clock(it, ui.state.zone) } ?: "--:--"
-            Text(stringResource(R.string.task_meta, start, task.activity.durationMin, categoryName(task.activity.category)), style = Type.Mono)
+            Text(task.activity.title, style = Type.TaskTitle.copy(fontSize = 16.sp, color = if (task.isDone) Tokens.TextSecondary else Tokens.Ink))
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+                // No start time without a prayer schedule: just "15 min · ● Spiritual".
+                val start = task.start?.let { clock(it, ui.state.zone) }
+                val meta = Type.Secondary.copy(fontSize = 13.5.sp, fontFeatureSettings = "tnum")
+                Text(listOfNotNull(start, durationText(task.activity.durationMin)).joinToString(" · ") + " · ", style = meta)
+                CategoryDot(task.activity.category, size = 7.dp)
+                Text(categoryName(task.activity.category), style = meta, modifier = Modifier.padding(start = 5.dp))
+            }
         }
     }
 }
 
-@Composable
-private fun AddAfterRow(prayer: String, onClick: () -> Unit) {
-    val dashes = Tokens.PillBorder
-    Box(
-        Modifier.padding(start = 20.dp).fillMaxWidth().height(40.dp)
-            .drawBehind {
-                drawRoundRect(
-                    color = dashes,
-                    cornerRadius = CornerRadius(10.dp.toPx()),
-                    style = Stroke(width = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f))),
-                )
-            }
-            .clip(RoundedCornerShape(10.dp))
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(stringResource(R.string.today_add_after, prayer), style = Type.Secondary.copy(fontSize = 14.sp))
-    }
-}
-
+/** "Choose a day" in a bottom sheet; picking a day (or "Today") slides it away first. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarPopup(selected: LocalDate, today: LocalDate, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {
+    val sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = Tokens.Card) {
+        CalendarSheetContent(selected, today) { day -> scope.launch { sheetState.hide() }.invokeOnCompletion { onPick(day) } }
+    }
+}
+
+/** A month of days, the user's week start first: the shown day filled, today in bold, "Today" at the bottom. */
+@Composable
+fun CalendarSheetContent(selected: LocalDate, today: LocalDate, onPick: (LocalDate) -> Unit) {
     var month by rememberSaveable { mutableStateOf(selected.withDayOfMonth(1).toEpochDay()) }
     val first = LocalDate.ofEpochDay(month)
     val months = stringArrayResource(R.array.months)
     val dayNames = stringArrayResource(R.array.weekdays_min)
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.clip(RoundedCornerShape(20.dp)).background(Tokens.Card).padding(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("‹", style = Type.Big.copy(fontSize = 28.sp), modifier = Modifier.clickable { month = first.minusMonths(1).toEpochDay() }.padding(horizontal = 12.dp))
-                Text("${months[first.monthValue - 1]} ${first.year}", style = Type.CardTitle, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                Text("›", style = Type.Big.copy(fontSize = 28.sp), modifier = Modifier.clickable { month = first.plusMonths(1).toEpochDay() }.padding(horizontal = 12.dp))
-            }
-            Spacer(Modifier.height(12.dp))
-            val weekStart = uz.sakina.ui.LocalWeekStart.current
-            val order = uz.sakina.planner.weekOrder(weekStart)
-            Row { order.forEach { Text(dayNames[it - 1], style = Type.Secondary, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center) } }
-            val lead = uz.sakina.planner.calendarLead(first, weekStart)
-            val cells = List(lead) { null } + (1..first.lengthOfMonth()).map { first.withDayOfMonth(it) }
-            cells.chunked(7).forEach { week ->
-                Row(Modifier.padding(top = 6.dp)) {
-                    for (i in 0 until 7) {
-                        val d = week.getOrNull(i)
-                        Box(Modifier.weight(1f).height(44.dp), contentAlignment = Alignment.Center) {
-                            if (d != null) {
-                                val isSel = d == selected
-                                Box(
-                                    Modifier.size(40.dp).clip(CircleShape).background(if (isSel) Tokens.Selected else Color.Transparent)
-                                        .clickable { onPick(d) },
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        "${d.dayOfMonth}",
-                                        style = Type.Body.copy(
-                                            color = if (isSel) Tokens.OnSelected else Tokens.Ink,
-                                            fontWeight = if (d == today) androidx.compose.ui.text.font.FontWeight.Bold else null,
-                                        ),
-                                    )
-                                }
+    val center = androidx.compose.ui.text.style.TextAlign.Center
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
+        Text(stringResource(R.string.today_choose_day), style = Type.CardTitle.copy(fontWeight = FontWeight.SemiBold))
+        Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            MonthArrow(Cupertino.ChevronBack, stringResource(R.string.cd_previous_month)) { month = first.minusMonths(1).toEpochDay() }
+            Text(
+                "${months[first.monthValue - 1]} ${first.year}",
+                style = Type.BodyStrong.copy(fontWeight = FontWeight.SemiBold),
+                textAlign = center, modifier = Modifier.weight(1f),
+            )
+            MonthArrow(Cupertino.ChevronForward, stringResource(R.string.cd_next_month)) { month = first.plusMonths(1).toEpochDay() }
+        }
+        val weekStart = uz.sakina.ui.LocalWeekStart.current
+        val order = uz.sakina.planner.weekOrder(weekStart)
+        Row(Modifier.padding(top = 8.dp, bottom = 4.dp)) {
+            order.forEach { Text(dayNames[it - 1], style = Type.Secondary.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f), textAlign = center) }
+        }
+        val lead = uz.sakina.planner.calendarLead(first, weekStart)
+        val cells = List(lead) { null } + (1..first.lengthOfMonth()).map { first.withDayOfMonth(it) }
+        // Always six rows, so the sheet keeps its height from month to month.
+        val weeks = cells.chunked(7).let { it + List(6 - it.size) { emptyList() } }
+        weeks.forEach { week ->
+            Row {
+                for (i in 0 until 7) {
+                    val d = week.getOrNull(i)
+                    Box(Modifier.weight(1f).height(52.dp), contentAlignment = Alignment.Center) {
+                        if (d != null) {
+                            val isSel = d == selected
+                            Box(
+                                Modifier.size(44.dp).clip(CircleShape).background(if (isSel) Tokens.Selected else Color.Transparent)
+                                    .clickable { onPick(d) },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    "${d.dayOfMonth}",
+                                    style = Type.Body.copy(
+                                        color = if (isSel) Tokens.OnSelected else Tokens.Ink,
+                                        fontWeight = if (isSel || d == today) FontWeight.Bold else null,
+                                    ),
+                                )
                             }
                         }
                     }
                 }
             }
-            androidx.compose.material3.HorizontalDivider(Modifier.padding(top = 12.dp), color = Tokens.Hairline)
-            Text(
-                stringResource(R.string.today_back_to_today),
-                style = Type.Body,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().clickable { onPick(today) }.padding(top = 14.dp, bottom = 4.dp),
-            )
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.End) {
+            Box(
+                Modifier.heightIn(min = 48.dp).clip(CircleShape).border(1.dp, Tokens.Label, CircleShape)
+                    .clickable(role = Role.Button) { onPick(today) }.padding(horizontal = 20.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(stringResource(R.string.today_back_to_today), style = Type.Body.copy(fontWeight = FontWeight.SemiBold)) }
         }
     }
+}
+
+@Composable
+private fun MonthArrow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, null, tint = Tokens.Ink, modifier = Modifier.size(20.dp)) }
 }

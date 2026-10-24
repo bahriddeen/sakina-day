@@ -71,11 +71,17 @@ class TodayViewModelTest {
         assertThat(chimes.get()).isEqualTo(2)
     }
 
-    @Test fun reorderPersistsForThatDayOnly() {
-        vm.reorder(listOf(ids[1], ids[0]))
-        vm.ui.await { it != null && it.plan.blocks.single { b -> b.prayer == Prayer.ISHA }.tasks.first().activity.title == "Gym" }
+    @Test fun aSuggestionIsAddedAsAOneTimeTaskOnTheShownDay() {
         vm.selectDate(day.plusDays(1))
-        vm.ui.await { it != null && it.day == day.plusDays(1) && it.plan.blocks.single { b -> b.prayer == Prayer.ISHA }.tasks.first().activity.title == "Night Dhikr" }
+        vm.ui.await { it != null && it.day == day.plusDays(1) }
+        vm.addSuggestion(TodaySuggestion.PLAN_TOMORROW, "Plan tomorrow")
+        val task = vm.ui.await { it != null && it.plan.blocks.any { b -> b.tasks.any { t -> t.activity.title == "Plan tomorrow" } } }!!
+            .plan.blocks.single { it.prayer == Prayer.ISHA }.tasks.single { it.activity.title == "Plan tomorrow" }.activity
+        assertThat(task.rule).isEqualTo(uz.sakina.planner.RecurrenceRule.Once(day.plusDays(1)))
+        assertThat(task.durationMin to task.category).isEqualTo(5 to uz.sakina.planner.Category.FINANCIAL)
+        // Only that day.
+        vm.selectDate(day.plusDays(2))
+        vm.ui.await { it != null && it.day == day.plusDays(2) && it.plan.blocks.none { b -> b.tasks.any { t -> t.activity.title == "Plan tomorrow" } } }
     }
 
     @Test fun deleteCanBeUndone() {
