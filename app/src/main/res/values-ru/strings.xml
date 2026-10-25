@@ -657,7 +657,11 @@
     <string name="cd_previous_month">Предыдущий месяц</string>
     <string name="cd_next_month">Следующий месяц</string>
     <string name="notes_title">Заметки</string>
-    <string name="notes_empty">Заметок пока нет. Удерживайте день в календаре, чтобы добавить.</string>
+    <string name="notes_empty">Как прошёл день? Достаточно одной строки.</string>
+    <string name="notes_add">Добавить</string>
+    <string name="notes_add_today">Написать заметку за сегодня</string>
+    <string name="notes_other_day_hold">Для другого дня нажмите и удерживайте его в календаре выше.</string>
+    <string name="notes_other_day_tap">Для другого дня нажмите на него в календаре выше.</string>
     <string name="notes_hint">Как всё прошло?</string>
     <string name="book_detail_title">Книга</string>
     <string name="book_edit_title">Изменить книгу</string>

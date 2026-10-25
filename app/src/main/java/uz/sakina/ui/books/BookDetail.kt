@@ -260,7 +260,7 @@ fun BookDetailContent(
                     )
                 }
             }
-            item { NotesCard(notes, onOpen = { noteDay = it }) }
+            item { NotesCard(notes, ui.today, stringResource(R.string.notes_other_day_tap), onOpen = { noteDay = it }) }
         }
     }
     noteDay?.let { day -> NoteDialog(day, noteDays[day]?.text.orEmpty(), onDismiss = { noteDay = null }, onSave = { onSaveNote(day, it); noteDay = null }) }
