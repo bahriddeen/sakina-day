@@ -98,7 +98,7 @@ fun FolderEditorSheet(draft: FolderDraft, onSave: suspend (FolderDraft) -> Boole
                 if (d.iconKey != null || d.colorKey != null) BarText(stringResource(R.string.notes_default), { d = d.copy(iconKey = null, colorKey = null) })
             }
             ColorGrid(d.colorKey, { d = d.copy(colorKey = it) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), noneKey = null)
-            Box(Modifier.weight(1f)) { IconPicker(d.iconKey, d.colorKey, { d = d.copy(iconKey = it) }) }
+            Box(Modifier.weight(1f)) { IconPicker(d.iconKey, d.colorKey, { d = d.copy(iconKey = it) }, withEmoji = true) }
         }
     }
 }

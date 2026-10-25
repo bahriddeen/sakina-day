@@ -60,12 +60,26 @@ open class ScreensScreenshotTest : ScreenshotTestBase() {
         )
     }
 
+    @Config(qualifiers = "w360dp-h1250dp-xxhdpi")
     @Test fun entry() = snap("entry") {
         EntryContent(
             EntryState(
-                loaded = true, day = today, title = "Gym/Workout", anchor = AnchorKind.PRAYER, prayer = Prayer.ISHA, duration = "90",
-                repeat = RepeatKind.WEEKLY, date = today, weeklyDays = setOf(1, 2, 3, 4, 5), category = Category.PHYSICAL,
-                preview = EntryPreview(today.plusDays(1), 14, 90),
+                loaded = true, day = today, title = "English lesson", anchor = AnchorKind.FIXED, fixedMinute = 8 * 60, duration = "45",
+                repeat = RepeatKind.WEEKLY, date = today, weeklyDays = setOf(1, 3, 6), category = Category.EDUCATIONAL,
+                preview = EntryPreview(today.plusDays(4), 8, 45),
+            ),
+            {}, {}, {}, {},
+        )
+    }
+
+    @Config(qualifiers = "w360dp-h1700dp-xxhdpi")
+    @Test fun entryEdit() = snap("entry-edit") {
+        val dinner = act(9, "Family dinner", Category.SOCIAL, RecurrenceRule.Daily, 60).copy(anchor = Anchor.AfterPrayer(Prayer.MAGHRIB), iconKey = "material:meal", colorKey = "pink", streakGoal = 30)
+        EntryContent(
+            EntryState(
+                loaded = true, editing = dinner, day = today, title = "Family dinner", anchor = AnchorKind.PRAYER, prayer = Prayer.MAGHRIB, duration = "60",
+                repeat = RepeatKind.DAILY, date = today, category = Category.SOCIAL, trackHabit = true, asHabit = false,
+                iconKey = "material:meal", colorKey = "pink", streakGoal = 30, preview = EntryPreview(today.plusDays(1), 19, 60),
             ),
             {}, {}, {}, {},
         )

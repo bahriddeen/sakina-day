@@ -34,7 +34,10 @@ class CategoryClassifier(private val keywords: Map<String, Category>) {
                 ?: continue
             votes[category] = (votes[category] ?: 0) + 1
         }
-        return votes.maxByOrNull { it.value }?.key
+        // A tie goes to Spiritual: a faith word names what the task is about ("Read Quran", "Qur'on o'qish").
+        val top = votes.values.maxOrNull() ?: return null
+        val tied = votes.filterValues { it == top }.keys
+        return if (Category.SPIRITUAL in tied) Category.SPIRITUAL else tied.first()
     }
 
     companion object {

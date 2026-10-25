@@ -5,11 +5,11 @@
 
     <string name="cancel">Bekor qilish</string>
     <string name="done">Tayyor</string>
+    <string name="close">Yopish</string>
     <string name="save">Saqlash</string>
     <string name="delete">Oʻchirish</string>
     <string name="undo">Qaytarish</string>
     <string name="add">Qoʻshish</string>
-    <string name="confirm">Tasdiqlash</string>
     <string name="edit_details">Batafsil</string>
 
     <string name="nav_today">Bugun</string>
@@ -61,8 +61,6 @@
     <string-array name="weekdays_min">
         <item>Du</item><item>Se</item><item>Ch</item><item>Pa</item><item>Ju</item><item>Sh</item><item>Ya</item>
     </string-array>
-
-    <string name="today_title">Bugun · %1$s</string>
     <!-- Bugungi sana sarlavhasi: toʻliq nomlar ("Payshanba, 15-oktabr"). -->
     <string name="today_date_label">%1$s, %2$d-%3$s</string>
     <string-array name="today_weekdays">
@@ -90,6 +88,8 @@
     <string name="today_countdown">%1$ds %2$02dd</string>
     <string name="today_calendar">Kalendar</string>
     <string name="today_back_to_today">Bugun</string>
+    <string name="today_qazo">Qazo</string>
+    <string name="today_note">Qaydlar</string>
     <string name="today_choose_day">Kunni tanlang</string>
     <string name="today_set_location_title">Namoz vaqtlarini koʻrish uchun shaharni tanlang</string>
     <string name="today_set_location_body">Namoz vaqtlari joylashuvingiz boʻyicha telefonda hisoblanadi.</string>
@@ -119,51 +119,96 @@
     <string name="repeat_every_n_days">har %1$d kunda</string>
     <string name="repeat_every_n_weeks">har %1$d haftada</string>
 
-    <string name="entry_new_title">Yangi yozuv</string>
-    <string name="entry_new_subtitle">kalendaringizga qoʻshiladi</string>
-    <string name="entry_edit_title">Yozuvni tahrirlash</string>
-    <string name="entry_edit_subtitle">oʻzgarishlar keyingi takrorlarga taʼsir qiladi</string>
-    <string name="entry_title_placeholder">Faoliyat nomi…</string>
+    <string name="entry_new_title">Yangi vazifa</string>
+    <string name="entry_edit_title">Vazifani tahrirlash</string>
     <string name="entry_when">Qachon</string>
-    <string name="entry_when_sub">namozni tanlang · yoki aniq vaqt belgilang</string>
-    <string name="entry_fixed">Aniq vaqt</string>
-    <string name="entry_start_time">Boshlanish vaqti</string>
-    <string name="entry_duration">Davomiyligi (daq)</string>
+    <string name="entry_fixed">Vaqtni belgilash</string>
+    <string name="entry_start_time">Boshlanishi</string>
     <string name="entry_repeat">Takrorlanish</string>
-    <string name="entry_repeat_sub">bu qanchalik tez-tez takrorlanadi?</string>
     <string name="entry_once">Bir marta</string>
     <string name="entry_daily">Har kuni</string>
     <string name="entry_weekdays">Ish kunlari</string>
     <string name="entry_weekly">Har hafta</string>
     <string name="entry_monthly">Har oy</string>
     <string name="entry_custom">Boshqacha</string>
-    <string name="entry_weekly_hint">Kunlarni tanlang</string>
     <string name="entry_monthly_same">Oʻsha kuni</string>
     <string name="entry_monthly_first_friday">Birinchi juma</string>
     <string name="entry_monthly_first_weekday">Birinchi %1$s</string>
     <string name="entry_monthly_last">Oxirgi kun</string>
-    <string name="entry_every">har</string>
+    <string name="entry_every">Har</string>
     <string name="entry_days">kun</string>
     <string name="entry_weeks">hafta</string>
     <string name="entry_date">Sana</string>
-    <string name="entry_preview">Koʻrib chiqish</string>
-    <string name="entry_preview_sub">qanday takrorlanadi</string>
-    <string name="entry_next_occurrence">Keyingi marta</string>
-    <string name="entry_this_month">Shu oyda</string>
-    <string name="entry_duration_label">Davomiyligi</string>
-    <string name="entry_none">—</string>
-    <string name="entry_category">Yoʻnalish</string>
-    <string name="entry_scope_title">Takrorlanuvchi faoliyatni oʻzgartirish</string>
-    <string name="entry_scope_this_day">Faqat shu kun</string>
-    <string name="entry_scope_future">Keyingi barchasi</string>
-    <string name="entry_delete_confirm">Bu faoliyat va uning tarixi oʻchirilsinmi?</string>
+    <string name="entry_scope_title">Faqat shu kunni oʻzgartirasizmi?</string>
+    <string name="entry_scope_this_day">Faqat %1$s</string>
+    <string name="entry_scope_future">Shu va keyingi barcha kunlar</string>
+    <string name="entry_area">Soha</string>
+    <string name="entry_next">Keyingisi: %1$s</string>
+    <string name="entry_next_more">Keyingisi: %1$s · bu oy yana %2$d ta</string>
+    <string name="entry_no_next">Oldinda boshqa kun yoʻq</string>
+    <string name="entry_when_after">%1$s, %2$sdan keyin</string>
+    <string name="entry_when_at">%1$s, soat %2$s</string>
+    <string name="entry_day_today">bugun</string>
+    <string name="entry_day_tomorrow">ertaga</string>
+    <string name="entry_track_habit">Odat sifatida kuzatish</string>
+    <string name="entry_track_habit_sub">Odatlar boʻlimida ketma-ketlik va tarix</string>
+    <string name="entry_track_habit_once">Takrorlanadigan vazifani odat sifatida kuzatish mumkin</string>
+    <string name="entry_icon_colour">Belgi va rang</string>
+    <string name="entry_stop">Takrorlashni toʻxtatish</string>
+    <string name="entry_stop_sub">Bugundan keyin tugaydi. Tarixi saqlanadi.</string>
+    <string name="entry_delete">Vazifani oʻchirish</string>
+    <string name="entry_delete_habit">Odatni oʻchirish</string>
+    <string name="entry_scope_body">«%1$s» takrorlanadi. Siz uning %2$s oʻzgartirdingiz.</string>
+    <string name="entry_keep_editing">Tahrirlashda davom etish</string>
+    <string name="entry_change_name">nomini</string>
+    <string name="entry_change_time">vaqtini</string>
+    <string name="entry_change_length">davomiyligini</string>
+    <string name="entry_change_repeat">takrorlanishini</string>
+    <string name="entry_change_area">sohasini</string>
+    <string name="cd_less">Kamroq</string>
+    <string name="cd_more">Koʻproq</string>
 
     <string name="habits_title">Odatlar</string>
-    <string name="habits_tracking">%1$d ta odat kuzatilmoqda</string>
-    <string name="habits_tracking_one">1 ta odat kuzatilmoqda</string>
-    <string name="habits_legend">toʻldirilgan = bajarilgan · nuqta = rejalashtirilmagan</string>
-    <string name="habits_cadence_rate">%1$s · %2$d%%</string>
-    <string name="habits_streak_unit">k</string>
+
+    <string name="habits_group_today">Bugun</string>
+
+    <string name="habits_group_not_today">Bugun emas</string>
+
+    <string name="habits_group_quitting">Tashlanayotgan odatlar</string>
+
+    <string name="habits_left_today">Bugun %1$d ta qoldi</string>
+
+    <string name="habits_all_done_today">Bugun hammasi bajarildi</string>
+
+    <string name="habits_nothing_today">Bugunga reja yoʻq</string>
+
+    <string name="habits_strip_legend">Oxirgi 14 kun · toʻldirilgan = bajarilgan · nuqta = rejalashtirilmagan</string>
+
+    <string name="habit_streak_none">Hali seriya yoʻq</string>
+
+    <plurals name="habit_streak_words">
+
+        <item quantity="one">%1$d kun ketma-ket</item>
+
+        <item quantity="other">%1$d kun ketma-ket</item>
+
+    </plurals>
+
+    <plurals name="habit_clean_words">
+
+        <item quantity="one">%1$d kun toza</item>
+
+        <item quantity="other">%1$d kun toza</item>
+
+    </plurals>
+
+    <plurals name="habit_best_words">
+
+        <item quantity="one">Eng koʻpi: %1$d kun</item>
+
+        <item quantity="other">Eng koʻpi: %1$d kun</item>
+
+    </plurals>
     <string name="habits_best">eng yaxshi %1$d</string>
     <string name="habits_empty_title">Birinchi odatingizni boshlang</string>
     <string name="habits_empty_body">Namozdan keyin takrorlanadigan ish.</string>
@@ -209,13 +254,14 @@
     <string name="stats_empty_body">Bir nechta faoliyatni bajaring — diagramma va tendensiyalaringiz shu yerda paydo boʻladi.</string>
 
     <string name="books_title">Kitoblar</string>
-    <string name="books_reading">Hozir oʻqilmoqda</string>
+    <string name="books_reading">Oʻqilmoqda</string>
     <string name="books_count">%1$d ta kitob</string>
     <string name="books_count_one">1 ta kitob</string>
     <string name="books_empty">Hozircha oʻqilayotgan kitob yoʻq.</string>
-    <string name="books_show_finished">Tugallanganlarni koʻrsatish · %1$d</string>
-    <string name="books_hide_finished">Tugallanganlarni yashirish · %1$d</string>
-    <string name="books_progress">%1$d / %2$d · %3$d%%</string>
+    <string name="books_progress">%1$d-bet, jami %2$d · %3$d%%</string>
+    <string name="books_finished">Tugallangan</string>
+    <string name="books_hide">Yashirish</string>
+    <string name="books_finished_line">%1$d bet · %2$s tugatildi</string>
     <string name="books_title_placeholder">Kitob nomi</string>
     <string name="books_pages_placeholder">Sahifalar soni</string>
     <string name="books_submit">Kitob qoʻshish</string>
@@ -342,9 +388,6 @@
     <string name="settings_import_row">Zaxirani import qilish</string>
     <string name="reminders_before">%1$d daqiqa oldin</string>
     <string name="settings_hijri_today">Bugun: %1$s</string>
-    <string name="habits_today">Bugun</string>
-    <string name="habits_today_done">%2$d ta odatdan %1$d tasi bajarildi</string>
-    <string name="habit_detail_subtitle">odat tafsilotlari</string>
     <string name="habit_detail_streak">Ketma-ketlik</string>
     <string name="habit_detail_week">Shu hafta</string>
     <string name="habit_detail_completion">Bajarilish</string>
@@ -369,7 +412,6 @@
     <string name="more_section_app">Ilova</string>
     <string name="more_settings_description">Namoz vaqtlari, eslatmalar, til, zaxira</string>
     <string name="focus_title">Pomodoro</string>
-    <string name="focus_subtitle">bloklab ishlang, orasida dam oling</string>
     <string name="focus_description">Qisqa va uzun tanaffusli diqqat taymeri</string>
     <string name="focus_mode_focus">Diqqat</string>
     <string name="focus_mode_short">Qisqa tanaffus</string>
@@ -406,7 +448,6 @@
     <string name="focus_notif_next_ready">Keyingisi: %1$s · %2$d daq</string>
     <string name="focus_notif_today">bugun %1$d / %2$d</string>
     <string name="focus_settings_title">Pomodoro sozlamalari</string>
-    <string name="focus_settings_subtitle">davomiylik, sikl, ogohlantirish</string>
     <string name="focus_settings_durations">Davomiylik</string>
     <string name="focus_settings_cycle">Sikl</string>
     <string name="focus_settings_rounds">Uzun tanaffusgacha pomodorolar</string>
@@ -422,7 +463,6 @@
     <string name="focus_settings_awake">Ekranni yoqiq tutish</string>
     <string name="focus_settings_awake_hint">Taymer ochiq va ishlayotganda</string>
     <string name="qazo_title">Qazo namozlarim</string>
-    <string name="qazo_subtitle">qazo namozlar hisobi</string>
     <string name="qazo_description">Qazo namozlarni hisoblang va ado eting</string>
     <string name="qazo_witr">Vitr</string>
     <string name="qazo_status">%1$s qoldi · bugun %2$d / %3$d</string>
@@ -464,7 +504,6 @@
     <string name="qazo_about_title">Sonlar qanday hisoblandi</string>
     <string name="qazo_about_body">Hisobning har bir qatorini koʻring yoki maʼlumotlaringizni oʻzgartiring.</string>
     <string name="qazo_profile_title">Maʼlumotlaringiz</string>
-    <string name="qazo_profile_subtitle">faqat taxminiy hisob uchun</string>
     <string name="qazo_profile_row_hint">Tugʻilgan sana, yosh, davrlar; qayta hisoblash</string>
     <string name="qazo_section_you">Siz haqingizda</string>
     <string name="qazo_birth_date">Tugʻilgan sana</string>
@@ -554,8 +593,8 @@
     <string name="habits_stopped">Toʻxtatilgan</string>
     <string name="habits_stopped_line">%1$s da toʻxtatilgan · eng yaxshi %2$d</string>
     <string name="habits_reorder">Odatlar tartibi</string>
-    <string name="habits_reorder_title">Odatlar tartibi</string>
-    <string name="habits_reorder_subtitle">surish uchun ≡ ni torting</string>
+    <string name="habits_reorder_title">Tartiblash</string>
+    <string name="habits_reorder_subtitle">Odatni surish uchun ≡ ni torting</string>
     <string name="habits_reorder_handle">Surish uchun torting</string>
     <!-- Week start -->
     <string name="settings_week_start">Hafta boshlanadi</string>
@@ -574,34 +613,21 @@
     <string name="habit_pick_icon">Belgi tanlang</string>
     <string name="habit_name">Nomi</string>
     <string name="habit_name_hint">masalan, Qurʼon oʻqish</string>
-    <string name="habit_description">Tavsif</string>
-    <string name="habit_description_hint">Nega muhim yoki qancha</string>
-    <string name="habit_no_description">Tavsif yoʻq</string>
     <string name="habit_color">Rang</string>
-    <string name="habit_type">Odat turi</string>
     <string name="habit_type_build">Odat qilish</string>
     <string name="habit_type_quit">Odatni tashlash</string>
     <string name="habit_type_build_hint">Har bajargan kuningizni belgilang. Bugun sahifasida chiqadi.</string>
     <string name="habit_type_quit_hint">Faqat qoqilgan kunlarni belgilang. Qolgan kunlar toza hisoblanadi.</string>
     <string name="habit_quit_tag">Tashlash · qoqilgan kunlarni belgilang</string>
-    <string name="habit_advanced">Qoʻshimcha sozlamalar</string>
-    <string name="habit_days">Kunlar</string>
-    <string name="habit_when">Qachon</string>
     <string name="habit_after_prayer">%1$sdan keyin</string>
     <string name="habit_duration">Davomiylik</string>
-    <string name="habit_category">Turkum</string>
     <string name="habit_streak_goal">Ketma-ketlik maqsadi</string>
     <string name="habit_goal_none">Maqsadsiz</string>
     <string name="habit_goal_days">%1$d kun</string>
     <string name="habit_goal_progress">%1$d / %2$d kun</string>
     <string name="habit_no_goal">Maqsad qoʻyilmagan</string>
-    <string name="habit_streak_days">kun ketma-ket</string>
-    <string name="habit_clean_days">toza kun</string>
     <string name="habit_this_week">Bu hafta %1$d/%2$d</string>
     <string name="habit_detail_clean">Toza</string>
-    <string name="habit_edit_schedule">Jadval, vaqt va davomiylik</string>
-    <string name="habit_edit_schedule_hint">Vazifa muharririni ochadi (faqat shu kun yoki keyingi barcha kunlar)</string>
-    <string name="habits_quit_rate">Tashlash · %1$d%% toza</string>
     <string name="icon_tab_icons">Belgilar</string>
     <string name="icon_tab_emoji">Emoji</string>
     <string name="icon_search">Qidirish</string>
@@ -622,11 +648,13 @@
     <string name="notes_empty">Hali izoh yoʻq. Qoʻshish uchun kalendardagi kunni bosib turing.</string>
     <string name="notes_hint">Qanday oʻtdi?</string>
     <string name="book_detail_title">Kitob</string>
-    <string name="book_detail_subtitle">oʻqish kunlari, izohlar</string>
     <string name="book_edit_title">Kitobni tahrirlash</string>
     <string name="book_title_label">Nomi</string>
     <string name="book_pages_label">Sahifalar</string>
-    <string name="book_description_label">Muallif yoki tavsif</string>
+    <string name="book_author_label">Muallif</string>
+    <string name="book_author_hint">Ixtiyoriy</string>
+    <string name="book_page_on_label">Qaysi sahifadasiz</string>
+    <string name="book_mark_finished">Tugatildi deb belgilash</string>
     <string name="book_pages_of">%1$d / %2$d sahifa</string>
     <string name="book_avg_pages">kuniga %1$d sahifa</string>
     <string name="book_today_pages">Bugun +%1$d</string>
@@ -644,7 +672,6 @@
     <!-- Mavzular -->
     <string name="settings_theme">Mavzu</string>
     <string name="theme_title">Mavzu</string>
-    <string name="theme_subtitle">Rang, yorugʻ va qorongʻi</string>
     <string name="theme_appearance">Koʻrinish</string>
     <string name="theme_appearance_system">Tizim</string>
     <string name="theme_appearance_light">Yorugʻ</string>
@@ -653,7 +680,6 @@
     <string name="theme_colors">Rang</string>
     <string name="settings_app_icon">Ilova belgisi</string>
     <string name="app_icon_title">Ilova belgisi</string>
-    <string name="app_icon_subtitle">Bosh ekranda va ilovalar roʻyxatida</string>
     <string name="app_icon_hint">Baʼzi telefonlarda belgi oʻzgarganda bosh ekrandan olib tashlanadi. U ilovalar roʻyxatida qoladi, u yerdan qaytadan qoʻshishingiz mumkin.</string>
     <string name="theme_preview">Koʻrib chiqish</string>
     <string name="theme_preview_task">20 daqiqa kitob oʻqish</string>

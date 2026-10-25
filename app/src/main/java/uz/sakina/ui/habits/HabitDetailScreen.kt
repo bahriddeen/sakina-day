@@ -45,9 +45,17 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.math.roundToInt
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import uz.sakina.R
 import uz.sakina.data.DayNote
+import uz.sakina.planner.Activity
+import uz.sakina.planner.Anchor
 import uz.sakina.planner.HabitKind
+import uz.sakina.ui.clock
+import uz.sakina.ui.durationText
+import uz.sakina.ui.prayerName
+import uz.sakina.ui.repeatText
 import uz.sakina.ui.components.DayMark
 import uz.sakina.ui.components.MCard
 import uz.sakina.ui.components.MonthCalendar
@@ -102,40 +110,35 @@ fun HabitDetailContent(
     var pickGoal by remember { mutableStateOf(false) }
     val noteDays = notes.associateBy { it.date }
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.habit_detail_title), stringResource(R.string.habit_detail_subtitle)) {
+        ScreenHeader(stringResource(R.string.habit_detail_title), onBack = onBack) {
             Icon(
                 Cupertino.Pencil, stringResource(R.string.habit_edit_title), tint = Tokens.Ink,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onEdit).padding(6.dp),
             )
-            Icon(
-                Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
-                modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
-            )
         }
         LazyColumn(contentPadding = screenPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // Who: icon, name, description.
+            // Who: icon, name, when, and the running streak at the end (flame and number).
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
                     IconTile(a.iconKey, a.colorKey, a.category, size = 56.dp)
                     Column(Modifier.padding(start = 14.dp).weight(1f)) {
                         Text(a.title, style = Type.ScreenTitle.copy(fontSize = 22.sp))
                         Text(
-                            a.description ?: stringResource(if (quit) R.string.habit_quit_tag else R.string.habit_no_description),
+                            a.description ?: if (quit) stringResource(R.string.habit_quit_tag) else habitWhen(a),
                             style = Type.Secondary,
                         )
                     }
+                    val streakWords = androidx.compose.ui.platform.LocalContext.current.resources
+                        .getQuantityString(if (quit) R.plurals.habit_clean_words else R.plurals.habit_streak_words, s.streak, s.streak)
+                    StreakFlame(
+                        s.streak,
+                        Modifier.padding(start = 12.dp).clearAndSetSemantics { contentDescription = streakWords },
+                    )
                 }
             }
-            // Streak, best, this week, goal.
+            // Best, this week, goal.
             item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip(color) {
-                        StreakFlame(s.streak)
-                        Text(
-                            stringResource(if (quit) R.string.habit_clean_days else R.string.habit_streak_days),
-                            style = Type.Secondary.copy(fontSize = 13.sp), modifier = Modifier.padding(start = 6.dp),
-                        )
-                    }
                     Chip(color) { Text(stringResource(R.string.habits_best, s.best), style = Type.Secondary.copy(fontSize = 13.sp, color = Tokens.Ink)) }
                     if (!ui.stopped && !quit && ui.week.scheduled > 0) {
                         Chip(color) { Text(stringResource(R.string.habit_this_week, ui.week.done, ui.week.scheduled), style = Type.Secondary.copy(fontSize = 13.sp, color = Tokens.Ink)) }
@@ -307,3 +310,14 @@ fun NoteDialog(day: LocalDate, initial: String, onDismiss: () -> Unit, onSave: (
         },
     )
 }
+
+/** "After Fajr · 10 min · daily": what the header says about a habit that has no description of its own. */
+@Composable
+private fun habitWhen(a: Activity): String = listOfNotNull(
+    when (val anchor = a.anchor) {
+        is Anchor.AfterPrayer -> stringResource(R.string.habit_after_prayer, prayerName(anchor.prayer)).replaceFirstChar { it.uppercase() }
+        is Anchor.Fixed -> clock(anchor.minuteOfDay)
+    },
+    durationText(a.durationMin),
+    repeatText(a.rule),
+).joinToString(" · ")

@@ -85,12 +85,7 @@ fun QazoSettingsContent(
     var pickTime by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.qazo_settings_title), stringResource(R.string.qazo_title)) {
-            Icon(
-                Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
-                modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
-            )
-        }
+        ScreenHeader(stringResource(R.string.qazo_settings_title), onBack = onBack)
         val s = state ?: return@Column
         Column(Modifier.verticalScroll(rememberScrollState()).padding(uz.sakina.ui.components.screenPadding()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             QazoSection(stringResource(R.string.qazo_daily_goal)) {

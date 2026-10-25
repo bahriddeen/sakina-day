@@ -39,12 +39,7 @@ fun FocusSettingsScreen(onBack: () -> Unit, vm: FocusSettingsViewModel = hiltVie
 @Composable
 fun FocusSettingsContent(settings: FocusSettings?, onChange: ((FocusSettings) -> FocusSettings) -> Unit, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.focus_settings_title), stringResource(R.string.focus_settings_subtitle)) {
-            Icon(
-                Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
-                modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
-            )
-        }
+        ScreenHeader(stringResource(R.string.focus_settings_title), onBack = onBack)
         val s = settings ?: return@Column
         val unit = stringResource(R.string.unit_min)
         val min: (Int) -> String = { "$it $unit" }

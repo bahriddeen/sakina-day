@@ -86,14 +86,21 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
     }
 }
 
+/** v8: "Track as a habit". Every task so far stays tracked, so the Habits tab doesn't change on upgrade. */
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE activity ADD COLUMN trackHabit INTEGER NOT NULL DEFAULT 1")
+    }
+}
+
 /** The schema version. Bump it with a new MIGRATION_x_y in [ALL_MIGRATIONS] and a case in MigrationTest. */
-const val DB_VERSION = 7
+const val DB_VERSION = 8
 
 /**
  * Every migration, oldest first. DataModule registers exactly this list; MigrationRegistrationTest checks that it
  * holds every MIGRATION_x_y above and chains 1 → latest. Add a new migration here.
  */
-val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
 
 @Database(
     entities = [

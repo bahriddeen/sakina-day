@@ -69,28 +69,31 @@ fun IconTile(
     shape: Shape = RoundedCornerShape(size * 0.3f),
 ) {
     val color = HabitPalette.color(colorKey)
-    val emoji = IconCatalog.emojiOf(iconKey)
     Box(
         modifier.size(size).clip(shape).background(if (colorKey == null) Tokens.Inset else color.copy(alpha = 0.14f)),
         contentAlignment = Alignment.Center,
     ) {
-        if (emoji != null) {
-            Text(emoji, fontSize = (size.value * 0.5f).sp)
-        } else {
-            Icon(IconCatalog.icon(iconKey) ?: IconCatalog.default(category), null, tint = if (colorKey == null) Tokens.Ink else color, modifier = Modifier.size(size * 0.55f))
-        }
+        // Icons only: an emoji picked before shows its nearest icon.
+        val icon = IconCatalog.icon(IconCatalog.iconKey(iconKey)) ?: IconCatalog.default(category)
+        Icon(icon, null, tint = if (colorKey == null) Tokens.Ink else color, modifier = Modifier.size(size * 0.55f))
     }
 }
 
 /** Grid of palette colours; the selected one gets a ring and a tick. */
 @Composable
-/** [noneKey] is the colour shown as picked when [selected] is null (null: none). */
-fun ColorGrid(selected: String?, onPick: (String) -> Unit, modifier: Modifier = Modifier, noneKey: String? = "ink") {
-    val rows = HabitPalette.colors.chunked(7)
+/** [noneKey] is the colour shown as picked when [selected] is null (null: none); [keys] are the colours offered. */
+fun ColorGrid(
+    selected: String?,
+    onPick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    noneKey: String? = "ink",
+    keys: List<String> = HabitPalette.colors.map { it.first },
+) {
+    val rows = keys.chunked(7)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         for (row in rows) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for ((key, _) in row) {
+                for (key in row) {
                     val color = HabitPalette.color(key)
                     val on = key == (selected ?: noneKey)
                     Box(
@@ -114,19 +117,25 @@ private object KeepScrollInside : NestedScrollConnection {
     override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity = available
 }
 
-/** Icon / Emoji tabs with search; returns the picked key ("material:…" or "emoji:…"). */
+/**
+ * Icons to search or browse; returns the picked key ("material:…"). With [withEmoji] (Notes' folders) there are
+ * Icon / Emoji tabs too, and an emoji's key is "emoji:…". Without them, an emoji picked before shows as its icon.
+ */
 @Composable
-fun IconPicker(selected: String?, colorKey: String?, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
-    var emojiTab by remember { mutableStateOf(selected?.startsWith("emoji:") == true) }
+fun IconPicker(selected: String?, colorKey: String?, onPick: (String) -> Unit, modifier: Modifier = Modifier, withEmoji: Boolean = false) {
+    var emojiTab by remember { mutableStateOf(withEmoji && selected?.startsWith("emoji:") == true) }
+    val picked = if (withEmoji) selected else IconCatalog.iconKey(selected)
     var query by remember { mutableStateOf("") }
     val tint = if (colorKey == null) Tokens.Ink else HabitPalette.color(colorKey)
     Column(modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Pill(stringResource(R.string.icon_tab_icons), !emojiTab, { emojiTab = false })
-            Pill(stringResource(R.string.icon_tab_emoji), emojiTab, { emojiTab = true })
+        if (withEmoji) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pill(stringResource(R.string.icon_tab_icons), !emojiTab, { emojiTab = false })
+                Pill(stringResource(R.string.icon_tab_emoji), emojiTab, { emojiTab = true })
+            }
         }
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(10.dp)).background(Tokens.Inset).padding(horizontal = 12.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = if (withEmoji) 0.dp else 8.dp).clip(RoundedCornerShape(10.dp)).background(Tokens.Inset).padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Cupertino.Search, null, tint = Tokens.TextSecondary, modifier = Modifier.size(18.dp))
@@ -155,7 +164,7 @@ fun IconPicker(selected: String?, colorKey: String?, onPick: (String) -> Unit, m
             if (emojiTab) {
                 items(IconCatalog.searchEmoji(query), key = { it.first }) { (e, _) ->
                     val key = "emoji:$e"
-                    PickCell(selected == key, { onPick(key) }) { Text(e, fontSize = 26.sp) }
+                    PickCell(picked == key, tint, { onPick(key) }) { Text(e, fontSize = 26.sp) }
                 }
             } else {
                 val found = IconCatalog.search(query)
@@ -168,7 +177,7 @@ fun IconPicker(selected: String?, colorKey: String?, onPick: (String) -> Unit, m
                         }
                     }
                     items(inGroup, key = { it.key }) { e ->
-                        PickCell(selected == e.key, { onPick(e.key) }) { Icon(e.icon, e.key.removePrefix("material:"), tint = tint, modifier = Modifier.size(26.dp)) }
+                        PickCell(picked == e.key, tint, { onPick(e.key) }) { Icon(e.icon, e.key.removePrefix("material:"), tint = tint, modifier = Modifier.size(26.dp)) }
                     }
                 }
             }
@@ -176,13 +185,14 @@ fun IconPicker(selected: String?, colorKey: String?, onPick: (String) -> Unit, m
     }
 }
 
+/** A plain grey square; the picked one takes a wash and an outline of the chosen colour. */
 @Composable
-private fun PickCell(selected: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+private fun PickCell(selected: Boolean, tint: Color, onClick: () -> Unit, content: @Composable () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
     Box(
         Modifier.height(52.dp).fillMaxWidth().clip(shape)
-            .background(if (selected) Tokens.Inset else Tokens.Card)
-            .border(if (selected) 2.dp else 1.dp, if (selected) Tokens.Ink else Tokens.Border, shape)
+            .background(if (selected) tint.copy(alpha = 0.14f) else Tokens.Inset)
+            .then(if (selected) Modifier.border(2.dp, tint, shape) else Modifier)
             .clickable(role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { content() }

@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +36,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,12 +57,14 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -94,6 +99,8 @@ data class TodayActions(
     val onUndoDelete: () -> Unit = {},
     val onDismissUndo: () -> Unit = {},
     val onSuggest: (TodaySuggestion, String) -> Unit = { _, _ -> },
+    val onOpenQazo: () -> Unit = {},
+    val onOpenNotes: () -> Unit = {},
 )
 
 @Composable
@@ -101,6 +108,8 @@ fun TodayScreen(
     onAdd: (Prayer?, LocalDate?) -> Unit,
     onOpenTask: (PlannedTask) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenQazo: () -> Unit = {},
+    onOpenNotes: () -> Unit = {},
     vm: TodayViewModel = hiltViewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -121,6 +130,8 @@ fun TodayScreen(
             onUndoDelete = vm::undoDelete,
             onDismissUndo = vm::dismissUndo,
             onSuggest = vm::addSuggestion,
+            onOpenQazo = onOpenQazo,
+            onOpenNotes = onOpenNotes,
         ),
     )
 }
@@ -166,19 +177,21 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
     }
 
     val hijri = ui.state.hijri(ui.day)
-    // Short names in English ("Thu 15 Oct"), full ones in Uzbek ("Payshanba, 15-oktabr") and Russian ("Четверг, 15 октября").
+    // "Thursday, 15 Oct", "Payshanba, 15-oktabr", "Четверг, 15 октября"; tapping it opens the calendar.
     val dateLabel = stringResource(
         R.string.today_date_label,
         stringArrayResource(R.array.today_weekdays)[ui.day.dayOfWeek.value - 1], ui.day.dayOfMonth,
         stringArrayResource(R.array.today_months)[ui.day.monthValue - 1],
     )
-    val hijriLabel = "${hijri.day} ${hijriMonth(hijri)}"
+    val hijriLabel = "${hijri.day} ${hijriMonth(hijri)} ${hijri.year}"
 
     Box(Modifier.fillMaxSize().background(Tokens.Page)) {
         Column(Modifier.fillMaxSize()) {
             ScreenHeader(
-                title = if (ui.isToday) stringResource(R.string.today_title, dateLabel) else dateLabel,
+                title = dateLabel,
                 subtitle = listOf(hijriLabel, ui.state.settings.city).filter { it.isNotBlank() }.joinToString(" · "),
+                onTitleClick = { showCalendar = true },
+                titleClickLabel = stringResource(R.string.today_calendar),
             ) {
                 if (!ui.isToday) {
                     OutlineButton(stringResource(R.string.today_back_to_today), onClick = { actions.onSelectDate(null) })
@@ -208,15 +221,6 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
                     }
                 }
                 item(key = "dial") { DialCard(ui, actions) }
-                item(key = "calendar") {
-                    MCard(Modifier.clickable { showCalendar = true }, padding = 14.dp) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Cupertino.Calendar, null, tint = Tokens.Ink, modifier = Modifier.size(20.dp))
-                            Text(stringResource(R.string.today_calendar), style = Type.Body, modifier = Modifier.padding(start = 10.dp).weight(1f))
-                            Icon(Cupertino.ChevronDown, null, tint = Tokens.TextSecondary)
-                        }
-                    }
-                }
 
                 val totalTasks = ui.plan.blocks.sumOf { it.tasks.size } + ui.plan.looseTasks.size
                 // An empty day from today on, with prayer times: how to plan it, and three tasks to start with.
@@ -317,26 +321,51 @@ private fun DialCard(ui: TodayUi, actions: TodayActions) {
         return
     }
     val zone = ui.state.zone
-    MCard(padding = 8.dp) {
-        when (val c = dialCenter(ui.isToday, ui.state.next, schedule, ui.state.now)) {
-            is DialCenter.Countdown -> PrayerDial(
-                schedule = schedule,
-                now = ui.state.now,
-                nextLabel = stringResource(R.string.today_next, prayerName(c.prayer).uppercase()),
-                countdown = stringResource(R.string.today_countdown, c.minutes / 60, c.minutes % 60),
-                atLabel = stringResource(R.string.today_at, clock(c.at, zone)),
-                prayed = ui.prayed,
-            )
-            // Another day: its Fajr in the middle and its Maghrib below, no countdown.
-            is DialCenter.Times -> PrayerDial(
-                schedule = schedule,
-                now = null,
-                nextLabel = prayerName(Prayer.FAJR).uppercase(),
-                countdown = clock(c.fajr, zone),
-                atLabel = "${prayerName(Prayer.MAGHRIB).uppercase()} ${clock(c.maghrib, zone)}",
-                prayed = ui.prayed,
-            )
+    MCard(padding = 0.dp) {
+        Box(Modifier.padding(8.dp)) {
+            when (val c = dialCenter(ui.isToday, ui.state.next, schedule, ui.state.now)) {
+                is DialCenter.Countdown -> PrayerDial(
+                    schedule = schedule,
+                    now = ui.state.now,
+                    nextLabel = stringResource(R.string.today_next, prayerName(c.prayer).uppercase()),
+                    countdown = stringResource(R.string.today_countdown, c.minutes / 60, c.minutes % 60),
+                    atLabel = stringResource(R.string.today_at, clock(c.at, zone)),
+                    prayed = ui.prayed,
+                )
+                // Another day: its Fajr in the middle and its Maghrib below, no countdown.
+                is DialCenter.Times -> PrayerDial(
+                    schedule = schedule,
+                    now = null,
+                    nextLabel = prayerName(Prayer.FAJR).uppercase(),
+                    countdown = clock(c.fajr, zone),
+                    atLabel = "${prayerName(Prayer.MAGHRIB).uppercase()} ${clock(c.maghrib, zone)}",
+                    prayed = ui.prayed,
+                )
+            }
         }
+        HorizontalDivider(color = Tokens.Hairline)
+        Row(Modifier.height(IntrinsicSize.Min)) {
+            // The same icons as the mini-apps' cards in More.
+            Shortcut(Cupertino.MoonStars, stringResource(R.string.today_qazo), actions.onOpenQazo)
+            VerticalDivider(color = Tokens.Hairline)
+            Shortcut(Cupertino.SquarePencil, stringResource(R.string.today_note), actions.onOpenNotes)
+        }
+    }
+}
+
+/** Half of the dial's footer: a mini-app one tap away from Today ("Qazo", "Notes"). */
+@Composable
+private fun RowScope.Shortcut(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Row(
+        Modifier.weight(1f).heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = Tokens.Ink, modifier = Modifier.size(20.dp))
+        Text(
+            label, style = Type.Body.copy(fontWeight = FontWeight.SemiBold), maxLines = 1,
+            modifier = Modifier.padding(start = 8.dp),
+        )
     }
 }
 

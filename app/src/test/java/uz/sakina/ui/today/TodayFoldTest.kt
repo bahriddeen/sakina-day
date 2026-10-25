@@ -1,6 +1,8 @@
 package uz.sakina.ui.today
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -37,7 +39,12 @@ class TodayFoldTest {
         // Asr: the open task shows, the done one waits behind "1 done".
         list.performScrollToNode(hasText("Arabic vocabulary"))
         compose.onAllNodesWithText("Call parents").assertCountEquals(0)
-        compose.onAllNodesWithText("1 done").onFirst().performClick()
+        // Bring Asr's whole card into view (its "1 done" sits under the open task), then tap the "1 done" below that
+        // task: Dhuhr may have one of its own still on screen.
+        list.performScrollToNode(hasContentDescription("Maghrib"))
+        val asrTop = compose.onAllNodesWithText("Arabic vocabulary").onFirst().getBoundsInRoot().top
+        val folds = compose.onAllNodesWithText("1 done")
+        folds[(0 until folds.fetchSemanticsNodes().size).first { folds[it].getBoundsInRoot().top > asrTop }].performClick()
         compose.onAllNodesWithText("Call parents").assertCountEquals(1)
     }
 

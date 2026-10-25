@@ -53,6 +53,11 @@ data class Activity(
     val description: String? = null,
     /** Days to aim for in a row, e.g. 21 or 40; null = no goal. */
     val streakGoal: Int? = null,
+    /**
+     * A repeating task shows on the Habits tab (streaks, history) only when this is on. New tasks from the editor or
+     * Quick add start off; it defaults on so older data and backups keep their habits.
+     */
+    val trackHabit: Boolean = true,
 ) : Schedulable {
     override fun occursOn(date: LocalDate): Boolean = !archived && rule.occursOn(date, startDate, endDate)
 
@@ -72,8 +77,9 @@ data class HabitSeries(val members: List<Activity>) : Schedulable {
     fun isStopped(today: LocalDate): Boolean = current.endDate?.let { it < today } ?: false
 
     companion object {
+        /** Repeating tasks tracked as habits; a habit's newest part decides whether the whole habit is tracked. */
         private fun all(activities: List<Activity>): List<HabitSeries> =
-            activities.filter { it.rule.isRepeating }.groupBy { it.seriesKey }.values.map { HabitSeries(it) }
+            activities.filter { it.rule.isRepeating }.groupBy { it.seriesKey }.values.map { HabitSeries(it) }.filter { it.current.trackHabit }
 
         /** Habits still running on [today], in the user's order (then by creation). */
         fun group(activities: List<Activity>, today: LocalDate): List<HabitSeries> =

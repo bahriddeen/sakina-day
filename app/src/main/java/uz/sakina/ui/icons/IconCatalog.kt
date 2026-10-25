@@ -6,6 +6,72 @@ import androidx.compose.material.icons.automirrored.outlined.DirectionsBike
 import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.Air
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.BreakfastDining
+import androidx.compose.material.icons.outlined.Cake
+import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.CastForEducation
+import androidx.compose.material.icons.outlined.Chair
+import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.Cottage
+import androidx.compose.material.icons.outlined.Countertops
+import androidx.compose.material.icons.outlined.DinnerDining
+import androidx.compose.material.icons.outlined.DirectionsBus
+import androidx.compose.material.icons.outlined.DirectionsCar
+import androidx.compose.material.icons.outlined.Diversity3
+import androidx.compose.material.icons.outlined.DoNotDisturbOn
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.EggAlt
+import androidx.compose.material.icons.outlined.Elderly
+import androidx.compose.material.icons.outlined.EventNote
+import androidx.compose.material.icons.outlined.Face
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FlightTakeoff
+import androidx.compose.material.icons.outlined.Forest
+import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Grass
+import androidx.compose.material.icons.outlined.Handyman
+import androidx.compose.material.icons.outlined.HistoryEdu
+import androidx.compose.material.icons.outlined.Hotel
+import androidx.compose.material.icons.outlined.HourglassEmpty
+import androidx.compose.material.icons.outlined.Inbox
+import androidx.compose.material.icons.outlined.Iron
+import androidx.compose.material.icons.outlined.Kayaking
+import androidx.compose.material.icons.outlined.Landscape
+import androidx.compose.material.icons.outlined.LibraryBooks
+import androidx.compose.material.icons.outlined.LocalGroceryStore
+import androidx.compose.material.icons.outlined.LunchDining
+import androidx.compose.material.icons.outlined.MedicalServices
+import androidx.compose.material.icons.outlined.Medication
+import androidx.compose.material.icons.outlined.MoneyOff
+import androidx.compose.material.icons.outlined.MonitorWeight
+import androidx.compose.material.icons.outlined.Newspaper
+import androidx.compose.material.icons.outlined.NightsStay
+import androidx.compose.material.icons.outlined.NoMeals
+import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.Paid
+import androidx.compose.material.icons.outlined.Piano
+import androidx.compose.material.icons.outlined.Podcasts
+import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.Recycling
+import androidx.compose.material.icons.outlined.Rowing
+import androidx.compose.material.icons.outlined.Skateboarding
+import androidx.compose.material.icons.outlined.SoupKitchen
+import androidx.compose.material.icons.outlined.Sports
+import androidx.compose.material.icons.outlined.SportsGymnastics
+import androidx.compose.material.icons.outlined.SportsMartialArts
+import androidx.compose.material.icons.outlined.SportsVolleyball
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.TaskAlt
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.VideogameAssetOff
+import androidx.compose.material.icons.outlined.VolunteerActivism
+import androidx.compose.material.icons.outlined.Water
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Bathtub
 import androidx.compose.material.icons.outlined.ChildCare
@@ -150,6 +216,73 @@ object IconCatalog {
         m("no-sugar", Icons.Outlined.NoFood, IconGroup.QUIT, "sugar junk food shirinlik сахар сладкое фастфуд"),
         m("no-drinks", Icons.Outlined.NoDrinks, IconGroup.QUIT, "soda drinks ichimlik газировка напитки"),
         m("block", Cupertino.Nosign, IconGroup.QUIT, "stop quit block toxtatish стоп бросить"),
+        // More picks for faith, health, learning, home and family (added 25 Oct 2026).
+        m("quran-open", Icons.Outlined.AutoStories, IconGroup.FAITH, "quran mushaf read open book qur'on mushaf o'qish коран мусхаф чтение"),
+        m("dua", Icons.Outlined.VolunteerActivism, IconGroup.FAITH, "dua hands pray give duo qo'l дуа руки"),
+        m("fasting", Icons.Outlined.NoMeals, IconGroup.FAITH, "fast fasting sawm ramadan ro'za ramazon пост ураза рамадан"),
+        m("crescent", Icons.Outlined.NightsStay, IconGroup.FAITH, "crescent moon night hilol oy tun полумесяц луна ночь"),
+        m("sunset", Icons.Outlined.WbTwilight, IconGroup.FAITH, "maghrib sunset evening shom kechqurun магриб закат вечер"),
+        m("lesson", Icons.Outlined.CastForEducation, IconGroup.FAITH, "lesson lecture halaqa dars ma'ruza урок лекция"),
+        m("hajj", Icons.Outlined.FlightTakeoff, IconGroup.FAITH, "hajj umrah travel haj umra sayohat хадж умра поездка"),
+        m("star", Icons.Outlined.StarOutline, IconGroup.FAITH, "star goal yulduz maqsad звезда цель"),
+        m("egg", Icons.Outlined.EggAlt, IconGroup.HEALTH, "breakfast egg nonushta tuxum завтрак яйцо"),
+        m("breakfast", Icons.Outlined.BreakfastDining, IconGroup.HEALTH, "breakfast bread nonushta non завтрак хлеб"),
+        m("lunch", Icons.Outlined.LunchDining, IconGroup.HEALTH, "lunch tushlik обед"),
+        m("dinner", Icons.Outlined.DinnerDining, IconGroup.HEALTH, "dinner kechki ovqat ужин"),
+        m("weight", Icons.Outlined.MonitorWeight, IconGroup.HEALTH, "weight scale vazn tarozi вес весы"),
+        m("vitamins", Icons.Outlined.Medication, IconGroup.HEALTH, "vitamins medicine pills vitamin dori витамины лекарства"),
+        m("doctor", Icons.Outlined.MedicalServices, IconGroup.HEALTH, "doctor checkup shifokor tekshiruv врач осмотр"),
+        m("breathe", Icons.Outlined.Air, IconGroup.HEALTH, "breathe breathing air nafas havo дыхание воздух"),
+        m("skincare", Icons.Outlined.Face, IconGroup.HEALTH, "skincare face yuz parvarish уход лицо"),
+        m("rest", Icons.Outlined.Hotel, IconGroup.HEALTH, "rest nap dam uyqu отдых дневной сон"),
+        m("stretch", Icons.Outlined.SportsGymnastics, IconGroup.SPORT, "stretch yoga cho'zilish yoga растяжка йога"),
+        m("martial", Icons.Outlined.SportsMartialArts, IconGroup.SPORT, "martial arts karate kurash единоборства карате"),
+        m("volleyball", Icons.Outlined.SportsVolleyball, IconGroup.SPORT, "volleyball voleybol волейбол"),
+        m("rowing", Icons.Outlined.Rowing, IconGroup.SPORT, "rowing eshkak гребля"),
+        m("skate", Icons.Outlined.Skateboarding, IconGroup.SPORT, "skate skeyt скейт"),
+        m("sports", Icons.Outlined.Sports, IconGroup.SPORT, "sport whistle sport hushtak спорт свисток"),
+        m("ride", Icons.Outlined.Kayaking, IconGroup.SPORT, "kayak boat qayiq байдарка лодка"),
+        m("translate", Icons.Outlined.Translate, IconGroup.LEARNING, "translate language tarjima til перевод язык"),
+        m("quiz", Icons.Outlined.Quiz, IconGroup.LEARNING, "quiz test revise savol takrorlash тест повторение"),
+        m("history", Icons.Outlined.HistoryEdu, IconGroup.LEARNING, "history notes tarix tarixiy история"),
+        m("library", Icons.Outlined.LibraryBooks, IconGroup.LEARNING, "library study kutubxona o'qish библиотека учёба учеба"),
+        m("news", Icons.Outlined.Newspaper, IconGroup.LEARNING, "news article yangiliklar maqola новости статья"),
+        m("podcast", Icons.Outlined.Podcasts, IconGroup.LEARNING, "podcast listen podkast eshitish подкаст слушать"),
+        m("piano", Icons.Outlined.Piano, IconGroup.LEARNING, "piano music pianino musiqa пианино музыка"),
+        m("calligraphy", Icons.Outlined.Draw, IconGroup.LEARNING, "calligraphy draw xattotlik chizish каллиграфия рисовать"),
+        m("tasks", Icons.Outlined.TaskAlt, IconGroup.WORK, "task done vazifa bajarildi задача готово"),
+        m("checklist", Icons.Outlined.Checklist, IconGroup.WORK, "checklist list ro'yxat чек-лист список"),
+        m("plan", Icons.Outlined.EventNote, IconGroup.WORK, "plan week reja hafta план неделя"),
+        m("hourglass", Icons.Outlined.HourglassEmpty, IconGroup.WORK, "hourglass time qum soat vaqt песочные часы время"),
+        m("inbox", Icons.Outlined.Inbox, IconGroup.WORK, "inbox email pochta входящие почта"),
+        m("commute", Icons.Outlined.DirectionsCar, IconGroup.WORK, "car drive commute mashina haydash машина поездка"),
+        m("bus", Icons.Outlined.DirectionsBus, IconGroup.WORK, "bus transport avtobus автобус транспорт"),
+        m("cook", Icons.Outlined.SoupKitchen, IconGroup.HOME, "cook soup ovqat pishirish sho'rva готовить суп"),
+        m("dishes", Icons.Outlined.Countertops, IconGroup.HOME, "dishes kitchen idish oshxona посуда кухня"),
+        m("iron", Icons.Outlined.Iron, IconGroup.HOME, "iron clothes dazmol kiyim глажка одежда"),
+        m("repair", Icons.Outlined.Handyman, IconGroup.HOME, "repair fix ta'mir tuzatish ремонт починить"),
+        m("plants", Icons.Outlined.Grass, IconGroup.HOME, "plants water garden o'simlik suv bog' растения полить сад"),
+        m("recycle", Icons.Outlined.Recycling, IconGroup.HOME, "recycle trash qayta ishlash chiqindi переработка мусор"),
+        m("chair", Icons.Outlined.Chair, IconGroup.HOME, "tidy room xona tartib комната порядок"),
+        m("elders", Icons.Outlined.Elderly, IconGroup.PEOPLE, "elders grandparents keksalar buvi bobo пожилые бабушка дедушка"),
+        m("visit", Icons.Outlined.Diversity3, IconGroup.PEOPLE, "visit relatives silai rahm qarindosh навестить родственники"),
+        m("birthday", Icons.Outlined.Cake, IconGroup.PEOPLE, "birthday cake tug'ilgan kun tort день рождения торт"),
+        m("talk", Icons.Outlined.Forum, IconGroup.PEOPLE, "talk conversation suhbat gaplashish разговор беседа"),
+        m("care", Icons.Outlined.Favorite, IconGroup.PEOPLE, "care love g'amxo'rlik mehr забота любовь"),
+        m("neighbour", Icons.Outlined.Cottage, IconGroup.PEOPLE, "neighbour house qo'shni uy сосед дом"),
+        m("zakat", Icons.Outlined.Paid, IconGroup.MONEY, "zakat pay give zakot to'lov закят оплата"),
+        m("bank", Icons.Outlined.AccountBalance, IconGroup.MONEY, "bank account bank hisob банк счёт счет"),
+        m("budget", Icons.Outlined.Calculate, IconGroup.MONEY, "budget calculate byudjet hisoblash бюджет посчитать"),
+        m("groceries", Icons.Outlined.LocalGroceryStore, IconGroup.MONEY, "groceries shopping oziq-ovqat xarid продукты покупки"),
+        m("no-spend", Icons.Outlined.MoneyOff, IconGroup.MONEY, "no spend save tejash sarflamaslik без трат экономия"),
+        m("forest", Icons.Outlined.Forest, IconGroup.NATURE, "forest trees o'rmon daraxtlar лес деревья"),
+        m("sunny", Icons.Outlined.WbSunny, IconGroup.NATURE, "sun outside quyosh tashqari солнце улица"),
+        m("water-nature", Icons.Outlined.Water, IconGroup.NATURE, "river lake sea daryo ko'l dengiz река озеро море"),
+        m("landscape", Icons.Outlined.Landscape, IconGroup.NATURE, "landscape view manzara пейзаж вид"),
+        m("no-games", Icons.Outlined.VideogameAssetOff, IconGroup.QUIT, "games gaming o'yin игры"),
+        m("no-notifications", Icons.Outlined.NotificationsOff, IconGroup.QUIT, "notifications bildirishnoma уведомления"),
+        m("quiet", Icons.Outlined.DoNotDisturbOn, IconGroup.QUIT, "gossip quiet anger g'iybat jim jahl сплетни тишина гнев"),
+        m("no-late", Icons.Outlined.Bedtime, IconGroup.QUIT, "late night stay up kech yotish kechasi поздно ложиться ночь"),
     )
 
     /** Emoji with search words. */
@@ -182,6 +315,29 @@ object IconCatalog {
     private val byKey = icons.associateBy { it.key }
 
     fun icon(key: String?): ImageVector? = key?.let { byKey[it]?.icon }
+
+    /**
+     * Habits and books offer icons only. One that picked an emoji before keeps its stored key, and shows the icon
+     * closest to it ("emoji:🏃" draws "material:run"); one with no counterpart shows its area's icon.
+     */
+    private val fromEmoji = mapOf(
+        "🕌" to "mosque", "📿" to "dhikr", "📖" to "quran", "🤲" to "charity", "🌙" to "night", "☀️" to "sun",
+        "🌅" to "dawn", "⭐" to "celebrate", "🕋" to "mosque", "💧" to "water", "🏃" to "run", "🚶" to "walk",
+        "🚴" to "bike", "🏋️" to "gym", "🧘" to "dhikr", "🏊" to "swim", "⚽" to "football", "🏀" to "basketball",
+        "🎾" to "tennis", "🥾" to "hike", "🤸" to "gym", "😴" to "sleep", "🛏️" to "bed", "🥗" to "meal",
+        "🍎" to "meal", "🥛" to "drink", "🍵" to "tea", "☕" to "tea", "💊" to "medicine", "🦷" to "health",
+        "🚿" to "shower", "❤️" to "love", "📚" to "books", "✍️" to "write", "🧠" to "mind", "💻" to "laptop",
+        "🗣️" to "speak", "🎧" to "listen", "🎨" to "paint", "🎵" to "music", "📷" to "photo", "🔬" to "science",
+        "💼" to "work", "⏰" to "alarm", "📅" to "event", "🏠" to "home", "🧹" to "clean", "🧺" to "laundry",
+        "🍳" to "kitchen", "🌱" to "eco", "🐈" to "pets", "👨‍👩‍👧" to "family", "👶" to "kids", "📞" to "call",
+        "💬" to "chat", "🤝" to "kindness", "🎁" to "gift", "💰" to "save", "💳" to "card", "🛒" to "shop",
+        "📈" to "invest", "🧾" to "receipt", "🌳" to "park", "🌸" to "flower", "⛰️" to "mountain", "🌊" to "beach",
+        "🚭" to "no-smoking", "📵" to "no-phone", "🍬" to "no-sugar", "🍔" to "no-sugar", "🥤" to "no-drinks",
+        "📺" to "no-tv", "🎮" to "block", "🛑" to "block",
+    )
+
+    /** [key] as habits and books draw it: an emoji key becomes its icon's key (null when it has none). */
+    fun iconKey(key: String?): String? = emojiOf(key)?.let { e -> fromEmoji[e]?.let { "material:$it" } } ?: key?.takeUnless { it.startsWith("emoji:") }
 
     fun emojiOf(key: String?): String? = key?.takeIf { it.startsWith("emoji:") }?.removePrefix("emoji:")
 
@@ -233,6 +389,15 @@ object HabitPalette {
         "stone" to Color(0xFF9A948A),
     )
     private val byKey = colors.toMap()
+
+    /**
+     * The twelve calm colours habits and books offer. The others stay for what already uses them (and for Notes,
+     * which offers them all); their keys are stored, so they keep drawing as before.
+     */
+    val calm: List<String> = listOf("ink", "rose", "coral", "amber", "olive", "sage", "green", "teal", "sky", "indigo", "plum", "stone")
+
+    /** The colours to offer, with [selected] first when it is one of the older ones, so the pick still shows. */
+    fun offered(selected: String?): List<String> = if (selected == null || selected in calm || selected !in byKey) calm else listOf(selected) + calm
 
     /** The picked colour, or the app's ink when none (light theme values; screens use [color]). */
     fun of(key: String?): Color = key?.let { byKey[it] } ?: Color(0xFF2A2722)

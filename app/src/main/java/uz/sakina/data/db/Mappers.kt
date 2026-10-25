@@ -44,6 +44,7 @@ fun ActivityEntity.toDomain() = Activity(
     colorKey = colorKey,
     description = description,
     streakGoal = streakGoal,
+    trackHabit = trackHabit,
 )
 
 fun Activity.toEntity() = ActivityEntity(
@@ -66,6 +67,7 @@ fun Activity.toEntity() = ActivityEntity(
     colorKey = colorKey,
     description = description,
     streakGoal = streakGoal,
+    trackHabit = trackHabit,
 )
 
 fun OccurrenceOverrideEntity.toDomain() =

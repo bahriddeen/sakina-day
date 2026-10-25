@@ -1,7 +1,9 @@
 package uz.sakina.ui.habits
 
 import uz.sakina.ui.icons.Cupertino
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,7 +40,8 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 import uz.sakina.R
 import uz.sakina.planner.HabitSummary
 import uz.sakina.ui.components.CardShape
-import uz.sakina.ui.components.ScreenHeader
+import uz.sakina.ui.components.ModalHeader
+import uz.sakina.ui.icons.IconTile
 import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
 
@@ -48,12 +50,15 @@ import uz.sakina.ui.theme.Type
 @Composable
 fun HabitsReorderScreen(onBack: () -> Unit, vm: HabitsViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
-    HabitsReorderContent(ui?.habits, onBack = onBack, onOrder = vm::reorder)
+    HabitsReorderContent(ui?.habits, onClose = onBack, onDone = { vm.reorder(it); onBack() })
 }
 
-/** Drag the handle to move a habit; the order is saved when a drag ends. */
+/**
+ * Drag a habit's handle to move it; the dragged row lifts with a shadow. Done saves the new order ([onDone] gets
+ * the habits' ids in it), × leaves the order as it was.
+ */
 @Composable
-fun HabitsReorderContent(habits: List<HabitSummary>?, onBack: () -> Unit, onOrder: (List<Long>) -> Unit) {
+fun HabitsReorderContent(habits: List<HabitSummary>?, onClose: () -> Unit, onDone: (List<Long>) -> Unit) {
     val haptics = LocalHapticFeedback.current
     val order = remember { mutableStateListOf<HabitSummary>() }
     LaunchedEffect(habits) {
@@ -71,31 +76,36 @@ fun HabitsReorderContent(habits: List<HabitSummary>?, onBack: () -> Unit, onOrde
         haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
     }
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.habits_reorder_title), stringResource(R.string.habits_reorder_subtitle)) {
-            Icon(
-                Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
-                modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
-            )
-        }
+        ModalHeader(
+            stringResource(R.string.habits_reorder_title), stringResource(R.string.close), stringResource(R.string.done),
+            onClose = onClose,
+            onAction = {
+                val ids = order.map { it.activity.id }
+                if (ids != habits?.map { it.activity.id }) onDone(ids) else onClose()
+            },
+        )
         LazyColumn(state = listState, contentPadding = uz.sakina.ui.components.screenPadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item(key = "hint") {
+                Text(stringResource(R.string.habits_reorder_subtitle), style = Type.Secondary, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
+            }
             items(order, key = { it.activity.id }) { h ->
                 ReorderableItem(reorder, key = h.activity.id) { dragging ->
+                    val elevation by animateDpAsState(if (dragging) 8.dp else 0.dp, label = "lift")
                     Row(
                         Modifier.fillMaxWidth()
-                            .shadow(if (dragging) 8.dp else 0.dp, CardShape)
+                            .shadow(elevation, CardShape)
                             .clip(CardShape)
                             .background(Tokens.Card)
-                            .padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                            .border(1.dp, Tokens.Border, CardShape)
+                            .padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(h.activity.title, style = Type.TaskTitle, modifier = Modifier.weight(1f))
+                        IconTile(h.activity.iconKey, h.activity.colorKey, h.activity.category, size = 40.dp, shape = CircleShape)
+                        Text(h.activity.title, style = Type.TaskTitle, modifier = Modifier.padding(start = 14.dp).weight(1f))
                         Icon(
                             Cupertino.DragDots, stringResource(R.string.habits_reorder_handle), tint = Tokens.Label,
                             modifier = Modifier
-                                .draggableHandle(
-                                    onDragStarted = { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) },
-                                    onDragStopped = { onOrder(order.map { it.activity.id }) },
-                                )
+                                .draggableHandle(onDragStarted = { haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) })
                                 .padding(14.dp)
                                 .size(22.dp),
                         )

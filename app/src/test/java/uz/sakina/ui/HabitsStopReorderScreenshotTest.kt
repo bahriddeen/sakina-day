@@ -49,7 +49,7 @@ class HabitsStopReorderScreenshotTest : ScreenshotTestBase() {
         )
     }
 
-    @Test fun reorder() = snap("habits-reorder") { HabitsReorderContent(active.map(::summary), onBack = {}, onOrder = {}) }
+    @Test fun reorder() = snap("habits-reorder") { HabitsReorderContent(active.map(::summary), onClose = {}, onDone = {}) }
 
     @Test fun stoppedHabitPage() = snap("habit-stopped") {
         val x = stopped.first()

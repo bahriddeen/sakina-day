@@ -90,14 +90,7 @@ fun ThemeContent(
     val selected = ThemeCatalog.byKey(themeKey)
     val dark = LocalMindfulColors.current.isDark
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.theme_title), stringResource(R.string.theme_subtitle)) {
-            if (onBack != null) {
-                Icon(
-                    Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
-                    modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
-                )
-            }
-        }
+        ScreenHeader(stringResource(R.string.theme_title), onBack = onBack)
         LazyColumn(contentPadding = screenPadding(), verticalArrangement = Arrangement.spacedBy(22.dp)) {
             item {
                 SectionLabel(stringResource(R.string.theme_preview), Modifier.padding(start = 4.dp, bottom = 8.dp))

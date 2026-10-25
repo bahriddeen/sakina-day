@@ -35,8 +35,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import uz.sakina.ui.habits.HabitDetailContent
 import uz.sakina.ui.habits.HabitDetailUi
-import uz.sakina.ui.habits.HabitDraft
-import uz.sakina.ui.habits.HabitEditorContent
 import uz.sakina.ui.habits.HabitsContent
 import uz.sakina.ui.habits.HabitsUi
 import uz.sakina.ui.icons.IconPicker
@@ -59,12 +57,16 @@ open class RichHabitsBooksScreenshotTest : ScreenshotTestBase() {
 
     @Test fun habitsList() = snap("rich-habits") {
         val list = listOf(quran, run, sugar)
+        // The run is still open today: one tick filled, one to do.
+        fun days(x: Activity) = if (x == run) good(x) - today else good(x)
+        val summaries = list.map { HabitStats.summarize(it, days(it), today, 60) }
         HabitsContent(
             HabitsUi(
                 today = today,
-                habits = list.map { HabitStats.summarize(it, good(it), today, 60) },
-                doneDates = list.associate { it.id to good(it) },
+                habits = summaries,
+                doneDates = list.associate { it.id to days(it) },
                 todayProgress = TodayProgress(1, 2),
+                best = summaries.filter { it.activity.kind == HabitKind.BUILD }.maxBy { it.streak },
                 week = list.associate { it.id to WeekProgress(2, 7) },
                 slips = mapOf(sugar.id to slips),
             ),
@@ -105,8 +107,23 @@ open class RichHabitsBooksScreenshotTest : ScreenshotTestBase() {
         )
     }
 
+    @org.robolectric.annotation.Config(qualifiers = "w360dp-h1500dp-xxhdpi")
     @Test fun newHabit() = snap("rich-new-habit") {
-        HabitEditorContent(HabitDraft(title = "Read Quran", iconKey = "material:quran", colorKey = "teal"), {}, {}, {})
+        uz.sakina.ui.entry.EntryContent(
+            uz.sakina.ui.entry.EntryState(
+                loaded = true, day = today, date = today, title = "Read Quran", asHabit = true, trackHabit = true,
+                repeat = uz.sakina.ui.entry.RepeatKind.DAILY, prayer = uz.sakina.prayer.Prayer.FAJR, duration = "20",
+                category = uz.sakina.planner.Category.SPIRITUAL, iconKey = "material:quran", colorKey = "green", streakGoal = 30,
+                preview = uz.sakina.ui.entry.EntryPreview(today.plusDays(1), 17, 20),
+            ),
+            {}, {}, {}, {},
+        )
+    }
+
+    @Test fun iconColourSheet() = snap("rich-icon-colour") {
+        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(uz.sakina.ui.theme.Tokens.Card).padding(top = 20.dp)) {
+            uz.sakina.ui.entry.IconColourContent("Read Quran", "material:quran", "green", uz.sakina.planner.Category.SPIRITUAL, {}, {}, {}, {})
+        }
     }
 
     @Test fun iconPicker() = snap("rich-icon-picker") { IconPicker("material:quran", "teal", {}) }
@@ -120,7 +137,7 @@ open class RichHabitsBooksScreenshotTest : ScreenshotTestBase() {
     }
 
     @Test fun bookEditor() = snap("rich-book-editor") {
-        BookEditorContent(BookDraft("Riyad as-Salihin", "600", "Imam an-Nawawi", "material:stories", "brown"), {}, {}, {})
+        BookEditorContent(BookDraft("Riyad as-Salihin", "600", "Imam an-Nawawi", "material:stories", "green", "268"), {}, {}, {})
     }
 
     @Config(qualifiers = "w360dp-h640dp-xxhdpi")

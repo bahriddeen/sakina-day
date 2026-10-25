@@ -193,6 +193,9 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                         onAdd = { prayer, date -> quickAdd = QuickAddRequest(prayer, date) },
                         onOpenTask = { nav.navigate(EntryRoute(activityId = it.activity.id, date = it.date.toString())) },
                         onOpenSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
+                        // Pushed over Today, so Back comes straight back here.
+                        onOpenQazo = { miniApps.firstOrNull { it.id == uz.sakina.qazo.notify.QazoReminders.QAZO_ID }?.let { nav.navigate(it.route) } },
+                        onOpenNotes = { miniApps.firstOrNull { it.id == uz.sakina.notes.NotesMiniApp.NOTES_ID }?.let { nav.navigate(it.route) } },
                     )
                 }
                 composable<HabitsRoute> {
@@ -200,7 +203,7 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                         onOpenToday = { goTab(TodayRoute) },
                         onOpenHabit = { nav.navigate(HabitDetailRoute(it)) },
                         onReorder = { nav.navigate(uz.sakina.ui.habits.HabitsReorderRoute) },
-                        onNewHabit = { nav.navigate(uz.sakina.ui.habits.HabitEditorRoute()) },
+                        onNewHabit = { nav.navigate(EntryRoute(habit = true)) },
                     )
                 }
                 composable<uz.sakina.ui.habits.HabitsReorderRoute> { uz.sakina.ui.habits.HabitsReorderScreen(onBack = { nav.popBackStack() }) }
@@ -208,14 +211,7 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                     HabitDetailScreen(
                         back.toRoute<HabitDetailRoute>().activityId,
                         onBack = { nav.popBackStack() },
-                        onEdit = { nav.navigate(uz.sakina.ui.habits.HabitEditorRoute(it)) },
-                    )
-                }
-                composable<uz.sakina.ui.habits.HabitEditorRoute> { back ->
-                    uz.sakina.ui.habits.HabitEditorScreen(
-                        back.toRoute<uz.sakina.ui.habits.HabitEditorRoute>().activityId,
-                        onClose = { nav.popBackStack() },
-                        onEditSchedule = { nav.navigate(EntryRoute(activityId = it)) },
+                        onEdit = { nav.navigate(EntryRoute(activityId = it)) },
                     )
                 }
                 composable<StatsRoute> { StatsScreen() }
@@ -253,7 +249,16 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                 composable<PrayerRemindersRoute> { PrayerRemindersScreen(onBack = { nav.popBackStack() }) }
                 composable<EntryRoute> { back ->
                     val r = back.toRoute<EntryRoute>()
-                    EntryScreen(r.activityId, r.date, r.prefillText, onClose = { nav.popBackStack() })
+                    EntryScreen(
+                        r.activityId, r.date, r.prefillText,
+                        onClose = { nav.popBackStack() },
+                        asHabit = r.habit,
+                        // A habit deleted from its own page has no page to go back to.
+                        onDeleted = {
+                            nav.popBackStack()
+                            if (nav.currentDestination?.hasRoute<HabitDetailRoute>() == true) nav.popBackStack()
+                        },
+                    )
                 }
             }
         }

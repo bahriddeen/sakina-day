@@ -43,6 +43,8 @@ data class ActivityEntity(
     val colorKey: String? = null,
     val description: String? = null,
     val streakGoal: Int? = null,
+    /** Schema v8: a repeating task shows on the Habits tab only when tracked; tasks from before v8 all are. */
+    @ColumnInfo(defaultValue = "1") val trackHabit: Boolean = true,
 )
 
 @Serializable

@@ -105,4 +105,20 @@ class MigrationTest {
         db.execSQL("INSERT INTO notes_note (folderId, quick, title, preview, plain, body, files, pinned, locked, createdAt, editedAt, readOnly) VALUES (1, 0, 'Plan', '', '', '', '', 0, 0, 0, 0, 0)")
         db.query("SELECT COUNT(*) FROM notes_note").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(1) }
     }
+
+    @Test fun v7ToV8KeepsEveryTaskTrackedAsAHabit() {
+        helper.createDatabase("m8.db", 7).use { db ->
+            db.execSQL(
+                "INSERT INTO activity (id, title, category, anchorPrayer, fixedMinuteOfDay, durationMin, ruleJson, startDate, endDate, sortOrder, createdAt, archived, seriesId, habitOrder, kind, iconKey, colorKey, description, streakGoal) " +
+                    "VALUES (1, 'Gym', 'PHYSICAL', 'ISHA', NULL, 90, '{\"type\":\"daily\"}', '2026-10-01', NULL, 0, 0, 0, NULL, 2, 'BUILD', 'material:gym', 'orange', NULL, 30)",
+            )
+        }
+        val db = helper.runMigrationsAndValidate("m8.db", 8, true, MIGRATION_7_8)
+        db.query("SELECT trackHabit, iconKey, streakGoal FROM activity").use { c ->
+            assertThat(c.moveToFirst()).isTrue()
+            assertThat(c.getInt(0)).isEqualTo(1) // still on the Habits tab
+            assertThat(c.getString(1)).isEqualTo("material:gym")
+            assertThat(c.getInt(2)).isEqualTo(30)
+        }
+    }
 }

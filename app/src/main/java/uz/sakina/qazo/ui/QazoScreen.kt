@@ -152,17 +152,13 @@ fun QazoContent(
 ) {
     var editing by remember { mutableStateOf<QazoPrayer?>(null) }
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.qazo_title), stringResource(R.string.qazo_subtitle)) {
+        ScreenHeader(stringResource(R.string.qazo_title), onBack = onBack) {
             if (ui?.state?.started == true) {
                 Icon(
                     Cupertino.SliderHorizontal3, stringResource(R.string.cd_settings), tint = Tokens.Ink,
                     modifier = Modifier.clip(CircleShape).clickable(onClick = onOpenSettings).padding(6.dp),
                 )
             }
-            Icon(
-                Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
-                modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
-            )
         }
         if (ui == null) return@Column
         LazyColumn(contentPadding = uz.sakina.ui.components.screenPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {

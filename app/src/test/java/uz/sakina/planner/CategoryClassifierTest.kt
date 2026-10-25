@@ -16,6 +16,13 @@ class CategoryClassifierTest {
     }
 
     @Test
+    fun aTieGoesToTheFaithWord() {
+        assertThat(classifier.classify("Read Quran")).isEqualTo(Category.SPIRITUAL)
+        assertThat(classifier.classify("Qur'on o'qish")).isEqualTo(Category.SPIRITUAL)
+        assertThat(classifier.classify("Read a book")).isEqualTo(Category.EDUCATIONAL)
+    }
+
+    @Test
     fun prefixMatchingHandlesWordForms() {
         assertThat(classifier.classify("Morning walking")).isEqualTo(Category.PHYSICAL)
         assertThat(classifier.classify("Reading session")).isEqualTo(Category.EDUCATIONAL)

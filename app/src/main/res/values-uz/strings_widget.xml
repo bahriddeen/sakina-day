@@ -36,7 +36,6 @@
     <string name="widget_focus_paused_short">pauzada</string>
     <!-- Settings › Widgets -->
     <string name="widgets_title">Vidjetlar</string>
-    <string name="widgets_subtitle">Bosh ekranga qoʻyish uchun birini bosing</string>
     <string name="widgets_add">Bosh ekranga qoʻshish</string>
     <string name="widgets_manual">Bosh ekraningiz bu yerdan vidjet qoʻsha olmaydi. Undagi boʻsh joyni bosib turing, «Vidjetlar»ni tanlang va Sakinani toping.</string>
     <string name="widgets_nothing_title">Bosh ekran «Qoʻshish» oynasini ochmadi</string>

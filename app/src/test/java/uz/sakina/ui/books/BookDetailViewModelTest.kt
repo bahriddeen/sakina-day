@@ -27,7 +27,7 @@ class BookDetailViewModelTest {
         assertThat(ui.streak).isEqualTo(2) // yesterday and the day before; today not read yet
         assertThat(ui.averagePages).isEqualTo(15)
         vm.advance(12)
-        val after = vm.ui.await { it != null && it.daysRead == 3 }!!
+        val after = vm.ui.await { it != null && it.daysRead == 3 && it.book.currentPage == 42 }!!
         assertThat(after.streak).isEqualTo(3)
         assertThat(after.pagesOn[today]).isEqualTo(12)
         assertThat(after.book.currentPage).isEqualTo(42)

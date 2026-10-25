@@ -6,11 +6,11 @@
     <!-- Common -->
     <string name="cancel">Отмена</string>
     <string name="done">Готово</string>
+    <string name="close">Закрыть</string>
     <string name="save">Сохранить</string>
     <string name="delete">Удалить</string>
     <string name="undo">Отменить</string>
     <string name="add">Добавить</string>
-    <string name="confirm">Подтвердить</string>
     <string name="edit_details">Изменить</string>
 
     <!-- Navigation -->
@@ -69,7 +69,6 @@
     </string-array>
 
     <!-- Today -->
-    <string name="today_title">Сегодня · %1$s</string>
     <!-- Дата в заголовке: полные названия, месяц в родительном падеже («Четверг, 15 октября»). -->
     <string name="today_date_label">%1$s, %2$d %3$s</string>
     <string-array name="today_weekdays">
@@ -97,6 +96,8 @@
     <string name="today_countdown">%1$dч %2$02dм</string>
     <string name="today_calendar">Календарь</string>
     <string name="today_back_to_today">Сегодня</string>
+    <string name="today_qazo">Каза</string>
+    <string name="today_note">Заметки</string>
     <string name="today_choose_day">Выберите день</string>
     <string name="today_set_location_title">Выберите город, чтобы видеть время намазов</string>
     <string name="today_set_location_body">Время намазов рассчитывается на телефоне по вашему местоположению.</string>
@@ -128,52 +129,83 @@
     <string name="repeat_every_n_weeks">каждые %1$d нед.</string>
 
     <!-- Entry editor -->
-    <string name="entry_new_title">Новая запись</string>
-    <string name="entry_new_subtitle">попадёт в календарь</string>
-    <string name="entry_edit_title">Изменить запись</string>
-    <string name="entry_edit_subtitle">изменения касаются будущих повторов</string>
-    <string name="entry_title_placeholder">Название дела…</string>
+    <string name="entry_new_title">Новая задача</string>
+    <string name="entry_edit_title">Изменить задачу</string>
     <string name="entry_when">Когда</string>
-    <string name="entry_when_sub">выберите намаз · или точное время</string>
-    <string name="entry_fixed">Точное время</string>
+    <string name="entry_fixed">Указать время</string>
     <string name="entry_start_time">Начало</string>
-    <string name="entry_duration">Длительность (мин)</string>
     <string name="entry_repeat">Повтор</string>
-    <string name="entry_repeat_sub">как часто это бывает?</string>
     <string name="entry_once">Один раз</string>
     <string name="entry_daily">Каждый день</string>
     <string name="entry_weekdays">По будням</string>
     <string name="entry_weekly">Каждую неделю</string>
     <string name="entry_monthly">Каждый месяц</string>
     <string name="entry_custom">Свой</string>
-    <string name="entry_weekly_hint">Выберите дни</string>
     <string name="entry_monthly_same">Тот же день</string>
     <string name="entry_monthly_first_friday">Первая пятница</string>
     <string name="entry_monthly_first_weekday">Первый %1$s</string>
     <string name="entry_monthly_last">Последний день</string>
-    <string name="entry_every">каждые</string>
+    <string name="entry_every">Каждые</string>
     <string name="entry_days">дн.</string>
     <string name="entry_weeks">нед.</string>
     <string name="entry_date">Дата</string>
-    <string name="entry_preview">Предпросмотр</string>
-    <string name="entry_preview_sub">как это повторяется</string>
-    <string name="entry_next_occurrence">Следующий раз</string>
-    <string name="entry_this_month">В этом месяце</string>
-    <string name="entry_duration_label">Длительность</string>
-    <string name="entry_none">—</string>
-    <string name="entry_category">Категория</string>
-    <string name="entry_scope_title">Изменить повторяющееся дело</string>
-    <string name="entry_scope_this_day">Только этот день</string>
-    <string name="entry_scope_future">Все будущие</string>
-    <string name="entry_delete_confirm">Удалить это дело вместе с историей?</string>
+    <string name="entry_scope_title">Изменить только этот день?</string>
+    <string name="entry_scope_this_day">Только %1$s</string>
+    <string name="entry_scope_future">Этот и все следующие дни</string>
+    <string name="entry_area">Сфера</string>
+    <string name="entry_next">Далее: %1$s</string>
+    <string name="entry_next_more">Далее: %1$s · ещё %2$d в этом месяце</string>
+    <string name="entry_no_next">Больше дней нет</string>
+    <string name="entry_when_after">%1$s после намаза %2$s</string>
+    <string name="entry_when_at">%1$s в %2$s</string>
+    <string name="entry_day_today">сегодня</string>
+    <string name="entry_day_tomorrow">завтра</string>
+    <string name="entry_track_habit">Отслеживать как привычку</string>
+    <string name="entry_track_habit_sub">Серия и история во вкладке «Привычки»</string>
+    <string name="entry_track_habit_once">Привычкой может стать повторяющаяся задача</string>
+    <string name="entry_icon_colour">Значок и цвет</string>
+    <string name="entry_stop">Перестать повторять</string>
+    <string name="entry_stop_sub">Закончится после сегодня. История останется.</string>
+    <string name="entry_delete">Удалить задачу</string>
+    <string name="entry_delete_habit">Удалить привычку</string>
+    <string name="entry_scope_body">«%1$s» повторяется. Вы изменили: %2$s.</string>
+    <string name="entry_keep_editing">Продолжить</string>
+    <string name="entry_change_name">название</string>
+    <string name="entry_change_time">время</string>
+    <string name="entry_change_length">длительность</string>
+    <string name="entry_change_repeat">повтор</string>
+    <string name="entry_change_area">сферу</string>
+    <string name="cd_less">Меньше</string>
+    <string name="cd_more">Больше</string>
 
     <!-- Habits -->
     <string name="habits_title">Привычки</string>
-    <string name="habits_tracking">Привычек: %1$d</string>
-    <string name="habits_tracking_one">Привычек: 1</string>
-    <string name="habits_legend">закрашено = сделано · точка = не запланировано</string>
-    <string name="habits_cadence_rate">%1$s · %2$d%%</string>
-    <string name="habits_streak_unit">дн.</string>
+    <string name="habits_group_today">Сегодня</string>
+    <string name="habits_group_not_today">Не сегодня</string>
+    <string name="habits_group_quitting">Отказ</string>
+    <string name="habits_left_today">Сегодня осталось: %1$d</string>
+    <string name="habits_all_done_today">На сегодня всё сделано</string>
+    <string name="habits_nothing_today">Сегодня ничего не запланировано</string>
+    <string name="habits_strip_legend">Последние 14 дней · закрашено = сделано · точка = не запланировано</string>
+    <string name="habit_streak_none">Пока без серии</string>
+    <plurals name="habit_streak_words">
+        <item quantity="one">%1$d день подряд</item>
+        <item quantity="few">%1$d дня подряд</item>
+        <item quantity="many">%1$d дней подряд</item>
+        <item quantity="other">%1$d дня подряд</item>
+    </plurals>
+    <plurals name="habit_clean_words">
+        <item quantity="one">%1$d день без срывов</item>
+        <item quantity="few">%1$d дня без срывов</item>
+        <item quantity="many">%1$d дней без срывов</item>
+        <item quantity="other">%1$d дня без срывов</item>
+    </plurals>
+    <plurals name="habit_best_words">
+        <item quantity="one">Рекорд: %1$d день</item>
+        <item quantity="few">Рекорд: %1$d дня</item>
+        <item quantity="many">Рекорд: %1$d дней</item>
+        <item quantity="other">Рекорд: %1$d дня</item>
+    </plurals>
     <string name="habits_best">рекорд %1$d</string>
     <string name="habits_empty_title">Заведите первую привычку</string>
     <string name="habits_empty_body">То, что вы повторяете после намаза.</string>
@@ -221,13 +253,14 @@
 
     <!-- Books -->
     <string name="books_title">Книги</string>
-    <string name="books_reading">Читаю сейчас</string>
+    <string name="books_reading">Читаю</string>
     <string name="books_count">Книг: %1$d</string>
     <string name="books_count_one">1 книга</string>
     <string name="books_empty">Сейчас ничего не читается.</string>
-    <string name="books_show_finished">Показать прочитанные · %1$d</string>
-    <string name="books_hide_finished">Скрыть прочитанные · %1$d</string>
-    <string name="books_progress">%1$d / %2$d · %3$d%%</string>
+    <string name="books_progress">Стр. %1$d из %2$d · %3$d%%</string>
+    <string name="books_finished">Прочитанные</string>
+    <string name="books_hide">Скрыть</string>
+    <string name="books_finished_line">%1$d стр. · прочитана %2$s</string>
     <string name="books_title_placeholder">Название книги</string>
     <string name="books_pages_placeholder">Количество страниц</string>
     <string name="books_submit">Добавить книгу</string>
@@ -363,9 +396,6 @@
     <string name="settings_import_row">Импорт копии</string>
     <string name="reminders_before">За %1$d мин</string>
     <string name="settings_hijri_today">Сегодня: %1$s</string>
-    <string name="habits_today">Сегодня</string>
-    <string name="habits_today_done">Выполнено %1$d из %2$d</string>
-    <string name="habit_detail_subtitle">подробности</string>
     <string name="habit_detail_streak">Серия</string>
     <string name="habit_detail_week">Эта неделя</string>
     <string name="habit_detail_completion">Выполнение</string>
@@ -390,7 +420,6 @@
     <string name="more_section_app">Приложение</string>
     <string name="more_settings_description">Время намазов, напоминания, язык, копии</string>
     <string name="focus_title">Помодоро</string>
-    <string name="focus_subtitle">работа блоками, отдых между ними</string>
     <string name="focus_description">Таймер фокуса с короткими и длинными перерывами</string>
     <string name="focus_mode_focus">Фокус</string>
     <string name="focus_mode_short">Короткий перерыв</string>
@@ -427,7 +456,6 @@
     <string name="focus_notif_next_ready">Далее: %1$s · %2$d мин</string>
     <string name="focus_notif_today">%1$d из %2$d сегодня</string>
     <string name="focus_settings_title">Настройки Помодоро</string>
-    <string name="focus_settings_subtitle">длительность, цикл, сигналы</string>
     <string name="focus_settings_durations">Длительность</string>
     <string name="focus_settings_cycle">Цикл</string>
     <string name="focus_settings_rounds">Помидоров до длинного перерыва</string>
@@ -443,7 +471,6 @@
     <string name="focus_settings_awake">Не выключать экран</string>
     <string name="focus_settings_awake_hint">Пока открыт экран таймера и он идёт</string>
     <string name="qazo_title">Мои каза-намазы</string>
-    <string name="qazo_subtitle">восполняйте по одному</string>
     <string name="qazo_description">Учёт и восполнение пропущенных намазов</string>
     <string name="qazo_witr">Витр</string>
     <string name="qazo_status">Осталось %1$s · %2$d из %3$d сегодня</string>
@@ -485,7 +512,6 @@
     <string name="qazo_about_title">Как рассчитаны числа</string>
     <string name="qazo_about_body">Посмотрите каждую строку расчёта или измените свои данные.</string>
     <string name="qazo_profile_title">Ваши данные</string>
-    <string name="qazo_profile_subtitle">нужны только для расчёта</string>
     <string name="qazo_profile_row_hint">Дата рождения, возраст, периоды; пересчёт</string>
     <string name="qazo_section_you">О вас</string>
     <string name="qazo_birth_date">Дата рождения</string>
@@ -579,8 +605,8 @@
     <string name="habits_stopped">Остановленные</string>
     <string name="habits_stopped_line">Остановлена %1$s · рекорд %2$d</string>
     <string name="habits_reorder">Изменить порядок</string>
-    <string name="habits_reorder_title">Порядок привычек</string>
-    <string name="habits_reorder_subtitle">перетащите ≡</string>
+    <string name="habits_reorder_title">Порядок</string>
+    <string name="habits_reorder_subtitle">Перетащите ≡, чтобы переместить привычку</string>
     <string name="habits_reorder_handle">Перетащить</string>
     <!-- Week start -->
     <string name="settings_week_start">Начало недели</string>
@@ -599,34 +625,21 @@
     <string name="habit_pick_icon">Выберите значок</string>
     <string name="habit_name">Название</string>
     <string name="habit_name_hint">напр., Читать Коран</string>
-    <string name="habit_description">Описание</string>
-    <string name="habit_description_hint">Почему это важно или сколько</string>
-    <string name="habit_no_description">Без описания</string>
     <string name="habit_color">Цвет</string>
-    <string name="habit_type">Тип привычки</string>
     <string name="habit_type_build">Завести привычку</string>
     <string name="habit_type_quit">Бросить привычку</string>
     <string name="habit_type_build_hint">Отмечайте каждый день, когда делаете это. Она видна на экране «Сегодня».</string>
     <string name="habit_type_quit_hint">Отмечайте только дни срывов. Остальные дни считаются чистыми.</string>
     <string name="habit_quit_tag">Отказ · отмечайте дни срывов</string>
-    <string name="habit_advanced">Дополнительно</string>
-    <string name="habit_days">Дни</string>
-    <string name="habit_when">Когда</string>
     <string name="habit_after_prayer">после намаза %1$s</string>
     <string name="habit_duration">Длительность</string>
-    <string name="habit_category">Категория</string>
     <string name="habit_streak_goal">Цель серии</string>
     <string name="habit_goal_none">Без цели</string>
     <string name="habit_goal_days">%1$d дн.</string>
     <string name="habit_goal_progress">%1$d / %2$d дн.</string>
     <string name="habit_no_goal">Без цели серии</string>
-    <string name="habit_streak_days">дней подряд</string>
-    <string name="habit_clean_days">чистых дней</string>
     <string name="habit_this_week">На этой неделе %1$d/%2$d</string>
     <string name="habit_detail_clean">Чисто</string>
-    <string name="habit_edit_schedule">Расписание, время и длительность</string>
-    <string name="habit_edit_schedule_hint">Открывает редактор задачи (только этот день или все будущие)</string>
-    <string name="habits_quit_rate">Отказ · %1$d%% чистых</string>
     <string name="icon_tab_icons">Значки</string>
     <string name="icon_tab_emoji">Эмодзи</string>
     <string name="icon_search">Поиск</string>
@@ -647,11 +660,13 @@
     <string name="notes_empty">Заметок пока нет. Удерживайте день в календаре, чтобы добавить.</string>
     <string name="notes_hint">Как всё прошло?</string>
     <string name="book_detail_title">Книга</string>
-    <string name="book_detail_subtitle">дни чтения, заметки</string>
     <string name="book_edit_title">Изменить книгу</string>
     <string name="book_title_label">Название</string>
     <string name="book_pages_label">Страницы</string>
-    <string name="book_description_label">Автор или описание</string>
+    <string name="book_author_label">Автор</string>
+    <string name="book_author_hint">Необязательно</string>
+    <string name="book_page_on_label">Вы на странице</string>
+    <string name="book_mark_finished">Отметить прочитанной</string>
     <string name="book_pages_of">%1$d из %2$d стр.</string>
     <string name="book_avg_pages">%1$d стр. в день</string>
     <string name="book_today_pages">Сегодня +%1$d</string>
@@ -673,7 +688,6 @@
     <!-- Themes -->
     <string name="settings_theme">Тема</string>
     <string name="theme_title">Тема</string>
-    <string name="theme_subtitle">Цвет, светлая и тёмная</string>
     <string name="theme_appearance">Оформление</string>
     <string name="theme_appearance_system">Системное</string>
     <string name="theme_appearance_light">Светлое</string>
@@ -682,7 +696,6 @@
     <string name="theme_colors">Цвет</string>
     <string name="settings_app_icon">Значок приложения</string>
     <string name="app_icon_title">Значок приложения</string>
-    <string name="app_icon_subtitle">На главном экране и в списке приложений</string>
     <string name="app_icon_hint">Некоторые телефоны убирают значок с главного экрана, когда он меняется. Он остаётся в списке приложений, и оттуда его можно вернуть.</string>
     <string name="theme_preview">Предпросмотр</string>
     <string name="theme_preview_task">Читать 20 минут</string>

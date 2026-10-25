@@ -71,14 +71,7 @@ fun AppIconScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
 fun AppIconContent(iconKey: String, onIcon: (String) -> Unit, onBack: (() -> Unit)? = null) {
     val selected = AppIcons.byKey(iconKey)
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.app_icon_title), stringResource(R.string.app_icon_subtitle)) {
-            if (onBack != null) {
-                Icon(
-                    Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
-                    modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
-                )
-            }
-        }
+        ScreenHeader(stringResource(R.string.app_icon_title), onBack = onBack)
         LazyColumn(contentPadding = screenPadding(), verticalArrangement = Arrangement.spacedBy(22.dp)) {
             listOf(R.string.theme_appearance_dark to AppIcons.dark, R.string.theme_appearance_light to AppIcons.light).forEach { (label, icons) ->
                 item {
