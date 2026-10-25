@@ -179,19 +179,21 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
     }
 
     val hijri = ui.state.hijri(ui.day)
-    // Short names in English ("Thu 15 Oct"), full ones in Uzbek ("Payshanba, 15-oktabr") and Russian ("Четверг, 15 октября").
+    // "Thursday, 15 Oct", "Payshanba, 15-oktabr", "Четверг, 15 октября"; tapping it opens the calendar.
     val dateLabel = stringResource(
         R.string.today_date_label,
         stringArrayResource(R.array.today_weekdays)[ui.day.dayOfWeek.value - 1], ui.day.dayOfMonth,
         stringArrayResource(R.array.today_months)[ui.day.monthValue - 1],
     )
-    val hijriLabel = "${hijri.day} ${hijriMonth(hijri)}"
+    val hijriLabel = "${hijri.day} ${hijriMonth(hijri)} ${hijri.year}"
 
     Box(Modifier.fillMaxSize().background(Tokens.Page)) {
         Column(Modifier.fillMaxSize()) {
             ScreenHeader(
-                title = if (ui.isToday) stringResource(R.string.today_title, dateLabel) else dateLabel,
+                title = dateLabel,
                 subtitle = listOf(hijriLabel, ui.state.settings.city).filter { it.isNotBlank() }.joinToString(" · "),
+                onTitleClick = { showCalendar = true },
+                titleClickLabel = stringResource(R.string.today_calendar),
             ) {
                 if (!ui.isToday) {
                     OutlineButton(stringResource(R.string.today_back_to_today), onClick = { actions.onSelectDate(null) })
@@ -221,15 +223,6 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
                     }
                 }
                 item(key = "dial") { DialCard(ui, actions, qazoLeft) }
-                item(key = "calendar") {
-                    MCard(Modifier.clickable { showCalendar = true }, padding = 14.dp) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Cupertino.Calendar, null, tint = Tokens.Ink, modifier = Modifier.size(20.dp))
-                            Text(stringResource(R.string.today_calendar), style = Type.Body, modifier = Modifier.padding(start = 10.dp).weight(1f))
-                            Icon(Cupertino.ChevronDown, null, tint = Tokens.TextSecondary)
-                        }
-                    }
-                }
 
                 val totalTasks = ui.plan.blocks.sumOf { it.tasks.size } + ui.plan.looseTasks.size
                 // An empty day from today on, with prayer times: how to plan it, and three tasks to start with.

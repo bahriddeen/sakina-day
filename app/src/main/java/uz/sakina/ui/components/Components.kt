@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import uz.sakina.planner.Category
+import uz.sakina.ui.icons.Cupertino
 import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
 import uz.sakina.ui.theme.color
@@ -105,6 +107,9 @@ fun ScreenHeader(
     subtitle: String? = null,
     modifier: Modifier = Modifier,
     actionSpacing: Dp = 8.dp,
+    /** Makes the title a button with a ⌄ after it (Today's date opens the calendar); [titleClickLabel] says what it opens. */
+    onTitleClick: (() -> Unit)? = null,
+    titleClickLabel: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Column(modifier.fillMaxWidth().background(Tokens.Card).statusBarsPadding()) {
@@ -112,13 +117,22 @@ fun ScreenHeader(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f)) {
-                // One line: a long title (Uzbek dates) shrinks a little to fit instead of being cut off.
-                val titleStyle = Type.ScreenTitle
-                androidx.compose.foundation.text.BasicText(
-                    title, style = titleStyle, maxLines = 1,
-                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 17.sp, maxFontSize = titleStyle.fontSize),
-                )
+            Column(
+                Modifier.weight(1f)
+                    .then(if (onTitleClick != null) Modifier.clickable(role = Role.Button, onClickLabel = titleClickLabel, onClick = onTitleClick) else Modifier),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // One line: a long title (Uzbek dates) shrinks a little to fit instead of being cut off.
+                    val titleStyle = Type.ScreenTitle
+                    androidx.compose.foundation.text.BasicText(
+                        title, style = titleStyle, maxLines = 1,
+                        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 17.sp, maxFontSize = titleStyle.fontSize),
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (onTitleClick != null) {
+                        Icon(Cupertino.ChevronDown, null, tint = Tokens.TextSecondary, modifier = Modifier.padding(start = 6.dp).size(16.dp))
+                    }
+                }
                 if (subtitle != null) Text(subtitle, style = Type.ScreenSubtitle)
             }
             Row(Modifier.padding(start = 8.dp), horizontalArrangement = Arrangement.spacedBy(actionSpacing), verticalAlignment = Alignment.CenterVertically, content = actions)

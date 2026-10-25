@@ -68,6 +68,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 import uz.sakina.R
+import uz.sakina.ui.components.ModalHeader
 import uz.sakina.planner.Category
 import uz.sakina.planner.HabitKind
 import uz.sakina.planner.IntervalUnit
@@ -282,25 +283,8 @@ fun EntryContent(
 }
 
 @Composable
-private fun EditorHeader(title: String, canSave: Boolean, onClose: () -> Unit, onSave: () -> Unit) {
-    Column(Modifier.fillMaxWidth().background(Tokens.Card).statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose),
-                contentAlignment = Alignment.Center,
-            ) { Icon(Cupertino.Xmark, stringResource(R.string.cancel), tint = Tokens.Ink, modifier = Modifier.size(20.dp)) }
-            Text(title, style = Type.ScreenTitle.copy(fontSize = 22.sp), modifier = Modifier.weight(1f).semantics { heading() })
-            Box(
-                Modifier.heightIn(min = 44.dp).clip(CircleShape).background(if (canSave) Tokens.Selected else Tokens.Disabled)
-                    .clickable(enabled = canSave, role = Role.Button, onClick = onSave).padding(horizontal = 20.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(stringResource(R.string.save), style = Type.Body.copy(fontWeight = FontWeight.SemiBold, color = if (canSave) Tokens.OnSelected else Tokens.Card))
-            }
-        }
-        HorizontalDivider(color = Tokens.Hairline)
-    }
-}
+private fun EditorHeader(title: String, canSave: Boolean, onClose: () -> Unit, onSave: () -> Unit) =
+    ModalHeader(title, stringResource(R.string.cancel), stringResource(R.string.save), onClose, onSave, actionEnabled = canSave)
 
 @Composable
 private fun Label(text: String) {

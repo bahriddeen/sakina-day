@@ -91,7 +91,7 @@ class HabitsViewModelTest {
         assertThat(a.description).isEqualTo("Phone away from Isha until morning.")
         assertThat(a.anchor).isEqualTo(uz.sakina.planner.Anchor.AfterPrayer(uz.sakina.prayer.Prayer.ISHA))
         assertThat(a.kind).isEqualTo(uz.sakina.planner.HabitKind.QUIT)
-        assertThat(a.iconKey to a.colorKey).isEqualTo("material:no-phone" to "violet")
+        assertThat(a.iconKey to a.colorKey).isEqualTo("material:no-phone" to "indigo")
         assertThat(a.rule).isEqualTo(RecurrenceRule.Daily)
         assertThat(a.startDate).isEqualTo(today)
     }

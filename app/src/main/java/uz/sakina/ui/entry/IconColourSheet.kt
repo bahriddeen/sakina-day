@@ -115,9 +115,11 @@ fun IconColourContent(
 @Composable
 private fun ColourDots(selected: String?, onPick: (String?) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        for (row in HabitPalette.colors.chunked(7)) {
+        val keys = HabitPalette.offered(selected)
+        val perRow = if (keys.size > 12) 7 else 6
+        for (row in keys.chunked(perRow)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for ((key, _) in row) {
+                for (key in row) {
                     val c = HabitPalette.color(key)
                     val on = key == (selected ?: "ink")
                     Box(
@@ -130,6 +132,7 @@ private fun ColourDots(selected: String?, onPick: (String?) -> Unit, modifier: M
                         // White reads on every colour but "ink", which turns light in dark themes.
                     ) { if (on) Icon(Cupertino.Checkmark, null, tint = if (key == "ink") Tokens.Page else Color.White, modifier = Modifier.size(16.dp)) }
                 }
+                repeat(perRow - row.size) { Box(Modifier.weight(1f)) }
             }
         }
     }

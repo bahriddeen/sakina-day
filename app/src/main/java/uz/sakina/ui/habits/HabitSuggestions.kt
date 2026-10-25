@@ -54,8 +54,8 @@ enum class HabitSuggestion(
 ) {
     ADHKAR(R.string.habit_suggest_adhkar, R.string.habit_suggest_adhkar_title, R.string.habit_suggest_adhkar_note, Prayer.FAJR, Category.SPIRITUAL, 10, "material:dhikr", "teal"),
     QURAN(R.string.habit_suggest_quran, R.string.habit_suggest_quran_title, R.string.habit_suggest_quran_note, Prayer.ISHA, Category.SPIRITUAL, 15, "material:quran", "green"),
-    WALK(R.string.habit_suggest_walk, R.string.habit_suggest_walk_title, R.string.habit_suggest_walk_note, Prayer.ASR, Category.PHYSICAL, 20, "material:walk", "orange"),
-    NO_PHONE(R.string.habit_suggest_no_phone, R.string.habit_suggest_no_phone_title, R.string.habit_suggest_no_phone_note, Prayer.ISHA, Category.SPIRITUAL, 1, "material:no-phone", "violet", HabitKind.QUIT),
+    WALK(R.string.habit_suggest_walk, R.string.habit_suggest_walk_title, R.string.habit_suggest_walk_note, Prayer.ASR, Category.PHYSICAL, 20, "material:walk", "coral"),
+    NO_PHONE(R.string.habit_suggest_no_phone, R.string.habit_suggest_no_phone_title, R.string.habit_suggest_no_phone_note, Prayer.ISHA, Category.SPIRITUAL, 1, "material:no-phone", "indigo", HabitKind.QUIT),
 }
 
 /** The only card on an empty Habits tab: start a habit from scratch, or tap a suggestion to add it as is. */

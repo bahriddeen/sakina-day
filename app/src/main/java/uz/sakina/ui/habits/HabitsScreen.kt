@@ -2,6 +2,11 @@ package uz.sakina.ui.habits
 
 import uz.sakina.ui.icons.Cupertino
 import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,6 +52,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import uz.sakina.R
+import uz.sakina.planner.HabitKind
 import uz.sakina.planner.HabitCell
 import uz.sakina.planner.HabitSummary
 import uz.sakina.planner.RecurrenceRule
@@ -96,32 +102,46 @@ fun HabitsContent(
                 )
             }
         }
-        LazyColumn(contentPadding = PaddingValues(16.dp)) {
-            if (ui.habits.isNotEmpty()) item(key = "today") { Box(Modifier.padding(bottom = 12.dp)) { TodayCard(ui) } }
-            // One card, but each habit is its own list item, so only the rows on screen are built. Building all
-            // of them at once made opening Habits stutter.
+        // Three groups, so what is left today is plain to see: habits due today (each with a tick), the others, and
+        // the ones being quit (marked only on a slip). Each habit is its own list item, so only the rows on screen
+        // are built.
+        val groups = habitGroups(ui)
+        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp)) {
             if (ui.habits.isEmpty()) item(key = "empty") { EmptyHabitsCard(onNewHabit, onSuggest) }
-            else item(key = "header") {
-                Column(Modifier.cardSlice(SlicePos.TOP, Tokens.Card, Tokens.Border)) {
-                    Column(Modifier.padding(18.dp)) {
-                        val n = ui.habits.size
-                        Text(
-                            if (n == 1) stringResource(R.string.habits_tracking_one) else stringResource(R.string.habits_tracking, n),
-                            style = Type.CardTitle.copy(fontWeight = FontWeight.Normal),
-                        )
-                        Text(stringResource(R.string.habits_legend), style = Type.Secondary)
+            else item(key = "summary") { SummaryCard(ui) }
+            for ((label, list) in groups) {
+                if (list.isEmpty()) continue
+                item(key = "label-$label") {
+                    uz.sakina.ui.components.SectionLabel(stringResource(label), Modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp))
+                }
+                itemsIndexed(list, key = { _, h -> h.activity.id }) { i, h ->
+                    val pos = when {
+                        list.size == 1 -> SlicePos.ALONE
+                        i == 0 -> SlicePos.TOP
+                        i == list.lastIndex -> SlicePos.BOTTOM
+                        else -> SlicePos.MIDDLE
+                    }
+                    Column(Modifier.cardSlice(pos, Tokens.Card, Tokens.Border)) {
+                        if (i > 0) HorizontalDivider(color = Tokens.Border)
+                        HabitRow(h, ui.today, ui.slips[h.activity.id].orEmpty(), dueToday = label == R.string.habits_group_today, onToggle, onOpen = { onOpenHabit(h.activity.id) })
                     }
                 }
             }
-            itemsIndexed(ui.habits, key = { _, h -> h.activity.id }) { i, h ->
-                Column(Modifier.cardSlice(if (i == ui.habits.lastIndex) SlicePos.BOTTOM else SlicePos.MIDDLE, Tokens.Card, Tokens.Border)) {
-                    if (i > 0) HorizontalDivider(color = Tokens.Border)
-                    HabitRow(h, ui.today, ui.week[h.activity.id], ui.slips[h.activity.id].orEmpty(), onToggle, onOpen = { onOpenHabit(h.activity.id) })
+            if (ui.habits.isNotEmpty()) {
+                item(key = "legend") {
+                    Text(stringResource(R.string.habits_strip_legend), style = Type.Secondary.copy(fontSize = 13.sp), modifier = Modifier.padding(start = 4.dp, top = 10.dp))
                 }
             }
-            if (ui.stopped.isNotEmpty()) item(key = "stopped") { Box(Modifier.padding(top = 12.dp)) { StoppedCard(ui.stopped, onOpenHabit) } }
+            if (ui.stopped.isNotEmpty()) item(key = "stopped") { Box(Modifier.padding(top = 20.dp)) { StoppedCard(ui.stopped, onOpenHabit) } }
         }
     }
+}
+
+/** Today (build habits due today), Not today (the other build habits) and Quitting, each in the user's order. */
+private fun habitGroups(ui: HabitsUi): List<Pair<Int, List<HabitSummary>>> {
+    val (quit, build) = ui.habits.partition { it.activity.kind == HabitKind.QUIT }
+    val (due, notDue) = build.partition { h -> h.cells.lastOrNull { it.date == ui.today }?.scheduled == true }
+    return listOf(R.string.habits_group_today to due, R.string.habits_group_not_today to notDue, R.string.habits_group_quitting to quit)
 }
 
 @Composable
@@ -135,26 +155,42 @@ private fun cadence(rule: RecurrenceRule): String = when (rule) {
     else -> repeatText(rule).orEmpty()
 }
 
-/** Today's ring across all habits, plus the longest running streak. */
+/** A habit's streak in words: "12 days in a row", "9 days clean", else its best, else that it hasn't started. */
 @Composable
-private fun TodayCard(ui: HabitsUi) {
+private fun streakWords(h: HabitSummary): String {
+    val res = LocalContext.current.resources
+    val quit = h.activity.kind == HabitKind.QUIT
+    return when {
+        h.streak > 0 -> res.getQuantityString(if (quit) R.plurals.habit_clean_words else R.plurals.habit_streak_words, h.streak, h.streak)
+        h.best > 0 -> res.getQuantityString(R.plurals.habit_best_words, h.best, h.best)
+        else -> stringResource(R.string.habit_streak_none)
+    }
+}
+
+/** Today's ring for the habits due today, the words for what is left, and the longest streak running. */
+@Composable
+private fun SummaryCard(ui: HabitsUi) {
     val p = ui.todayProgress
+    val left = p.scheduled - p.done
     MCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ProgressRing(
                 progress = if (p.scheduled == 0) 0f else p.done.toFloat() / p.scheduled,
-                size = 72.dp,
-                stroke = 8.dp,
+                size = 64.dp,
+                stroke = 7.dp,
                 center = { Text("${p.done}/${p.scheduled}", style = Type.BodyStrong) },
             )
             Column(Modifier.padding(start = 16.dp).weight(1f)) {
-                Text(stringResource(R.string.habits_today), style = Type.CardTitle.copy(fontWeight = FontWeight.Normal))
-                Text(stringResource(R.string.habits_today_done, p.done, p.scheduled), style = Type.Secondary)
-            }
-            ui.best?.let { b ->
-                Column(horizontalAlignment = Alignment.End) {
-                    StreakFlame(b.streak, big = true)
-                    Text(b.activity.title, style = Type.Secondary.copy(fontSize = 12.sp), maxLines = 1)
+                Text(
+                    when {
+                        p.scheduled == 0 -> stringResource(R.string.habits_nothing_today)
+                        left == 0 -> stringResource(R.string.habits_all_done_today)
+                        else -> stringResource(R.string.habits_left_today, left)
+                    },
+                    style = Type.CardTitle.copy(fontWeight = FontWeight.SemiBold),
+                )
+                ui.best?.let { b ->
+                    Text("${b.activity.title} · ${streakWords(b)}", style = Type.Secondary, maxLines = 2, modifier = Modifier.padding(top = 2.dp))
                 }
             }
         }
@@ -162,36 +198,61 @@ private fun TodayCard(ui: HabitsUi) {
 }
 
 @Composable
-private fun HabitRow(h: HabitSummary, today: LocalDate, week: WeekProgress?, slips: Set<LocalDate>, onToggle: (Long, LocalDate) -> Unit, onOpen: () -> Unit) {
-    Column(Modifier.clickable(onClick = onOpen).padding(horizontal = 18.dp, vertical = 16.dp)) {
+private fun HabitRow(h: HabitSummary, today: LocalDate, slips: Set<LocalDate>, dueToday: Boolean, onToggle: (Long, LocalDate) -> Unit, onOpen: () -> Unit) {
+    val color = uz.sakina.ui.icons.HabitPalette.color(h.activity.colorKey)
+    val quit = h.activity.kind == HabitKind.QUIT
+    Column(Modifier.clickable(onClick = onOpen).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // The habit's icon inside its week ring (ring in the habit's colour), its tint filling the ring's inside
-            // with a 2dp gap: 46dp less two 3dp strokes and two 2dp gaps.
-            val color = uz.sakina.ui.icons.HabitPalette.color(h.activity.colorKey)
-            ProgressRing(
-                progress = if (week != null && week.scheduled > 0) week.done.toFloat() / week.scheduled else 0f,
-                size = 46.dp,
-                stroke = 3.dp,
-                color = color,
-                center = { uz.sakina.ui.icons.IconTile(h.activity.iconKey, h.activity.colorKey, h.activity.category, size = 36.dp, shape = androidx.compose.foundation.shape.CircleShape) },
-            )
+            uz.sakina.ui.icons.IconTile(h.activity.iconKey, h.activity.colorKey, h.activity.category, size = 40.dp, shape = CircleShape)
             Column(Modifier.padding(start = 12.dp).weight(1f)) {
-                Text(h.activity.title, style = Type.CardTitle.copy(fontWeight = FontWeight.Normal))
+                Text(h.activity.title, style = Type.CardTitle.copy(fontWeight = FontWeight.Normal), maxLines = 2)
                 Text(
-                    if (h.activity.kind == uz.sakina.planner.HabitKind.QUIT) stringResource(R.string.habits_quit_rate, h.percent)
-                    else stringResource(R.string.habits_cadence_rate, cadence(h.activity.rule), h.percent),
-                    style = Type.Secondary,
+                    if (quit) streakWords(h) else "${cadence(h.activity.rule).replaceFirstChar { it.uppercase() }} · ${streakWords(h)}",
+                    style = Type.Secondary, modifier = Modifier.padding(top = 1.dp),
                 )
             }
-            Column(horizontalAlignment = Alignment.End) {
-                StreakFlame(h.streak)
-                Text(stringResource(R.string.habits_best, h.best), style = Type.Secondary)
+            if (dueToday) {
+                val done = h.cells.lastOrNull { it.date == today }?.done == true
+                TodayCheck(h.activity.title, done, color, h.activity.colorKey) { onToggle(h.activity.id, today) }
             }
         }
-        HabitStrip(h.activity.title, h.activity.kind == uz.sakina.planner.HabitKind.QUIT, h.cells, today, uz.sakina.ui.icons.HabitPalette.color(h.activity.colorKey), slips) { onToggle(h.activity.id, it) }
+        HabitStrip(h.activity.title, quit, h.cells.takeLast(STRIP_DAYS), today, color, slips) { onToggle(h.activity.id, it) }
     }
 }
 
+/** The tick for today on a habit due today: a ring, filled with the habit's colour once done. */
+@Composable
+private fun TodayCheck(title: String, done: Boolean, color: androidx.compose.ui.graphics.Color, colorKey: String?, onToggle: () -> Unit) {
+    val haptics = LocalHapticFeedback.current
+    val ring = Tokens.Label
+    Box(
+        Modifier.padding(start = 8.dp).size(48.dp).clip(CircleShape)
+            .toggleable(value = done, role = Role.Checkbox) {
+                haptics.performHapticFeedback(if (done) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+                onToggle()
+            }
+            .semantics { contentDescription = title },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier.size(32.dp).clip(CircleShape)
+                .then(if (done) Modifier.background(color) else Modifier.border(2.dp, ring, CircleShape)),
+            contentAlignment = Alignment.Center,
+        ) {
+            // White reads on every palette colour; "ink" and no colour follow the theme, so they take the page colour.
+            if (done) androidx.compose.material3.Icon(
+                Cupertino.Checkmark, null,
+                tint = if (colorKey == null || colorKey == "ink") Tokens.Page else androidx.compose.ui.graphics.Color.White,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+/**
+ * The last fourteen days, oldest first, spread across the row: a scheduled day is a rounded square (filled in the
+ * habit's colour once done, a slip in red), a day off a small dot, today ringed. Tap a day to tick or clear it.
+ */
 @Composable
 private fun HabitStrip(
     title: String,
@@ -208,20 +269,13 @@ private fun HabitStrip(
     val dayFormat = remember(locale) { java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", locale) }
     val states = listOf(R.string.habit_day_slipped, R.string.habit_detail_clean, R.string.habit_day_done, R.string.habit_day_open, R.string.habit_day_off)
         .map { stringResource(it) }
-    // Start scrolled to the newest days; swipe right for older ones.
-    val state = rememberLazyListState(initialFirstVisibleItemIndex = maxOf(0, cells.size - 1))
     val ink = Tokens.Ink
     val open = Tokens.StripMid
     val off = Tokens.Label
     val slipped = Tokens.Danger.copy(alpha = 0.55f)
-    // Spread the gaps so a whole number of days fits: no half-cut day at the left edge.
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(top = 10.dp).fillMaxWidth()) {
-    val fit = ((maxWidth + 3.dp) / 25.dp).toInt().coerceAtLeast(2)
-    val gap = (maxWidth - 22.dp * fit) / (fit - 1)
-    LazyRow(state = state, horizontalArrangement = Arrangement.spacedBy(gap)) {
-        items(cells, key = { it.date.toEpochDay() }) { c ->
-            // A scheduled day is a rounded square (the habit's colour once done), a day off a small dot, today ringed.
-            // Drawn rather than built from nested boxes: there are hundreds of cells, and layers made Habits stutter.
+    Row(Modifier.padding(top = 10.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (c in cells) {
+            // Drawn rather than built from nested boxes: there is a strip on every row.
             val fill = when {
                 c.date in slips -> slipped
                 c.done -> color
@@ -230,18 +284,19 @@ private fun HabitStrip(
             }
             val isToday = c.date == today
             Box(
-                Modifier.width(22.dp).height(30.dp)
+                Modifier.weight(1f).height(30.dp)
                     .drawBehind {
-                        val side = 22.dp.toPx()
+                        val side = minOf(size.width, size.height)
+                        val left = (size.width - side) / 2
                         val top = (size.height - side) / 2
+                        val corner = side * 0.3f
                         if (isToday) {
                             val w = 1.5.dp.toPx()
-                            drawRoundRect(ink, Offset(w / 2, top + w / 2), Size(side - w, side - w), CornerRadius(7.dp.toPx()), Stroke(w))
+                            drawRoundRect(ink, Offset(left + w / 2, top + w / 2), Size(side - w, side - w), CornerRadius(corner), Stroke(w))
                         }
                         if (fill != null) {
-                            val inset = if (isToday) 3.dp.toPx() else 1.dp.toPx()
-                            val radius = if (isToday) 4.dp.toPx() else 5.dp.toPx()
-                            drawRoundRect(fill, Offset(inset, top + inset), Size(side - 2 * inset, side - 2 * inset), CornerRadius(radius))
+                            val inset = if (isToday) 3.dp.toPx() else 0f
+                            drawRoundRect(fill, Offset(left + inset, top + inset), Size(side - 2 * inset, side - 2 * inset), CornerRadius(corner - inset / 2))
                         } else {
                             drawCircle(off, 2.5.dp.toPx(), Offset(size.width / 2, size.height / 2))
                         }
@@ -262,8 +317,9 @@ private fun HabitStrip(
             )
         }
     }
-    }
 }
+
+private const val STRIP_DAYS = 14
 
 /** Ended habits, history kept; tap one to see it or restart it. */
 @Composable

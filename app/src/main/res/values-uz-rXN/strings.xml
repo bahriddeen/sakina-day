@@ -6,6 +6,7 @@
 
     <string name="cancel">Bekor qiliş</string>
     <string name="done">Tayyor</string>
+    <string name="close">Yopiş</string>
     <string name="save">Saqlaş</string>
     <string name="delete">Öçiriş</string>
     <string name="undo">Qaytariş</string>
@@ -61,8 +62,6 @@
     <string-array name="weekdays_min">
         <item>Du</item><item>Se</item><item>Ç</item><item>Pa</item><item>Ju</item><item>Ş</item><item>Ya</item>
     </string-array>
-
-    <string name="today_title">Bugun · %1$s</string>
     <!-- Bugungi sana sarlavhasi: toʻliq nomlar ("Payshanba, 15-oktabr"). -->
     <string name="today_date_label">%1$s, %2$d-%3$s</string>
     <string-array name="today_weekdays">
@@ -172,11 +171,46 @@
     <string name="cd_more">Köproq</string>
 
     <string name="habits_title">Odatlar</string>
-    <string name="habits_tracking">%1$d ta odat kuzatilmoqda</string>
-    <string name="habits_tracking_one">1 ta odat kuzatilmoqda</string>
-    <string name="habits_legend">töldirilgan = bajarilgan · nuqta = rejalaştirilmagan</string>
-    <string name="habits_cadence_rate">%1$s · %2$d%%</string>
-    <string name="habits_streak_unit">k</string>
+
+    <string name="habits_group_today">Bugun</string>
+
+    <string name="habits_group_not_today">Bugun emas</string>
+
+    <string name="habits_group_quitting">Taşlanayotgan odatlar</string>
+
+    <string name="habits_left_today">Bugun %1$d ta qoldi</string>
+
+    <string name="habits_all_done_today">Bugun hammasi bajarildi</string>
+
+    <string name="habits_nothing_today">Bugunga reja yöq</string>
+
+    <string name="habits_strip_legend">Oxirgi 14 kun · töldirilgan = bajarilgan · nuqta = rejalaştirilmagan</string>
+
+    <string name="habit_streak_none">Hali seriya yöq</string>
+
+    <plurals name="habit_streak_words">
+
+        <item quantity="one">%1$d kun ketma-ket</item>
+
+        <item quantity="other">%1$d kun ketma-ket</item>
+
+    </plurals>
+
+    <plurals name="habit_clean_words">
+
+        <item quantity="one">%1$d kun toza</item>
+
+        <item quantity="other">%1$d kun toza</item>
+
+    </plurals>
+
+    <plurals name="habit_best_words">
+
+        <item quantity="one">Eng köpi: %1$d kun</item>
+
+        <item quantity="other">Eng köpi: %1$d kun</item>
+
+    </plurals>
     <string name="habits_best">eng yaxşi %1$d</string>
     <string name="habits_empty_title">Birinçi odatingizni boşlang</string>
     <string name="habits_empty_body">Namozdan keyin takrorlanadigan iş.</string>
@@ -355,8 +389,6 @@
     <string name="settings_import_row">Zaxirani import qiliş</string>
     <string name="reminders_before">%1$d daqiqa oldin</string>
     <string name="settings_hijri_today">Bugun: %1$s</string>
-    <string name="habits_today">Bugun</string>
-    <string name="habits_today_done">%2$d ta odatdan %1$d tasi bajarildi</string>
     <string name="habit_detail_subtitle">odat tafsilotlari</string>
     <string name="habit_detail_streak">Ketma-ketlik</string>
     <string name="habit_detail_week">Şu hafta</string>
@@ -567,8 +599,8 @@
     <string name="habits_stopped">Töxtatilgan</string>
     <string name="habits_stopped_line">%1$s da töxtatilgan · eng yaxşi %2$d</string>
     <string name="habits_reorder">Odatlar tartibi</string>
-    <string name="habits_reorder_title">Odatlar tartibi</string>
-    <string name="habits_reorder_subtitle">suriş uçun ≡ ni torting</string>
+    <string name="habits_reorder_title">Tartiblaş</string>
+    <string name="habits_reorder_subtitle">Odatni suriş uçun ≡ ni torting</string>
     <string name="habits_reorder_handle">Suriş uçun torting</string>
     <!-- Week start -->
     <string name="settings_week_start">Hafta boşlanadi</string>
@@ -605,7 +637,6 @@
     <string name="habit_clean_days">toza kun</string>
     <string name="habit_this_week">Bu hafta %1$d/%2$d</string>
     <string name="habit_detail_clean">Toza</string>
-    <string name="habits_quit_rate">Taşlaş · %1$d%% toza</string>
     <string name="icon_tab_icons">Belgilar</string>
     <string name="icon_tab_emoji">Emoji</string>
     <string name="icon_search">Qidiriş</string>

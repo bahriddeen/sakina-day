@@ -57,12 +57,16 @@ open class RichHabitsBooksScreenshotTest : ScreenshotTestBase() {
 
     @Test fun habitsList() = snap("rich-habits") {
         val list = listOf(quran, run, sugar)
+        // The run is still open today: one tick filled, one to do.
+        fun days(x: Activity) = if (x == run) good(x) - today else good(x)
+        val summaries = list.map { HabitStats.summarize(it, days(it), today, 60) }
         HabitsContent(
             HabitsUi(
                 today = today,
-                habits = list.map { HabitStats.summarize(it, good(it), today, 60) },
-                doneDates = list.associate { it.id to good(it) },
+                habits = summaries,
+                doneDates = list.associate { it.id to days(it) },
                 todayProgress = TodayProgress(1, 2),
+                best = summaries.filter { it.activity.kind == HabitKind.BUILD }.maxBy { it.streak },
                 week = list.associate { it.id to WeekProgress(2, 7) },
                 slips = mapOf(sugar.id to slips),
             ),

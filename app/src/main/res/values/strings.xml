@@ -6,6 +6,7 @@
     <!-- Common -->
     <string name="cancel">Cancel</string>
     <string name="done">Done</string>
+    <string name="close">Close</string>
     <string name="save">Save</string>
     <string name="delete">Delete</string>
     <string name="undo">Undo</string>
@@ -68,11 +69,10 @@
     </string-array>
 
     <!-- Today -->
-    <string name="today_title">Today · %1$s</string>
-    <string name="today_date_label">%1$s %2$d %3$s</string>
+    <string name="today_date_label">%1$s, %2$d %3$s</string>
     <!-- The date in Today's header: short names in English ("Thu 15 Oct"). -->
     <string-array name="today_weekdays">
-        <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
+        <item>Monday</item><item>Tuesday</item><item>Wednesday</item><item>Thursday</item><item>Friday</item><item>Saturday</item><item>Sunday</item>
     </string-array>
     <string-array name="today_months">
         <item>Jan</item><item>Feb</item><item>Mar</item><item>Apr</item><item>May</item><item>Jun</item>
@@ -181,11 +181,26 @@
 
     <!-- Habits -->
     <string name="habits_title">Habits</string>
-    <string name="habits_tracking">Tracking %1$d routines</string>
-    <string name="habits_tracking_one">Tracking 1 routine</string>
-    <string name="habits_legend">filled = done · dot = not scheduled</string>
-    <string name="habits_cadence_rate">%1$s · %2$d%%</string>
-    <string name="habits_streak_unit">d</string>
+    <string name="habits_group_today">Today</string>
+    <string name="habits_group_not_today">Not today</string>
+    <string name="habits_group_quitting">Quitting</string>
+    <string name="habits_left_today">%1$d left today</string>
+    <string name="habits_all_done_today">All done today</string>
+    <string name="habits_nothing_today">Nothing due today</string>
+    <string name="habits_strip_legend">Last 14 days · filled = done · dot = not scheduled</string>
+    <string name="habit_streak_none">No streak yet</string>
+    <plurals name="habit_streak_words">
+        <item quantity="one">%1$d day in a row</item>
+        <item quantity="other">%1$d days in a row</item>
+    </plurals>
+    <plurals name="habit_clean_words">
+        <item quantity="one">%1$d day clean</item>
+        <item quantity="other">%1$d days clean</item>
+    </plurals>
+    <plurals name="habit_best_words">
+        <item quantity="one">Best: %1$d day</item>
+        <item quantity="other">Best: %1$d days</item>
+    </plurals>
     <string name="habits_best">best %1$d</string>
     <string name="habits_empty_title">Build your first habit</string>
     <string name="habits_empty_body">Something you repeat after a prayer.</string>
@@ -369,8 +384,6 @@
     <string name="settings_import_row">Import backup</string>
     <string name="reminders_before">%1$d min before</string>
     <string name="settings_hijri_today">Today: %1$s</string>
-    <string name="habits_today">Today</string>
-    <string name="habits_today_done">%1$d of %2$d habits done</string>
     <string name="habit_detail_subtitle">habit details</string>
     <string name="habit_detail_streak">Streak</string>
     <string name="habit_detail_week">This week</string>
@@ -581,8 +594,8 @@
     <string name="habits_stopped">Stopped</string>
     <string name="habits_stopped_line">Stopped %1$s · best %2$d</string>
     <string name="habits_reorder">Reorder habits</string>
-    <string name="habits_reorder_title">Order of habits</string>
-    <string name="habits_reorder_subtitle">drag ≡ to move</string>
+    <string name="habits_reorder_title">Reorder</string>
+    <string name="habits_reorder_subtitle">Drag ≡ to move a habit</string>
     <string name="habits_reorder_handle">Drag to move</string>
     <!-- Week start -->
     <string name="settings_week_start">Week starts on</string>
@@ -619,7 +632,6 @@
     <string name="habit_clean_days">clean days</string>
     <string name="habit_this_week">This week %1$d/%2$d</string>
     <string name="habit_detail_clean">Clean</string>
-    <string name="habits_quit_rate">Quitting · %1$d%% clean</string>
     <string name="icon_tab_icons">Icons</string>
     <string name="icon_tab_emoji">Emoji</string>
     <string name="icon_search">Search</string>

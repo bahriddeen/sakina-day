@@ -338,7 +338,7 @@ fun BookEditorContent(
             EditorField(stringResource(R.string.book_description_label), draft.description, { v -> onChange { it.copy(description = v.take(140)) } })
             Column {
                 SectionLabel(stringResource(R.string.habit_color), Modifier.padding(start = 4.dp, bottom = 8.dp))
-                ColorGrid(draft.colorKey ?: "plum", { key -> onChange { it.copy(colorKey = key) } })
+                ColorGrid(draft.colorKey ?: "plum", { key -> onChange { it.copy(colorKey = key) } }, keys = HabitPalette.offered(draft.colorKey ?: "plum"))
             }
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Tokens.Card)) {
                 SettingsRow(

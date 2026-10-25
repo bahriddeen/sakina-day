@@ -183,6 +183,29 @@ object IconCatalog {
 
     fun icon(key: String?): ImageVector? = key?.let { byKey[it]?.icon }
 
+    /**
+     * Habits and books offer icons only. One that picked an emoji before keeps its stored key, and shows the icon
+     * closest to it ("emoji:🏃" draws "material:run"); one with no counterpart shows its area's icon.
+     */
+    private val fromEmoji = mapOf(
+        "🕌" to "mosque", "📿" to "dhikr", "📖" to "quran", "🤲" to "charity", "🌙" to "night", "☀️" to "sun",
+        "🌅" to "dawn", "⭐" to "celebrate", "🕋" to "mosque", "💧" to "water", "🏃" to "run", "🚶" to "walk",
+        "🚴" to "bike", "🏋️" to "gym", "🧘" to "dhikr", "🏊" to "swim", "⚽" to "football", "🏀" to "basketball",
+        "🎾" to "tennis", "🥾" to "hike", "🤸" to "gym", "😴" to "sleep", "🛏️" to "bed", "🥗" to "meal",
+        "🍎" to "meal", "🥛" to "drink", "🍵" to "tea", "☕" to "tea", "💊" to "medicine", "🦷" to "health",
+        "🚿" to "shower", "❤️" to "love", "📚" to "books", "✍️" to "write", "🧠" to "mind", "💻" to "laptop",
+        "🗣️" to "speak", "🎧" to "listen", "🎨" to "paint", "🎵" to "music", "📷" to "photo", "🔬" to "science",
+        "💼" to "work", "⏰" to "alarm", "📅" to "event", "🏠" to "home", "🧹" to "clean", "🧺" to "laundry",
+        "🍳" to "kitchen", "🌱" to "eco", "🐈" to "pets", "👨‍👩‍👧" to "family", "👶" to "kids", "📞" to "call",
+        "💬" to "chat", "🤝" to "kindness", "🎁" to "gift", "💰" to "save", "💳" to "card", "🛒" to "shop",
+        "📈" to "invest", "🧾" to "receipt", "🌳" to "park", "🌸" to "flower", "⛰️" to "mountain", "🌊" to "beach",
+        "🚭" to "no-smoking", "📵" to "no-phone", "🍬" to "no-sugar", "🍔" to "no-sugar", "🥤" to "no-drinks",
+        "📺" to "no-tv", "🎮" to "block", "🛑" to "block",
+    )
+
+    /** [key] as habits and books draw it: an emoji key becomes its icon's key (null when it has none). */
+    fun iconKey(key: String?): String? = emojiOf(key)?.let { e -> fromEmoji[e]?.let { "material:$it" } } ?: key?.takeUnless { it.startsWith("emoji:") }
+
     fun emojiOf(key: String?): String? = key?.takeIf { it.startsWith("emoji:") }?.removePrefix("emoji:")
 
     /** The icon shown when none was picked. */
@@ -233,6 +256,15 @@ object HabitPalette {
         "stone" to Color(0xFF9A948A),
     )
     private val byKey = colors.toMap()
+
+    /**
+     * The twelve calm colours habits and books offer. The others stay for what already uses them (and for Notes,
+     * which offers them all); their keys are stored, so they keep drawing as before.
+     */
+    val calm: List<String> = listOf("ink", "rose", "coral", "amber", "olive", "sage", "green", "teal", "sky", "indigo", "plum", "stone")
+
+    /** The colours to offer, with [selected] first when it is one of the older ones, so the pick still shows. */
+    fun offered(selected: String?): List<String> = if (selected == null || selected in calm || selected !in byKey) calm else listOf(selected) + calm
 
     /** The picked colour, or the app's ink when none (light theme values; screens use [color]). */
     fun of(key: String?): Color = key?.let { byKey[it] } ?: Color(0xFF2A2722)

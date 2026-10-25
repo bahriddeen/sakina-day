@@ -6,6 +6,7 @@
     <!-- Common -->
     <string name="cancel">Отмена</string>
     <string name="done">Готово</string>
+    <string name="close">Закрыть</string>
     <string name="save">Сохранить</string>
     <string name="delete">Удалить</string>
     <string name="undo">Отменить</string>
@@ -68,7 +69,6 @@
     </string-array>
 
     <!-- Today -->
-    <string name="today_title">Сегодня · %1$s</string>
     <!-- Дата в заголовке: полные названия, месяц в родительном падеже («Четверг, 15 октября»). -->
     <string name="today_date_label">%1$s, %2$d %3$s</string>
     <string-array name="today_weekdays">
@@ -181,11 +181,32 @@
 
     <!-- Habits -->
     <string name="habits_title">Привычки</string>
-    <string name="habits_tracking">Привычек: %1$d</string>
-    <string name="habits_tracking_one">Привычек: 1</string>
-    <string name="habits_legend">закрашено = сделано · точка = не запланировано</string>
-    <string name="habits_cadence_rate">%1$s · %2$d%%</string>
-    <string name="habits_streak_unit">дн.</string>
+    <string name="habits_group_today">Сегодня</string>
+    <string name="habits_group_not_today">Не сегодня</string>
+    <string name="habits_group_quitting">Отказ</string>
+    <string name="habits_left_today">Сегодня осталось: %1$d</string>
+    <string name="habits_all_done_today">На сегодня всё сделано</string>
+    <string name="habits_nothing_today">Сегодня ничего не запланировано</string>
+    <string name="habits_strip_legend">Последние 14 дней · закрашено = сделано · точка = не запланировано</string>
+    <string name="habit_streak_none">Пока без серии</string>
+    <plurals name="habit_streak_words">
+        <item quantity="one">%1$d день подряд</item>
+        <item quantity="few">%1$d дня подряд</item>
+        <item quantity="many">%1$d дней подряд</item>
+        <item quantity="other">%1$d дня подряд</item>
+    </plurals>
+    <plurals name="habit_clean_words">
+        <item quantity="one">%1$d день без срывов</item>
+        <item quantity="few">%1$d дня без срывов</item>
+        <item quantity="many">%1$d дней без срывов</item>
+        <item quantity="other">%1$d дня без срывов</item>
+    </plurals>
+    <plurals name="habit_best_words">
+        <item quantity="one">Рекорд: %1$d день</item>
+        <item quantity="few">Рекорд: %1$d дня</item>
+        <item quantity="many">Рекорд: %1$d дней</item>
+        <item quantity="other">Рекорд: %1$d дня</item>
+    </plurals>
     <string name="habits_best">рекорд %1$d</string>
     <string name="habits_empty_title">Заведите первую привычку</string>
     <string name="habits_empty_body">То, что вы повторяете после намаза.</string>
@@ -375,8 +396,6 @@
     <string name="settings_import_row">Импорт копии</string>
     <string name="reminders_before">За %1$d мин</string>
     <string name="settings_hijri_today">Сегодня: %1$s</string>
-    <string name="habits_today">Сегодня</string>
-    <string name="habits_today_done">Выполнено %1$d из %2$d</string>
     <string name="habit_detail_subtitle">подробности</string>
     <string name="habit_detail_streak">Серия</string>
     <string name="habit_detail_week">Эта неделя</string>
@@ -591,8 +610,8 @@
     <string name="habits_stopped">Остановленные</string>
     <string name="habits_stopped_line">Остановлена %1$s · рекорд %2$d</string>
     <string name="habits_reorder">Изменить порядок</string>
-    <string name="habits_reorder_title">Порядок привычек</string>
-    <string name="habits_reorder_subtitle">перетащите ≡</string>
+    <string name="habits_reorder_title">Порядок</string>
+    <string name="habits_reorder_subtitle">Перетащите ≡, чтобы переместить привычку</string>
     <string name="habits_reorder_handle">Перетащить</string>
     <!-- Week start -->
     <string name="settings_week_start">Начало недели</string>
@@ -629,7 +648,6 @@
     <string name="habit_clean_days">чистых дней</string>
     <string name="habit_this_week">На этой неделе %1$d/%2$d</string>
     <string name="habit_detail_clean">Чисто</string>
-    <string name="habits_quit_rate">Отказ · %1$d%% чистых</string>
     <string name="icon_tab_icons">Значки</string>
     <string name="icon_tab_emoji">Эмодзи</string>
     <string name="icon_search">Поиск</string>

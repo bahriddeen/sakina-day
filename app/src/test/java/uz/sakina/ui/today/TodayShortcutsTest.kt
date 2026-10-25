@@ -54,4 +54,10 @@ class TodayShortcutsTest {
             compose.onAllNodes(hasText("Qazo") and hasClickAction()).assertCountEquals(1)
         }
     }
+
+    @Test fun theDateAtTheTopOpensTheCalendar() {
+        compose.setContent { MindfulTheme { TodayContent(ui, TodayActions()) } }
+        compose.onNode(hasText("Monday, 12 Oct") and hasClickAction()).performClick()
+        compose.onNode(hasText("Choose a day")).assertExists()
+    }
 }

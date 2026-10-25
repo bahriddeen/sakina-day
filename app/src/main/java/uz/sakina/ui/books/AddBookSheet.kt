@@ -241,9 +241,11 @@ private fun IconRow(selected: String, colorKey: String, onPick: (String) -> Unit
 @Composable
 private fun ColorRow(selected: String, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        for (row in HabitPalette.colors.chunked(COLORS_PER_ROW)) {
+        val keys = HabitPalette.offered(selected)
+        val perRow = if (keys.size > 12) 7 else 6
+        for (row in keys.chunked(perRow)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                row.forEach { (key, _) ->
+                row.forEach { key ->
                     val color = HabitPalette.color(key)
                     val on = key == selected
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -255,10 +257,9 @@ private fun ColorRow(selected: String, onPick: (String) -> Unit, modifier: Modif
                         ) { Box(Modifier.size(if (on) 26.dp else 30.dp).clip(CircleShape).background(color)) }
                     }
                 }
-                repeat(COLORS_PER_ROW - row.size) { Box(Modifier.weight(1f)) }
+                repeat(perRow - row.size) { Box(Modifier.weight(1f)) }
             }
         }
     }
 }
 
-private const val COLORS_PER_ROW = 7
