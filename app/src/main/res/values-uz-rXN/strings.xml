@@ -646,7 +646,11 @@
     <string name="cd_previous_month">Oldingi oy</string>
     <string name="cd_next_month">Keyingi oy</string>
     <string name="notes_title">Izohlar</string>
-    <string name="notes_empty">Hali izoh yöq. Qöşiş uçun kalendardagi kunni bosib turing.</string>
+    <string name="notes_empty">Bugun qanday ötdi? Bir qator yetarli.</string>
+    <string name="notes_add">Qöşiş</string>
+    <string name="notes_add_today">Bugungi qaydni yoziş</string>
+    <string name="notes_other_day_hold">Boşqa kun uçun yuqoridagi kalendarda uni bosib turing.</string>
+    <string name="notes_other_day_tap">Boşqa kun uçun yuqoridagi kalendarda uni bosing.</string>
     <string name="notes_hint">Qanday ötdi?</string>
     <string name="book_detail_title">Kitob</string>
     <string name="book_edit_title">Kitobni tahrirlaş</string>

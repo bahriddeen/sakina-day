@@ -47,6 +47,9 @@ import java.time.format.FormatStyle
 import kotlin.math.roundToInt
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
 import uz.sakina.R
 import uz.sakina.data.DayNote
 import uz.sakina.planner.Activity
@@ -183,7 +186,7 @@ fun HabitDetailContent(
                     )
                 }
             }
-            item { NotesCard(notes, onOpen = { noteDay = it }) }
+            item { NotesCard(notes, ui.today, stringResource(R.string.notes_other_day_hold), onOpen = { noteDay = it }) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     MCard(Modifier.weight(1f), padding = 14.dp) {
@@ -263,13 +266,43 @@ private fun Chip(color: Color, onClick: (() -> Unit)? = null, content: @Composab
     ) { content() }
 }
 
-/** A habit's or book's day notes, newest first; tap one to change it. */
+/**
+ * A habit's or book's day notes, newest first; tap one to change it. Writing one never depends on a hidden gesture:
+ * "+ Add" (or, with no notes yet, "Write today's note") opens today's, and [otherDays] says how to reach another day.
+ */
 @Composable
-fun NotesCard(notes: List<DayNote>, onOpen: (LocalDate) -> Unit) {
+fun NotesCard(notes: List<DayNote>, today: LocalDate, otherDays: String, onOpen: (LocalDate) -> Unit) {
+    val hasToday = notes.any { it.date == today }
     MCard(padding = 0.dp) {
-        SectionLabel(stringResource(R.string.notes_title), Modifier.padding(start = 18.dp, top = 16.dp, bottom = 6.dp))
+        Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 8.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel(stringResource(R.string.notes_title), Modifier.weight(1f))
+            if (notes.isNotEmpty() && !hasToday) {
+                Row(
+                    Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { onOpen(today) }.padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Cupertino.Plus, null, tint = Tokens.Ink, modifier = Modifier.size(16.dp))
+                    Text(stringResource(R.string.notes_add), style = Type.Body.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(start = 4.dp))
+                }
+            } else {
+                Spacer(Modifier.height(48.dp))
+            }
+        }
         if (notes.isEmpty()) {
-            Text(stringResource(R.string.notes_empty), style = Type.Secondary, modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 16.dp))
+            Column(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 16.dp)) {
+                Text(stringResource(R.string.notes_empty), style = Type.Body.copy(fontSize = 15.sp))
+                Row(
+                    Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+                        .border(1.dp, Tokens.PillBorder, RoundedCornerShape(12.dp))
+                        .clickable(role = Role.Button) { onOpen(today) },
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Cupertino.SquarePencil, null, tint = Tokens.Ink, modifier = Modifier.size(18.dp))
+                    Text(stringResource(R.string.notes_add_today), style = Type.Body.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(start = 8.dp))
+                }
+                Text(otherDays, style = Type.Secondary.copy(fontSize = 13.sp), modifier = Modifier.padding(top = 10.dp))
+            }
         }
         notes.forEachIndexed { i, n ->
             if (i > 0) HorizontalDivider(color = Tokens.Border, modifier = Modifier.padding(start = 18.dp))

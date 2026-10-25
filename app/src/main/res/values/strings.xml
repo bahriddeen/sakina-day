@@ -641,7 +641,11 @@
     <string name="cd_previous_month">Previous month</string>
     <string name="cd_next_month">Next month</string>
     <string name="notes_title">Notes</string>
-    <string name="notes_empty">No notes yet. Press and hold a day in the calendar to add one.</string>
+    <string name="notes_empty">How did today go? A line is enough.</string>
+    <string name="notes_add">Add</string>
+    <string name="notes_add_today">Write today’s note</string>
+    <string name="notes_other_day_hold">For another day, press and hold it in the calendar above.</string>
+    <string name="notes_other_day_tap">For another day, tap it in the calendar above.</string>
     <string name="notes_hint">How did it go?</string>
     <string name="book_detail_title">Book</string>
     <string name="book_edit_title">Edit book</string>
