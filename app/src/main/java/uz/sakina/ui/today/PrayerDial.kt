@@ -128,23 +128,23 @@ fun PrayerDial(
                 val at = point(fr, radius)
                 when {
                     p == Prayer.SUNRISE -> {
-                        drawCircle(c.surface, 6.dp.toPx(), at)
-                        drawCircle(c.onSurfaceVariant, 6.dp.toPx(), at, style = Stroke(1.5.dp.toPx()))
+                        drawCircle(c.surface, 5.5.dp.toPx(), at)
+                        drawCircle(c.onSurfaceVariant, 5.5.dp.toPx(), at, style = Stroke(1.5.dp.toPx()))
                     }
                     p in prayed -> {
-                        drawCircle(markerInk, 10.dp.toPx(), at)
+                        drawCircle(markerInk, 9.dp.toPx(), at)
                         // A bold drawn tick: the font's checkmark is too thin at this size.
-                        val u = 10.dp.toPx()
+                        val u = 9.dp.toPx()
                         val tick = Path().apply {
                             moveTo(at.x - 0.38f * u, at.y + 0.02f * u)
                             lineTo(at.x - 0.1f * u, at.y + 0.3f * u)
                             lineTo(at.x + 0.4f * u, at.y - 0.28f * u)
                         }
-                        drawPath(tick, onMarkerInk, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                        drawPath(tick, onMarkerInk, style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                     }
                     else -> {
-                        drawCircle(c.surface, 10.dp.toPx(), at)
-                        drawCircle(markerInk, 9.dp.toPx(), at, style = Stroke(2.dp.toPx()))
+                        drawCircle(c.surface, 9.dp.toPx(), at)
+                        drawCircle(markerInk, 8.1.dp.toPx(), at, style = Stroke(1.8.dp.toPx()))
                     }
                 }
 
