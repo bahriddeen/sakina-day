@@ -389,7 +389,6 @@
     <string name="settings_import_row">Zaxirani import qiliş</string>
     <string name="reminders_before">%1$d daqiqa oldin</string>
     <string name="settings_hijri_today">Bugun: %1$s</string>
-    <string name="habit_detail_subtitle">odat tafsilotlari</string>
     <string name="habit_detail_streak">Ketma-ketlik</string>
     <string name="habit_detail_week">Şu hafta</string>
     <string name="habit_detail_completion">Bajariliş</string>
@@ -414,7 +413,6 @@
     <string name="more_section_app">Ilova</string>
     <string name="more_settings_description">Namoz vaqtlari, eslatmalar, til, zaxira</string>
     <string name="focus_title">Pomodoro</string>
-    <string name="focus_subtitle">bloklab işlang, orasida dam oling</string>
     <string name="focus_description">Qisqa va uzun tanaffusli diqqat taymeri</string>
     <string name="focus_mode_focus">Diqqat</string>
     <string name="focus_mode_short">Qisqa tanaffus</string>
@@ -451,7 +449,6 @@
     <string name="focus_notif_next_ready">Keyingisi: %1$s · %2$d daq</string>
     <string name="focus_notif_today">bugun %1$d / %2$d</string>
     <string name="focus_settings_title">Pomodoro sozlamalari</string>
-    <string name="focus_settings_subtitle">davomiylik, sikl, ogohlantiriş</string>
     <string name="focus_settings_durations">Davomiylik</string>
     <string name="focus_settings_cycle">Sikl</string>
     <string name="focus_settings_rounds">Uzun tanaffusgaça pomodorolar</string>
@@ -467,7 +464,6 @@
     <string name="focus_settings_awake">Ekranni yoqiq tutiş</string>
     <string name="focus_settings_awake_hint">Taymer oçiq va işlayotganda</string>
     <string name="qazo_title">Qazo namozlarim</string>
-    <string name="qazo_subtitle">qazo namozlar hisobi</string>
     <string name="qazo_description">Qazo namozlarni hisoblang va ado eting</string>
     <string name="qazo_witr">Vitr</string>
     <string name="qazo_status">%1$s qoldi · bugun %2$d / %3$d</string>
@@ -509,7 +505,6 @@
     <string name="qazo_about_title">Sonlar qanday hisoblandi</string>
     <string name="qazo_about_body">Hisobning har bir qatorini köring yoki maʼlumotlaringizni özgartiring.</string>
     <string name="qazo_profile_title">Maʼlumotlaringiz</string>
-    <string name="qazo_profile_subtitle">faqat taxminiy hisob uçun</string>
     <string name="qazo_profile_row_hint">Tuğilgan sana, yoş, davrlar; qayta hisoblaş</string>
     <string name="qazo_section_you">Siz haqingizda</string>
     <string name="qazo_birth_date">Tuğilgan sana</string>
@@ -619,7 +614,6 @@
     <string name="habit_pick_icon">Belgi tanlang</string>
     <string name="habit_name">Nomi</string>
     <string name="habit_name_hint">masalan, Qurʼon öqiş</string>
-    <string name="habit_no_description">Tavsif yöq</string>
     <string name="habit_color">Rang</string>
     <string name="habit_type_build">Odat qiliş</string>
     <string name="habit_type_quit">Odatni taşlaş</string>
@@ -657,11 +651,13 @@
     <string name="notes_empty">Hali izoh yöq. Qöşiş uçun kalendardagi kunni bosib turing.</string>
     <string name="notes_hint">Qanday ötdi?</string>
     <string name="book_detail_title">Kitob</string>
-    <string name="book_detail_subtitle">öqiş kunlari, izohlar</string>
     <string name="book_edit_title">Kitobni tahrirlaş</string>
     <string name="book_title_label">Nomi</string>
     <string name="book_pages_label">Sahifalar</string>
-    <string name="book_description_label">Muallif yoki tavsif</string>
+    <string name="book_author_label">Muallif</string>
+    <string name="book_author_hint">Ixtiyoriy</string>
+    <string name="book_page_on_label">Qaysi sahifadasiz</string>
+    <string name="book_mark_finished">Tugatildi deb belgilaş</string>
     <string name="book_pages_of">%1$d / %2$d sahifa</string>
     <string name="book_avg_pages">kuniga %1$d sahifa</string>
     <string name="book_today_pages">Bugun +%1$d</string>
@@ -679,7 +675,6 @@
     <!-- Mavzular -->
     <string name="settings_theme">Mavzu</string>
     <string name="theme_title">Mavzu</string>
-    <string name="theme_subtitle">Rang, yoruğ va qoronği</string>
     <string name="theme_appearance">Köriniş</string>
     <string name="theme_appearance_system">Tizim</string>
     <string name="theme_appearance_light">Yoruğ</string>
@@ -688,7 +683,6 @@
     <string name="theme_colors">Rang</string>
     <string name="settings_app_icon">Ilova belgisi</string>
     <string name="app_icon_title">Ilova belgisi</string>
-    <string name="app_icon_subtitle">Boş ekranda va ilovalar röyxatida</string>
     <string name="app_icon_hint">Baʼzi telefonlarda belgi özgarganda boş ekrandan olib taşlanadi. U ilovalar röyxatida qoladi, u yerdan qaytadan qöşişingiz mumkin.</string>
     <string name="theme_preview">Körib çiqiş</string>
     <string name="theme_preview_task">20 daqiqa kitob öqiş</string>

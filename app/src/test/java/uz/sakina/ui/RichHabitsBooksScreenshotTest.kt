@@ -137,7 +137,7 @@ open class RichHabitsBooksScreenshotTest : ScreenshotTestBase() {
     }
 
     @Test fun bookEditor() = snap("rich-book-editor") {
-        BookEditorContent(BookDraft("Riyad as-Salihin", "600", "Imam an-Nawawi", "material:stories", "brown"), {}, {}, {})
+        BookEditorContent(BookDraft("Riyad as-Salihin", "600", "Imam an-Nawawi", "material:stories", "green", "268"), {}, {}, {})
     }
 
     @Config(qualifiers = "w360dp-h640dp-xxhdpi")

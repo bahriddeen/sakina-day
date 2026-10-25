@@ -181,14 +181,7 @@ private fun WidgetsList(
     onOpenAppSettings: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.widgets_title), stringResource(R.string.widgets_subtitle)) {
-            if (onBack != null) {
-                Icon(
-                    Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
-                    modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
-                )
-            }
-        }
+        ScreenHeader(stringResource(R.string.widgets_title), onBack = onBack)
         val list = rememberLazyListState()
         // The help appears at the top; the button tapped may be far below it.
         LaunchedEffect(nothingShown) { if (nothingShown) list.animateScrollToItem(0) }

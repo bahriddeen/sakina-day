@@ -28,4 +28,10 @@ class HabitLookTest {
         assertThat(HabitPalette.offered(null)).isEqualTo(HabitPalette.calm)
         assertThat(HabitPalette.offered("orange")).isEqualTo(listOf("orange") + HabitPalette.calm)
     }
+
+    @Test fun everyPickerIconHasItsOwnKey() {
+        val keys = IconCatalog.icons.map { it.key }
+        assertThat(keys).containsNoDuplicates()
+        assertThat(keys.size).isAtLeast(150)
+    }
 }

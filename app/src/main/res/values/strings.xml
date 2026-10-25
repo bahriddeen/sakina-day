@@ -384,7 +384,6 @@
     <string name="settings_import_row">Import backup</string>
     <string name="reminders_before">%1$d min before</string>
     <string name="settings_hijri_today">Today: %1$s</string>
-    <string name="habit_detail_subtitle">habit details</string>
     <string name="habit_detail_streak">Streak</string>
     <string name="habit_detail_week">This week</string>
     <string name="habit_detail_completion">Completion</string>
@@ -409,7 +408,6 @@
     <string name="more_section_app">App</string>
     <string name="more_settings_description">Prayer times, reminders, language, backup</string>
     <string name="focus_title">Pomodoro</string>
-    <string name="focus_subtitle">focus in blocks, rest in between</string>
     <string name="focus_description">Focus timer with short and long breaks</string>
     <string name="focus_mode_focus">Focus</string>
     <string name="focus_mode_short">Short break</string>
@@ -446,7 +444,6 @@
     <string name="focus_notif_next_ready">Next: %1$s · %2$d min</string>
     <string name="focus_notif_today">%1$d of %2$d today</string>
     <string name="focus_settings_title">Pomodoro settings</string>
-    <string name="focus_settings_subtitle">durations, cycle, alerts</string>
     <string name="focus_settings_durations">Durations</string>
     <string name="focus_settings_cycle">Cycle</string>
     <string name="focus_settings_rounds">Pomodoros until a long break</string>
@@ -462,7 +459,6 @@
     <string name="focus_settings_awake">Keep screen on</string>
     <string name="focus_settings_awake_hint">While the timer screen is open and running</string>
     <string name="qazo_title">Qazo namozlarim</string>
-    <string name="qazo_subtitle">missed prayers, made up one by one</string>
     <string name="qazo_description">Track and make up missed prayers</string>
     <string name="qazo_witr">Witr</string>
     <string name="qazo_status">%1$s left · %2$d of %3$d today</string>
@@ -504,7 +500,6 @@
     <string name="qazo_about_title">How the counts were estimated</string>
     <string name="qazo_about_body">See every line of the calculation, or change your details.</string>
     <string name="qazo_profile_title">Your details</string>
-    <string name="qazo_profile_subtitle">used only to estimate how many to make up</string>
     <string name="qazo_profile_row_hint">Birth date, ages, periods; recalculate</string>
     <string name="qazo_section_you">About you</string>
     <string name="qazo_birth_date">Date of birth</string>
@@ -614,7 +609,6 @@
     <string name="habit_pick_icon">Choose an icon</string>
     <string name="habit_name">Name</string>
     <string name="habit_name_hint">e.g. Read Quran</string>
-    <string name="habit_no_description">No description</string>
     <string name="habit_color">Colour</string>
     <string name="habit_type_build">Build a habit</string>
     <string name="habit_type_quit">Quit a habit</string>
@@ -652,11 +646,13 @@
     <string name="notes_empty">No notes yet. Press and hold a day in the calendar to add one.</string>
     <string name="notes_hint">How did it go?</string>
     <string name="book_detail_title">Book</string>
-    <string name="book_detail_subtitle">reading days, notes</string>
     <string name="book_edit_title">Edit book</string>
     <string name="book_title_label">Title</string>
     <string name="book_pages_label">Pages</string>
-    <string name="book_description_label">Author or description</string>
+    <string name="book_author_label">Author</string>
+    <string name="book_author_hint">Optional</string>
+    <string name="book_page_on_label">Page you’re on</string>
+    <string name="book_mark_finished">Mark as finished</string>
     <string name="book_pages_of">%1$d of %2$d pages</string>
     <string name="book_avg_pages">%1$d pages a day</string>
     <string name="book_today_pages">Today +%1$d</string>
@@ -674,7 +670,6 @@
     <!-- Themes -->
     <string name="settings_theme">Theme</string>
     <string name="theme_title">Theme</string>
-    <string name="theme_subtitle">Colour, light and dark</string>
     <string name="theme_appearance">Appearance</string>
     <string name="theme_appearance_system">System</string>
     <string name="theme_appearance_light">Light</string>
@@ -683,7 +678,6 @@
     <string name="theme_colors">Colour</string>
     <string name="settings_app_icon">App icon</string>
     <string name="app_icon_title">App icon</string>
-    <string name="app_icon_subtitle">On your home screen and in the app list</string>
     <string name="app_icon_hint">Some phones take the icon off the home screen when it changes. It stays in the app list, so you can add it back from there.</string>
     <string name="theme_preview">Preview</string>
     <string name="theme_preview_task">Read for 20 minutes</string>

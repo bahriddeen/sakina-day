@@ -152,9 +152,7 @@ fun AddBookContent(onCancel: () -> Unit, onAdd: (NewBook) -> Unit, initial: NewB
     if (picking) {
         Dialog(onDismissRequest = { picking = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-                ScreenHeader(stringResource(R.string.habit_pick_icon), null) {
-                    Icon(Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink, modifier = Modifier.clip(CircleShape).clickable { picking = false }.padding(6.dp))
-                }
+                ScreenHeader(stringResource(R.string.habit_pick_icon), onBack = { picking = false })
                 IconPicker(book.iconKey ?: BOOK_ICON, book.colorKey ?: BOOK_COLOR, { key -> book = book.copy(iconKey = key); picking = false })
             }
         }

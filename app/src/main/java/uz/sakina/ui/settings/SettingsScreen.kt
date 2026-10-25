@@ -294,14 +294,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
     val hijriMonths = stringArrayResource(R.array.hijri_months)
 
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.settings_title)) {
-            if (onBack != null) {
-                Icon(
-                    Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
-                    modifier = Modifier.clip(androidx.compose.foundation.shape.CircleShape).clickable(onClick = onBack).padding(6.dp),
-                )
-            }
-        }
+        ScreenHeader(stringResource(R.string.settings_title), onBack = onBack)
         LazyColumn(contentPadding = uz.sakina.ui.components.screenPadding(), verticalArrangement = Arrangement.spacedBy(22.dp)) {
             item {
                 SettingsSection(stringResource(R.string.settings_section_location)) {

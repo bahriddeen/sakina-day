@@ -36,7 +36,6 @@
     <string name="widget_focus_paused_short">пауза</string>
     <!-- Settings › Widgets -->
     <string name="widgets_title">Виджеты</string>
-    <string name="widgets_subtitle">Нажмите, чтобы добавить на главный экран</string>
     <string name="widgets_add">Добавить на главный экран</string>
     <string name="widgets_manual">Ваш главный экран не умеет добавлять виджеты отсюда. Удерживайте пустое место на нём, выберите «Виджеты» и найдите Sakina.</string>
     <string name="widgets_nothing_title">Главный экран не открыл окно добавления</string>

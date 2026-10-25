@@ -36,7 +36,6 @@
     <string name="widget_focus_paused_short">paused</string>
     <!-- Settings › Widgets -->
     <string name="widgets_title">Widgets</string>
-    <string name="widgets_subtitle">Tap one to put it on your home screen</string>
     <string name="widgets_add">Add to home screen</string>
     <string name="widgets_manual">Your home screen can’t add widgets from here. Touch and hold an empty spot on it, choose Widgets, then find Sakina.</string>
     <string name="widgets_nothing_title">Your home screen didn’t open its Add window</string>

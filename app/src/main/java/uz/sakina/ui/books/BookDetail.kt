@@ -70,6 +70,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import uz.sakina.R
+import androidx.compose.foundation.layout.size
+import uz.sakina.ui.entry.IconColourSheet
+import uz.sakina.ui.components.ModalHeader
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.heightIn
 import uz.sakina.data.BookRepository
 import uz.sakina.data.BookStats
 import uz.sakina.data.DayNote
@@ -187,9 +193,8 @@ fun BookDetailContent(
     val noteDays = notes.associateBy { it.date }
     val progress by animateFloatAsState(book.currentPage.toFloat() / book.totalPages, label = "progress")
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.book_detail_title), stringResource(R.string.book_detail_subtitle)) {
+        ScreenHeader(stringResource(R.string.book_detail_title), onBack = onBack) {
             Icon(Cupertino.Pencil, stringResource(R.string.book_edit_title), tint = Tokens.Ink, modifier = Modifier.clip(CircleShape).clickable(onClick = onEdit).padding(6.dp))
-            Icon(Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink, modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp))
         }
         LazyColumn(contentPadding = screenPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
@@ -197,7 +202,7 @@ fun BookDetailContent(
                     IconTile(book.iconKey ?: "material:quran", book.colorKey ?: "plum", null, size = 56.dp)
                     Column(Modifier.padding(start = 14.dp).weight(1f)) {
                         Text(book.title, style = Type.ScreenTitle.copy(fontSize = 22.sp))
-                        Text(book.description ?: stringResource(R.string.habit_no_description), style = Type.Secondary)
+                        book.description?.let { Text(it, style = Type.Secondary) } // the author
                     }
                 }
             }
@@ -272,28 +277,47 @@ private fun Stat(color: Color, text: String) {
 
 // --- Editor ----------------------------------------------------------------------------------------------
 
-data class BookDraft(val title: String, val pages: String, val description: String, val iconKey: String?, val colorKey: String?) {
-    val canSave: Boolean get() = title.isNotBlank() && (pages.toIntOrNull() ?: 0) in 1..100_000
+/** [author] is stored as the book's description, which has always held "author or description". */
+data class BookDraft(
+    val title: String,
+    val pages: String,
+    val author: String,
+    val iconKey: String?,
+    val colorKey: String?,
+    val page: String = "0",
+) {
+    private val total: Int get() = pages.toIntOrNull() ?: 0
+    val canSave: Boolean get() = title.isNotBlank() && total in 1..100_000 && (page.toIntOrNull() ?: -1) in 0..total
+    val finished: Boolean get() = total > 0 && page.toIntOrNull() == total
 }
 
 @HiltViewModel
-class BookEditorViewModel @Inject constructor(private val books: BookRepository) : ViewModel() {
+class BookEditorViewModel @Inject constructor(
+    private val books: BookRepository,
+    private val dayState: DayStateSource,
+    private val clock: Clock,
+) : ViewModel() {
     private val _draft = MutableStateFlow<BookDraft?>(null)
     val draft: StateFlow<BookDraft?> = _draft
     private var id = 0L
+    private var savedPage = 0
 
     fun load(bookId: Long) = viewModelScope.launch {
         id = bookId
         val b = books.observeBooks().first().firstOrNull { it.id == bookId } ?: return@launch
-        _draft.value = BookDraft(b.title, b.totalPages.toString(), b.description.orEmpty(), b.iconKey, b.colorKey)
+        savedPage = b.currentPage
+        _draft.value = BookDraft(b.title, b.totalPages.toString(), b.description.orEmpty(), b.iconKey, b.colorKey, b.currentPage.toString())
     }
 
     fun update(change: (BookDraft) -> BookDraft) { _draft.value = _draft.value?.let(change) }
 
+    /** Saves the details, then moves the bookmark like reading does (the pages count toward today; the last page finishes). */
     suspend fun save(): Boolean {
         val d = _draft.value ?: return false
         if (!d.canSave) return false
-        books.updateBook(id, d.title, d.pages.toInt(), d.description, d.iconKey, d.colorKey)
+        books.updateBook(id, d.title, d.pages.toInt(), d.author, d.iconKey, d.colorKey)
+        val page = d.page.toInt()
+        if (page != savedPage.coerceAtMost(d.pages.toInt())) books.setPage(id, page, clock.instant(), dayState.state.first().today)
         return true
     }
 
@@ -314,6 +338,10 @@ fun BookEditorScreen(bookId: Long, onClose: () -> Unit, onDeleted: () -> Unit, v
     )
 }
 
+/**
+ * × / Edit book / Save; then Title, Author, Pages beside the page you're on, Icon and colour, and Mark as finished
+ * beside Delete. Mark as finished moves the bookmark to the last page and saves.
+ */
 @Composable
 fun BookEditorContent(
     draft: BookDraft,
@@ -324,42 +352,57 @@ fun BookEditorContent(
 ) {
     var picking by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    val colour = draft.colorKey ?: BOOK_COLOR
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.book_edit_title), null) {
-            Icon(Cupertino.Xmark, stringResource(R.string.cancel), tint = Tokens.Ink, modifier = Modifier.clip(CircleShape).clickable(onClick = onClose).padding(6.dp))
-        }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                IconTile(draft.iconKey ?: "material:quran", draft.colorKey ?: "plum", null, size = 88.dp, modifier = Modifier.clip(RoundedCornerShape(26.dp)).clickable { picking = true })
-                Text(stringResource(R.string.habit_pick_icon), style = Type.Secondary.copy(fontSize = 13.sp), modifier = Modifier.padding(top = 8.dp))
-            }
+        ModalHeader(stringResource(R.string.book_edit_title), stringResource(R.string.cancel), stringResource(R.string.save), onClose, onSave, actionEnabled = draft.canSave)
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
             EditorField(stringResource(R.string.book_title_label), draft.title, { v -> onChange { it.copy(title = v.take(80)) } })
-            EditorField(stringResource(R.string.book_pages_label), draft.pages, { v -> onChange { it.copy(pages = v.filter(Char::isDigit).take(6)) } }, KeyboardType.Number)
-            EditorField(stringResource(R.string.book_description_label), draft.description, { v -> onChange { it.copy(description = v.take(140)) } })
-            Column {
-                SectionLabel(stringResource(R.string.habit_color), Modifier.padding(start = 4.dp, bottom = 8.dp))
-                ColorGrid(draft.colorKey ?: "plum", { key -> onChange { it.copy(colorKey = key) } }, keys = HabitPalette.offered(draft.colorKey ?: "plum"))
-            }
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Tokens.Card)) {
-                SettingsRow(
-                    stringResource(R.string.book_delete), icon = Cupertino.Trash, labelColor = Tokens.Danger,
-                    onClick = { confirmDelete = true }, trailing = null,
+            EditorField(
+                stringResource(R.string.book_author_label), draft.author, { v -> onChange { it.copy(author = v.take(140)) } },
+                placeholder = stringResource(R.string.book_author_hint),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                EditorField(
+                    stringResource(R.string.book_pages_label), draft.pages, { v -> onChange { it.copy(pages = v.filter(Char::isDigit).take(6)) } },
+                    KeyboardType.Number, modifier = Modifier.weight(1f),
+                )
+                EditorField(
+                    stringResource(R.string.book_page_on_label), draft.page, { v -> onChange { it.copy(page = v.filter(Char::isDigit).take(6)) } },
+                    KeyboardType.Number, modifier = Modifier.weight(1f),
                 )
             }
-        }
-        Column(Modifier.background(Tokens.Card).navigationBarsPadding().imePadding().padding(16.dp)) {
-            PrimaryButton(stringResource(R.string.save), onClick = onSave, enabled = draft.canSave, modifier = Modifier.fillMaxWidth())
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(14.dp)).background(Tokens.Card)
+                    .border(1.dp, Tokens.Border, RoundedCornerShape(14.dp))
+                    .clickable(role = Role.Button) { picking = true }.padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.entry_icon_colour), style = Type.Body, modifier = Modifier.weight(1f))
+                IconTile(draft.iconKey ?: BOOK_ICON, colour, null, size = 36.dp)
+                Box(Modifier.padding(start = 10.dp).size(14.dp).clip(CircleShape).background(HabitPalette.color(colour)))
+                Icon(Cupertino.ChevronForward, null, tint = Tokens.TextSecondary, modifier = Modifier.padding(start = 8.dp).size(16.dp))
+            }
+            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (!draft.finished) {
+                    EditorButton(stringResource(R.string.book_mark_finished), Tokens.Ink, Tokens.PillBorder, Modifier.weight(1f)) {
+                        onChange { it.copy(page = it.pages) }
+                        onSave()
+                    }
+                }
+                EditorButton(stringResource(R.string.delete), Tokens.Danger, Tokens.Danger, Modifier.weight(1f)) { confirmDelete = true }
+            }
         }
     }
     if (picking) {
-        Dialog(onDismissRequest = { picking = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-                ScreenHeader(stringResource(R.string.habit_pick_icon), null) {
-                    Icon(Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink, modifier = Modifier.clip(CircleShape).clickable { picking = false }.padding(6.dp))
-                }
-                IconPicker(draft.iconKey, draft.colorKey ?: "plum", { key -> onChange { it.copy(iconKey = key) }; picking = false })
-            }
-        }
+        IconColourSheet(
+            draft.title, draft.iconKey ?: BOOK_ICON, colour, null,
+            // The sheet's "ink" comes back as no colour, and a book with no colour is drawn in the book purple.
+            onDone = { icon, c -> onChange { it.copy(iconKey = icon, colorKey = c ?: "ink") }; picking = false },
+            onDismiss = { picking = false },
+        )
     }
     if (confirmDelete) {
         ConfirmDialog(
@@ -372,12 +415,37 @@ fun BookEditorContent(
     }
 }
 
+/** An outlined pill the width it's given. */
 @Composable
-private fun EditorField(label: String, value: String, onValue: (String) -> Unit, keyboard: KeyboardType = KeyboardType.Text) {
-    Column {
-        SectionLabel(label, Modifier.padding(start = 4.dp, bottom = 8.dp))
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Tokens.Card).padding(horizontal = 14.dp, vertical = 14.dp)) {
-            BasicTextField(value, onValue, textStyle = Type.Body, keyboardOptions = KeyboardOptions(keyboardType = keyboard), modifier = Modifier.fillMaxWidth())
+private fun EditorButton(text: String, color: androidx.compose.ui.graphics.Color, border: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier.heightIn(min = 52.dp).clip(CircleShape).border(1.5.dp, border, CircleShape).clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, style = Type.Body.copy(fontWeight = FontWeight.SemiBold, color = color), maxLines = 1) }
+}
+
+@Composable
+private fun EditorField(
+    label: String,
+    value: String,
+    onValue: (String) -> Unit,
+    keyboard: KeyboardType = KeyboardType.Text,
+    placeholder: String? = null,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        Text(label, style = Type.Secondary.copy(fontWeight = FontWeight.SemiBold, color = Tokens.Ink), modifier = Modifier.padding(start = 2.dp, bottom = 8.dp))
+        val shape = RoundedCornerShape(14.dp)
+        Box(
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(shape).background(Tokens.Card).border(1.dp, Tokens.PillBorder, shape).padding(horizontal = 16.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            if (value.isEmpty() && placeholder != null) Text(placeholder, style = Type.Body.copy(color = Tokens.Label))
+            BasicTextField(
+                value, onValue, textStyle = Type.Body, singleLine = true, cursorBrush = androidx.compose.ui.graphics.SolidColor(Tokens.Ink),
+                keyboardOptions = KeyboardOptions(keyboardType = keyboard, capitalization = if (keyboard == KeyboardType.Text) KeyboardCapitalization.Words else KeyboardCapitalization.None),
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

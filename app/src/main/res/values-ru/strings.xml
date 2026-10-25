@@ -396,7 +396,6 @@
     <string name="settings_import_row">Импорт копии</string>
     <string name="reminders_before">За %1$d мин</string>
     <string name="settings_hijri_today">Сегодня: %1$s</string>
-    <string name="habit_detail_subtitle">подробности</string>
     <string name="habit_detail_streak">Серия</string>
     <string name="habit_detail_week">Эта неделя</string>
     <string name="habit_detail_completion">Выполнение</string>
@@ -421,7 +420,6 @@
     <string name="more_section_app">Приложение</string>
     <string name="more_settings_description">Время намазов, напоминания, язык, копии</string>
     <string name="focus_title">Помодоро</string>
-    <string name="focus_subtitle">работа блоками, отдых между ними</string>
     <string name="focus_description">Таймер фокуса с короткими и длинными перерывами</string>
     <string name="focus_mode_focus">Фокус</string>
     <string name="focus_mode_short">Короткий перерыв</string>
@@ -458,7 +456,6 @@
     <string name="focus_notif_next_ready">Далее: %1$s · %2$d мин</string>
     <string name="focus_notif_today">%1$d из %2$d сегодня</string>
     <string name="focus_settings_title">Настройки Помодоро</string>
-    <string name="focus_settings_subtitle">длительность, цикл, сигналы</string>
     <string name="focus_settings_durations">Длительность</string>
     <string name="focus_settings_cycle">Цикл</string>
     <string name="focus_settings_rounds">Помидоров до длинного перерыва</string>
@@ -474,7 +471,6 @@
     <string name="focus_settings_awake">Не выключать экран</string>
     <string name="focus_settings_awake_hint">Пока открыт экран таймера и он идёт</string>
     <string name="qazo_title">Мои каза-намазы</string>
-    <string name="qazo_subtitle">восполняйте по одному</string>
     <string name="qazo_description">Учёт и восполнение пропущенных намазов</string>
     <string name="qazo_witr">Витр</string>
     <string name="qazo_status">Осталось %1$s · %2$d из %3$d сегодня</string>
@@ -516,7 +512,6 @@
     <string name="qazo_about_title">Как рассчитаны числа</string>
     <string name="qazo_about_body">Посмотрите каждую строку расчёта или измените свои данные.</string>
     <string name="qazo_profile_title">Ваши данные</string>
-    <string name="qazo_profile_subtitle">нужны только для расчёта</string>
     <string name="qazo_profile_row_hint">Дата рождения, возраст, периоды; пересчёт</string>
     <string name="qazo_section_you">О вас</string>
     <string name="qazo_birth_date">Дата рождения</string>
@@ -630,7 +625,6 @@
     <string name="habit_pick_icon">Выберите значок</string>
     <string name="habit_name">Название</string>
     <string name="habit_name_hint">напр., Читать Коран</string>
-    <string name="habit_no_description">Без описания</string>
     <string name="habit_color">Цвет</string>
     <string name="habit_type_build">Завести привычку</string>
     <string name="habit_type_quit">Бросить привычку</string>
@@ -668,11 +662,13 @@
     <string name="notes_empty">Заметок пока нет. Удерживайте день в календаре, чтобы добавить.</string>
     <string name="notes_hint">Как всё прошло?</string>
     <string name="book_detail_title">Книга</string>
-    <string name="book_detail_subtitle">дни чтения, заметки</string>
     <string name="book_edit_title">Изменить книгу</string>
     <string name="book_title_label">Название</string>
     <string name="book_pages_label">Страницы</string>
-    <string name="book_description_label">Автор или описание</string>
+    <string name="book_author_label">Автор</string>
+    <string name="book_author_hint">Необязательно</string>
+    <string name="book_page_on_label">Вы на странице</string>
+    <string name="book_mark_finished">Отметить прочитанной</string>
     <string name="book_pages_of">%1$d из %2$d стр.</string>
     <string name="book_avg_pages">%1$d стр. в день</string>
     <string name="book_today_pages">Сегодня +%1$d</string>
@@ -694,7 +690,6 @@
     <!-- Themes -->
     <string name="settings_theme">Тема</string>
     <string name="theme_title">Тема</string>
-    <string name="theme_subtitle">Цвет, светлая и тёмная</string>
     <string name="theme_appearance">Оформление</string>
     <string name="theme_appearance_system">Системное</string>
     <string name="theme_appearance_light">Светлое</string>
@@ -703,7 +698,6 @@
     <string name="theme_colors">Цвет</string>
     <string name="settings_app_icon">Значок приложения</string>
     <string name="app_icon_title">Значок приложения</string>
-    <string name="app_icon_subtitle">На главном экране и в списке приложений</string>
     <string name="app_icon_hint">Некоторые телефоны убирают значок с главного экрана, когда он меняется. Он остаётся в списке приложений, и оттуда его можно вернуть.</string>
     <string name="theme_preview">Предпросмотр</string>
     <string name="theme_preview_task">Читать 20 минут</string>

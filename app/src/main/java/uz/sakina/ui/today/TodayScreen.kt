@@ -354,7 +354,8 @@ private fun DialCard(ui: TodayUi, actions: TodayActions, qazoLeft: Int?) {
                 short = qazoLeft?.takeIf { it > 0 }?.let { uz.sakina.qazo.ui.grouped(it) },
             )
             VerticalDivider(color = Tokens.Hairline)
-            Shortcut(Cupertino.DocText, stringResource(R.string.today_note), null, actions.onNewNote)
+            // The same icons as the mini-apps' cards in More.
+            Shortcut(Cupertino.SquarePencil, stringResource(R.string.today_note), null, actions.onNewNote)
         }
     }
 }

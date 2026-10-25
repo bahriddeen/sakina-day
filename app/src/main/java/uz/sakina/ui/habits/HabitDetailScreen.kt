@@ -108,14 +108,10 @@ fun HabitDetailContent(
     var pickGoal by remember { mutableStateOf(false) }
     val noteDays = notes.associateBy { it.date }
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.habit_detail_title), stringResource(R.string.habit_detail_subtitle)) {
+        ScreenHeader(stringResource(R.string.habit_detail_title), onBack = onBack) {
             Icon(
                 Cupertino.Pencil, stringResource(R.string.habit_edit_title), tint = Tokens.Ink,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onEdit).padding(6.dp),
-            )
-            Icon(
-                Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
-                modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
             )
         }
         LazyColumn(contentPadding = screenPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {

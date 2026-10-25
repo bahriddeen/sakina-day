@@ -124,14 +124,10 @@ fun FocusContent(
     onOpenSettings: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.focus_title), stringResource(R.string.focus_subtitle)) {
+        ScreenHeader(stringResource(R.string.focus_title), onBack = onBack) {
             Icon(
                 Cupertino.SliderHorizontal3, stringResource(R.string.cd_settings), tint = Tokens.Ink,
                 modifier = Modifier.clip(CircleShape).clickable(onClick = onOpenSettings).padding(6.dp),
-            )
-            Icon(
-                Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
-                modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
             )
         }
         if (ui == null) return@Column

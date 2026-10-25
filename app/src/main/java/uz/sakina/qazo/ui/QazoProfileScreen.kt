@@ -111,12 +111,7 @@ fun QazoProfileContent(
     var pickBirth by remember { mutableStateOf(false) }
     var pickRange by remember { mutableStateOf<PeriodKind?>(null) }
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.qazo_profile_title), stringResource(R.string.qazo_profile_subtitle)) {
-            Icon(
-                Cupertino.ChevronBack, stringResource(R.string.cd_back), tint = Tokens.Ink,
-                modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp),
-            )
-        }
+        ScreenHeader(stringResource(R.string.qazo_profile_title), onBack = onBack)
         val d = draft ?: return@Column
         val p = d.profile
         val result = d.estimate(today)

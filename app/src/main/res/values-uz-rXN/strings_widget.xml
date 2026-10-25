@@ -37,7 +37,6 @@
     <string name="widget_focus_paused_short">pauzada</string>
     <!-- Settings › Widgets -->
     <string name="widgets_title">Vidjetlar</string>
-    <string name="widgets_subtitle">Boş ekranga qöyiş uçun birini bosing</string>
     <string name="widgets_add">Boş ekranga qöşiş</string>
     <string name="widgets_manual">Boş ekraningiz bu yerdan vidjet qöşa olmaydi. Undagi böş joyni bosib turing, «Vidjetlar»ni tanlang va Sakinani toping.</string>
     <string name="widgets_nothing_title">Boş ekran «Qöşiş» oynasini oçmadi</string>

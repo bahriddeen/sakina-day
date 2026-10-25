@@ -106,9 +106,7 @@ fun PrayerRemindersContent(
     DisposableEffect(Unit) { onDispose { preview.stop() } }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { preview.stop() }
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.settings_prayer_reminders)) {
-            Icon(Cupertino.ChevronBack, null, tint = Tokens.Ink, modifier = Modifier.clickable(onClick = onBack).padding(6.dp))
-        }
+        ScreenHeader(stringResource(R.string.settings_prayer_reminders), onBack = onBack)
         LazyColumn(contentPadding = uz.sakina.ui.components.screenPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 SettingsSection(stringResource(R.string.reminders_each_prayer)) {
