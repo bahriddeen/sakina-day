@@ -96,6 +96,9 @@
     <string name="today_countdown">%1$dч %2$02dм</string>
     <string name="today_calendar">Календарь</string>
     <string name="today_back_to_today">Сегодня</string>
+    <string name="today_qazo">Каза</string>
+    <string name="today_qazo_left">осталось %1$s</string>
+    <string name="today_note">Заметка</string>
     <string name="today_choose_day">Выберите день</string>
     <string name="today_set_location_title">Выберите город, чтобы видеть время намазов</string>
     <string name="today_set_location_body">Время намазов рассчитывается на телефоне по вашему местоположению.</string>
@@ -608,7 +611,6 @@
     <string name="habit_pick_icon">Выберите значок</string>
     <string name="habit_name">Название</string>
     <string name="habit_name_hint">напр., Читать Коран</string>
-    <string name="habit_description_hint">Почему это важно или сколько</string>
     <string name="habit_no_description">Без описания</string>
     <string name="habit_color">Цвет</string>
     <string name="habit_type_build">Завести привычку</string>

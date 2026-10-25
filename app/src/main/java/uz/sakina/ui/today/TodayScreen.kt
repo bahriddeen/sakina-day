@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +36,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,12 +57,14 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -94,6 +99,8 @@ data class TodayActions(
     val onUndoDelete: () -> Unit = {},
     val onDismissUndo: () -> Unit = {},
     val onSuggest: (TodaySuggestion, String) -> Unit = { _, _ -> },
+    val onOpenQazo: () -> Unit = {},
+    val onNewNote: () -> Unit = {},
 )
 
 @Composable
@@ -101,14 +108,18 @@ fun TodayScreen(
     onAdd: (Prayer?, LocalDate?) -> Unit,
     onOpenTask: (PlannedTask) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenQazo: () -> Unit = {},
+    onNewNote: () -> Unit = {},
     vm: TodayViewModel = hiltViewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val qazoLeft by vm.qazoLeft.collectAsStateWithLifecycle()
     val pendingUndo by vm.pendingUndo.collectAsStateWithLifecycle()
     val current = ui ?: return
     TodayContent(
         current,
         deletedTitle = pendingUndo?.activity?.title,
+        qazoLeft = qazoLeft,
         actions = TodayActions(
             onAdd = { onAdd(it, if (current.isToday) null else current.day) },
             onOpenTask = onOpenTask,
@@ -121,12 +132,14 @@ fun TodayScreen(
             onUndoDelete = vm::undoDelete,
             onDismissUndo = vm::dismissUndo,
             onSuggest = vm::addSuggestion,
+            onOpenQazo = onOpenQazo,
+            onNewNote = onNewNote,
         ),
     )
 }
 
 @Composable
-fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = null) {
+fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = null, qazoLeft: Int? = null) {
     val haptics = LocalHapticFeedback.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -207,7 +220,7 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
                         }
                     }
                 }
-                item(key = "dial") { DialCard(ui, actions) }
+                item(key = "dial") { DialCard(ui, actions, qazoLeft) }
                 item(key = "calendar") {
                     MCard(Modifier.clickable { showCalendar = true }, padding = 14.dp) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -303,7 +316,7 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
 }
 
 @Composable
-private fun DialCard(ui: TodayUi, actions: TodayActions) {
+private fun DialCard(ui: TodayUi, actions: TodayActions, qazoLeft: Int?) {
     val schedule = ui.state.schedule(ui.day)
     if (schedule == null) {
         MCard {
@@ -317,24 +330,65 @@ private fun DialCard(ui: TodayUi, actions: TodayActions) {
         return
     }
     val zone = ui.state.zone
-    MCard(padding = 8.dp) {
-        when (val c = dialCenter(ui.isToday, ui.state.next, schedule, ui.state.now)) {
-            is DialCenter.Countdown -> PrayerDial(
-                schedule = schedule,
-                now = ui.state.now,
-                nextLabel = stringResource(R.string.today_next, prayerName(c.prayer).uppercase()),
-                countdown = stringResource(R.string.today_countdown, c.minutes / 60, c.minutes % 60),
-                atLabel = stringResource(R.string.today_at, clock(c.at, zone)),
-                prayed = ui.prayed,
+    MCard(padding = 0.dp) {
+        Box(Modifier.padding(8.dp)) {
+            when (val c = dialCenter(ui.isToday, ui.state.next, schedule, ui.state.now)) {
+                is DialCenter.Countdown -> PrayerDial(
+                    schedule = schedule,
+                    now = ui.state.now,
+                    nextLabel = stringResource(R.string.today_next, prayerName(c.prayer).uppercase()),
+                    countdown = stringResource(R.string.today_countdown, c.minutes / 60, c.minutes % 60),
+                    atLabel = stringResource(R.string.today_at, clock(c.at, zone)),
+                    prayed = ui.prayed,
+                )
+                // Another day: its Fajr in the middle and its Maghrib below, no countdown.
+                is DialCenter.Times -> PrayerDial(
+                    schedule = schedule,
+                    now = null,
+                    nextLabel = prayerName(Prayer.FAJR).uppercase(),
+                    countdown = clock(c.fajr, zone),
+                    atLabel = "${prayerName(Prayer.MAGHRIB).uppercase()} ${clock(c.maghrib, zone)}",
+                    prayed = ui.prayed,
+                )
+            }
+        }
+        HorizontalDivider(color = Tokens.Hairline)
+        Row(Modifier.height(IntrinsicSize.Min)) {
+            Shortcut(
+                Cupertino.MoonStars, stringResource(R.string.today_qazo),
+                qazoLeft?.takeIf { it > 0 }?.let { stringResource(R.string.today_qazo_left, uz.sakina.qazo.ui.grouped(it)) },
+                actions.onOpenQazo,
+                short = qazoLeft?.takeIf { it > 0 }?.let { uz.sakina.qazo.ui.grouped(it) },
             )
-            // Another day: its Fajr in the middle and its Maghrib below, no countdown.
-            is DialCenter.Times -> PrayerDial(
-                schedule = schedule,
-                now = null,
-                nextLabel = prayerName(Prayer.FAJR).uppercase(),
-                countdown = clock(c.fajr, zone),
-                atLabel = "${prayerName(Prayer.MAGHRIB).uppercase()} ${clock(c.maghrib, zone)}",
-                prayed = ui.prayed,
+            VerticalDivider(color = Tokens.Hairline)
+            Shortcut(Cupertino.DocText, stringResource(R.string.today_note), null, actions.onNewNote)
+        }
+    }
+}
+
+/**
+ * Half of the dial's footer: a mini-app one tap away from Today ("Qazo · 12 left", "Note"). A [detail] too long for
+ * the half ("1,204 left" on a narrow phone) gives way to its [short] form ("1,204").
+ */
+@Composable
+private fun RowScope.Shortcut(icon: ImageVector, label: String, detail: String?, onClick: () -> Unit, short: String? = null) {
+    var useShort by remember(detail) { mutableStateOf(false) }
+    Row(
+        Modifier.weight(1f).heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = Tokens.Ink, modifier = Modifier.size(20.dp))
+        Text(
+            label, style = Type.Body.copy(fontWeight = FontWeight.SemiBold), maxLines = 1,
+            modifier = Modifier.padding(start = 8.dp),
+        )
+        if (detail != null) {
+            Text(
+                " · ${if (useShort && short != null) short else detail}", style = Type.Body.copy(color = Tokens.TextSecondary),
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                onTextLayout = { if (it.hasVisualOverflow && short != null) useShort = true },
+                modifier = Modifier.weight(1f, fill = false),
             )
         }
     }

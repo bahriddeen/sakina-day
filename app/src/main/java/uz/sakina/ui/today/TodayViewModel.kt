@@ -30,6 +30,7 @@ import uz.sakina.planner.OccurrenceStatus
 import uz.sakina.planner.PlannedTask
 import uz.sakina.planner.RecurrenceRule
 import uz.sakina.prayer.Prayer
+import uz.sakina.qazo.data.QazoRepository
 import uz.sakina.sound.DoneSound
 import uz.sakina.ui.state.DayState
 import uz.sakina.ui.state.DayStateSource
@@ -54,6 +55,7 @@ class TodayViewModel @Inject constructor(
     private val clock: Clock,
     private val undo: UndoBus,
     private val phoneZone: ZoneSource,
+    qazo: QazoRepository,
     private val doneSound: DoneSound = DoneSound.None,
 ) : ViewModel() {
 
@@ -84,6 +86,11 @@ class TodayViewModel @Inject constructor(
             )
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Qazo prayers still to make up, for the dial's shortcut; null until Qazo is set up. */
+    val qazoLeft: StateFlow<Int?> = qazo.observe().map { if (it.started) it.totalRemaining else null }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun selectDate(date: LocalDate?) {
         selected.value = date

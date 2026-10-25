@@ -510,16 +510,6 @@ private fun HabitCard(state: EntryState, repeating: Boolean, onChange: ((EntrySt
                     for (g in STREAK_GOALS) Chip(stringResource(R.string.habit_goal_days, g), state.streakGoal == g) { onChange { it.copy(streakGoal = g) } }
                 }
             }
-            HorizontalDivider(color = Tokens.Hairline)
-            Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp)) {
-                if (state.description.isEmpty()) Text(stringResource(R.string.habit_description_hint), style = Type.Body.copy(color = Tokens.Label))
-                BasicTextField(
-                    state.description, { v -> onChange { it.copy(description = v.take(140)) } },
-                    textStyle = Type.Body, cursorBrush = SolidColor(Tokens.Ink),
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
         }
     }
 }

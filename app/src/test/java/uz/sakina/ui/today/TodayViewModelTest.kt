@@ -28,7 +28,7 @@ class TodayViewModelTest {
     private val undo = uz.sakina.ui.state.UndoBus()
     private var phoneZone = java.time.ZoneId.of("Asia/Tashkent")
     private val chimes = java.util.concurrent.atomic.AtomicInteger()
-    private val vm = env.vm { TodayViewModel(env.planner, env.dayState, env.clock, undo, uz.sakina.ui.settings.ZoneSource { phoneZone }) { chimes.incrementAndGet() } }
+    private val vm = env.vm { TodayViewModel(env.planner, env.dayState, env.clock, undo, uz.sakina.ui.settings.ZoneSource { phoneZone }, env.qazo) { chimes.incrementAndGet() } }
 
     @After fun tearDown() = env.close()
 
@@ -40,6 +40,14 @@ class TodayViewModelTest {
         assertThat(ui.isToday).isTrue()
         assertThat(ui.state.currentPeriod).isEqualTo(Prayer.ISHA)
         assertThat(isha().tasks.map { it.activity.title }).containsExactly("Night Dhikr", "Gym").inOrder()
+    }
+
+    @Test fun theQazoShortcutCountsWhatIsLeftOnceQazoIsSetUp() = runBlocking {
+        assertThat(vm.qazoLeft.value).isNull()
+        env.qazo.startManual()
+        env.qazo.setRemaining(uz.sakina.qazo.QazoPrayer.FAJR, 12)
+        assertThat(vm.qazoLeft.await { it == 12 }).isEqualTo(12)
+        Unit
     }
 
     @Test fun togglingAPrayerWritesThePrayerLog() {

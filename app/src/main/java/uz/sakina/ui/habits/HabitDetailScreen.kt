@@ -47,7 +47,13 @@ import java.time.format.FormatStyle
 import kotlin.math.roundToInt
 import uz.sakina.R
 import uz.sakina.data.DayNote
+import uz.sakina.planner.Activity
+import uz.sakina.planner.Anchor
 import uz.sakina.planner.HabitKind
+import uz.sakina.ui.clock
+import uz.sakina.ui.durationText
+import uz.sakina.ui.prayerName
+import uz.sakina.ui.repeatText
 import uz.sakina.ui.components.DayMark
 import uz.sakina.ui.components.MCard
 import uz.sakina.ui.components.MonthCalendar
@@ -120,7 +126,7 @@ fun HabitDetailContent(
                     Column(Modifier.padding(start = 14.dp).weight(1f)) {
                         Text(a.title, style = Type.ScreenTitle.copy(fontSize = 22.sp))
                         Text(
-                            a.description ?: stringResource(if (quit) R.string.habit_quit_tag else R.string.habit_no_description),
+                            a.description ?: if (quit) stringResource(R.string.habit_quit_tag) else habitWhen(a),
                             style = Type.Secondary,
                         )
                     }
@@ -307,3 +313,14 @@ fun NoteDialog(day: LocalDate, initial: String, onDismiss: () -> Unit, onSave: (
         },
     )
 }
+
+/** "After Fajr · 10 min · daily": what the header says about a habit that has no description of its own. */
+@Composable
+private fun habitWhen(a: Activity): String = listOfNotNull(
+    when (val anchor = a.anchor) {
+        is Anchor.AfterPrayer -> stringResource(R.string.habit_after_prayer, prayerName(anchor.prayer)).replaceFirstChar { it.uppercase() }
+        is Anchor.Fixed -> clock(anchor.minuteOfDay)
+    },
+    durationText(a.durationMin),
+    repeatText(a.rule),
+).joinToString(" · ")

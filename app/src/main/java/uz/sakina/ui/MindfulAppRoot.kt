@@ -193,6 +193,9 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                         onAdd = { prayer, date -> quickAdd = QuickAddRequest(prayer, date) },
                         onOpenTask = { nav.navigate(EntryRoute(activityId = it.activity.id, date = it.date.toString())) },
                         onOpenSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
+                        // Pushed over Today, so Back comes straight back here.
+                        onOpenQazo = { miniApps.firstOrNull { it.id == uz.sakina.qazo.notify.QazoReminders.QAZO_ID }?.let { nav.navigate(it.route) } },
+                        onNewNote = { miniApps.firstOrNull { it.id == uz.sakina.notes.NotesMiniApp.NOTES_ID }?.deepLink("quick")?.let { nav.navigate(it) } },
                     )
                 }
                 composable<HabitsRoute> {
