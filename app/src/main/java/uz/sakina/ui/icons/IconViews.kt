@@ -155,7 +155,7 @@ fun IconPicker(selected: String?, colorKey: String?, onPick: (String) -> Unit, m
             if (emojiTab) {
                 items(IconCatalog.searchEmoji(query), key = { it.first }) { (e, _) ->
                     val key = "emoji:$e"
-                    PickCell(selected == key, { onPick(key) }) { Text(e, fontSize = 26.sp) }
+                    PickCell(selected == key, tint, { onPick(key) }) { Text(e, fontSize = 26.sp) }
                 }
             } else {
                 val found = IconCatalog.search(query)
@@ -168,7 +168,7 @@ fun IconPicker(selected: String?, colorKey: String?, onPick: (String) -> Unit, m
                         }
                     }
                     items(inGroup, key = { it.key }) { e ->
-                        PickCell(selected == e.key, { onPick(e.key) }) { Icon(e.icon, e.key.removePrefix("material:"), tint = tint, modifier = Modifier.size(26.dp)) }
+                        PickCell(selected == e.key, tint, { onPick(e.key) }) { Icon(e.icon, e.key.removePrefix("material:"), tint = tint, modifier = Modifier.size(26.dp)) }
                     }
                 }
             }
@@ -176,13 +176,14 @@ fun IconPicker(selected: String?, colorKey: String?, onPick: (String) -> Unit, m
     }
 }
 
+/** A plain grey square; the picked one takes a wash and an outline of the chosen colour. */
 @Composable
-private fun PickCell(selected: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+private fun PickCell(selected: Boolean, tint: Color, onClick: () -> Unit, content: @Composable () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
     Box(
         Modifier.height(52.dp).fillMaxWidth().clip(shape)
-            .background(if (selected) Tokens.Inset else Tokens.Card)
-            .border(if (selected) 2.dp else 1.dp, if (selected) Tokens.Ink else Tokens.Border, shape)
+            .background(if (selected) tint.copy(alpha = 0.14f) else Tokens.Inset)
+            .then(if (selected) Modifier.border(2.dp, tint, shape) else Modifier)
             .clickable(role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { content() }

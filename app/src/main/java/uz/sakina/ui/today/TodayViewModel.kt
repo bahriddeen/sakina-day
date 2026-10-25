@@ -114,6 +114,7 @@ class TodayViewModel @Inject constructor(
                 Activity(
                     id = 0, title = title, category = s.category, anchor = Anchor.AfterPrayer(s.prayer), durationMin = s.durationMin,
                     rule = RecurrenceRule.Once(day), startDate = day, endDate = null, sortOrder = planner.nextSortOrder(), createdAt = clock.instant(),
+                    trackHabit = false,
                 ),
             )
         }

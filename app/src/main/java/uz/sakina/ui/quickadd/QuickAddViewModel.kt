@@ -122,6 +122,8 @@ class QuickAddViewModel @Inject constructor(
         endDate = draft.endDate,
         sortOrder = sortOrder,
         createdAt = clock.instant(),
+        // A repeat typed in Quick add is a plain repeating task; "Track as a habit" is turned on in the editor.
+        trackHabit = false,
     )
 
     /** Saves the current draft. Returns false when there is nothing valid to save. */

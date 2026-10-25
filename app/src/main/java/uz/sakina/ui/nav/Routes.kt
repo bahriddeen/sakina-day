@@ -11,10 +11,14 @@ import kotlinx.serialization.Serializable
 @Serializable data object PrayerRemindersRoute
 @Serializable data class HabitDetailRoute(val activityId: Long)
 
-/** Entry editor. [activityId] 0 = new; [date] is the ISO day being edited; prefill fields come from Quick add. */
+/**
+ * The task and habit editor. [activityId] 0 = new; [date] is the ISO day being edited; prefill fields come from Quick
+ * add; [habit] opens a new one as a habit (from the Habits tab).
+ */
 @Serializable
 data class EntryRoute(
     val activityId: Long = 0,
     val date: String? = null,
     val prefillText: String? = null,
+    val habit: Boolean = false,
 )

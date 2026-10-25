@@ -119,7 +119,7 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
         activities.insert(a.copy(id = 0, startDate = start, endDate = null, seriesId = a.seriesKey).toEntity())
     }
 
-    /** Changes a habit's look (title, icon, colour, description, goal, kind) on every part of it. */
+    /** Changes a habit's look (title, icon, colour, description, goal, kind, tracking) on every part of it. */
     suspend fun updateHabitLook(activityId: Long, change: (Activity) -> Activity) = db.withTransaction {
         val a = activities.getById(activityId)?.toDomain() ?: return@withTransaction
         val changed = change(a)
@@ -128,6 +128,7 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
                 part.copy(
                     title = changed.title, iconKey = changed.iconKey, colorKey = changed.colorKey,
                     description = changed.description, streakGoal = changed.streakGoal, kind = changed.kind, category = changed.category,
+                    trackHabit = changed.trackHabit,
                 ).toEntity(),
             )
         }
