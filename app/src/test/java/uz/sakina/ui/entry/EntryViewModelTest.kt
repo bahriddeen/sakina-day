@@ -282,4 +282,61 @@ class EntryViewModelTest {
         assertThat(env.planner.observeAllDone().first().map { it.date }).containsExactly(today.minusDays(1))
         Unit
     }
+
+    @Test fun aQuitHabitStaysAQuitHabitAndStaysTracked() = runBlocking {
+        val id = env.planner.saveActivity(
+            Activity(0, "No sugar", Category.PHYSICAL, Anchor.AfterPrayer(Prayer.ISHA), 1, RecurrenceRule.Daily, LocalDate.of(2026, 10, 1), null, 0, env.now, kind = uz.sakina.planner.HabitKind.QUIT),
+        )
+        vm.load(activityId = id, date = today.toString(), prefillText = null)
+        vm.state.await { it.editing?.id == id }
+        // Even if tracking were switched off, a quit habit can't become a daily task on Today.
+        vm.update { it.copy(trackHabit = false, colorKey = "rose") }
+        assertThat(vm.save(EditScope.ALL_FUTURE)).isTrue()
+        val a = env.planner.getActivity(id)!!
+        assertThat(a.kind).isEqualTo(uz.sakina.planner.HabitKind.QUIT)
+        assertThat(a.trackHabit).isTrue()
+        assertThat(a.colorKey).isEqualTo("rose")
+    }
+
+    @Test fun onlyThisDayStillKeepsTheHabitsNewLook() = runBlocking {
+        val id = existing()
+        vm.load(activityId = id, date = today.toString(), prefillText = null)
+        vm.state.await { it.editing?.id == id }
+        vm.update { it.copy(duration = "45", colorKey = "teal", streakGoal = 21) }
+        assertThat(vm.save(EditScope.THIS_DAY)).isTrue()
+        val a = env.planner.getActivity(id)!!
+        assertThat(a.durationMin).isEqualTo(90) // the series keeps its length
+        assertThat(a.colorKey to a.streakGoal).isEqualTo("teal" to 21) // but takes the new look
+    }
+
+    @Test fun aStreakGoalSurvivesTurningTrackingOffAndOn() = runBlocking {
+        val id = existing()
+        env.planner.updateHabitLook(id) { it.copy(streakGoal = 40) }
+        vm.load(activityId = id, date = today.toString(), prefillText = null)
+        vm.state.await { it.editing?.id == id }
+        vm.update { it.copy(trackHabit = false) }
+        vm.save(EditScope.ALL_FUTURE)
+        assertThat(env.planner.getActivity(id)!!.streakGoal).isEqualTo(40)
+    }
+
+    @Test fun theEditorKnowsTheRealTodayWhenOpenedOnAnotherDay() = runBlocking {
+        vm.load(activityId = 0, date = today.plusDays(3).toString(), prefillText = null)
+        val s = vm.state.await { it.loaded }
+        assertThat(s.day).isEqualTo(today.plusDays(3))
+        assertThat(s.today).isEqualTo(today)
+    }
+
+    @Test fun renamingAQuitHabitForOneDayMakesAOneTimeTask() = runBlocking {
+        val id = env.planner.saveActivity(
+            Activity(0, "No sugar", Category.PHYSICAL, Anchor.AfterPrayer(Prayer.ISHA), 1, RecurrenceRule.Daily, LocalDate.of(2026, 10, 1), null, 0, env.now, kind = uz.sakina.planner.HabitKind.QUIT),
+        )
+        vm.load(activityId = id, date = today.toString(), prefillText = null)
+        vm.state.await { it.editing?.id == id }
+        vm.update { it.copy(title = "No sweets at the wedding") }
+        assertThat(vm.save(EditScope.THIS_DAY)).isTrue()
+        val oneOff = env.planner.observeActivities().first().single { it.id != id }
+        assertThat(oneOff.rule).isEqualTo(RecurrenceRule.Once(today))
+        assertThat(oneOff.trackHabit).isFalse()
+        assertThat(env.planner.getActivity(id)!!.title).isEqualTo("No sugar")
+    }
 }

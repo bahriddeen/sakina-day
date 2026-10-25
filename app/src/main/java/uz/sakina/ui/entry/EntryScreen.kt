@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -265,7 +267,7 @@ fun EntryContent(
         )
     }
     if (pickDate) {
-        CalendarPopup(selected = state.date, today = state.day, onPick = { d -> pickDate = false; onChange { it.copy(date = d) } }, onDismiss = { pickDate = false })
+        CalendarPopup(selected = state.date, today = state.today, onPick = { d -> pickDate = false; onChange { it.copy(date = d) } }, onDismiss = { pickDate = false })
     }
     if (pickLook) {
         IconColourSheet(
@@ -333,12 +335,12 @@ private fun NameField(value: String, onValue: (String) -> Unit) {
 
 /** A choice in a row of choices: filled when picked, outlined otherwise. */
 @Composable
-private fun Chip(text: String, selected: Boolean, icon: ImageVector? = null, onClick: () -> Unit) {
+private fun Chip(text: String, selected: Boolean, icon: ImageVector? = null, enabled: Boolean = true, onClick: () -> Unit) {
     Row(
         Modifier.heightIn(min = 44.dp).clip(CircleShape)
             .background(if (selected) Tokens.Selected else Tokens.Card)
             .border(1.dp, if (selected) Tokens.Selected else Tokens.PillBorder, CircleShape)
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -355,7 +357,7 @@ private fun AreaChip(c: Category, selected: Boolean, onClick: () -> Unit) {
         Modifier.heightIn(min = 44.dp).clip(CircleShape)
             .background(if (selected) Tokens.Selected else Tokens.Card)
             .border(1.dp, if (selected) Tokens.Selected else Tokens.PillBorder, CircleShape)
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -421,7 +423,7 @@ private fun WeekdayToggles(selected: Set<Int>, onToggle: (Int) -> Unit) {
                 Modifier.weight(1f).height(48.dp).clip(shape)
                     .background(if (on) Tokens.Selected else Tokens.Card)
                     .border(1.dp, if (on) Tokens.Selected else Tokens.PillBorder, shape)
-                    .clickable(role = Role.Checkbox) { onToggle(d) },
+                    .toggleable(value = on, role = Role.Checkbox) { onToggle(d) },
                 contentAlignment = Alignment.Center,
             ) { Text(names[d - 1], style = Type.Body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (on) Tokens.OnSelected else Tokens.Ink)) }
         }
@@ -435,8 +437,8 @@ private fun NextLine(state: EntryState) {
     val next = p?.next
     val text = if (next == null) stringResource(R.string.entry_no_next) else {
         val day = when (next) {
-            state.day -> stringResource(R.string.entry_day_today)
-            state.day.plusDays(1) -> stringResource(R.string.entry_day_tomorrow)
+            state.today -> stringResource(R.string.entry_day_today)
+            state.today.plusDays(1) -> stringResource(R.string.entry_day_tomorrow)
             else -> dayLabel(next)
         }
         val whenText = if (state.anchor == AnchorKind.FIXED) stringResource(R.string.entry_when_at, day, clock(state.fixedMinute))
@@ -457,12 +459,14 @@ private fun NextLine(state: EntryState) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HabitCard(state: EntryState, repeating: Boolean, onChange: ((EntryState) -> EntryState) -> Unit, onPickLook: () -> Unit) {
-    val on = state.trackHabit && repeating
+    val on = state.tracked && repeating
     val lockedKind = state.editing?.trackHabit == true && state.editing.rule.isRepeating
+    // An existing quit habit can't be untracked (see EntryState.keepsQuit).
+    val canToggle = repeating && !state.keepsQuit
     EditorCard {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                .clickable(enabled = repeating, role = Role.Switch) { onChange { it.copy(trackHabit = !it.trackHabit) } }
+                .toggleable(value = on, enabled = canToggle, role = Role.Switch) { onChange { it.copy(trackHabit = !it.trackHabit) } }
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -473,15 +477,15 @@ private fun HabitCard(state: EntryState, repeating: Boolean, onChange: ((EntrySt
                     style = Type.Secondary.copy(fontSize = 13.sp), modifier = Modifier.padding(top = 2.dp),
                 )
             }
-            Switch(checked = on, onCheckedChange = null, enabled = repeating, colors = mindfulSwitchColors())
+            Switch(checked = on, onCheckedChange = null, enabled = canToggle, colors = mindfulSwitchColors())
         }
         if (on) {
             HorizontalDivider(color = Tokens.Hairline)
             Column(Modifier.padding(14.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // A habit keeps its kind: its history means "done days" or "slips", and can't be read the other way.
-                    Chip(stringResource(R.string.habit_type_build), state.kind == HabitKind.BUILD) { if (!lockedKind) onChange { it.copy(kind = HabitKind.BUILD) } }
-                    Chip(stringResource(R.string.habit_type_quit), state.kind == HabitKind.QUIT) { if (!lockedKind) onChange { it.copy(kind = HabitKind.QUIT) } }
+                    Chip(stringResource(R.string.habit_type_build), state.kind == HabitKind.BUILD, enabled = !lockedKind) { onChange { it.copy(kind = HabitKind.BUILD) } }
+                    Chip(stringResource(R.string.habit_type_quit), state.kind == HabitKind.QUIT, enabled = !lockedKind) { onChange { it.copy(kind = HabitKind.QUIT) } }
                 }
                 Text(
                     stringResource(if (state.kind == HabitKind.BUILD) R.string.habit_type_build_hint else R.string.habit_type_quit_hint),

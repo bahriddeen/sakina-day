@@ -72,9 +72,18 @@ data class EntryState(
     val colorKey: String? = null,
     val description: String = "",
     val streakGoal: Int? = null,
+    /** The real today ([day] is the day being edited, which can be another), for "today" / "tomorrow". */
+    val today: LocalDate = day,
 ) {
+    /**
+     * An existing quit habit stays a tracked quit habit: untracked it would turn into a daily task on Today, and its
+     * history (slips) can't be read as done days.
+     */
+    val keepsQuit: Boolean get() = editing?.let { it.kind == HabitKind.QUIT && it.trackHabit && it.rule.isRepeating } == true
+    val tracked: Boolean get() = trackHabit || keepsQuit
+
     /** A tracked quit habit has no time, length or repeat of its own: it's every day, marked only on slips. */
-    val isQuit: Boolean get() = trackHabit && kind == HabitKind.QUIT
+    val isQuit: Boolean get() = tracked && kind == HabitKind.QUIT
     val area: Category? get() = category ?: guess
 
     /** What saving would change about the schedule of the repeating task being edited (look-only edits change none). */
@@ -130,7 +139,7 @@ class EntryViewModel @Inject constructor(
             val ds = dayState.state.first()
             val day = date?.let(LocalDate::parse) ?: ds.today
             val existing = if (activityId > 0) planner.getActivity(activityId) else null
-            var s = EntryState(loaded = true, day = day, date = day, prayer = ds.next?.first ?: Prayer.FAJR, weeklyDays = setOf(day.dayOfWeek.value))
+            var s = EntryState(loaded = true, day = day, today = ds.today, date = day, prayer = ds.next?.first ?: Prayer.FAJR, weeklyDays = setOf(day.dayOfWeek.value))
             if (existing != null) {
                 s = fromActivity(s, existing)
             } else if (asHabit) {
@@ -218,7 +227,7 @@ class EntryViewModel @Inject constructor(
     private fun build(s: EntryState, id: Long, start: LocalDate, sortOrder: Int, endDate: LocalDate? = null, keep: Activity? = null): Activity {
         val title = s.title.trim()
         val rule = s.rule()!!
-        val tracked = s.trackHabit && rule.isRepeating
+        val tracked = s.tracked && rule.isRepeating
         val fresh = Activity(
             id = id,
             title = title,
@@ -235,7 +244,8 @@ class EntryViewModel @Inject constructor(
             iconKey = s.iconKey,
             colorKey = s.colorKey,
             description = s.description.trim().takeIf { it.isNotEmpty() },
-            streakGoal = s.streakGoal.takeIf { tracked },
+            // Kept while untracked, so turning tracking back on finds the goal again.
+            streakGoal = s.streakGoal,
         )
         return keep?.let { fresh.copy(seriesId = it.seriesId, habitOrder = it.habitOrder) } ?: fresh
     }
@@ -252,7 +262,8 @@ class EntryViewModel @Inject constructor(
             )
             scope == EditScope.THIS_DAY -> planner.replaceOccurrence(
                 editing.id, s.day,
-                build(s.copy(repeat = RepeatKind.ONCE, date = s.day, trackHabit = false), 0, s.day, editing.sortOrder),
+                // That day alone: a plain one-time task, never a habit (editing = null so a quit habit doesn't carry over).
+                build(s.copy(repeat = RepeatKind.ONCE, date = s.day, trackHabit = false, editing = null), 0, s.day, editing.sortOrder),
                 clock.instant(),
             )
             // Title, duration or category only: edit in place so history and streaks stay with the routine.
@@ -261,14 +272,19 @@ class EntryViewModel @Inject constructor(
             )
             else -> planner.splitActivity(editing, s.day, build(s, 0, s.day, editing.sortOrder, keep = editing))
         }
-        // The look and tracking belong to the whole habit, every part of it, not just the part edited.
-        if (editing != null && editing.rule.isRepeating && scope == EditScope.ALL_FUTURE) {
-            val look = build(s, editing.id, editing.startDate, editing.sortOrder)
+        // The look and tracking belong to the whole habit, every part of it, not just the part edited. "Only this day"
+        // keeps the series' name, area and kind (those were changed for that day) but still takes the new look.
+        if (editing != null && editing.rule.isRepeating) {
+            val look = build(s.copy(repeat = if (s.repeat == RepeatKind.ONCE) RepeatKind.DAILY else s.repeat), editing.id, editing.startDate, editing.sortOrder)
             planner.updateHabitLook(editing.id) {
-                it.copy(
-                    title = look.title, category = look.category, trackHabit = look.trackHabit, kind = look.kind,
-                    iconKey = look.iconKey, colorKey = look.colorKey, description = look.description, streakGoal = look.streakGoal,
-                )
+                if (scope == EditScope.ALL_FUTURE) {
+                    it.copy(
+                        title = look.title, category = look.category, trackHabit = look.trackHabit, kind = look.kind,
+                        iconKey = look.iconKey, colorKey = look.colorKey, description = look.description, streakGoal = look.streakGoal,
+                    )
+                } else {
+                    it.copy(trackHabit = look.trackHabit, iconKey = look.iconKey, colorKey = look.colorKey, description = look.description, streakGoal = look.streakGoal)
+                }
             }
         }
         return true
