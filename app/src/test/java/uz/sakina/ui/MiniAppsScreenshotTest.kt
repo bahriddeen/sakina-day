@@ -25,7 +25,6 @@ import uz.sakina.focus.ui.FocusUi
 import uz.sakina.more.MiniAppStatus
 import uz.sakina.more.MoreCard
 import uz.sakina.more.MoreContent
-import uz.sakina.more.SettingsMiniApp
 import uz.sakina.qazo.Gender
 import uz.sakina.qazo.PeriodKind
 import uz.sakina.qazo.QazoMiniApp
@@ -77,7 +76,6 @@ open class MiniAppsScreenshotTest : ScreenshotTestBase() {
             listOf(
                 MoreCard(qazoApp, MiniAppStatus(0.18f, R.string.qazo_status, listOf("8,964", 3, 5))),
                 MoreCard(focusApp, MiniAppStatus(3f / 8, R.string.focus_status_running, listOf(3, 8, 75))),
-                MoreCard(SettingsMiniApp(), null),
             ),
             onOpen = {},
         )

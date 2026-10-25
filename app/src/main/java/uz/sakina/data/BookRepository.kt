@@ -74,6 +74,12 @@ class BookRepository @Inject constructor(private val db: MindfulDatabase) {
         )
     }
 
+    /** Starts a finished book over: the bookmark back to page 0, no longer finished; its reading days stay. */
+    suspend fun readAgain(id: Long) = db.withTransaction {
+        val book = books.getById(id) ?: return@withTransaction
+        books.update(book.copy(currentPage = 0, finishedAt = null))
+    }
+
     suspend fun delete(id: Long) = books.delete(id)
 
     /** Everything Undo needs: the book, its pages per day and its notes. */

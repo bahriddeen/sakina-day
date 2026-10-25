@@ -231,7 +231,9 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                         onDeleted = { nav.popBackStack<uz.sakina.ui.books.BookDetailRoute>(inclusive = true) },
                     )
                 }
-                composable<MoreRoute> { MoreScreen(onOpen = { nav.navigate(it.route) { launchSingleTop = true } }) }
+                composable<MoreRoute> {
+                    MoreScreen(onOpen = { nav.navigate(it.route) { launchSingleTop = true } }, onOpenSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } })
+                }
                 composable<SettingsRoute> {
                     SettingsScreen(
                         onOpenReminders = { nav.navigate(PrayerRemindersRoute) },

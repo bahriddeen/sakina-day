@@ -116,6 +116,8 @@ data class BookDetailUi(
     val pagesOn: Map<LocalDate, Int>,
     /** About a year of days, whole weeks, for the heatmap. */
     val year: List<HabitCell>,
+    /** The day it was finished, in the app's timezone (null while reading). */
+    val finishedOn: LocalDate? = null,
 ) {
     val daysRead: Int get() = pagesOn.size
     val streak: Int get() = BookStats.streak(pagesOn.keys, today)
@@ -136,16 +138,16 @@ class BookDetailViewModel @Inject constructor(
 
     private val loaded: StateFlow<Loaded?> = id.filterNotNull().flatMapLatest { bookId ->
         combine(
-            dayState.state.map { it.today to it.settings.weekStart.day }.distinctUntilChanged(),
+            dayState.state.map { Triple(it.today, it.settings.weekStart.day, it.zone) }.distinctUntilChanged(),
             books.observeBooks(),
             books.observeLog(bookId),
-        ) { (today, weekStart), all, log ->
+        ) { (today, weekStart, zone), all, log ->
             val book = all.firstOrNull { it.id == bookId } ?: return@combine Loaded(null)
             val pages = log.associate { it.date to it.pages }
             val first = today.minusDays(364).with(TemporalAdjusters.previousOrSame(weekStart))
             val year = generateSequence(first) { it.plusDays(1) }.takeWhile { it <= today }
                 .map { HabitCell(it, scheduled = it in pages, done = it in pages) }.toList() // unread days stay faint
-            Loaded(BookDetailUi(book, today, pages, year))
+            Loaded(BookDetailUi(book, today, pages, year, book.finishedAt?.atZone(zone)?.toLocalDate()))
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -161,6 +163,10 @@ class BookDetailViewModel @Inject constructor(
         books.advance(bookId, pages, clock.instant(), dayState.state.first().today)
     }
 
+    fun readAgain() = viewModelScope.launch {
+        books.readAgain(id.value ?: return@launch)
+    }
+
     fun saveNote(date: LocalDate, text: String) = viewModelScope.launch {
         val bookId = id.value ?: return@launch
         noteRepo.save(NoteOwner.BOOK, bookId, date, text, clock.instant())
@@ -174,7 +180,7 @@ fun BookDetailScreen(bookId: Long, onBack: () -> Unit, onEdit: (Long) -> Unit, v
     val notes by vm.notes.collectAsStateWithLifecycle()
     val missing by vm.missing.collectAsStateWithLifecycle()
     LaunchedEffect(missing) { if (missing) onBack() }
-    BookDetailContent(ui ?: return, notes, onBack, onEdit = { onEdit(bookId) }, onAdvance = { vm.advance(it) }, onSaveNote = { d, t -> vm.saveNote(d, t) })
+    BookDetailContent(ui ?: return, notes, onBack, onEdit = { onEdit(bookId) }, onAdvance = { vm.advance(it) }, onSaveNote = { d, t -> vm.saveNote(d, t) }, onReadAgain = { vm.readAgain() })
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -186,6 +192,7 @@ fun BookDetailContent(
     onEdit: () -> Unit,
     onAdvance: (Int) -> Unit,
     onSaveNote: (LocalDate, String) -> Unit,
+    onReadAgain: () -> Unit = {},
 ) {
     val book = ui.book
     val color = bookColor(book)
@@ -208,7 +215,24 @@ fun BookDetailContent(
             }
             item {
                 MCard {
-                    Row(verticalAlignment = Alignment.Bottom) {
+                    val finishedOn = ui.finishedOn
+                    if (book.isFinished && finishedOn != null) {
+                        // Finished: 100%, the day, and Read again to start over (its reading days stay).
+                        val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+                        val day = remember(finishedOn, locale) { finishedOn.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", locale)) }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("${book.percent}%", style = Type.Number)
+                            Text(
+                                stringResource(R.string.book_finished_on, day), style = Type.Secondary,
+                                modifier = Modifier.padding(start = 10.dp).weight(1f),
+                            )
+                            Box(
+                                Modifier.padding(start = 8.dp).heightIn(min = 44.dp).clip(CircleShape).border(1.5.dp, Tokens.PillBorder, CircleShape)
+                                    .clickable(role = Role.Button, onClick = onReadAgain).padding(horizontal = 16.dp),
+                                contentAlignment = Alignment.Center,
+                            ) { Text(stringResource(R.string.book_read_again), style = Type.Body.copy(fontWeight = FontWeight.SemiBold)) }
+                        }
+                    } else Row(verticalAlignment = Alignment.Bottom) {
                         Text("${book.percent}%", style = Type.Number)
                         Text(
                             stringResource(R.string.book_pages_of, book.currentPage, book.totalPages),

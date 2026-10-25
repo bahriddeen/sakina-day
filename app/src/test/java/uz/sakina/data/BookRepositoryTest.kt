@@ -45,6 +45,16 @@ class BookRepositoryTest {
         assertThat(repo.observeBooks().first().single().currentPage).isEqualTo(0)
     }
 
+    @Test fun readAgainStartsOverAndKeepsTheReadingDays() = runBlocking {
+        val id = repo.addBook("Atomic Habits", 320, now)
+        repo.setPage(id, 320, now, onDay)
+        repo.readAgain(id)
+        val book = repo.observeBooks().first().single()
+        assertThat(book.currentPage).isEqualTo(0)
+        assertThat(book.isFinished).isFalse()
+        assertThat(repo.observeLog(id).first().single().pages).isEqualTo(320)
+    }
+
     @Test fun deleteAndRestore() = runBlocking {
         val id = repo.addBook("Atomic Habits", 320, now)
         val book = repo.observeBooks().first().single()
