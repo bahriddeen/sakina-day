@@ -410,7 +410,6 @@
     <string name="more_title">Yana</string>
     <string name="more_section_tools">Mini ilovalar</string>
     <string name="more_section_app">Ilova</string>
-    <string name="more_settings_description">Namoz vaqtlari, eslatmalar, til, zaxira</string>
     <string name="focus_title">Pomodoro</string>
     <string name="focus_description">Qisqa va uzun tanaffusli diqqat taymeri</string>
     <string name="focus_mode_focus">Diqqat</string>
@@ -660,6 +659,8 @@
     <string name="book_page_on_label">Qaysi sahifadasiz</string>
     <string name="book_mark_finished">Tugatildi deb belgilash</string>
     <string name="book_pages_of">%1$d / %2$d sahifa</string>
+    <string name="book_finished_on">%1$s kuni tugatildi</string>
+    <string name="book_read_again">Qayta oʻqish</string>
     <string name="book_avg_pages">kuniga %1$d sahifa</string>
     <string name="book_today_pages">Bugun +%1$d</string>
     <string name="book_reading_days">Oʻqish kunlari</string>

@@ -1,28 +1,9 @@
 package uz.sakina.more
 
-import uz.sakina.ui.icons.Cupertino
-import androidx.compose.material.icons.Icons
-import androidx.compose.ui.graphics.vector.ImageVector
-import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import dagger.multibindings.IntoSet
 import dagger.multibindings.Multibinds
-import javax.inject.Inject
-import uz.sakina.R
-import uz.sakina.ui.nav.SettingsRoute
-
-/** The app's own settings, listed last in the hub. Its screens are part of the main graph. */
-class SettingsMiniApp @Inject constructor() : MiniApp {
-    override val id = "settings"
-    override val order = 1000
-    override val section = MiniAppSection.APP
-    override val title = R.string.settings_title
-    override val description = R.string.more_settings_description
-    override val icon: ImageVector = Cupertino.GearAlt
-    override val route: Any = SettingsRoute
-}
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -32,5 +13,4 @@ abstract class MoreModule {
     @Multibinds abstract fun lifecycles(): Set<MiniAppLifecycle>
     @Multibinds abstract fun backups(): Set<MiniAppBackup>
 
-    @Binds @IntoSet abstract fun settings(app: SettingsMiniApp): MiniApp
 }

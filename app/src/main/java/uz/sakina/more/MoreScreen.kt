@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import androidx.compose.foundation.shape.CircleShape
 import uz.sakina.R
 import uz.sakina.ui.components.CardShape
 import uz.sakina.ui.components.MCard
@@ -67,15 +68,21 @@ class MoreViewModel @Inject constructor(apps: Set<@JvmSuppressWildcards MiniApp>
 }
 
 @Composable
-fun MoreScreen(onOpen: (MiniApp) -> Unit, vm: MoreViewModel = hiltViewModel()) {
+fun MoreScreen(onOpen: (MiniApp) -> Unit, onOpenSettings: () -> Unit = {}, vm: MoreViewModel = hiltViewModel()) {
     val cards by vm.cards.collectAsStateWithLifecycle()
-    MoreContent(cards, onOpen)
+    MoreContent(cards, onOpen, onOpenSettings)
 }
 
+/** The mini-apps as cards; the app's settings are the gear at the top right. */
 @Composable
-fun MoreContent(cards: List<MoreCard>, onOpen: (MiniApp) -> Unit) {
+fun MoreContent(cards: List<MoreCard>, onOpen: (MiniApp) -> Unit, onOpenSettings: () -> Unit = {}) {
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.more_title))
+        ScreenHeader(stringResource(R.string.more_title)) {
+            Box(
+                Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onOpenSettings),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Cupertino.GearAlt, stringResource(R.string.settings_title), tint = Tokens.Ink, modifier = Modifier.size(24.dp)) }
+        }
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             for (section in MiniAppSection.entries) {
                 val inSection = cards.filter { it.app.section == section }

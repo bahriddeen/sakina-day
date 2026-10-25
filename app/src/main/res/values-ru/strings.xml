@@ -418,7 +418,6 @@
     <string name="more_title">Ещё</string>
     <string name="more_section_tools">Мини-приложения</string>
     <string name="more_section_app">Приложение</string>
-    <string name="more_settings_description">Время намазов, напоминания, язык, копии</string>
     <string name="focus_title">Помодоро</string>
     <string name="focus_description">Таймер фокуса с короткими и длинными перерывами</string>
     <string name="focus_mode_focus">Фокус</string>
@@ -672,6 +671,8 @@
     <string name="book_page_on_label">Вы на странице</string>
     <string name="book_mark_finished">Отметить прочитанной</string>
     <string name="book_pages_of">%1$d из %2$d стр.</string>
+    <string name="book_finished_on">Прочитана %1$s</string>
+    <string name="book_read_again">Читать снова</string>
     <string name="book_avg_pages">%1$d стр. в день</string>
     <string name="book_today_pages">Сегодня +%1$d</string>
     <string name="book_reading_days">Дни чтения</string>

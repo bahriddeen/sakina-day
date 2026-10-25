@@ -136,6 +136,14 @@ open class RichHabitsBooksScreenshotTest : ScreenshotTestBase() {
         BookDetailContent(BookDetailUi(book, today, pages, year), listOf(DayNote(1, today, "Chapter on sincerity")), {}, {}, {}, { _, _ -> })
     }
 
+    @Test fun finishedBookPage() = snap("rich-book-finished") {
+        val book = Book(2, "Atomic Habits", 320, 320, Instant.EPOCH, Instant.EPOCH, "material:idea", "amber", "James Clear")
+        val pages = (9L..40L).filter { it % 2 == 0L }.associate { today.minusDays(it) to 20 }
+        val first = today.minusDays(364).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        val year = generateSequence(first) { it.plusDays(1) }.takeWhile { it <= today }.map { HabitCell(it, true, it in pages) }.toList()
+        BookDetailContent(BookDetailUi(book, today, pages, year, finishedOn = LocalDate.of(2026, 10, 4)), emptyList(), {}, {}, {}, { _, _ -> })
+    }
+
     @Test fun bookEditor() = snap("rich-book-editor") {
         BookEditorContent(BookDraft("Riyad as-Salihin", "600", "Imam an-Nawawi", "material:stories", "green", "268"), {}, {}, {})
     }

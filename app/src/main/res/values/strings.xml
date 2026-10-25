@@ -406,7 +406,6 @@
     <string name="more_title">More</string>
     <string name="more_section_tools">Mini apps</string>
     <string name="more_section_app">App</string>
-    <string name="more_settings_description">Prayer times, reminders, language, backup</string>
     <string name="focus_title">Pomodoro</string>
     <string name="focus_description">Focus timer with short and long breaks</string>
     <string name="focus_mode_focus">Focus</string>
@@ -656,6 +655,8 @@
     <string name="book_page_on_label">Page you’re on</string>
     <string name="book_mark_finished">Mark as finished</string>
     <string name="book_pages_of">%1$d of %2$d pages</string>
+    <string name="book_finished_on">Finished on %1$s</string>
+    <string name="book_read_again">Read again</string>
     <string name="book_avg_pages">%1$d pages a day</string>
     <string name="book_today_pages">Today +%1$d</string>
     <string name="book_reading_days">Reading days</string>

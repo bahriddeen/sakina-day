@@ -20,12 +20,12 @@ class MoreViewModelTest {
     private val env = TestEnv()
     private val qazo = QazoMiniApp(env.qazo, env.dayState)
     private val focus = FocusMiniApp(env.focus, env.dayState)
-    private val vm = env.vm { MoreViewModel(setOf(SettingsMiniApp(), focus, qazo)) }
+    private val vm = env.vm { MoreViewModel(setOf(focus, qazo)) }
 
     @After fun tearDown() = env.close()
 
     @Test fun miniAppsComeFirstInOrderAndSettingsLast() {
-        assertThat(vm.cards.value.map { it.app.id }).containsExactly("qazo", "focus", "settings").inOrder()
+        assertThat(vm.cards.value.map { it.app.id }).containsExactly("qazo", "focus").inOrder()
     }
 
     @Test fun cardsShowLiveStatus() = runBlocking {
