@@ -100,7 +100,7 @@ data class TodayActions(
     val onDismissUndo: () -> Unit = {},
     val onSuggest: (TodaySuggestion, String) -> Unit = { _, _ -> },
     val onOpenQazo: () -> Unit = {},
-    val onNewNote: () -> Unit = {},
+    val onOpenNotes: () -> Unit = {},
 )
 
 @Composable
@@ -109,17 +109,15 @@ fun TodayScreen(
     onOpenTask: (PlannedTask) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenQazo: () -> Unit = {},
-    onNewNote: () -> Unit = {},
+    onOpenNotes: () -> Unit = {},
     vm: TodayViewModel = hiltViewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
-    val qazoLeft by vm.qazoLeft.collectAsStateWithLifecycle()
     val pendingUndo by vm.pendingUndo.collectAsStateWithLifecycle()
     val current = ui ?: return
     TodayContent(
         current,
         deletedTitle = pendingUndo?.activity?.title,
-        qazoLeft = qazoLeft,
         actions = TodayActions(
             onAdd = { onAdd(it, if (current.isToday) null else current.day) },
             onOpenTask = onOpenTask,
@@ -133,13 +131,13 @@ fun TodayScreen(
             onDismissUndo = vm::dismissUndo,
             onSuggest = vm::addSuggestion,
             onOpenQazo = onOpenQazo,
-            onNewNote = onNewNote,
+            onOpenNotes = onOpenNotes,
         ),
     )
 }
 
 @Composable
-fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = null, qazoLeft: Int? = null) {
+fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = null) {
     val haptics = LocalHapticFeedback.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -222,7 +220,7 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
                         }
                     }
                 }
-                item(key = "dial") { DialCard(ui, actions, qazoLeft) }
+                item(key = "dial") { DialCard(ui, actions) }
 
                 val totalTasks = ui.plan.blocks.sumOf { it.tasks.size } + ui.plan.looseTasks.size
                 // An empty day from today on, with prayer times: how to plan it, and three tasks to start with.
@@ -309,7 +307,7 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
 }
 
 @Composable
-private fun DialCard(ui: TodayUi, actions: TodayActions, qazoLeft: Int?) {
+private fun DialCard(ui: TodayUi, actions: TodayActions) {
     val schedule = ui.state.schedule(ui.day)
     if (schedule == null) {
         MCard {
@@ -347,26 +345,17 @@ private fun DialCard(ui: TodayUi, actions: TodayActions, qazoLeft: Int?) {
         }
         HorizontalDivider(color = Tokens.Hairline)
         Row(Modifier.height(IntrinsicSize.Min)) {
-            Shortcut(
-                Cupertino.MoonStars, stringResource(R.string.today_qazo),
-                qazoLeft?.takeIf { it > 0 }?.let { stringResource(R.string.today_qazo_left, uz.sakina.qazo.ui.grouped(it)) },
-                actions.onOpenQazo,
-                short = qazoLeft?.takeIf { it > 0 }?.let { uz.sakina.qazo.ui.grouped(it) },
-            )
-            VerticalDivider(color = Tokens.Hairline)
             // The same icons as the mini-apps' cards in More.
-            Shortcut(Cupertino.SquarePencil, stringResource(R.string.today_note), null, actions.onNewNote)
+            Shortcut(Cupertino.MoonStars, stringResource(R.string.today_qazo), actions.onOpenQazo)
+            VerticalDivider(color = Tokens.Hairline)
+            Shortcut(Cupertino.SquarePencil, stringResource(R.string.today_note), actions.onOpenNotes)
         }
     }
 }
 
-/**
- * Half of the dial's footer: a mini-app one tap away from Today ("Qazo · 12 left", "Note"). A [detail] too long for
- * the half ("1,204 left" on a narrow phone) gives way to its [short] form ("1,204").
- */
+/** Half of the dial's footer: a mini-app one tap away from Today ("Qazo", "Notes"). */
 @Composable
-private fun RowScope.Shortcut(icon: ImageVector, label: String, detail: String?, onClick: () -> Unit, short: String? = null) {
-    var useShort by remember(detail) { mutableStateOf(false) }
+private fun RowScope.Shortcut(icon: ImageVector, label: String, onClick: () -> Unit) {
     Row(
         Modifier.weight(1f).heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.Center,
@@ -377,14 +366,6 @@ private fun RowScope.Shortcut(icon: ImageVector, label: String, detail: String?,
             label, style = Type.Body.copy(fontWeight = FontWeight.SemiBold), maxLines = 1,
             modifier = Modifier.padding(start = 8.dp),
         )
-        if (detail != null) {
-            Text(
-                " · ${if (useShort && short != null) short else detail}", style = Type.Body.copy(color = Tokens.TextSecondary),
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-                onTextLayout = { if (it.hasVisualOverflow && short != null) useShort = true },
-                modifier = Modifier.weight(1f, fill = false),
-            )
-        }
     }
 }
 

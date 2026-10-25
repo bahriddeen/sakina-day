@@ -45,6 +45,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.math.roundToInt
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import uz.sakina.R
 import uz.sakina.data.DayNote
 import uz.sakina.planner.Activity
@@ -115,7 +117,7 @@ fun HabitDetailContent(
             )
         }
         LazyColumn(contentPadding = screenPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // Who: icon, name, description.
+            // Who: icon, name, when, and the running streak at the end (flame and number).
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
                     IconTile(a.iconKey, a.colorKey, a.category, size = 56.dp)
@@ -126,18 +128,17 @@ fun HabitDetailContent(
                             style = Type.Secondary,
                         )
                     }
+                    val streakWords = androidx.compose.ui.platform.LocalContext.current.resources
+                        .getQuantityString(if (quit) R.plurals.habit_clean_words else R.plurals.habit_streak_words, s.streak, s.streak)
+                    StreakFlame(
+                        s.streak,
+                        Modifier.padding(start = 12.dp).clearAndSetSemantics { contentDescription = streakWords },
+                    )
                 }
             }
-            // Streak, best, this week, goal.
+            // Best, this week, goal.
             item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip(color) {
-                        StreakFlame(s.streak)
-                        Text(
-                            stringResource(if (quit) R.string.habit_clean_days else R.string.habit_streak_days),
-                            style = Type.Secondary.copy(fontSize = 13.sp), modifier = Modifier.padding(start = 6.dp),
-                        )
-                    }
                     Chip(color) { Text(stringResource(R.string.habits_best, s.best), style = Type.Secondary.copy(fontSize = 13.sp, color = Tokens.Ink)) }
                     if (!ui.stopped && !quit && ui.week.scheduled > 0) {
                         Chip(color) { Text(stringResource(R.string.habit_this_week, ui.week.done, ui.week.scheduled), style = Type.Secondary.copy(fontSize = 13.sp, color = Tokens.Ink)) }

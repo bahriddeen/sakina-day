@@ -97,8 +97,7 @@
     <string name="today_calendar">Календарь</string>
     <string name="today_back_to_today">Сегодня</string>
     <string name="today_qazo">Каза</string>
-    <string name="today_qazo_left">осталось %1$s</string>
-    <string name="today_note">Заметка</string>
+    <string name="today_note">Заметки</string>
     <string name="today_choose_day">Выберите день</string>
     <string name="today_set_location_title">Выберите город, чтобы видеть время намазов</string>
     <string name="today_set_location_body">Время намазов рассчитывается на телефоне по вашему местоположению.</string>
@@ -638,8 +637,6 @@
     <string name="habit_goal_days">%1$d дн.</string>
     <string name="habit_goal_progress">%1$d / %2$d дн.</string>
     <string name="habit_no_goal">Без цели серии</string>
-    <string name="habit_streak_days">дней подряд</string>
-    <string name="habit_clean_days">чистых дней</string>
     <string name="habit_this_week">На этой неделе %1$d/%2$d</string>
     <string name="habit_detail_clean">Чисто</string>
     <string name="icon_tab_icons">Значки</string>

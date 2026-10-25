@@ -134,19 +134,21 @@ fun YearHeatmap(
     }
 }
 
-/** Strength 0..100% as a soft area line. */
+/**
+ * Strength 0..100% as a soft area curve, like the trends on Stats. Every day zigzags (up on a tick, down on a
+ * miss), so the curve runs through about [STRENGTH_POINTS] evenly spaced days, the first and today always among them.
+ */
 @Composable
 fun StrengthChart(points: List<Pair<LocalDate, Double>>, modifier: Modifier = Modifier, color: Color = Tokens.Ink) {
     val grid = Tokens.Border
     Canvas(modifier) {
         if (points.size < 2) return@Canvas
-        val step = size.width / (points.size - 1)
         fun y(v: Double) = (size.height - v * size.height).toFloat()
         for (level in listOf(0.25, 0.5, 0.75)) {
             drawLine(grid, Offset(0f, y(level)), Offset(size.width, y(level)), 1.dp.toPx())
         }
-        val line = Path()
-        points.forEachIndexed { i, (_, v) -> if (i == 0) line.moveTo(0f, y(v)) else line.lineTo(i * step, y(v)) }
+        val sampled = sampleEvenly(points.map { it.second }, STRENGTH_POINTS)
+        val line = uz.sakina.ui.components.smoothPath(size.width / (sampled.size - 1), sampled.map(::y))
         val area = Path().apply {
             addPath(line)
             lineTo(size.width, size.height)
@@ -158,6 +160,14 @@ fun StrengthChart(points: List<Pair<LocalDate, Double>>, modifier: Modifier = Mo
         drawCircle(Flame, 4.dp.toPx(), Offset(size.width, y(points.last().second)))
     }
 }
+
+/** About [n] values spread evenly over [values], keeping the first and the last. */
+internal fun sampleEvenly(values: List<Double>, n: Int): List<Double> {
+    if (values.size <= n) return values
+    return List(n) { i -> values[(i * (values.size - 1).toDouble() / (n - 1)).roundToInt()] }
+}
+
+private const val STRENGTH_POINTS = 16
 
 /** Success rate per weekday, in the order of the user's week; empty bar for days the habit never falls on. */
 @Composable

@@ -195,7 +195,7 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                         onOpenSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
                         // Pushed over Today, so Back comes straight back here.
                         onOpenQazo = { miniApps.firstOrNull { it.id == uz.sakina.qazo.notify.QazoReminders.QAZO_ID }?.let { nav.navigate(it.route) } },
-                        onNewNote = { miniApps.firstOrNull { it.id == uz.sakina.notes.NotesMiniApp.NOTES_ID }?.deepLink("quick")?.let { nav.navigate(it) } },
+                        onOpenNotes = { miniApps.firstOrNull { it.id == uz.sakina.notes.NotesMiniApp.NOTES_ID }?.let { nav.navigate(it.route) } },
                     )
                 }
                 composable<HabitsRoute> {

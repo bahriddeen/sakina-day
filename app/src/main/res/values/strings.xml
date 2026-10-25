@@ -97,8 +97,7 @@
     <string name="today_calendar">Calendar</string>
     <string name="today_back_to_today">Today</string>
     <string name="today_qazo">Qazo</string>
-    <string name="today_qazo_left">%1$s left</string>
-    <string name="today_note">Note</string>
+    <string name="today_note">Notes</string>
     <string name="today_choose_day">Choose a day</string>
     <string name="today_set_location_title">Set your city to see prayer times</string>
     <string name="today_set_location_body">Prayer times are calculated on your phone from your location.</string>
@@ -622,8 +621,6 @@
     <string name="habit_goal_days">%1$d days</string>
     <string name="habit_goal_progress">%1$d / %2$d days</string>
     <string name="habit_no_goal">No streak goal</string>
-    <string name="habit_streak_days">days in a row</string>
-    <string name="habit_clean_days">clean days</string>
     <string name="habit_this_week">This week %1$d/%2$d</string>
     <string name="habit_detail_clean">Clean</string>
     <string name="icon_tab_icons">Icons</string>

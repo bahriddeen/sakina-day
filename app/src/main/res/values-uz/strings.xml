@@ -89,8 +89,7 @@
     <string name="today_calendar">Kalendar</string>
     <string name="today_back_to_today">Bugun</string>
     <string name="today_qazo">Qazo</string>
-    <string name="today_qazo_left">%1$s qoldi</string>
-    <string name="today_note">Qayd</string>
+    <string name="today_note">Qaydlar</string>
     <string name="today_choose_day">Kunni tanlang</string>
     <string name="today_set_location_title">Namoz vaqtlarini koʻrish uchun shaharni tanlang</string>
     <string name="today_set_location_body">Namoz vaqtlari joylashuvingiz boʻyicha telefonda hisoblanadi.</string>
@@ -626,8 +625,6 @@
     <string name="habit_goal_days">%1$d kun</string>
     <string name="habit_goal_progress">%1$d / %2$d kun</string>
     <string name="habit_no_goal">Maqsad qoʻyilmagan</string>
-    <string name="habit_streak_days">kun ketma-ket</string>
-    <string name="habit_clean_days">toza kun</string>
     <string name="habit_this_week">Bu hafta %1$d/%2$d</string>
     <string name="habit_detail_clean">Toza</string>
     <string name="icon_tab_icons">Belgilar</string>

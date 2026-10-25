@@ -1,8 +1,5 @@
 package uz.sakina.ui.today
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.hasClickAction
@@ -15,12 +12,11 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.annotation.Config
 import uz.sakina.data.settings.AppSettings
 import uz.sakina.prayer.CalcMethod
 import uz.sakina.ui.theme.MindfulTheme
 
-/** The dial's footer: Qazo (with what is left) and a new note, one tap from Today. */
+/** The dial's footer: Qazo and Notes, one tap from Today; and the date at the top opens the calendar. */
 @RunWith(AndroidJUnit4::class)
 class TodayShortcutsTest {
     @get:Rule val compose = createComposeRule()
@@ -28,31 +24,15 @@ class TodayShortcutsTest {
     private val settings = AppSettings(city = "Andijon", latitude = 41.31, longitude = 69.28, timezone = "Asia/Tashkent", method = CalcMethod.ISNA)
     private val ui = TodayScreenshotTest().ui(settings)
 
-    @Config(qualifiers = "w411dp-h900dp")
-    @Test fun qazoSaysWhatIsLeftAndBothShortcutsOpenTheirMiniApp() {
+    @Test fun qazoAndNotesOpenTheirMiniAppsAndQazoShowsNoCount() {
         var qazo = 0
         var note = 0
-        compose.setContent { MindfulTheme { TodayContent(ui, TodayActions(onOpenQazo = { qazo++ }, onNewNote = { note++ }), qazoLeft = 12) } }
-        compose.onNode(hasText("Qazo") and hasText(" · 12 left") and hasClickAction()).assertHeightIsAtLeast(48.dp).performClick()
-        compose.onNode(hasText("Note") and hasClickAction()).assertHeightIsAtLeast(48.dp).performClick()
+        compose.setContent { MindfulTheme { TodayContent(ui, TodayActions(onOpenQazo = { qazo++ }, onOpenNotes = { note++ })) } }
+        compose.onNode(hasText("Qazo") and hasClickAction()).assertHeightIsAtLeast(48.dp).performClick()
+        compose.onNode(hasText("Notes") and hasClickAction()).assertHeightIsAtLeast(48.dp).performClick()
         assertThat(qazo).isEqualTo(1)
         assertThat(note).isEqualTo(1)
-    }
-
-    @Config(qualifiers = "w320dp-h900dp")
-    @Test fun onANarrowPhoneALongCountDropsLeftRatherThanBeingCutOff() {
-        compose.setContent { MindfulTheme { TodayContent(ui, TodayActions(), qazoLeft = 1204) } }
-        compose.onNode(hasText("Qazo") and hasText(" · 1,204") and hasClickAction()).assertExists()
-    }
-
-    @Test fun qazoShowsNoCountBeforeItIsSetUpOrOnceAllIsMadeUp() {
-        var left by mutableStateOf<Int?>(null)
-        compose.setContent { MindfulTheme { TodayContent(ui, TodayActions(), qazoLeft = left) } }
-        for (value in listOf(null, 0)) {
-            left = value
-            compose.onAllNodes(hasText("left", substring = true)).assertCountEquals(0)
-            compose.onAllNodes(hasText("Qazo") and hasClickAction()).assertCountEquals(1)
-        }
+        compose.onAllNodes(hasText("left", substring = true) and hasText("Qazo", substring = true)).assertCountEquals(0)
     }
 
     @Test fun theDateAtTheTopOpensTheCalendar() {
