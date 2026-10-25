@@ -253,13 +253,14 @@
 
     <!-- Books -->
     <string name="books_title">Книги</string>
-    <string name="books_reading">Читаю сейчас</string>
+    <string name="books_reading">Читаю</string>
     <string name="books_count">Книг: %1$d</string>
     <string name="books_count_one">1 книга</string>
     <string name="books_empty">Сейчас ничего не читается.</string>
-    <string name="books_show_finished">Показать прочитанные · %1$d</string>
-    <string name="books_hide_finished">Скрыть прочитанные · %1$d</string>
-    <string name="books_progress">%1$d / %2$d · %3$d%%</string>
+    <string name="books_progress">Стр. %1$d из %2$d · %3$d%%</string>
+    <string name="books_finished">Прочитанные</string>
+    <string name="books_hide">Скрыть</string>
+    <string name="books_finished_line">%1$d стр. · прочитана %2$s</string>
     <string name="books_title_placeholder">Название книги</string>
     <string name="books_pages_placeholder">Количество страниц</string>
     <string name="books_submit">Добавить книгу</string>

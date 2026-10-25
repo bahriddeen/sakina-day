@@ -254,13 +254,14 @@
     <string name="stats_empty_body">Bir nechta faoliyatni bajaring — diagramma va tendensiyalaringiz shu yerda paydo boʻladi.</string>
 
     <string name="books_title">Kitoblar</string>
-    <string name="books_reading">Hozir oʻqilmoqda</string>
+    <string name="books_reading">Oʻqilmoqda</string>
     <string name="books_count">%1$d ta kitob</string>
     <string name="books_count_one">1 ta kitob</string>
     <string name="books_empty">Hozircha oʻqilayotgan kitob yoʻq.</string>
-    <string name="books_show_finished">Tugallanganlarni koʻrsatish · %1$d</string>
-    <string name="books_hide_finished">Tugallanganlarni yashirish · %1$d</string>
-    <string name="books_progress">%1$d / %2$d · %3$d%%</string>
+    <string name="books_progress">%1$d-bet, jami %2$d · %3$d%%</string>
+    <string name="books_finished">Tugallangan</string>
+    <string name="books_hide">Yashirish</string>
+    <string name="books_finished_line">%1$d bet · %2$s tugatildi</string>
     <string name="books_title_placeholder">Kitob nomi</string>
     <string name="books_pages_placeholder">Sahifalar soni</string>
     <string name="books_submit">Kitob qoʻshish</string>

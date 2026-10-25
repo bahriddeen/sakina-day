@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.heightIn
 import uz.sakina.R
 import uz.sakina.data.db.Book
 import uz.sakina.ui.components.MCard
@@ -119,34 +120,60 @@ fun BooksContent(ui: BooksUi, actions: BookActions, initiallyAdding: Boolean = f
             }
             LazyColumn(contentPadding = PaddingValues(16.dp)) {
                 if (ui.reading.isEmpty() && ui.finished.isEmpty()) item { EmptyBooksCard(onAdd = { adding = true }) }
-                else item {
-                    MCard {
-                        Text(stringResource(R.string.books_reading), style = Type.CardTitle.copy(fontWeight = FontWeight.Normal))
+                else {
+                    // Reading: a label with the count, then one card of books.
+                    item(key = "reading-label") {
                         val count = ui.reading.size
-                        Text(if (count == 1) stringResource(R.string.books_count_one) else stringResource(R.string.books_count, count), style = Type.Secondary)
-                        if (ui.reading.isEmpty()) {
-                            Text(stringResource(R.string.books_empty), style = Type.Secondary, modifier = Modifier.padding(top = 16.dp))
-                        }
-                        ui.reading.forEach { book ->
-                            SwipeToDelete(onDelete = { delete(book) }) {
-                                BookRow(book, onAdvance = { n ->
-                                    if (book.currentPage + n >= book.totalPages) setPage(book, book.totalPages) else {
-                                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                                        actions.onAdvance(book, n)
-                                    }
-                                }, onEditPage = { editing = book }, onOpen = { actions.onOpen(book) })
+                        SectionTitle(
+                            stringResource(R.string.books_reading),
+                            if (count == 1) stringResource(R.string.books_count_one) else stringResource(R.string.books_count, count),
+                        )
+                    }
+                    item(key = "reading") {
+                        BooksCard {
+                            if (ui.reading.isEmpty()) {
+                                Text(stringResource(R.string.books_empty), style = Type.Secondary, modifier = Modifier.padding(16.dp))
                             }
-                            HorizontalDivider(color = Tokens.Border)
-                        }
-                        if (ui.finished.isNotEmpty()) {
-                            Text(
-                                stringResource(if (showFinished) R.string.books_hide_finished else R.string.books_show_finished, ui.finished.size),
-                                style = Type.Secondary,
-                                modifier = Modifier.padding(top = 14.dp).clickable { showFinished = !showFinished },
-                            )
-                            if (showFinished) ui.finished.forEach { book ->
+                            ui.reading.forEachIndexed { i, book ->
+                                if (i > 0) HorizontalDivider(color = Tokens.Border)
                                 SwipeToDelete(onDelete = { delete(book) }) {
-                                    BookRow(book, onAdvance = null, onEditPage = { editing = book }, onOpen = { actions.onOpen(book) })
+                                    BookRow(book, onAdvance = { n ->
+                                        if (book.currentPage + n >= book.totalPages) setPage(book, book.totalPages) else {
+                                            haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                            actions.onAdvance(book, n)
+                                        }
+                                    }, onEditPage = { editing = book }, onOpen = { actions.onOpen(book) })
+                                }
+                            }
+                        }
+                    }
+                    // Finished: one row with the count and ⌄ while folded; opened, a label with Hide and the books.
+                    if (ui.finished.isNotEmpty()) {
+                        val count = ui.finished.size
+                        if (!showFinished) item(key = "finished-folded") {
+                            val countText = if (count == 1) stringResource(R.string.books_count_one) else stringResource(R.string.books_count, count)
+                            BooksCard(Modifier.padding(top = 16.dp)) {
+                                Row(
+                                    Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.Button) { showFinished = true }.padding(horizontal = 16.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(stringResource(R.string.books_finished), style = Type.BodyStrong, modifier = Modifier.weight(1f))
+                                    Text(countText, style = Type.Secondary)
+                                    Icon(Cupertino.ChevronDown, null, tint = Tokens.TextSecondary, modifier = Modifier.padding(start = 8.dp).size(16.dp))
+                                }
+                            }
+                        } else {
+                            item(key = "finished-label") {
+                                SectionTitle(stringResource(R.string.books_finished), stringResource(R.string.books_hide), Modifier.padding(top = 24.dp)) { showFinished = false }
+                            }
+                            item(key = "finished") {
+                                BooksCard {
+                                    ui.finished.forEachIndexed { i, book ->
+                                        if (i > 0) HorizontalDivider(color = Tokens.Border)
+                                        SwipeToDelete(onDelete = { delete(book) }) {
+                                            BookRow(book, onAdvance = null, onEditPage = { editing = book }, onOpen = { actions.onOpen(book) })
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -174,25 +201,58 @@ fun BooksContent(ui: BooksUi, actions: BookActions, initiallyAdding: Boolean = f
     }
 }
 
+/** "Reading" on the left, "3 books" (or a Hide button, [onAction]) on the right, above a card. */
+@Composable
+private fun SectionTitle(title: String, trailing: String, modifier: Modifier = Modifier, onAction: (() -> Unit)? = null) {
+    Row(modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, style = Type.BodyStrong, modifier = Modifier.weight(1f))
+        if (onAction != null) {
+            Text(
+                trailing, style = Type.Secondary.copy(fontWeight = FontWeight.SemiBold),
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onAction).padding(horizontal = 6.dp, vertical = 4.dp),
+            )
+        } else {
+            Text(trailing, style = Type.Secondary)
+        }
+    }
+}
+
+@Composable
+private fun BooksCard(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(modifier.fillMaxWidth().clip(shape).background(Tokens.Card).border(1.dp, Tokens.Border, shape), content = content)
+}
+
+/**
+ * A book: its icon, title, "Page 268 of 420 · 64%" (tap to type a page) and the bar in its colour, then the
+ * +1 / +5 / +10 buttons. A finished one says "320 pages · finished 4 Oct 2026" over a full bar.
+ */
 @Composable
 private fun BookRow(book: Book, onAdvance: ((Int) -> Unit)?, onEditPage: () -> Unit, onOpen: () -> Unit = {}) {
     val progress by animateFloatAsState(book.currentPage.toFloat() / book.totalPages, label = "progress")
-    val color = if (book.isFinished) Tokens.Label else bookColor(book)
-    Row(Modifier.fillMaxWidth().background(Tokens.Card).padding(vertical = 14.dp)) {
+    val color = bookColor(book)
+    Row(Modifier.fillMaxWidth().background(Tokens.Card).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.Top) {
         uz.sakina.ui.icons.IconTile(
-            book.iconKey ?: "material:quran", book.colorKey ?: "plum", null, size = 40.dp,
-            modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onOpen),
+            book.iconKey ?: "material:quran", book.colorKey ?: "plum", null, size = 48.dp,
+            modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onOpen),
         )
         Column(Modifier.padding(start = 14.dp).weight(1f)) {
             Text(
                 book.title,
-                style = Type.CardTitle.copy(fontWeight = FontWeight.Normal, color = if (book.isFinished) Tokens.TextSecondary else Tokens.Ink),
+                style = Type.CardTitle.copy(fontWeight = FontWeight.SemiBold),
                 modifier = Modifier.clickable(onClick = onOpen),
             )
+            val finishedAt = book.finishedAt
             Text(
-                stringResource(R.string.books_progress, book.currentPage, book.totalPages, book.percent),
+                if (finishedAt != null) {
+                    // The phone's zone: a finished date only ever shifts by a day for someone travelling.
+                    val date = finishedAt.atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                    stringResource(R.string.books_finished_line, book.totalPages, date.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)))
+                } else {
+                    stringResource(R.string.books_progress, book.currentPage, book.totalPages, book.percent)
+                },
                 style = Type.Secondary,
-                modifier = Modifier.padding(top = 4.dp).clickable(onClick = onEditPage),
+                modifier = Modifier.padding(top = 2.dp).clickable(onClick = onEditPage),
             )
             Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Tokens.BookTrack)) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(progress.coerceIn(0f, 1f)).clip(RoundedCornerShape(3.dp)).background(color))

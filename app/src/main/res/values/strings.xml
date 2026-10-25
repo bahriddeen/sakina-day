@@ -247,13 +247,14 @@
 
     <!-- Books -->
     <string name="books_title">Books</string>
-    <string name="books_reading">Currently reading</string>
+    <string name="books_reading">Reading</string>
     <string name="books_count">%1$d books</string>
     <string name="books_count_one">1 book</string>
     <string name="books_empty">Nothing in progress.</string>
-    <string name="books_show_finished">Show finished · %1$d</string>
-    <string name="books_hide_finished">Hide finished · %1$d</string>
-    <string name="books_progress">%1$d / %2$d · %3$d%%</string>
+    <string name="books_progress">Page %1$d of %2$d · %3$d%%</string>
+    <string name="books_finished">Finished</string>
+    <string name="books_hide">Hide</string>
+    <string name="books_finished_line">%1$d pages · finished %2$s</string>
     <string name="books_title_placeholder">Book title</string>
     <string name="books_pages_placeholder">Number of pages</string>
     <string name="books_submit">Add a book</string>
