@@ -207,8 +207,16 @@ fun BookDetailContent(
     val noteDays = notes.associateBy { it.date }
     val progress by animateFloatAsState(book.currentPage.toFloat() / book.totalPages, label = "progress")
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
-        ScreenHeader(stringResource(R.string.book_detail_title), onBack = onBack) {
-            Icon(Cupertino.Pencil, stringResource(R.string.book_edit_title), tint = Tokens.Ink, modifier = Modifier.clip(CircleShape).clickable(onClick = onEdit).padding(6.dp))
+        // Delete sits in the header beside Edit, always in reach however long the notes below grow; it asks first.
+        ScreenHeader(stringResource(R.string.book_detail_title), onBack = onBack, actionSpacing = 0.dp) {
+            Box(
+                Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button) { confirmDelete = true },
+                contentAlignment = Alignment.Center,
+            ) { Icon(Cupertino.Trash, stringResource(R.string.book_delete), tint = Tokens.Ink, modifier = Modifier.size(22.dp)) }
+            Box(
+                Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onEdit),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Cupertino.Pencil, stringResource(R.string.book_edit_title), tint = Tokens.Ink, modifier = Modifier.size(22.dp)) }
         }
         LazyColumn(contentPadding = screenPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
@@ -292,20 +300,6 @@ fun BookDetailContent(
                 }
             }
             item { NotesCard(notes, ui.today, stringResource(R.string.notes_other_day_tap), onOpen = { noteDay = it }) }
-            // Delete in plain sight at the end of the page, as Stop habit is on a habit's (the list's swipe is a shortcut).
-            item {
-                Box(
-                    Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp))
-                        .border(1.dp, Tokens.Border, RoundedCornerShape(14.dp)).background(Tokens.Card)
-                        .clickable(role = Role.Button) { confirmDelete = true },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Cupertino.Trash, null, tint = Tokens.Danger, modifier = Modifier.size(18.dp))
-                        Text(stringResource(R.string.book_delete), style = Type.Body.copy(color = Tokens.Danger, fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(start = 8.dp))
-                    }
-                }
-            }
         }
     }
     noteDay?.let { day -> NoteDialog(day, noteDays[day]?.text.orEmpty(), onDismiss = { noteDay = null }, onSave = { onSaveNote(day, it); noteDay = null }) }
