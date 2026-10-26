@@ -129,12 +129,14 @@ fun UpcomingContent(
     }
     // Near the end, load the next days.
     LaunchedEffect(list, ui.days.size) {
-        snapshotFlow { (list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= list.layoutInfo.totalItemsCount - 8 }
+        // Only once laid out: before the first frame there are no items, which would look like the end.
+        snapshotFlow { list.layoutInfo.totalItemsCount > 0 && (list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= list.layoutInfo.totalItemsCount - 8 }
             .distinctUntilChanged().filter { it }.collect { onLoadMore() }
     }
 
     fun pick(day: LocalDate) {
         if (day < ui.today) { onOpenDay(day); return }
+        if (day > ui.today.plusDays(UpcomingViewModel.MAX_DAYS - 1L)) return
         onShowUntil(day)
         scrollTo = day
     }
@@ -148,7 +150,7 @@ fun UpcomingContent(
                 contentAlignment = Alignment.Center,
             ) { Icon(Cupertino.Plus, stringResource(R.string.add), tint = Tokens.OnSelected) }
         }
-        CalendarStrip(ui, selected, expanded, onToggleExpanded = { expanded = !expanded }, onPick = ::pick)
+        CalendarStrip(ui, selected, expanded, onToggleExpanded = { expanded = !expanded }, onPick = ::pick, onShowRange = onShowUntil)
         HorizontalDivider(color = Tokens.Hairline)
         LazyColumn(state = list, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp), modifier = Modifier.fillMaxSize()) {
             for (day in ui.days) {
@@ -268,7 +270,14 @@ private fun TaskRow(task: PlannedTask, ui: UpcomingUi, onOpen: () -> Unit, onTog
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CalendarStrip(ui: UpcomingUi, selected: LocalDate, expanded: Boolean, onToggleExpanded: () -> Unit, onPick: (LocalDate) -> Unit) {
+private fun CalendarStrip(
+    ui: UpcomingUi,
+    selected: LocalDate,
+    expanded: Boolean,
+    onToggleExpanded: () -> Unit,
+    onPick: (LocalDate) -> Unit,
+    onShowRange: (LocalDate) -> Unit,
+) {
     val order = weekOrder(ui.weekStart)
     val dayNames = stringArrayResource(R.array.weekdays_min)
     val months = stringArrayResource(R.array.months)
@@ -278,9 +287,15 @@ private fun CalendarStrip(ui: UpcomingUi, selected: LocalDate, expanded: Boolean
     val monthPage = { d: LocalDate -> ChronoUnit.MONTHS.between(firstMonth, d.withDayOfMonth(1)).toInt() }
     val weeks = rememberPagerState(initialPage = weekPage(selected)) { WEEKS_BACK + WEEKS_AHEAD }
     val monthsPager = rememberPagerState(initialPage = monthPage(selected)) { MONTHS_BACK + MONTHS_AHEAD }
-    LaunchedEffect(selected) {
-        weeks.animateScrollToPage(weekPage(selected).coerceIn(0, weeks.pageCount - 1))
-        monthsPager.animateScrollToPage(monthPage(selected).coerceIn(0, monthsPager.pageCount - 1))
+    // Follow the list with the pager on screen only: the hidden one isn't laid out, and scrolling it would wait forever.
+    LaunchedEffect(selected, expanded) {
+        if (expanded) monthsPager.animateScrollToPage(monthPage(selected).coerceIn(0, monthsPager.pageCount - 1))
+        else weeks.animateScrollToPage(weekPage(selected).coerceIn(0, weeks.pageCount - 1))
+    }
+    // Load the days of the week or month swiped to, so their dots show.
+    LaunchedEffect(expanded, weeks.currentPage, monthsPager.currentPage) {
+        val end = if (expanded) firstMonth.plusMonths(monthsPager.currentPage + 1L).minusDays(1) else firstWeek.plusWeeks(weeks.currentPage.toLong()).plusDays(6)
+        onShowRange(end)
     }
     val shownMonth = if (expanded) firstMonth.plusMonths(monthsPager.currentPage.toLong()) else firstWeek.plusWeeks(weeks.currentPage.toLong())
     val turn by animateFloatAsState(if (expanded) 180f else 0f, label = "monthChevron")
@@ -337,9 +352,15 @@ private fun androidx.compose.foundation.layout.RowScope.DayCell(day: LocalDate?,
         val isSel = day == selected
         val isToday = day == ui.today
         val past = day < ui.today
+        val beyond = day > ui.today.plusDays(UpcomingViewModel.MAX_DAYS - 1L)
         val months = stringArrayResource(R.array.today_months)
+        // TalkBack hears the whole day ("Thursday, 29 Oct"), not just "29".
+        val label = stringResource(
+            R.string.today_date_label, stringArrayResource(R.array.today_weekdays)[day.dayOfWeek.value - 1], day.dayOfMonth, months[day.monthValue - 1],
+        )
         Column(
-            Modifier.clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button) { onPick(day) }.semantics { this.selected = isSel }
+            Modifier.clip(RoundedCornerShape(14.dp)).clickable(enabled = !beyond, role = Role.Button) { onPick(day) }
+                .semantics(mergeDescendants = true) { this.selected = isSel; contentDescription = label }
                 .padding(horizontal = 4.dp, vertical = 2.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -355,7 +376,7 @@ private fun androidx.compose.foundation.layout.RowScope.DayCell(day: LocalDate?,
                         color = when {
                             isSel -> Tokens.OnSelected
                             isToday -> Tokens.Selected // today in the accent, so it's found at a glance
-                            past -> Tokens.Label
+                            past || beyond -> Tokens.Label
                             else -> Tokens.Ink
                         },
                         fontWeight = if (isSel || isToday) FontWeight.Bold else null,

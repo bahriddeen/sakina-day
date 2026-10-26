@@ -15,7 +15,12 @@ import kotlinx.coroutines.launch
 import uz.sakina.data.BookRepository
 import uz.sakina.data.db.Book
 
-data class BooksUi(val reading: List<Book> = emptyList(), val finished: List<Book> = emptyList())
+/** [zone]: the app's timezone, for the day a book was finished. */
+data class BooksUi(
+    val reading: List<Book> = emptyList(),
+    val finished: List<Book> = emptyList(),
+    val zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+)
 
 @HiltViewModel
 class BooksViewModel @Inject constructor(
@@ -26,8 +31,9 @@ class BooksViewModel @Inject constructor(
     /** The delete in flight (or done); Undo waits for it, so even an instant Undo restores everything. */
     private var lastDeleted: kotlinx.coroutines.Deferred<BookRepository.BookSnapshot?>? = null
 
-    val ui: StateFlow<BooksUi> = books.observeBooks()
-        .map { list -> BooksUi(list.filterNot { it.isFinished }, list.filter { it.isFinished }.sortedByDescending { it.finishedAt }) }
+    val ui: StateFlow<BooksUi> = kotlinx.coroutines.flow.combine(books.observeBooks(), dayState.day) { list, day ->
+        BooksUi(list.filterNot { it.isFinished }, list.filter { it.isFinished }.sortedByDescending { it.finishedAt }, day.zone)
+    }
         .stateIn(viewModelScope, SharingStarted.Eagerly, BooksUi())
 
     /** Returns false (and saves nothing) when the title is blank or the page count is not a positive number. */

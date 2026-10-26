@@ -171,7 +171,7 @@ fun BooksContent(ui: BooksUi, actions: BookActions, initiallyAdding: Boolean = f
                                     ui.finished.forEachIndexed { i, book ->
                                         if (i > 0) HorizontalDivider(color = Tokens.Border)
                                         SwipeToDelete(onDelete = { delete(book) }) {
-                                            BookRow(book, onAdvance = null, onEditPage = { editing = book }, onOpen = { actions.onOpen(book) })
+                                            BookRow(book, onAdvance = null, onEditPage = { editing = book }, onOpen = { actions.onOpen(book) }, zone = ui.zone)
                                         }
                                     }
                                 }
@@ -228,7 +228,7 @@ private fun BooksCard(modifier: Modifier = Modifier, content: @Composable androi
  * +1 / +5 / +10 buttons. A finished one says "320 pages · finished 4 Oct 2026" over a full bar.
  */
 @Composable
-private fun BookRow(book: Book, onAdvance: ((Int) -> Unit)?, onEditPage: () -> Unit, onOpen: () -> Unit = {}) {
+private fun BookRow(book: Book, onAdvance: ((Int) -> Unit)?, onEditPage: () -> Unit, onOpen: () -> Unit = {}, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()) {
     val progress by animateFloatAsState(book.currentPage.toFloat() / book.totalPages, label = "progress")
     val color = bookColor(book)
     Row(Modifier.fillMaxWidth().background(Tokens.Card).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.Top) {
@@ -245,8 +245,7 @@ private fun BookRow(book: Book, onAdvance: ((Int) -> Unit)?, onEditPage: () -> U
             val finishedAt = book.finishedAt
             Text(
                 if (finishedAt != null) {
-                    // The phone's zone: a finished date only ever shifts by a day for someone travelling.
-                    val date = finishedAt.atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                    val date = finishedAt.atZone(zone).toLocalDate()
                     stringResource(R.string.books_finished_line, book.totalPages, date.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)))
                 } else {
                     stringResource(R.string.books_progress, book.currentPage, book.totalPages, book.percent)
