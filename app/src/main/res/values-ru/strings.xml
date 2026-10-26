@@ -618,7 +618,7 @@
     <string name="habits_reorder_handle">Перетащить</string>
     <!-- Week start -->
     <string name="settings_week_start">Начало недели</string>
-    <string name="settings_completion_sound">Звуки</string>
+    <string name="settings_completion_sound">Звук выполнения</string>
     <string name="settings_today_shortcuts">Каза и заметки на «Сегодня»</string>
     <string name="settings_today_shortcuts_sub">Кнопки под временем намазов</string>
     <string name="week_start_monday">Понедельник</string>

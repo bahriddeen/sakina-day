@@ -111,7 +111,6 @@ class HabitsViewModel @Inject constructor(
 
     /** Adds [s] as a habit from today, named and described in the app's language ([title], [description]). */
     fun addSuggestion(s: HabitSuggestion, title: String, description: String) {
-        sounds.play(UiSound.ADD)
         viewModelScope.launch {
             planner.saveActivity(
                 Activity(

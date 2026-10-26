@@ -18,8 +18,6 @@ import uz.sakina.data.settings.ReminderMode
 import uz.sakina.data.settings.ReminderPref
 import uz.sakina.data.settings.SettingsRepository
 import uz.sakina.prayer.Prayer
-import uz.sakina.sound.UiSound
-import uz.sakina.sound.UiSounds
 
 data class SettingsUi(val settings: AppSettings, val prayersOn: Int, val canUndo: Boolean)
 
@@ -29,7 +27,6 @@ class SettingsViewModel @Inject constructor(
     private val backup: BackupManager,
     private val location: LocationProvider,
     private val phoneZone: ZoneSource,
-    private val sounds: UiSounds = UiSounds.None,
 ) : ViewModel() {
 
     val ui: StateFlow<SettingsUi?> = settings.settings
@@ -71,7 +68,4 @@ class SettingsViewModel @Inject constructor(
     suspend fun reset() = backup.resetAll()
 
     suspend fun undo(): Boolean = backup.undoLast()
-
-    /** A location or backup-file failure the screen is about to report. */
-    fun failed() = sounds.play(UiSound.ERROR)
 }

@@ -133,8 +133,7 @@ fun QuickAddContent(
             onValueChange = { v ->
                 if ('\n' in v) {
                     onText(v.replace("\n", ""))
-                    // Always asked: log() waits for the parse, and plays the error sound when there's nothing to add.
-                    onLog()
+                    if (state.canLog) onLog()
                 } else {
                     onText(v)
                 }
@@ -143,7 +142,7 @@ fun QuickAddContent(
             cursorBrush = SolidColor(Tokens.Ink),
             visualTransformation = TokenHighlight(enabledTokens, TokenKind.entries.associateWith { tokenColor(it, state.parse.category) }),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { onLog() }),
+            keyboardActions = KeyboardActions(onDone = { if (state.canLog) onLog() }),
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
             decorationBox = { inner ->
                 Box(

@@ -17,22 +17,10 @@ import kotlinx.coroutines.launch
 import uz.sakina.R
 import uz.sakina.data.settings.SettingsRepository
 
-/** The app's short UI sounds, one per kind of action. */
+/** The app's UI sounds. Only marking something done makes one (the others were tried and dropped, see DECISIONS 193). */
 enum class UiSound(@param:RawRes val res: Int) {
     /** A task, habit day, prayer or qazo prayer marked done. */
     DONE(R.raw.sound_done),
-    /** A task, habit or book added. */
-    ADD(R.raw.sound_add),
-    /** An existing task or book saved after editing. */
-    EDIT(R.raw.sound_edit),
-    /** A task, habit or book deleted. */
-    REMOVE(R.raw.sound_remove),
-    /** A Pomodoro session started or resumed. */
-    SESSION_START(R.raw.sound_session_start),
-    /** A Pomodoro session ended by hand (Reset or Skip). */
-    SESSION_END(R.raw.sound_session_end),
-    /** Something couldn't be done: nothing to add, a bad backup file, no location. */
-    ERROR(R.raw.sound_error),
 }
 
 fun interface UiSounds {
@@ -45,7 +33,7 @@ fun interface UiSounds {
 
 /**
  * Plays [UiSound]s through a [SoundPool] as UI sounds, so they are quiet in silent and vibrate modes.
- * Follows the "Sounds" setting (stored as `completionSound`).
+ * Follows the "Completion sound" setting.
  */
 @Singleton
 class SoundPoolUiSounds @Inject constructor(

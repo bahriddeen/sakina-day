@@ -102,8 +102,6 @@ import uz.sakina.ui.icons.IconTile
 import uz.sakina.ui.state.DayStateSource
 import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
-import uz.sakina.sound.UiSound
-import uz.sakina.sound.UiSounds
 
 @Serializable data class BookDetailRoute(val bookId: Long)
 @Serializable data class BookEditorRoute(val bookId: Long)
@@ -133,7 +131,6 @@ class BookDetailViewModel @Inject constructor(
     private val noteRepo: NoteRepository,
     private val dayState: DayStateSource,
     private val clock: Clock,
-    private val sounds: UiSounds = UiSounds.None,
 ) : ViewModel() {
     private val id = MutableStateFlow<Long?>(null)
 
@@ -168,9 +165,7 @@ class BookDetailViewModel @Inject constructor(
 
     /** Deletes the book with its reading days and notes; the page then closes (see [missing]). */
     fun delete() = viewModelScope.launch {
-        val bookId = id.value ?: return@launch
-        sounds.play(UiSound.REMOVE)
-        books.deleteWithSnapshot(bookId)
+        books.deleteWithSnapshot(id.value ?: return@launch)
     }
 
     fun readAgain() = viewModelScope.launch {
@@ -349,7 +344,6 @@ class BookEditorViewModel @Inject constructor(
     private val books: BookRepository,
     private val dayState: DayStateSource,
     private val clock: Clock,
-    private val sounds: UiSounds = UiSounds.None,
 ) : ViewModel() {
     private val _draft = MutableStateFlow<BookDraft?>(null)
     val draft: StateFlow<BookDraft?> = _draft
@@ -368,8 +362,7 @@ class BookEditorViewModel @Inject constructor(
     /** Saves the details, then moves the bookmark like reading does (the pages count toward today; the last page finishes). */
     suspend fun save(): Boolean {
         val d = _draft.value ?: return false
-        if (!d.canSave) return false.also { sounds.play(UiSound.ERROR) }
-        sounds.play(UiSound.EDIT)
+        if (!d.canSave) return false
         books.updateBook(id, d.title, d.pages.toInt(), d.author, d.iconKey, d.colorKey)
         val page = d.page.toInt()
         if (page != savedPage.coerceAtMost(d.pages.toInt())) books.setPage(id, page, clock.instant(), dayState.state.first().today)
@@ -378,7 +371,6 @@ class BookEditorViewModel @Inject constructor(
 
     /** Deletes the book with its reading days and notes. */
     suspend fun delete() {
-        sounds.play(UiSound.REMOVE)
         books.deleteWithSnapshot(id)
     }
 }

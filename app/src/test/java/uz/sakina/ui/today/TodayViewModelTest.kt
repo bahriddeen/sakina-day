@@ -94,7 +94,7 @@ class TodayViewModelTest {
     @Test fun deleteCanBeUndone() {
         vm.delete(ids[0])
         vm.ui.await { it != null && it.plan.blocks.flatMap { b -> b.tasks }.size == 1 }
-        assertThat(played).containsExactly(UiSound.REMOVE)
+        assertThat(played).isEmpty() // only marking done makes a sound
         vm.undoDelete()
         vm.ui.await { it != null && it.plan.blocks.flatMap { b -> b.tasks }.size == 2 }
     }

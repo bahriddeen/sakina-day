@@ -100,7 +100,7 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 ## Completion sound (2026-10-14)
 56. **A short chime plays when you mark something done**, as Todoist does: ticking a task on Today (tap or swipe), marking a prayer as prayed, and ticking a habit day (Habits list or habit page). Unticking, skipping and quit-habit slips stay silent. The notification "Done" button and the widget are silent too, because they act in the background.
 57. ~~The sound is our own~~ (replaced by 192: the owner supplied Todoist's sounds, 26 Oct). It plays as a UI sound, so the phone's silent and vibrate modes mute it.
-58. **Settings › App › Completion sound** turns it off. It is on by default. (Now "Sounds", for every UI sound: see 192.)
+58. **Settings › App › Completion sound** turns it off. It is on by default. (Briefly "Sounds", for every UI sound: see 192 and 193.)
 
 ## Notes mini-app (2026-10-14)
 59. **Notes is a fourth mini-app in More**, rebuilt from the "Notes" APK (an Apple Notes copy). It keeps that app's look: grouped grey pages, white cards, large titles, yellow accent. The rest of the app is unchanged. Analysis and the full kept/left-out list: `docs/mini-apps/2026-10-14-notes-analysis.md`.
@@ -317,3 +317,4 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
    - **Error:** Enter in Quick Add with nothing to add, an invalid book, a location that can't be found, a backup file that can't be read.
    - Unticking, skipping, the widget and notification buttons stay silent, and Notes keeps the reference app's silence.
    - **Settings › App › Sounds** (was "Completion sound", same stored setting) turns them all off. Todoist owns these sounds: replace them before the app is published anywhere.
+193. **Only the done sound stays** (the owner's call, 26 Oct, the same day as 192): marking a task, habit day, prayer or qazo prayer done plays Todoist's completion sound (`res/raw/sound_done.m4a`); adding, editing, removing, Pomodoro's start and end and errors are silent again, and their files are gone. Quick Add's Enter and Settings' failure messages go back to how they were before 192. The setting is "Completion sound" again (same stored value). Todoist owns that sound: replace it before the app is published anywhere.
