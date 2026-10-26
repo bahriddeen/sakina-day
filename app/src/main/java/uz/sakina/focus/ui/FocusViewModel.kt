@@ -28,6 +28,8 @@ import uz.sakina.focus.FocusTimer
 import uz.sakina.focus.data.FocusRepository
 import uz.sakina.focus.data.FocusSession
 import uz.sakina.focus.platform.FocusController
+import uz.sakina.sound.UiSound
+import uz.sakina.sound.UiSounds
 
 @Serializable data object FocusRoute
 @Serializable data object FocusSettingsRoute
@@ -68,6 +70,7 @@ class FocusViewModel @Inject constructor(
     private val controller: FocusController,
     private val dayState: uz.sakina.ui.state.DayStateSource,
     private val clock: Clock,
+    private val sounds: UiSounds = UiSounds.None,
 ) : ViewModel() {
     private val _label = MutableStateFlow("")
     val label: StateFlow<String> = _label.asStateFlow()
@@ -137,14 +140,21 @@ class FocusViewModel @Inject constructor(
 
     fun primary() = viewModelScope.launch {
         when (repo.currentTimer()) {
-            is FocusTimer.Idle -> controller.start(_label.value)
+            is FocusTimer.Idle -> { sounds.play(UiSound.SESSION_START); controller.start(_label.value) }
             is FocusTimer.Running -> controller.pause()
-            is FocusTimer.Paused -> controller.resume()
+            is FocusTimer.Paused -> { sounds.play(UiSound.SESSION_START); controller.resume() }
         }
     }
 
-    fun reset() = viewModelScope.launch { controller.reset() }
-    fun skip() = viewModelScope.launch { controller.skip() }
+    // Ending a session by hand has its own sound; a session that runs out alerts through its notification instead.
+    fun reset() = viewModelScope.launch {
+        if (repo.currentTimer() !is FocusTimer.Idle) sounds.play(UiSound.SESSION_END)
+        controller.reset()
+    }
+    fun skip() = viewModelScope.launch {
+        if (repo.currentTimer() !is FocusTimer.Idle) sounds.play(UiSound.SESSION_END)
+        controller.skip()
+    }
     fun select(mode: FocusMode) = viewModelScope.launch { controller.select(mode) }
 
     companion object { const val MAX_LABEL = 60 }

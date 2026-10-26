@@ -14,6 +14,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import uz.sakina.data.BookRepository
 import uz.sakina.data.db.Book
+import uz.sakina.sound.UiSound
+import uz.sakina.sound.UiSounds
 
 data class BooksUi(val reading: List<Book> = emptyList(), val finished: List<Book> = emptyList())
 
@@ -22,6 +24,7 @@ class BooksViewModel @Inject constructor(
     private val books: BookRepository,
     private val dayState: uz.sakina.ui.state.DayStateSource,
     private val clock: Clock,
+    private val sounds: UiSounds = UiSounds.None,
 ) : ViewModel() {
     /** The delete in flight (or done); Undo waits for it, so even an instant Undo restores everything. */
     private var lastDeleted: kotlinx.coroutines.Deferred<BookRepository.BookSnapshot?>? = null
@@ -32,8 +35,9 @@ class BooksViewModel @Inject constructor(
 
     /** Returns false (and saves nothing) when the title is blank or the page count is not a positive number. */
     fun add(title: String, pages: String, author: String = "", iconKey: String? = null, colorKey: String? = null): Boolean {
-        val total = pages.trim().toIntOrNull() ?: return false
-        if (title.isBlank() || total <= 0 || total > 100_000) return false
+        val total = pages.trim().toIntOrNull()
+        if (total == null || title.isBlank() || total <= 0 || total > 100_000) return false.also { sounds.play(UiSound.ERROR) }
+        sounds.play(UiSound.ADD)
         viewModelScope.launch { books.addBook(title, total, clock.instant(), author, iconKey, colorKey) }
         return true
     }
@@ -50,6 +54,7 @@ class BooksViewModel @Inject constructor(
 
     /** Deletes with its reading log and notes, kept for Undo. */
     fun delete(book: Book) {
+        sounds.play(UiSound.REMOVE)
         lastDeleted = viewModelScope.async { books.deleteWithSnapshot(book.id) }
     }
 

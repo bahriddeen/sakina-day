@@ -99,8 +99,8 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 
 ## Completion sound (2026-10-14)
 56. **A short chime plays when you mark something done**, as Todoist does: ticking a task on Today (tap or swipe), marking a prayer as prayed, and ticking a habit day (Habits list or habit page). Unticking, skipping and quit-habit slips stay silent. The notification "Done" button and the widget are silent too, because they act in the background.
-57. **The sound is our own** (`res/raw/task_done.m4a`, a quick rising two-note chime made for this app). Todoist's file belongs to Todoist, so it isn't copied. It plays as a UI sound, so the phone's silent and vibrate modes mute it.
-58. **Settings › App › Completion sound** turns it off. It is on by default.
+57. ~~The sound is our own~~ (replaced by 192: the owner supplied Todoist's sounds, 26 Oct). It plays as a UI sound, so the phone's silent and vibrate modes mute it.
+58. **Settings › App › Completion sound** turns it off. It is on by default. (Now "Sounds", for every UI sound: see 192.)
 
 ## Notes mini-app (2026-10-14)
 59. **Notes is a fourth mini-app in More**, rebuilt from the "Notes" APK (an Apple Notes copy). It keeps that app's look: grouped grey pages, white cards, large titles, yellow accent. The rest of the app is unchanged. Analysis and the full kept/left-out list: `docs/mini-apps/2026-10-14-notes-analysis.md`.
@@ -308,3 +308,12 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
 189. **Today's tasks no longer show their area**: the line under a task is just "16:23 · 20 min" (or "20 min" without a prayer schedule). The area still drives Stats and the habit colours; Today has no use for it.
 190. **Today's Qazo and Notes shortcuts can be turned off**: Settings › App › "Qazo and Notes on Today" (on by default, also for everyone upgrading). Off, Today's top card is just the prayer dial, as before the shortcuts; the setting travels with the other settings in backups, and older backups turn it on.
 191. **Upcoming** (from the owner's Todoist references) opens from Today's date in place of the "Choose a day" sheet. At the top, the week the list is at (the user's first day of the week first; today in the accent, the shown day filled, a dot under days with tasks; "Nov" over the 1st of a month); tap the month name, tap the handle or drag down to open the whole month, swipe for other weeks or months. Below, every day from today, its heading pinned while it scrolls ("Monday, 26 Oct · Today", "· Tomorrow"), then one card with its tasks in time order ("After Fajr · 05:38 · 20 min") and its tracked habits folded into one line ("10 habits ⌄"), so daily habits don't repeat down the list; a free day says "Nothing planned". Tapping a day in the strip scrolls there (loading further days as needed, up to about 400); a "Today" button comes back. Tapping a task opens the editor for that day; only today's tick works, since a day that hasn't come can't be done. A day's heading, or a past day in the month, opens that day on Today (Today itself goes back to following the date). "+" adds a task for the day the list is at. Days load 5 weeks at first and 4 more at a time as the list nears its end.
+192. **A sound for each kind of action, from Todoist's set** (26 Oct, the owner's request and files; `res/raw/sound_*.m4a`, converted from the WAVs, levels untouched). The old chime is gone; the adhans stay.
+   - **Done** (Todoist's completion sound): the same places as 56, plus a qazo prayer made up.
+   - **Add:** a task from Quick Add or the editor, a suggestion on Today or Habits, a new book.
+   - **Edit:** saving an existing task, habit or book.
+   - **Remove:** deleting a task or habit (swipe or editor) or a book (list, page or editor).
+   - **Session start / end:** Pomodoro's Start and Resume; Reset and Skip while a session runs. A session that runs out still alerts through its notification (37), so it doesn't sound twice.
+   - **Error:** Enter in Quick Add with nothing to add, an invalid book, a location that can't be found, a backup file that can't be read.
+   - Unticking, skipping, the widget and notification buttons stay silent, and Notes keeps the reference app's silence.
+   - **Settings › App › Sounds** (was "Completion sound", same stored setting) turns them all off. Todoist owns these sounds: replace them before the app is published anywhere.

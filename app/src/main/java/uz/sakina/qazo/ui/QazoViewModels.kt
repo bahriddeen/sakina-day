@@ -32,6 +32,8 @@ import uz.sakina.qazo.data.QazoState
 import uz.sakina.qazo.data.QazoStats
 import uz.sakina.qazo.data.Recalc
 import uz.sakina.qazo.notify.QazoReminders
+import uz.sakina.sound.UiSound
+import uz.sakina.sound.UiSounds
 
 @Serializable data object QazoRoute
 @Serializable data object QazoProfileRoute
@@ -52,7 +54,12 @@ data class QazoUi(
 }
 
 @HiltViewModel
-class QazoViewModel @Inject constructor(private val repo: QazoRepository, private val dayState: uz.sakina.ui.state.DayStateSource, private val clock: Clock) : ViewModel() {
+class QazoViewModel @Inject constructor(
+    private val repo: QazoRepository,
+    private val dayState: uz.sakina.ui.state.DayStateSource,
+    private val clock: Clock,
+    private val sounds: UiSounds = UiSounds.None,
+) : ViewModel() {
     // The app's day, so the counts roll over at the app's midnight while the screen is open.
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val ui: StateFlow<QazoUi?> = dayState.day.flatMapLatest { (today, zone) ->
@@ -76,7 +83,10 @@ class QazoViewModel @Inject constructor(private val repo: QazoRepository, privat
     val lastMadeUp: StateFlow<Pair<Long, QazoPrayer>?> = _lastMadeUp.asStateFlow()
 
     fun madeUp(prayer: QazoPrayer) = viewModelScope.launch {
-        repo.madeUp(prayer, clock.instant())?.let { _lastMadeUp.value = it to prayer }
+        repo.madeUp(prayer, clock.instant())?.let {
+            sounds.play(UiSound.DONE)
+            _lastMadeUp.value = it to prayer
+        }
     }
 
     fun addMissed(prayer: QazoPrayer, count: Int) = viewModelScope.launch { repo.addMissed(prayer, count, clock.instant()) }

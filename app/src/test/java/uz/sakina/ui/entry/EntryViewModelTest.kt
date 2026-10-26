@@ -15,6 +15,7 @@ import uz.sakina.planner.CategoryClassifier
 import uz.sakina.planner.OccurrenceStatus
 import uz.sakina.planner.RecurrenceRule
 import uz.sakina.prayer.Prayer
+import uz.sakina.sound.UiSound
 import uz.sakina.testing.TestEnv
 import uz.sakina.testing.await
 
@@ -23,7 +24,8 @@ class EntryViewModelTest {
     private val env = TestEnv()
     private val today = LocalDate.of(2026, 10, 13)
     private val undo = uz.sakina.ui.state.UndoBus()
-    private val vm = env.vm { EntryViewModel(env.planner, env.dayState, CategoryClassifier.load(), env.clock, undo) }
+    private val played = java.util.concurrent.CopyOnWriteArrayList<UiSound>()
+    private val vm = env.vm { EntryViewModel(env.planner, env.dayState, CategoryClassifier.load(), env.clock, undo) { played += it } }
 
     @After fun tearDown() = env.close()
 
@@ -43,6 +45,19 @@ class EntryViewModelTest {
         assertThat(a.durationMin).isEqualTo(20)
         assertThat(a.startDate).isEqualTo(today)
         assertThat(a.category).isEqualTo(Category.EDUCATIONAL)
+    }
+
+    @Test fun addingEditingAndDeletingEachPlayTheirSound() = runBlocking {
+        vm.load(activityId = 0, date = null, prefillText = "Read after Fajr 20 min")
+        vm.state.await { it.canSave }
+        vm.save(EditScope.ALL_FUTURE)
+        val id = existing()
+        vm.load(activityId = id, date = today.toString(), prefillText = null)
+        vm.state.await { it.editing?.id == id }
+        vm.update { it.copy(duration = "60") }
+        vm.save(EditScope.ALL_FUTURE)
+        vm.delete()
+        assertThat(played).containsExactly(UiSound.ADD, UiSound.EDIT, UiSound.REMOVE).inOrder()
     }
 
     @Test fun prefillComesFromQuickAddText() {

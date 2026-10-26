@@ -28,7 +28,8 @@ import uz.sakina.planner.TodayProgress
 import uz.sakina.planner.WeekProgress
 import uz.sakina.planner.HabitSummary
 import uz.sakina.planner.OccurrenceStatus
-import uz.sakina.sound.DoneSound
+import uz.sakina.sound.UiSound
+import uz.sakina.sound.UiSounds
 import uz.sakina.ui.state.DayStateSource
 
 data class HabitsUi(
@@ -54,7 +55,7 @@ class HabitsViewModel @Inject constructor(
     private val planner: PlannerRepository,
     dayState: DayStateSource,
     private val clock: Clock,
-    private val doneSound: DoneSound = DoneSound.None,
+    private val sounds: UiSounds = UiSounds.None,
 ) : ViewModel() {
 
     val ui: StateFlow<HabitsUi?> = combine(
@@ -104,12 +105,13 @@ class HabitsViewModel @Inject constructor(
             val ui = ui.filterNotNull().first()
             val series = ui.series[activityId] ?: return@launch
             val ticked = toggleHabitDay(planner, series, date, ui.today, date in ui.doneDates[activityId].orEmpty(), clock, date in ui.slips[activityId].orEmpty())
-            if (ticked) doneSound.play()
+            if (ticked) sounds.play(UiSound.DONE)
         }
     }
 
     /** Adds [s] as a habit from today, named and described in the app's language ([title], [description]). */
     fun addSuggestion(s: HabitSuggestion, title: String, description: String) {
+        sounds.play(UiSound.ADD)
         viewModelScope.launch {
             planner.saveActivity(
                 Activity(

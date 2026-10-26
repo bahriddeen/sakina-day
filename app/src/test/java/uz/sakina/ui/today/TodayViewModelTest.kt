@@ -13,6 +13,7 @@ import uz.sakina.planner.Category
 import uz.sakina.planner.OccurrenceStatus
 import uz.sakina.planner.RecurrenceRule
 import uz.sakina.prayer.Prayer
+import uz.sakina.sound.UiSound
 import uz.sakina.testing.TestEnv
 import uz.sakina.testing.await
 
@@ -28,7 +29,13 @@ class TodayViewModelTest {
     private val undo = uz.sakina.ui.state.UndoBus()
     private var phoneZone = java.time.ZoneId.of("Asia/Tashkent")
     private val chimes = java.util.concurrent.atomic.AtomicInteger()
-    private val vm = env.vm { TodayViewModel(env.planner, env.dayState, env.clock, undo, uz.sakina.ui.settings.ZoneSource { phoneZone }) { chimes.incrementAndGet() } }
+    private val played = java.util.concurrent.CopyOnWriteArrayList<UiSound>()
+    private val vm = env.vm {
+        TodayViewModel(env.planner, env.dayState, env.clock, undo, uz.sakina.ui.settings.ZoneSource { phoneZone }) {
+            played += it
+            if (it == UiSound.DONE) chimes.incrementAndGet()
+        }
+    }
 
     @After fun tearDown() = env.close()
 
@@ -87,6 +94,7 @@ class TodayViewModelTest {
     @Test fun deleteCanBeUndone() {
         vm.delete(ids[0])
         vm.ui.await { it != null && it.plan.blocks.flatMap { b -> b.tasks }.size == 1 }
+        assertThat(played).containsExactly(UiSound.REMOVE)
         vm.undoDelete()
         vm.ui.await { it != null && it.plan.blocks.flatMap { b -> b.tasks }.size == 2 }
     }

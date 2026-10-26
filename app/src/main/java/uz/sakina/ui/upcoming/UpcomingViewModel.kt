@@ -22,7 +22,8 @@ import uz.sakina.planner.DayPlanner
 import uz.sakina.planner.OccurrenceStatus
 import uz.sakina.planner.PlannedTask
 import uz.sakina.planner.RecurrenceRule
-import uz.sakina.sound.DoneSound
+import uz.sakina.sound.UiSound
+import uz.sakina.sound.UiSounds
 import uz.sakina.ui.state.DayState
 import uz.sakina.ui.state.DayStateSource
 
@@ -50,7 +51,7 @@ class UpcomingViewModel @Inject constructor(
     private val planner: PlannerRepository,
     dayState: DayStateSource,
     private val clock: Clock,
-    private val doneSound: DoneSound = DoneSound.None,
+    private val sounds: UiSounds = UiSounds.None,
 ) : ViewModel() {
 
     private val horizon = MutableStateFlow(FIRST_DAYS)
@@ -94,7 +95,7 @@ class UpcomingViewModel @Inject constructor(
     /** Only today's can be ticked: a day that hasn't come can't be done yet. */
     fun toggleDone(task: PlannedTask) {
         if (task.date != ui.value?.today) return
-        if (!task.isDone) doneSound.play()
+        if (!task.isDone) sounds.play(UiSound.DONE)
         viewModelScope.launch { planner.setStatus(task.activity.id, task.date, if (task.isDone) null else OccurrenceStatus.DONE, clock.instant()) }
     }
 

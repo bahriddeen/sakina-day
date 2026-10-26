@@ -30,7 +30,8 @@ import uz.sakina.planner.OccurrenceStatus
 import uz.sakina.planner.PlannedTask
 import uz.sakina.planner.RecurrenceRule
 import uz.sakina.prayer.Prayer
-import uz.sakina.sound.DoneSound
+import uz.sakina.sound.UiSound
+import uz.sakina.sound.UiSounds
 import uz.sakina.ui.state.DayState
 import uz.sakina.ui.state.DayStateSource
 import uz.sakina.ui.state.UndoBus
@@ -54,7 +55,7 @@ class TodayViewModel @Inject constructor(
     private val clock: Clock,
     private val undo: UndoBus,
     private val phoneZone: ZoneSource,
-    private val doneSound: DoneSound = DoneSound.None,
+    private val sounds: UiSounds = UiSounds.None,
 ) : ViewModel() {
 
     private val selected = MutableStateFlow<LocalDate?>(null)
@@ -96,13 +97,13 @@ class TodayViewModel @Inject constructor(
         viewModelScope.launch {
             val ui = loaded()
             val prayed = prayer !in ui.prayed
-            if (prayed) doneSound.play()
+            if (prayed) sounds.play(UiSound.DONE)
             planner.setPrayed(ui.day, prayer, prayed, clock.instant())
         }
     }
 
     fun setDone(task: PlannedTask, done: Boolean) {
-        if (done) doneSound.play()
+        if (done) sounds.play(UiSound.DONE)
         setStatus(task, if (done) OccurrenceStatus.DONE else null)
     }
 
@@ -110,6 +111,7 @@ class TodayViewModel @Inject constructor(
     fun addSuggestion(s: TodaySuggestion, title: String) {
         viewModelScope.launch {
             val day = loaded().day
+            sounds.play(UiSound.ADD)
             planner.saveActivity(
                 Activity(
                     id = 0, title = title, category = s.category, anchor = Anchor.AfterPrayer(s.prayer), durationMin = s.durationMin,
@@ -127,6 +129,7 @@ class TodayViewModel @Inject constructor(
     }
 
     fun delete(activityId: Long) {
+        sounds.play(UiSound.REMOVE)
         inFlightDelete = viewModelScope.async { planner.deleteWithSnapshot(activityId)?.also(undo::post) }
     }
 
