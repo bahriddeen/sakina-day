@@ -26,6 +26,8 @@ import uz.sakina.planner.parse.QuickAddResolver
 import uz.sakina.planner.parse.SmartAddParser
 import uz.sakina.planner.parse.Token
 import uz.sakina.prayer.Prayer
+import uz.sakina.sound.UiSound
+import uz.sakina.sound.UiSounds
 import uz.sakina.ui.state.DayStateSource
 
 /** When the drafted task would next happen. [start] is null when there is no location. */
@@ -52,6 +54,7 @@ class QuickAddViewModel @Inject constructor(
     private val dayState: DayStateSource,
     classifier: CategoryClassifier,
     private val clock: Clock,
+    private val sounds: UiSounds = UiSounds.None,
 ) : ViewModel() {
     private val resolver = QuickAddResolver(classifier)
     private val _state = MutableStateFlow(QuickAddState())
@@ -129,7 +132,8 @@ class QuickAddViewModel @Inject constructor(
     /** Saves the current draft. Returns false when there is nothing valid to save. */
     suspend fun log(): Boolean {
         job?.join()
-        val draft = _state.value.draft ?: return false
+        val draft = _state.value.draft ?: return false.also { sounds.play(UiSound.ERROR) }
+        sounds.play(UiSound.ADD)
         planner.saveActivity(toActivity(draft, id = 0, sortOrder = planner.nextSortOrder()))
         _state.value = QuickAddState()
         return true

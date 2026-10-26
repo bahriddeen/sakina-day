@@ -28,6 +28,8 @@ import uz.sakina.planner.parse.SmartAddParser
 import uz.sakina.prayer.Prayer
 import uz.sakina.ui.state.DayStateSource
 import uz.sakina.ui.state.UndoBus
+import uz.sakina.sound.UiSound
+import uz.sakina.sound.UiSounds
 
 enum class AnchorKind { PRAYER, FIXED }
 enum class RepeatKind { ONCE, DAILY, WEEKDAYS, WEEKLY, MONTHLY, CUSTOM }
@@ -129,6 +131,7 @@ class EntryViewModel @Inject constructor(
     private val classifier: CategoryClassifier,
     private val clock: Clock,
     private val undo: UndoBus,
+    private val sounds: UiSounds = UiSounds.None,
 ) : ViewModel() {
     private val _state = MutableStateFlow(EntryState())
     val state: StateFlow<EntryState> = _state.asStateFlow()
@@ -253,8 +256,9 @@ class EntryViewModel @Inject constructor(
     /** Saves the form. For an existing repeating activity, [scope] decides what changes. */
     suspend fun save(scope: EditScope): Boolean {
         val s = _state.value
-        if (!s.canSave) return false
+        if (!s.canSave) return false.also { sounds.play(UiSound.ERROR) }
         val editing = s.editing
+        sounds.play(if (editing == null) UiSound.ADD else UiSound.EDIT)
         when {
             editing == null -> planner.saveActivity(build(s, 0, startDate(s), planner.nextSortOrder(), endDate = s.endDate.takeIf { s.repeat != RepeatKind.ONCE }))
             !editing.rule.isRepeating -> planner.saveActivity(
@@ -299,6 +303,7 @@ class EntryViewModel @Inject constructor(
     /** Deletes and hands the snapshot to Today, which shows "Task deleted · Undo". */
     suspend fun delete() {
         val id = _state.value.editing?.id ?: return
+        sounds.play(UiSound.REMOVE)
         planner.deleteWithSnapshot(id)?.let(undo::post)
     }
 }

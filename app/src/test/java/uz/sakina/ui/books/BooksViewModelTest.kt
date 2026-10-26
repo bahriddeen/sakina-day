@@ -5,13 +5,15 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
+import uz.sakina.sound.UiSound
 import uz.sakina.testing.TestEnv
 import uz.sakina.testing.await
 
 @RunWith(AndroidJUnit4::class)
 class BooksViewModelTest {
     private val env = TestEnv()
-    private val vm = env.vm { BooksViewModel(env.books, env.dayState, env.clock) }
+    private val played = java.util.concurrent.CopyOnWriteArrayList<UiSound>()
+    private val vm = env.vm { BooksViewModel(env.books, env.dayState, env.clock) { played += it } }
 
     @After fun tearDown() = env.close()
 
@@ -21,6 +23,13 @@ class BooksViewModelTest {
         vm.advance(book, 10)
         vm.advance(book.copy(currentPage = 10), 5)
         assertThat(vm.ui.await { it.reading.singleOrNull()?.currentPage == 15 }.reading.single().percent).isEqualTo(8)
+    }
+
+    @Test fun addingDeletingAndABadPageCountEachPlayTheirSound() {
+        assertThat(vm.add("Book", "0")).isFalse()
+        assertThat(vm.add("Book", "120")).isTrue()
+        vm.delete(vm.ui.await { it.reading.isNotEmpty() }.reading.single())
+        assertThat(played).containsExactly(UiSound.ERROR, UiSound.ADD, UiSound.REMOVE).inOrder()
     }
 
     @Test fun addKeepsAuthorIconAndColour() {

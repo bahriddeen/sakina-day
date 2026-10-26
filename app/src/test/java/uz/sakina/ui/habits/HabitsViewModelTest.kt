@@ -14,6 +14,7 @@ import uz.sakina.planner.Category
 import uz.sakina.planner.OccurrenceStatus
 import uz.sakina.planner.RecurrenceRule
 import uz.sakina.prayer.Prayer
+import uz.sakina.sound.UiSound
 import uz.sakina.testing.TestEnv
 import uz.sakina.testing.await
 
@@ -26,7 +27,7 @@ class HabitsViewModelTest {
     private val dhikr = runBlocking { env.planner.saveActivity(act("Morning Dhikr", RecurrenceRule.Daily)) }
     private val once = runBlocking { env.planner.saveActivity(act("Dentist", RecurrenceRule.Once(today))) }
     private val chimes = kotlinx.coroutines.flow.MutableStateFlow(0)
-    private val vm = env.vm { HabitsViewModel(env.planner, env.dayState, env.clock) { chimes.update { it + 1 } } }
+    private val vm = env.vm { HabitsViewModel(env.planner, env.dayState, env.clock) { s -> if (s == UiSound.DONE) chimes.update { it + 1 } } }
 
     @After fun tearDown() = env.close()
 

@@ -33,7 +33,8 @@ import uz.sakina.planner.HabitSeries
 import uz.sakina.planner.HabitStats
 import uz.sakina.planner.HabitSummary
 import uz.sakina.planner.WeekProgress
-import uz.sakina.sound.DoneSound
+import uz.sakina.sound.UiSound
+import uz.sakina.sound.UiSounds
 import uz.sakina.ui.state.DayStateSource
 
 data class HabitDetailUi(
@@ -65,7 +66,7 @@ class HabitDetailViewModel @Inject constructor(
     dayState: DayStateSource,
     private val clock: Clock,
     private val noteRepo: NoteRepository,
-    private val doneSound: DoneSound = DoneSound.None,
+    private val sounds: UiSounds = UiSounds.None,
 ) : ViewModel() {
     private val id = MutableStateFlow<Long?>(null)
 
@@ -166,7 +167,7 @@ class HabitDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val l = loaded.filterNotNull().first()
             val ui = l.ui ?: return@launch
-            if (toggleHabitDay(planner, l.series!!, date, ui.today, date in ui.doneDates, clock, date in ui.slips)) doneSound.play()
+            if (toggleHabitDay(planner, l.series!!, date, ui.today, date in ui.doneDates, clock, date in ui.slips)) sounds.play(UiSound.DONE)
         }
     }
 }

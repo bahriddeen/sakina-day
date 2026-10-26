@@ -14,13 +14,15 @@ import uz.sakina.planner.CategoryClassifier
 import uz.sakina.planner.RecurrenceRule
 import uz.sakina.planner.parse.TokenKind
 import uz.sakina.prayer.Prayer
+import uz.sakina.sound.UiSound
 import uz.sakina.testing.TestEnv
 import uz.sakina.testing.await
 
 @RunWith(AndroidJUnit4::class)
 class QuickAddViewModelTest {
     private val env = TestEnv()
-    private val vm = env.vm { QuickAddViewModel(env.planner, env.dayState, CategoryClassifier.load(), env.clock) }
+    private val played = java.util.concurrent.CopyOnWriteArrayList<UiSound>()
+    private val vm = env.vm { QuickAddViewModel(env.planner, env.dayState, CategoryClassifier.load(), env.clock) { played += it } }
 
     @After fun tearDown() = env.close()
 
@@ -48,6 +50,15 @@ class QuickAddViewModelTest {
         vm.open(prayer = Prayer.MAGHRIB, date = null)
         vm.onTextChange("Quran")
         assertThat(vm.state.await { it.draft != null }.draft!!.anchor).isEqualTo(Anchor.AfterPrayer(Prayer.MAGHRIB))
+    }
+
+    @Test fun nothingToAddSoundsAnErrorAndATaskSoundsAdded() = runBlocking {
+        vm.open(prayer = null, date = null)
+        vm.onTextChange("after isha 20 min")
+        assertThat(vm.log()).isFalse()
+        vm.onTextChange("Quran after isha 20 min")
+        assertThat(vm.log()).isTrue()
+        assertThat(played).containsExactly(UiSound.ERROR, UiSound.ADD).inOrder()
     }
 
     @Test fun blankTitleCannotBeLogged() {
