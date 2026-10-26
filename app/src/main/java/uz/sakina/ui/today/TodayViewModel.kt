@@ -111,7 +111,6 @@ class TodayViewModel @Inject constructor(
     fun addSuggestion(s: TodaySuggestion, title: String) {
         viewModelScope.launch {
             val day = loaded().day
-            sounds.play(UiSound.ADD)
             planner.saveActivity(
                 Activity(
                     id = 0, title = title, category = s.category, anchor = Anchor.AfterPrayer(s.prayer), durationMin = s.durationMin,
@@ -129,7 +128,6 @@ class TodayViewModel @Inject constructor(
     }
 
     fun delete(activityId: Long) {
-        sounds.play(UiSound.REMOVE)
         inFlightDelete = viewModelScope.async { planner.deleteWithSnapshot(activityId)?.also(undo::post) }
     }
 

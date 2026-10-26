@@ -160,10 +160,7 @@ fun SettingsScreen(
         "undone" to stringResource(R.string.settings_undo_done),
         "reset" to stringResource(R.string.settings_reset_done),
     )
-    fun say(key: String) {
-        if (key in setOf("located_fail", "invalid", "newer", "corrupt")) vm.failed()
-        scope.launch { snackbar.showSnackbar(msg.getValue(key)) }
-    }
+    fun say(key: String) { scope.launch { snackbar.showSnackbar(msg.getValue(key)) } }
 
     fun locate() {
         locating = true
