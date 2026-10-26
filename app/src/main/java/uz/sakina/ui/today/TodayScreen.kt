@@ -94,6 +94,7 @@ data class TodayActions(
     val onRestoreStatus: (PlannedTask, OccurrenceStatus?) -> Unit = { _, _ -> },
     val onSelectDate: (LocalDate?) -> Unit = {},
     val onOpenSettings: () -> Unit = {},
+    val onOpenUpcoming: () -> Unit = {},
     val onUndoDelete: () -> Unit = {},
     val onDismissUndo: () -> Unit = {},
     val onSuggest: (TodaySuggestion, String) -> Unit = { _, _ -> },
@@ -106,12 +107,20 @@ fun TodayScreen(
     onAdd: (Prayer?, LocalDate?) -> Unit,
     onOpenTask: (PlannedTask) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenUpcoming: () -> Unit = {},
+    /** A day picked in Upcoming to show here (consumed with [onDayShown]). */
+    openDay: LocalDate? = null,
+    onDayShown: () -> Unit = {},
     onOpenQazo: () -> Unit = {},
     onOpenNotes: () -> Unit = {},
     vm: TodayViewModel = hiltViewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val pendingUndo by vm.pendingUndo.collectAsStateWithLifecycle()
+    LaunchedEffect(openDay) {
+        // Today itself means "follow the date again", as the calendar's Today button always did.
+        if (openDay != null) { vm.selectDate(openDay.takeIf { it != vm.ui.value?.state?.today }); onDayShown() }
+    }
     val current = ui ?: return
     TodayContent(
         current,
@@ -125,6 +134,7 @@ fun TodayScreen(
             onRestoreStatus = vm::setStatus,
             onSelectDate = vm::selectDate,
             onOpenSettings = onOpenSettings,
+            onOpenUpcoming = onOpenUpcoming,
             onUndoDelete = vm::undoDelete,
             onDismissUndo = vm::dismissUndo,
             onSuggest = vm::addSuggestion,
@@ -139,7 +149,6 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
     val haptics = LocalHapticFeedback.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    var showCalendar by remember { mutableStateOf(false) }
     val expanded = remember { mutableStateMapOf<String, Boolean>() }
     val skippedText = stringResource(R.string.task_skipped_snack)
     val doneText = stringResource(R.string.task_done_snack)
@@ -188,8 +197,8 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
             ScreenHeader(
                 title = dateLabel,
                 subtitle = listOf(hijriLabel, ui.state.settings.city).filter { it.isNotBlank() }.joinToString(" · "),
-                onTitleClick = { showCalendar = true },
-                titleClickLabel = stringResource(R.string.today_calendar),
+                onTitleClick = actions.onOpenUpcoming,
+                titleClickLabel = stringResource(R.string.upcoming_title),
             ) {
                 if (!ui.isToday) {
                     OutlineButton(stringResource(R.string.today_back_to_today), onClick = { actions.onSelectDate(null) })
@@ -289,18 +298,6 @@ fun TodayContent(ui: TodayUi, actions: TodayActions, deletedTitle: String? = nul
             }
         }
         AppSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
-    }
-
-    if (showCalendar) {
-        CalendarPopup(
-            selected = ui.day,
-            today = ui.state.today,
-            onPick = {
-                actions.onSelectDate(if (it == ui.state.today) null else it)
-                showCalendar = false
-            },
-            onDismiss = { showCalendar = false },
-        )
     }
 }
 
