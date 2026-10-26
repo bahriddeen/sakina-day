@@ -7,6 +7,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import java.time.DayOfWeek
@@ -70,5 +71,21 @@ class UpcomingContentTest {
         compose.onNode(hasText("Dentist") and hasClickAction()).performClick()
         assertThat(openedTasks).containsExactly("Dentist")
         assertThat(ticked).isEmpty()
+    }
+
+    @org.robolectric.annotation.Config(qualifiers = "w360dp-h1000dp")
+    @Test fun withTheMonthOpenTheCalendarFollowsTheListIntoTheNextMonth() {
+        val long = ui.copy(days = (0L..40L).map { UpcomingDay(today.plusDays(it), emptyList(), emptyList()) })
+        compose.setContent { MindfulTheme { UpcomingContent(long, {}, {}, {}, {}, {}, {}, {}, startExpanded = true) } }
+        compose.onNode(hasText("October 2026")).assertExists()
+        compose.onNode(androidx.compose.ui.test.hasScrollAction() and androidx.compose.ui.test.hasAnyDescendant(hasText("Nothing planned")))
+            .performScrollToNode(hasText("Monday, 9 Nov"))
+        compose.waitForIdle()
+        compose.onNode(hasText("November 2026")).assertExists()
+    }
+
+    @Test fun calendarDaysSayTheirWholeDateToTalkBack() {
+        compose.setContent { MindfulTheme { UpcomingContent(ui, {}, {}, {}, {}, {}, {}, {}) } }
+        compose.onNode(hasContentDescription("Thursday, 15 Oct") and hasClickAction()).assertExists()
     }
 }

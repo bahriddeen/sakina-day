@@ -8,6 +8,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import uz.sakina.data.PlannerRepository
@@ -69,7 +71,8 @@ class UpcomingViewModel @Inject constructor(
                 days = (0 until n).map { i -> day(s, s.today.plusDays(i.toLong()), activities, overrides) },
             )
         }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    }.flowOn(Dispatchers.Default) // a year of day plans is too much work for the main thread
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private fun day(s: DayState, date: LocalDate, activities: List<uz.sakina.planner.Activity>, overrides: List<uz.sakina.planner.OccurrenceOverride>): UpcomingDay {
         val plan = DayPlanner.plan(date, s.schedule(date), s.zone, activities, overrides)
@@ -101,7 +104,8 @@ class UpcomingViewModel @Inject constructor(
     companion object {
         const val FIRST_DAYS = 35
         const val STEP = 28
-        const val MAX_DAYS = 400
+        /** Covers everything the calendar can show: 59 weeks, or to the end of the month 13 months on. */
+        const val MAX_DAYS = 450
 
         /** A tracked repeating task: one of the Habits tab's (a one-time task is never a habit). */
         fun isHabit(task: PlannedTask): Boolean = task.activity.trackHabit && task.activity.rule !is RecurrenceRule.Once
