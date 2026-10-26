@@ -94,11 +94,18 @@
     <string name="today_next">NEXT · %1$s</string>
     <string name="today_at">AT %1$s</string>
     <string name="today_countdown">%1$dh %2$02dm</string>
-    <string name="today_calendar">Calendar</string>
     <string name="today_back_to_today">Today</string>
     <string name="today_qazo">Qazo</string>
     <string name="today_note">Notes</string>
     <string name="today_choose_day">Choose a day</string>
+    <string name="upcoming_title">Upcoming</string>
+    <string name="upcoming_free">Nothing planned</string>
+    <string name="upcoming_show_month">Show the whole month</string>
+    <string name="upcoming_show_week">Show one week</string>
+    <plurals name="upcoming_habits">
+        <item quantity="one">%1$d habit</item>
+        <item quantity="other">%1$d habits</item>
+    </plurals>
     <string name="today_set_location_title">Set your city to see prayer times</string>
     <string name="today_set_location_body">Prayer times are calculated on your phone from your location.</string>
     <string name="today_set_location_cta">Open Settings</string>

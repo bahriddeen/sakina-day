@@ -94,11 +94,20 @@
     <string name="today_next">ДАЛЕЕ · %1$s</string>
     <string name="today_at">В %1$s</string>
     <string name="today_countdown">%1$dч %2$02dм</string>
-    <string name="today_calendar">Календарь</string>
     <string name="today_back_to_today">Сегодня</string>
     <string name="today_qazo">Каза</string>
     <string name="today_note">Заметки</string>
     <string name="today_choose_day">Выберите день</string>
+    <string name="upcoming_title">Предстоящие</string>
+    <string name="upcoming_free">Ничего не запланировано</string>
+    <string name="upcoming_show_month">Показать весь месяц</string>
+    <string name="upcoming_show_week">Показать одну неделю</string>
+    <plurals name="upcoming_habits">
+        <item quantity="one">%1$d привычка</item>
+        <item quantity="few">%1$d привычки</item>
+        <item quantity="many">%1$d привычек</item>
+        <item quantity="other">%1$d привычки</item>
+    </plurals>
     <string name="today_set_location_title">Выберите город, чтобы видеть время намазов</string>
     <string name="today_set_location_body">Время намазов рассчитывается на телефоне по вашему местоположению.</string>
     <string name="today_set_location_cta">Открыть настройки</string>

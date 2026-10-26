@@ -86,11 +86,18 @@
     <string name="today_next">KEYINGI · %1$s</string>
     <string name="today_at">SOAT %1$s</string>
     <string name="today_countdown">%1$ds %2$02dd</string>
-    <string name="today_calendar">Kalendar</string>
     <string name="today_back_to_today">Bugun</string>
     <string name="today_qazo">Qazo</string>
     <string name="today_note">Qaydlar</string>
     <string name="today_choose_day">Kunni tanlang</string>
+    <string name="upcoming_title">Kelgusi kunlar</string>
+    <string name="upcoming_free">Reja yoʻq</string>
+    <string name="upcoming_show_month">Butun oyni koʻrsatish</string>
+    <string name="upcoming_show_week">Bir haftani koʻrsatish</string>
+    <plurals name="upcoming_habits">
+        <item quantity="one">%1$d ta odat</item>
+        <item quantity="other">%1$d ta odat</item>
+    </plurals>
     <string name="today_set_location_title">Namoz vaqtlarini koʻrish uchun shaharni tanlang</string>
     <string name="today_set_location_body">Namoz vaqtlari joylashuvingiz boʻyicha telefonda hisoblanadi.</string>
     <string name="today_set_location_cta">Sozlamalarni ochish</string>

@@ -109,6 +109,9 @@ private val TABS = listOf(
 )
 
 /** [date] is set only when the user is viewing a day other than today. */
+/** Upcoming hands Today the day to show under this key. */
+private const val OPEN_DAY = "openDay"
+
 private data class QuickAddRequest(val prayer: Prayer?, val date: LocalDate?)
 
 private const val SLIDE_MS = 320
@@ -188,14 +191,30 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                 predictivePopEnterTransition = { _ -> if (isTabSwitch()) fadeIn(tween(TAB_FADE_MS)) else slideInHorizontally(slideSpec()) { -it / 4 } + fadeIn(tween(SLIDE_MS), initialAlpha = 0.6f) },
                 predictivePopExitTransition = { _ -> if (isTabSwitch()) fadeOut(tween(TAB_FADE_MS)) else slideOutHorizontally(slideSpec()) { it } },
             ) {
-                composable<TodayRoute> {
+                composable<TodayRoute> { back ->
+                    // A day picked in Upcoming comes back as "openDay" and is shown here.
+                    val openDay by back.savedStateHandle.getStateFlow<String?>(OPEN_DAY, null).collectAsStateWithLifecycle()
                     TodayScreen(
                         onAdd = { prayer, date -> quickAdd = QuickAddRequest(prayer, date) },
                         onOpenTask = { nav.navigate(EntryRoute(activityId = it.activity.id, date = it.date.toString())) },
                         onOpenSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
+                        onOpenUpcoming = { nav.navigate(uz.sakina.ui.upcoming.UpcomingRoute) { launchSingleTop = true } },
+                        openDay = openDay?.let(LocalDate::parse),
+                        onDayShown = { back.savedStateHandle[OPEN_DAY] = null },
                         // Pushed over Today, so Back comes straight back here.
                         onOpenQazo = { miniApps.firstOrNull { it.id == uz.sakina.qazo.notify.QazoReminders.QAZO_ID }?.let { nav.navigate(it.route) } },
                         onOpenNotes = { miniApps.firstOrNull { it.id == uz.sakina.notes.NotesMiniApp.NOTES_ID }?.let { nav.navigate(it.route) } },
+                    )
+                }
+                composable<uz.sakina.ui.upcoming.UpcomingRoute> {
+                    uz.sakina.ui.upcoming.UpcomingScreen(
+                        onBack = { nav.popBackStack() },
+                        onOpenTask = { nav.navigate(EntryRoute(activityId = it.activity.id, date = it.date.toString())) },
+                        onOpenDay = { day ->
+                            nav.previousBackStackEntry?.savedStateHandle?.set(OPEN_DAY, day.toString())
+                            nav.popBackStack()
+                        },
+                        onAdd = { day -> quickAdd = QuickAddRequest(null, day) },
                     )
                 }
                 composable<HabitsRoute> {

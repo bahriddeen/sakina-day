@@ -35,10 +35,11 @@ class TodayShortcutsTest {
         compose.onAllNodes(hasText("left", substring = true) and hasText("Qazo", substring = true)).assertCountEquals(0)
     }
 
-    @Test fun theDateAtTheTopOpensTheCalendar() {
-        compose.setContent { MindfulTheme { TodayContent(ui, TodayActions()) } }
+    @Test fun theDateAtTheTopOpensUpcoming() {
+        var upcoming = 0
+        compose.setContent { MindfulTheme { TodayContent(ui, TodayActions(onOpenUpcoming = { upcoming++ })) } }
         compose.onNode(hasText("Monday, 12 Oct") and hasClickAction()).performClick()
-        compose.onNode(hasText("Choose a day")).assertExists()
+        assertThat(upcoming).isEqualTo(1)
     }
 
     @Test fun tasksShowTheirTimeAndLengthButNoArea() {
