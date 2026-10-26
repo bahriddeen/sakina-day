@@ -46,4 +46,12 @@ class TodayShortcutsTest {
         compose.onAllNodes(hasText("Spiritual", substring = true)).assertCountEquals(0)
         compose.onAllNodes(hasText("Physical", substring = true)).assertCountEquals(0)
     }
+
+    @Test fun turnedOffInSettingsTheDialStandsAlone() {
+        assertThat(AppSettings().todayShortcuts).isTrue() // on unless turned off
+        val off = TodayScreenshotTest().ui(settings.copy(todayShortcuts = false))
+        compose.setContent { MindfulTheme { TodayContent(off, TodayActions()) } }
+        compose.onAllNodes(hasText("Qazo") and hasClickAction()).assertCountEquals(0)
+        compose.onAllNodes(hasText("Notes") and hasClickAction()).assertCountEquals(0)
+    }
 }

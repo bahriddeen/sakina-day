@@ -52,6 +52,8 @@ data class AppSettings(
     val taskRemindersEnabled: Boolean = true,
     /** Plays a short chime when something is marked done. */
     val completionSound: Boolean = true,
+    /** Qazo and Notes buttons under Today's prayer dial. */
+    val todayShortcuts: Boolean = true,
     val weekStart: WeekStart = WeekStart.MONDAY,
     /** A [uz.sakina.ui.theme.ThemeCatalog] key, kept as text so a key this build doesn't know falls back to the default. */
     val theme: String = "ink",

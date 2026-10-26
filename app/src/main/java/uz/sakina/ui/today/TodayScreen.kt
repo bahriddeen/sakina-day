@@ -341,12 +341,15 @@ private fun DialCard(ui: TodayUi, actions: TodayActions) {
                 )
             }
         }
-        HorizontalDivider(color = Tokens.Hairline)
-        Row(Modifier.height(IntrinsicSize.Min)) {
-            // The same icons as the mini-apps' cards in More.
-            Shortcut(Cupertino.MoonStars, stringResource(R.string.today_qazo), actions.onOpenQazo)
-            VerticalDivider(color = Tokens.Hairline)
-            Shortcut(Cupertino.SquarePencil, stringResource(R.string.today_note), actions.onOpenNotes)
+        // Settings › Qazo and Notes on Today can turn these off; then the card is just the dial, as it was.
+        if (ui.state.settings.todayShortcuts) {
+            HorizontalDivider(color = Tokens.Hairline)
+            Row(Modifier.height(IntrinsicSize.Min)) {
+                // The same icons as the mini-apps' cards in More.
+                Shortcut(Cupertino.MoonStars, stringResource(R.string.today_qazo), actions.onOpenQazo)
+                VerticalDivider(color = Tokens.Hairline)
+                Shortcut(Cupertino.SquarePencil, stringResource(R.string.today_note), actions.onOpenNotes)
+            }
         }
     }
 }
