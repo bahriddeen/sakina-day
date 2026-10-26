@@ -75,10 +75,8 @@ import uz.sakina.R
 import uz.sakina.planner.OccurrenceStatus
 import uz.sakina.planner.PlannedTask
 import uz.sakina.prayer.Prayer
-import uz.sakina.ui.categoryName
 import uz.sakina.ui.clock
 import uz.sakina.ui.durationText
-import uz.sakina.ui.components.CategoryDot
 import uz.sakina.ui.components.MCard
 import uz.sakina.ui.components.OutlineButton
 import uz.sakina.ui.components.ScreenHeader
@@ -555,12 +553,10 @@ private fun TaskRow(task: PlannedTask, ui: TodayUi, onToggle: () -> Unit, onOpen
         Column(Modifier.padding(start = 12.dp).weight(1f)) {
             Text(task.activity.title, style = Type.TaskTitle.copy(fontSize = 16.sp, color = if (task.isDone) Tokens.TextSecondary else Tokens.Ink))
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
-                // No start time without a prayer schedule: just "15 min · ● Spiritual".
+                // "16:23 · 20 min"; without a prayer schedule just "20 min". No area: it says nothing a task needs here.
                 val start = task.start?.let { clock(it, ui.state.zone) }
                 val meta = Type.Secondary.copy(fontSize = 13.5.sp, fontFeatureSettings = "tnum")
-                Text(listOfNotNull(start, durationText(task.activity.durationMin)).joinToString(" · ") + " · ", style = meta)
-                CategoryDot(task.activity.category, size = 7.dp)
-                Text(categoryName(task.activity.category), style = meta, modifier = Modifier.padding(start = 5.dp))
+                Text(listOfNotNull(start, durationText(task.activity.durationMin)).joinToString(" · "), style = meta)
             }
         }
     }
