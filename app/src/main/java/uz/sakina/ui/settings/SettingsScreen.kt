@@ -453,6 +453,14 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         icon = Cupertino.Speaker2,
                     )
                     RowDivider()
+                    SwitchRow(
+                        label = stringResource(R.string.settings_today_shortcuts),
+                        checked = s.todayShortcuts,
+                        onChange = { v -> cb.update { it.copy(todayShortcuts = v) } },
+                        supporting = stringResource(R.string.settings_today_shortcuts_sub),
+                        icon = Cupertino.SquarePencil,
+                    )
+                    RowDivider()
                     SettingsRow(stringResource(R.string.settings_add_widget), icon = Cupertino.SquareGrid2x2, onClick = cb.openWidgets)
                 }
             }

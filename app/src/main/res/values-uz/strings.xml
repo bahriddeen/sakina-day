@@ -598,6 +598,8 @@
     <!-- Week start -->
     <string name="settings_week_start">Hafta boshlanadi</string>
     <string name="settings_completion_sound">Bajarilganda ovoz</string>
+    <string name="settings_today_shortcuts">Bugun sahifasida Qazo va Qaydlar</string>
+    <string name="settings_today_shortcuts_sub">Namoz vaqtlari ostidagi tugmalar</string>
     <string name="week_start_monday">Dushanba</string>
     <string name="week_start_saturday">Shanba</string>
     <string name="week_start_sunday">Yakshanba</string>
