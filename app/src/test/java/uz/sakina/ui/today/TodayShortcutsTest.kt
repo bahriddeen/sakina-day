@@ -40,4 +40,10 @@ class TodayShortcutsTest {
         compose.onNode(hasText("Monday, 12 Oct") and hasClickAction()).performClick()
         compose.onNode(hasText("Choose a day")).assertExists()
     }
+
+    @Test fun tasksShowTheirTimeAndLengthButNoArea() {
+        compose.setContent { MindfulTheme { TodayContent(ui, TodayActions()) } }
+        compose.onAllNodes(hasText("Spiritual", substring = true)).assertCountEquals(0)
+        compose.onAllNodes(hasText("Physical", substring = true)).assertCountEquals(0)
+    }
 }

@@ -163,6 +163,11 @@ class BookDetailViewModel @Inject constructor(
         books.advance(bookId, pages, clock.instant(), dayState.state.first().today)
     }
 
+    /** Deletes the book with its reading days and notes; the page then closes (see [missing]). */
+    fun delete() = viewModelScope.launch {
+        books.deleteWithSnapshot(id.value ?: return@launch)
+    }
+
     fun readAgain() = viewModelScope.launch {
         books.readAgain(id.value ?: return@launch)
     }
@@ -180,7 +185,7 @@ fun BookDetailScreen(bookId: Long, onBack: () -> Unit, onEdit: (Long) -> Unit, v
     val notes by vm.notes.collectAsStateWithLifecycle()
     val missing by vm.missing.collectAsStateWithLifecycle()
     LaunchedEffect(missing) { if (missing) onBack() }
-    BookDetailContent(ui ?: return, notes, onBack, onEdit = { onEdit(bookId) }, onAdvance = { vm.advance(it) }, onSaveNote = { d, t -> vm.saveNote(d, t) }, onReadAgain = { vm.readAgain() })
+    BookDetailContent(ui ?: return, notes, onBack, onEdit = { onEdit(bookId) }, onAdvance = { vm.advance(it) }, onSaveNote = { d, t -> vm.saveNote(d, t) }, onReadAgain = { vm.readAgain() }, onDelete = { vm.delete() })
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -193,10 +198,12 @@ fun BookDetailContent(
     onAdvance: (Int) -> Unit,
     onSaveNote: (LocalDate, String) -> Unit,
     onReadAgain: () -> Unit = {},
+    onDelete: () -> Unit = {},
 ) {
     val book = ui.book
     val color = bookColor(book)
     var noteDay by remember { mutableStateOf<LocalDate?>(null) }
+    var confirmDelete by remember { mutableStateOf(false) }
     val noteDays = notes.associateBy { it.date }
     val progress by animateFloatAsState(book.currentPage.toFloat() / book.totalPages, label = "progress")
     Column(Modifier.fillMaxSize().background(Tokens.Page)) {
@@ -285,9 +292,32 @@ fun BookDetailContent(
                 }
             }
             item { NotesCard(notes, ui.today, stringResource(R.string.notes_other_day_tap), onOpen = { noteDay = it }) }
+            // Delete in plain sight at the end of the page, as Stop habit is on a habit's (the list's swipe is a shortcut).
+            item {
+                Box(
+                    Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp))
+                        .border(1.dp, Tokens.Border, RoundedCornerShape(14.dp)).background(Tokens.Card)
+                        .clickable(role = Role.Button) { confirmDelete = true },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Cupertino.Trash, null, tint = Tokens.Danger, modifier = Modifier.size(18.dp))
+                        Text(stringResource(R.string.book_delete), style = Type.Body.copy(color = Tokens.Danger, fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
         }
     }
     noteDay?.let { day -> NoteDialog(day, noteDays[day]?.text.orEmpty(), onDismiss = { noteDay = null }, onSave = { onSaveNote(day, it); noteDay = null }) }
+    if (confirmDelete) {
+        ConfirmDialog(
+            title = stringResource(R.string.book_delete_title),
+            body = stringResource(R.string.book_delete_body),
+            confirm = stringResource(R.string.delete),
+            onConfirm = { confirmDelete = false; onDelete() },
+            onDismiss = { confirmDelete = false },
+        )
+    }
 }
 
 @Composable
