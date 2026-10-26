@@ -5,7 +5,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import java.time.Instant
@@ -42,12 +41,12 @@ class ReadAgainTest {
         assertThat(settings).isEqualTo(1)
     }
 
-    @Test fun theBookPageDeletesAfterAsking() {
+    @Test fun theBookPagesHeaderDeletesAfterAsking() {
         var deleted = 0
         val book = Book(1, "Riyad as-Salihin", 420, 268, Instant.EPOCH, null)
         compose.setContent { MindfulTheme { BookDetailContent(BookDetailUi(book, today, emptyMap(), emptyList()), emptyList(), {}, {}, {}, { _, _ -> }, onDelete = { deleted++ }) } }
-        compose.onAllNodes(androidx.compose.ui.test.hasScrollAction())[0].performScrollToNode(hasText("Delete book"))
-        compose.onNode(hasText("Delete book") and hasClickAction()).performClick()
+        // In the header, so it never scrolls away under a long list of notes.
+        compose.onNode(androidx.compose.ui.test.hasContentDescription("Delete book") and hasClickAction()).performClick()
         assertThat(deleted).isEqualTo(0)
         compose.onNode(hasText("Delete") and hasClickAction()).performClick()
         assertThat(deleted).isEqualTo(1)
