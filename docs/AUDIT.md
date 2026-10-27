@@ -18,7 +18,7 @@ _Filled in at Phase 6._
 | 1 Architecture and wiring | Done (2026-10-27): AUD-001…004, R1–R3 |
 | 2 Domain logic | Done (2026-10-27): AUD-005…008; Q1–Q3 answered |
 | 3 Database and settings | Done (2026-10-27): AUD-009, AUD-010 |
-| 4 Backup, import, export | In progress (2026-10-27): 4a backup file ☑ (AUD-011…018) · 4b after import and Auto Backup ☐ · 4c Notes export and shared text ☐ |
+| 4 Backup, import, export | In progress (2026-10-27): 4a backup file ☑ (AUD-011…018) · 4b after import and Auto Backup ◐ (AUD-019 found early) · 4c Notes export and shared text ☐ |
 | 5 Android platform | Not started |
 | 6 Final verification | Not started |
 
@@ -319,8 +319,21 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Fix (proposal, Phase 5 languages): the row reads the current language the way the setup's picker does (`AppCompatDelegate.getApplicationLocales()`, then the system language).
 - Status: Not fixed (Phase 5)
 
+### AUD-019 [High] Google Auto Backup leaves out Notes pictures and recordings
+- Location: `app/src/main/res/xml/data_extraction_rules.xml`, `app/src/main/res/xml/backup_rules.xml`; files in `filesDir/notes/` (`notes/NotesModule.kt:211`)
+- Problem: both rule files include only `database`, `file/datastore/` and `sharedpref`. They were written with the first notifications commit (2e8ffc3), before Notes existed. With include rules nothing else is backed up, so the attachment files in `files/notes/` never reach the Google backup or a device-to-device transfer. The note rows (in the database) do, so they come back pointing at files that aren't there. The app handles a missing file quietly (`NoteRows.kt:79`, `NoteMedia.kt:165`), so this doesn't crash.
+- Impact: after setting up a new phone from Google backup (or a phone-to-phone transfer), every note keeps its text but its pictures and recordings are blank. Settings says "Automatic backup to your Google account: …", and decision 23 says Auto Backup covers everything, so a user has no reason to make a JSON export first.
+- The catch: Google's cloud backup allows 25 MB per app. Above that, Android skips the app's whole cloud backup (`onQuotaExceeded`), tasks and settings included. Pictures are up to 2048 px JPEG (decision 67), a few hundred KB each, so a few dozen pictures can pass the limit.
+- Options (**question for owner**):
+  - **A (recommended): include `files/notes/` in `<device-transfer>` only.** A phone-to-phone transfer (cable or Wi-Fi during setup) brings pictures and recordings, and the Google cloud backup stays small and safe. One line in `data_extraction_rules.xml`. Android 12+ only (`backup_rules.xml`, for Android 11 and older, has no such split, so those stay as now). Needs verification on a device that device transfer has no 25 MB limit.
+  - **B: include it everywhere.** Pictures come back from Google backup too, but someone with many pictures loses the whole cloud backup without any message.
+  - **C: leave the rules, and say so.** A line under the Settings backup card ("Notes pictures and recordings are only in Export"), which is a new string in every language.
+- Status: Question for owner
+
 ## Questions for owner
 
+- **Q4 (AUD-019, Auto Backup):** include Notes pictures and recordings in phone-to-phone transfers only (A, recommended), in the Google cloud backup too (B, which risks the 25 MB limit), or leave them out and say so in Settings (C)?
+- **Q5 (AUD-014):** OK to add one string, "Couldn't save the backup.", in English, Uzbek and Russian (Özbekça regenerated), for a failed export? That touches 5 files.
 - ~~**Q3 (Notes search):** should Find and Notes search treat the Uzbek apostrophes `'`, `ʻ`, `’`, `‘` as the same character, as Quick Add already does?~~ Answered 2026-10-27: leave it as is.
 - ~~**Q2 (Quick Add):** opened for another day, should "tomorrow", "friday", "next week" count from that day (as now) or from the real today (decision 8)?~~ Answered 2026-10-27: the current behaviour is right (adding a task from an upcoming day). Decision 197.
 - ~~**Q1 (AUD-005):** in polar day or night, use the nearest latitude where prayer times exist (65°, recommended), or show those days without prayer times?~~ Answered 2026-10-27: nearest latitude (A).
