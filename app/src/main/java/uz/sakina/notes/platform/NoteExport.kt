@@ -27,7 +27,17 @@ import uz.sakina.notes.doc.NoteText
 
 /** "Share Note" exports, like the reference app: Markdown, HTML and PDF files, and a picture of the note. */
 object NoteExport {
-    private fun exportDir(context: Context) = File(context.cacheDir, "exports").apply { mkdirs() }
+    /**
+     * Exports from earlier days go first: the app a file was shared to has read it by then, and HTML and PDF ones
+     * with pictures can be megabytes each. Called on the IO dispatcher.
+     */
+    private fun exportDir(context: Context) = File(context.cacheDir, "exports").apply {
+        mkdirs()
+        val cutoff = System.currentTimeMillis() - KEEP_MS
+        listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.delete() }
+    }
+
+    private const val KEEP_MS = 24 * 60 * 60 * 1000L
 
     /** A file name from the note's title, without characters other apps choke on. */
     fun fileName(title: String, extension: String): String {
