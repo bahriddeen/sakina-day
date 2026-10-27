@@ -16,7 +16,7 @@ _Filled in at Phase 6._
 |---|---|
 | 0 Baseline and map | Done (2026-10-27) |
 | 1 Architecture and wiring | Done (2026-10-27): AUD-001…004, R1–R3 |
-| 2 Domain logic | In progress: 2a–2d done (time/prayers, planner/habits/stats, Quick Add, Qazo/Pomodoro); next 2e Notes |
+| 2 Domain logic | Done (2026-10-27): AUD-005…008; Q2 answered, Q3 open |
 | 3 Database and settings | Not started |
 | 4 Backup, import, export | Not started |
 | 5 Android platform | Not started |
@@ -86,8 +86,8 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 | Books | 2, 3 | ☐ |
 | Qazo (estimator ranges, counts) | 2 | ☑ (backup values → Phase 4) |
 | Pomodoro (pause/resume, clock change, process death, alarm) | 2, 5 | ◐ logic done; device check in 5 |
-| Notes model and editor (SENTINEL, DocEditor, undo) | 2 | ☐ |
-| Notes export (Markdown, HTML, file names, FileProvider) | 2, 4 | ☐ |
+| Notes model and editor (SENTINEL, DocEditor, undo) | 2 | ☑ (Q3 open) |
+| Notes export (Markdown, HTML, file names, FileProvider) | 2, 4 | ◐ formats done; files in 4 |
 | Database (schemas, migrations, indexes, orphans, nullability) | 3 | ☐ |
 | Settings (defaults, corrupt blob, unknown keys) | 3 | ☐ |
 | Backup / import / export (round trip, old files, bad input, transaction, after-import refresh) | 4 | ☐ |
@@ -140,6 +140,15 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **Counts:** the count sheet caps each prayer at 999,999 (`QazoScreen.kt:500-501`), so `baselineFor` and the six-prayer total can't overflow from the UI. Made-up and missed counts are refused at 0 or less, and `setRemaining` floors at 0. A negative baseline after "set to 0" is consistent (`remaining` floors at 0).
 - **Pomodoro (with 2a):** the deadline is an exact `RTC_WAKEUP` alarm that survives the process being killed. `FocusReceiver` runs `onDeadline` with `goAsync`. App start, boot, update, clock and timezone changes call `restore()` → `reconcile`, which finishes a session past its deadline or re-arms a running one. All actions go through one mutex and one transaction (`FocusRepository.update`). An import stops a live timer (its state isn't backed up) and cancels its alarm and notification.
 - **For Phase 4:** a backup's Qazo `dailyGoal` and Pomodoro `dailyGoal` aren't checked by `isValid` or clamped on read (`FocusSettingsEntity.toDomain()` skips `sanitized()`), so a file with 0 would make the More cards' progress `done / 0`. Counter baselines from a file are unbounded.
+
+### 2e Notes (2026-10-27)
+- **SENTINEL:** added and stripped only in `NoteEditorViewModel` (`field()`, `applyFieldChange`). Stored blocks, `NoteText.summary`/`plain`, search, Find, Summarize counts and both exports read the block text, never field values. A caret placed before the sentinel (a tap at the start of a line) is moved back to 1 on the same change (`applyFieldChange`; tested at `NoteEditorViewModelTest:113`). The sentinel can only reach stored text if a key lands in the same frame as that correction, which is the known machine-speed limit (decision 71, CLAUDE.md).
+- **DocEditor:** Enter splits a line, or ends an empty list item (un-nesting first) or code line. Enter at the start opens a line above. Backspace at the start un-nests, then turns the line into text, then joins it with the line above, removing a divider in between and moving above an attachment when the line is empty. Multi-line paste goes through `Markdown.parse` (`\r\n` and `\r` handled). `toggleChecked` index arithmetic with Sort Checked holds. `normalize` always keeps a text line last, so an empty document still has a line to type in. Undo is whole-document snapshots, typing bursts coalesced within 1.5 s, capped at 200. 36 `DocEditorTest` cases.
+- **Exports:** HTML escapes `& < > "` in text, titles, link targets and colour keys, nests inline tags properly, and turns runs of list lines into nested lists. Markdown keeps markers nested and balanced (italic after a closing `*` uses `_`). Cyrillic, ʻ, emoji and quotes survive both (probe).
+- **NoteMath:** "1,5 + 1,5 =" → 3; "1,000 + 1 =" → 1001 (thousands, documented on `parseNumber`); "10 / 0 =" → "—"; "0 / 0 =" and "sqrt(-1) =" → no answer; anything that throws in the recursive parser, even a 5,000-deep expression, is caught by `runCatching` (probe).
+- **Find:** `indexOf(ignoreCase = true)` compares character by character, so ranges stay exact. Cyrillic (москва/МОСКВА → Москва), ç/Ç and emoji match. **Global search** is SQL `LIKE`; I checked on the emulator's own SQLite (API 37, a dex run through `app_process`) that `LIKE` ignores case for Cyrillic, `ʻ` words and `ç`, so it isn't a bug there. Older Android is on the manual checklist.
+- **Left alone (Low):** Math answers always use a decimal point ("€5 + €2,5 =" → "€7.5"). Markdown export doesn't escape a plain line that looks like Markdown ("* not a list" comes back as a bullet). Neither is a regression; both match the reference app's simple export.
+- **Question for owner (Q3, Low):** Find and Notes search treat the Uzbek apostrophes as different characters. "o'zbekiston" (typed `'`) doesn't find "Oʻzbekiston" (written `ʻ`, as the Uzbek keyboard and the app's own strings do). With Whole Words, "qish" matches inside "o'qish", because `'` isn't a letter while `ʻ` is. Quick Add, the category guess and city and icon search already treat them alike (`normalizeApostrophes`); decision 113 left Notes search unchanged for the ş/ç alphabet. Should Notes treat `'`, `ʻ`, `’` and `‘` alike? It's a Notes behaviour change, so I've left it.
 
 ## Findings
 
@@ -213,6 +222,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 
 ## Questions for owner
 
+- **Q3 (Notes search):** should Find and Notes search treat the Uzbek apostrophes `'`, `ʻ`, `’`, `‘` as the same character, as Quick Add already does? Low; no change made.
 - ~~**Q2 (Quick Add):** opened for another day, should "tomorrow", "friday", "next week" count from that day (as now) or from the real today (decision 8)?~~ Answered 2026-10-27: the current behaviour is right (adding a task from an upcoming day). Decision 197.
 - ~~**Q1 (AUD-005):** in polar day or night, use the nearest latitude where prayer times exist (65°, recommended), or show those days without prayer times?~~ Answered 2026-10-27: nearest latitude (A).
 
