@@ -350,7 +350,9 @@ class BookEditorViewModel @Inject constructor(
     private var id = 0L
     private var savedPage = 0
 
+    /** Asked again for the same book (the screen is composed again after a rotation), it keeps what is being edited. */
     fun load(bookId: Long) = viewModelScope.launch {
+        if (bookId == id && _draft.value != null) return@launch
         id = bookId
         val b = books.observeBooks().first().firstOrNull { it.id == bookId } ?: return@launch
         savedPage = b.currentPage

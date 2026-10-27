@@ -39,6 +39,17 @@ class BookEditorTest {
         Unit
     }
 
+    @Test fun turningThePhoneKeepsWhatIsBeingEdited() = runBlocking {
+        val id = env.books.addBook("Riyad", 420, env.now)
+        val vm = env.vm { BookEditorViewModel(env.books, env.dayState, env.clock) }
+        vm.load(id).join()
+        vm.update { it.copy(title = "Riyad as-Salihin", page = "40") }
+        // After a rotation the screen is composed again and asks for the same book again.
+        vm.load(id).join()
+        assertThat(vm.draft.value!!.title).isEqualTo("Riyad as-Salihin")
+        assertThat(vm.draft.value!!.page).isEqualTo("40")
+    }
+
     @Test fun markAsFinishedMovesToTheLastPageAndSaves() {
         var draft = BookDraft("Riyad", "420", "", null, null, "268")
         var saved = 0

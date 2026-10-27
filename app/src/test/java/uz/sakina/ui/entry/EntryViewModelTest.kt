@@ -31,6 +31,16 @@ class EntryViewModelTest {
         env.planner.saveActivity(Activity(0, "Gym", Category.PHYSICAL, Anchor.AfterPrayer(Prayer.ISHA), 90, rule, start, null, 0, env.now))
     }
 
+    @Test fun turningThePhoneKeepsWhatIsBeingEdited() = runBlocking {
+        val id = existing()
+        vm.load(activityId = id, date = null, prefillText = null).join()
+        vm.update { it.copy(title = "Gym and stretch", duration = "120") }
+        // After a rotation (or a dark-mode switch) the screen is composed again and asks for the same task again.
+        vm.load(activityId = id, date = null, prefillText = null).join()
+        assertThat(vm.state.value.title).isEqualTo("Gym and stretch")
+        assertThat(vm.state.value.duration).isEqualTo("120")
+    }
+
     @Test fun saveNeedsATitleAndCreatesTheActivity() = runBlocking {
         vm.load(activityId = 0, date = null, prefillText = null)
         assertThat(vm.state.await { it.loaded }.canSave).isFalse()
