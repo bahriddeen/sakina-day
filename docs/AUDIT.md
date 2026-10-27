@@ -287,8 +287,8 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Problem: `contentResolver.openOutputStream(uri)?.use { it.write(…) }` has no error handling. `openOutputStream` throws `FileNotFoundException` when the provider can't open the document, and `write` throws `IOException` when storage is full; either escapes the screen's coroutine scope and kills the process. When the provider returns no stream (`null`), nothing is written but "Backup saved" still shows.
 - Impact: a crash, or an empty file the user thinks is their backup.
 - Reproduce: export to a nearly full phone, or to a cloud folder whose provider fails.
-- Fix (proposal, **waiting for approval**, because it spans 5 files): catch the failure (and the null stream) and show a new message, "Couldn't save the backup." That's one new string in `values`, `values-uz` and `values-ru`, `values-uz-rXN` regenerated, and `SettingsScreen.kt`.
-- Status: Waiting for approval
+- Fix (approved 2026-10-27, spans 5 files): catch the failure (and the null stream) and show a new message, "Couldn't save the backup." That's one new string in `values`, `values-uz` and `values-ru`, `values-uz-rXN` regenerated, and `SettingsScreen.kt`.
+- Status: Fixing
 
 ### AUD-015 [Medium] Leaving Settings or rotating during an import can stop it half-way
 - Location: `app/src/main/java/uz/sakina/ui/settings/SettingsScreen.kt` (`scope.launch { vm.import(file) … }`), `BackupManager.kt:110-163`
@@ -328,12 +328,14 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
   - **A (recommended): include `files/notes/` in `<device-transfer>` only.** A phone-to-phone transfer (cable or Wi-Fi during setup) brings pictures and recordings, and the Google cloud backup stays small and safe. One line in `data_extraction_rules.xml`. Android 12+ only (`backup_rules.xml`, for Android 11 and older, has no such split, so those stay as now). Needs verification on a device that device transfer has no 25 MB limit.
   - **B: include it everywhere.** Pictures come back from Google backup too, but someone with many pictures loses the whole cloud backup without any message.
   - **C: leave the rules, and say so.** A line under the Settings backup card ("Notes pictures and recordings are only in Export"), which is a new string in every language.
-- Status: Question for owner
+- Decision: owner chose **A** (2026-10-27). Decision 198.
+- Fix: `files/notes/` is included in `<device-transfer>`; `<cloud-backup>` and `backup_rules.xml` (Android 11 and older) are unchanged. Google's Auto Backup page describes this exact use ("files that are too large to back up to the cloud but can be transferred between devices") and gives no size limit for device-to-device transfers. On Android 9–11 an `include` with `requireFlags="deviceToDeviceTransfer"` could do the same, but Android 8 doesn't know that attribute and would put the files in the cloud backup, so it's left out. Test `AutoBackupRulesTest` reads both rule files through the app's resources; `aPhoneToPhoneTransferBringsNotesPicturesAndRecordings` failed first (`missing (1): file:notes/`), passes after. Full suite 753/753, lint 0 errors.
+- Status: Fixed (5658fcc). A real transfer between two phones is on the Phase 6 manual checklist.
 
 ## Questions for owner
 
-- **Q4 (AUD-019, Auto Backup):** include Notes pictures and recordings in phone-to-phone transfers only (A, recommended), in the Google cloud backup too (B, which risks the 25 MB limit), or leave them out and say so in Settings (C)?
-- **Q5 (AUD-014):** OK to add one string, "Couldn't save the backup.", in English, Uzbek and Russian (Özbekça regenerated), for a failed export? That touches 5 files.
+- ~~**Q4 (AUD-019, Auto Backup):** include Notes pictures and recordings in phone-to-phone transfers only (A), in the Google cloud backup too (B), or leave them out and say so (C)?~~ Answered 2026-10-27: A. Decision 198.
+- ~~**Q5 (AUD-014):** OK to add one string, "Couldn't save the backup.", in every language for a failed export (5 files)?~~ Answered 2026-10-27: OK.
 - ~~**Q3 (Notes search):** should Find and Notes search treat the Uzbek apostrophes `'`, `ʻ`, `’`, `‘` as the same character, as Quick Add already does?~~ Answered 2026-10-27: leave it as is.
 - ~~**Q2 (Quick Add):** opened for another day, should "tomorrow", "friday", "next week" count from that day (as now) or from the real today (decision 8)?~~ Answered 2026-10-27: the current behaviour is right (adding a task from an upcoming day). Decision 197.
 - ~~**Q1 (AUD-005):** in polar day or night, use the nearest latitude where prayer times exist (65°, recommended), or show those days without prayer times?~~ Answered 2026-10-27: nearest latitude (A).
