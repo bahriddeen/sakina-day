@@ -2,8 +2,10 @@ package uz.sakina.di
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import dagger.Module
@@ -40,9 +42,12 @@ object DataModule {
         override fun millis(): Long = System.currentTimeMillis()
     }
 
+    /** An unreadable settings file starts over with defaults rather than stopping the app (the database is untouched). */
     @Provides @Singleton
     fun settingsStore(@ApplicationContext context: Context): DataStore<Preferences> =
-        PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("settings") }
+        PreferenceDataStoreFactory.create(corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }) {
+            context.preferencesDataStoreFile("settings")
+        }
 
     @Provides @Singleton @SnapshotFile
     fun snapshotFile(@ApplicationContext context: Context): File = File(context.filesDir, "pre-import-snapshot.json")
