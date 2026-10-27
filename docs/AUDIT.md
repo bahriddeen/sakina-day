@@ -18,7 +18,7 @@ _Filled in at Phase 6._
 | 1 Architecture and wiring | Done (2026-10-27): AUD-001…004, R1–R3 |
 | 2 Domain logic | Done (2026-10-27): AUD-005…008; Q1–Q3 answered |
 | 3 Database and settings | Done (2026-10-27): AUD-009, AUD-010 |
-| 4 Backup, import, export | In progress (2026-10-27): 4a backup file ☑ (AUD-011…018) · 4b after import and Auto Backup ◐ (AUD-019 found early) · 4c Notes export and shared text ☐ |
+| 4 Backup, import, export | In progress (2026-10-27): 4a backup file ☑ (AUD-011…018) · 4b after import and Auto Backup ☑ (AUD-019, AUD-020) · 4c Notes export and shared text ☐ |
 | 5 Android platform | Not started |
 | 6 Final verification | Not started |
 
@@ -121,6 +121,12 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **AppSettings:** every field has a default, unknown keys are ignored (`MindfulJson.ignoreUnknownKeys`), and a missing reminder entry is read null-safely. A single unknown enum value wiped everything (AUD-009, fixed), and an unreadable settings file crashed every launch (AUD-010, fixed).
 
 ## Phase 4 notes: backup, import, export (2026-10-27)
+
+### 4b After an import, and Google Auto Backup (2026-10-27)
+- **After an import:** `RescheduleObserver` (settings + activities + nearby overrides, debounced) re-plans prayer and task alarms and refreshes every widget; Qazo's `afterRestore` re-arms its reminders; Pomodoro's `afterRestore` reconciles the timer (the live timer isn't in backups, so an import stops it and cancels its alarm and notification) and refreshes its widget; Notes' `afterRestore` deletes attachment files no note uses. The theme (`ThemeCatalog.byKey`) and app icon (`AppIconSwitcher` follows the setting) change at once, and unknown keys fall back to Ink. Today, Habits, Stats and the rest read Room and settings flows, so they update without a restart. A note locked in an early build comes back unlocked (`withoutLock`, decision 61).
+- **Auto Backup scope:** database, `files/datastore/` and preferences; `cache/` (including `cache/exports`) is never backed up; the undo snapshot (`files/pre-import-snapshot.json`) and the AppCompat language file stay on the phone. Notes attachments: AUD-019 (now in phone-to-phone transfers, decision 198). Per-phone preferences: AUD-020.
+- **After a restore on a new phone:** the setup is skipped because the city came back, and the prompts now ask again when needed (AUD-020). Alarms start when the app is first opened (`MindfulApp` → `RescheduleObserver`, mini-app `restore()`), as for any newly installed app. Restored `alarm_codes.xml` and `qazo_reminders.xml` only list old request codes; cancelling them with `FLAG_NO_CREATE` finds nothing, and old snoozes are dropped as overdue. A Pomodoro that was running when the backup ran finishes at its old deadline on first open (same as a late alarm).
+- **Language after a restore (Low, with AUD-018):** on Android 13+ the system restores the per-app language. On Android 8–12 AppCompat keeps it in a file under `files/` that isn't backed up, so the restored app follows the phone's language, while `AppSettings.language` came back with the old choice; Settings then shows the wrong one (AUD-018, Phase 5).
 
 ### 4a Backup file (validation, round trip, bad input, threading)
 - **Round trip:** importing `docs/demo/sakina-day-demo.json` with all three mini-apps and exporting again gives back every table and every `extras` section field for field. The only differences are `exportedAt` and the defaults newer versions add (`trackHabit` on 21 activities; `todayShortcuts`, `appIcon`, `onboardingDone` in settings). Now a test: `DemoBackupTest.sakinaDayDemoSurvivesExportAndImportFieldByField`, which also re-imports the export on a fresh phone and gets it back byte for byte (b7c432a).
@@ -332,6 +338,14 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Decision: owner chose **A** (2026-10-27). Decision 198.
 - Fix: `files/notes/` is included in `<device-transfer>`; `<cloud-backup>` and `backup_rules.xml` (Android 11 and older) are unchanged. Google's Auto Backup page describes this exact use ("files that are too large to back up to the cloud but can be transferred between devices") and gives no size limit for device-to-device transfers. On Android 9–11 an `include` with `requireFlags="deviceToDeviceTransfer"` could do the same, but Android 8 doesn't know that attribute and would put the files in the cloud backup, so it's left out. Test `AutoBackupRulesTest` reads both rule files through the app's resources; `aPhoneToPhoneTransferBringsNotesPicturesAndRecordings` failed first (`missing (1): file:notes/`), passes after. Full suite 753/753, lint 0 errors.
 - Status: Fixed (5658fcc). A real transfer between two phones is on the Phase 6 manual checklist.
+
+### AUD-020 [Medium] A phone restored from Google backup never asks for notifications or the battery exemption
+- Location: `app/src/main/res/xml/data_extraction_rules.xml`, `backup_rules.xml` (`<include domain="sharedpref" path="." />`); `app/src/main/java/uz/sakina/MainActivity.kt:105-133` (`requestNotificationsOnce`, `askBackgroundOnce`), `ui/onboarding/OnboardingScreen.kt:142-146`
+- Problem: Auto Backup takes every preference file, including `first_run.xml`, where the setup and the first launch record `asked_notifications` and `asked_battery`. On a new phone restored from that backup the city is in the settings, so the setup is skipped (`needsOnboarding`), and `requestNotificationsOnce` finds "already asked" and asks for nothing. The battery exemption is a setting of the phone and never comes back. Android's own docs say the notification permission is usually granted again to a restored app that had it, but not in every case. Nothing outside Settings shows that notifications are off (only `SettingsScreen` checks).
+- Impact: on a new phone, prayer and task reminders can be silently off, or delayed by the maker's battery saver, with no prompt. The user finds out only by missing reminders or opening Settings. Two smaller symptoms come from the same files: `widgets.xml` tells the new phone its widget previews are already published (Android 15+ pickers fall back to the static image until the next update), and `backup_meta.xml` shows the old phone's "last backup" time on the new one.
+- Reproduce: phone A finishes setup → Google backup → set up phone B from it → install Sakina → open it: no notification or battery prompt.
+- Fix: those three files are excluded from the cloud backup, from device transfers and from the Android 11 rules. The prompts already check the current state before asking (`checkSelfPermission`, `isIgnoringBatteryOptimizations`), so a new phone that has the permission isn't asked again. Test `AutoBackupRulesTest.aNewPhoneDoesntTakeTheOldOnesPerPhoneState` failed first (`missing (3)`), passes after. Full suite 757/757, lint 0 errors.
+- Status: Fixed (c18e794). A real restore is on the Phase 6 manual checklist.
 
 ## Questions for owner
 
