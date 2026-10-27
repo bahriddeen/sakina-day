@@ -100,6 +100,28 @@ class BackupManagerTest {
         assertThat(a.backup.hasUndo()).isFalse()
     }
 
+    @Test fun textInEveryScriptSurvivesTheFile() = runBlocking {
+        val a = Env("a")
+        val title = "Qurʼon oʻqish · Çorşanba gʻöğ · Чтение Корана 🕌 \"tafsir\" \\ end"
+        val note = "Первая строка\nIkkinchi qator ʻ’‘\r\n🤲 \"quoted\" \t tab"
+        val id = a.planner.saveActivity(
+            Activity(0, title, Category.SPIRITUAL, Anchor.AfterPrayer(Prayer.FAJR), 15, RecurrenceRule.Daily, day, null, 0, clock.instant()),
+        )
+        uz.sakina.data.NoteRepository(a.db).save(uz.sakina.data.db.NoteOwner.HABIT, id, day, note, clock.instant())
+        a.books.addBook("Saodat asri qissalari — «Ёқубий»", 300, clock.instant())
+        a.settings.update { it.copy(displayName = "Oʻgʻiloy 👋", city = "Санкт-Петербург") }
+
+        // Written and read back the way Settings does: UTF-8 bytes through a file.
+        val bytes = a.backup.exportJson().toByteArray()
+        val b = Env("b")
+        b.backup.import((b.backup.parse(bytes.decodeToString()) as BackupParseResult.Valid).file)
+        assertThat(b.planner.observeActivities().first().single().title).isEqualTo(title)
+        assertThat(uz.sakina.data.NoteRepository(b.db).observe(uz.sakina.data.db.NoteOwner.HABIT, id).first().single().text).isEqualTo(note)
+        assertThat(b.books.observeBooks().first().single().title).isEqualTo("Saodat asri qissalari — «Ёқубий»")
+        assertThat(b.settings.current().displayName).isEqualTo("Oʻgʻiloy 👋")
+        assertThat(b.settings.current().city).isEqualTo("Санкт-Петербург")
+    }
+
     @Test fun aFileSavedWithAByteOrderMarkImports() = runBlocking {
         val a = Env("a").apply { seed() }
         // Some Windows editors put U+FEFF in front of a UTF-8 file they save.
