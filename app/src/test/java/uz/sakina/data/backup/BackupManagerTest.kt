@@ -99,6 +99,20 @@ class BackupManagerTest {
         assertThat(a.backup.hasUndo()).isFalse()
     }
 
+    @Test fun rejectsAnActivityTheAppCouldNotRead() = runBlocking {
+        val a = Env("a").apply { seed() }
+        val json = a.backup.exportJson()
+        assertThat(json).contains("\"anchorPrayer\":\"ISHA\",\"fixedMinuteOfDay\":null")
+        // Sunrise can't anchor a task, and a minute of day runs 0..1439; imported, either would break every read.
+        val sunrise = json.replace("\"anchorPrayer\":\"ISHA\"", "\"anchorPrayer\":\"SUNRISE\"")
+        val midnight = json.replace("\"anchorPrayer\":\"ISHA\",\"fixedMinuteOfDay\":null", "\"anchorPrayer\":null,\"fixedMinuteOfDay\":1440")
+        assertThat(a.backup.parse(sunrise)).isEqualTo(BackupParseResult.Invalid(BackupError.CORRUPT_DATA))
+        assertThat(a.backup.parse(midnight)).isEqualTo(BackupParseResult.Invalid(BackupError.CORRUPT_DATA))
+        // The same activity at 23:59 is fine.
+        assertThat(a.backup.parse(midnight.replace("\"fixedMinuteOfDay\":1440", "\"fixedMinuteOfDay\":1439")))
+            .isInstanceOf(BackupParseResult.Valid::class.java)
+    }
+
     @Test fun resetThenUndoRestoresEverything() = runBlocking {
         val a = Env("a").apply { seed() }
         val before = a.backup.exportJson()

@@ -20,9 +20,9 @@ import uz.sakina.data.db.BookEntity
 import uz.sakina.data.db.MindfulDatabase
 import uz.sakina.data.db.OccurrenceOverrideEntity
 import uz.sakina.data.db.PrayerLogEntity
+import uz.sakina.data.db.toDomain
 import uz.sakina.data.settings.AppSettings
 import uz.sakina.data.settings.SettingsRepository
-import uz.sakina.planner.RuleJson
 import uz.sakina.util.InstantSerializer
 import uz.sakina.util.MindfulJson
 
@@ -94,7 +94,8 @@ class BackupManager @Inject constructor(
             ?: return BackupParseResult.Invalid(BackupError.CORRUPT_DATA)
         val ids = file.activities.map { it.id }.toSet()
         val consistent = file.overrides.all { it.activityId in ids } &&
-            file.activities.all { runCatching { RuleJson.decode(it.ruleJson) }.isSuccess } &&
+            // Everything a read of the activity checks (its rule and anchor), so nothing that imports breaks later.
+            file.activities.all { runCatching { it.toDomain() }.isSuccess } &&
             file.books.all { it.totalPages > 0 && it.currentPage in 0..it.totalPages } &&
             miniApps.all { m -> file.extras[m.key]?.let(m::isValid) ?: true } &&
             file.bookLog.all { log -> log.pages > 0 && file.books.any { it.id == log.bookId } } &&
