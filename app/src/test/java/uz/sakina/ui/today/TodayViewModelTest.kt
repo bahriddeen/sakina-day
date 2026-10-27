@@ -123,6 +123,11 @@ class TodayViewModelTest {
         assertThat(vm.pendingUndo.value).isNull()
     }
 
+    @Test fun aSamarkandCityOnAnUzbekPhoneShowsNoTimezoneNotice() {
+        runBlocking { env.settings.update { it.copy(city = "Buxoro", timezone = "Asia/Samarkand") } }
+        assertThat(vm.ui.await { it?.state?.settings?.timezone == "Asia/Samarkand" }!!.phoneZoneDiffers).isNull()
+    }
+
     @Test fun travellingShowsATimezoneNotice() {
         assertThat(vm.ui.await { it != null }!!.phoneZoneDiffers).isNull()
         phoneZone = java.time.ZoneId.of("Europe/London")

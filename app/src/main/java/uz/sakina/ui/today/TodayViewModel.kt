@@ -36,6 +36,7 @@ import uz.sakina.ui.state.DayState
 import uz.sakina.ui.state.DayStateSource
 import uz.sakina.ui.state.UndoBus
 import uz.sakina.ui.settings.ZoneSource
+import uz.sakina.ui.settings.sameZone
 
 data class TodayUi(
     val state: DayState,
@@ -81,7 +82,7 @@ class TodayViewModel @Inject constructor(
                 isToday = d == s.today,
                 plan = DayPlanner.plan(d, s.schedule(d), s.zone, activities, overrides),
                 prayed = log.map { it.prayer }.toSet(),
-                phoneZoneDiffers = phoneZone.current().id.takeIf { s.hasLocation && it != s.settings.timezone },
+                phoneZoneDiffers = phoneZone.current().id.takeIf { s.hasLocation && !sameZone(it, s.settings.timezone) },
             )
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
