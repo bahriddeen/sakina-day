@@ -18,13 +18,13 @@ _Filled in at Phase 6._
 | 1 Architecture and wiring | Done (2026-10-27): AUD-001…004, R1–R3 |
 | 2 Domain logic | Done (2026-10-27): AUD-005…008; Q1–Q3 answered |
 | 3 Database and settings | Done (2026-10-27): AUD-009, AUD-010 |
-| 4 Backup, import, export | In progress (2026-10-27): 4a backup file ☑ (AUD-011…018) · 4b after import and Auto Backup ☑ (AUD-019, AUD-020) · 4c Notes export and shared text ☐ |
+| 4 Backup, import, export | Done (2026-10-27): AUD-011…023; Q4, Q5 answered |
 | 5 Android platform | Not started |
 | 6 Final verification | Not started |
 
 **Resuming in a new session:** check out `audit/full-review` and read CLAUDE.md, this file and the end of `docs/DECISIONS.md` (195 onward are from this audit). Then pick up at the first phase in the table above that isn't done. Carry-over items:
-- **Phase 4 (backup import validation):** `BackupManager.parse` doesn't check (a) activity anchors (`anchorPrayer = SUNRISE` or `fixedMinuteOfDay` outside 0–1439 make `ActivityEntity.toDomain()` throw on every read), (b) Qazo `dailyGoal` and Pomodoro `dailyGoal` (0 makes the More cards' progress `done / 0`; `FocusSettingsEntity.toDomain()` skips `sanitized()`), (c) Qazo counter baselines (unbounded), (d) Notes notes whose `folderId` isn't in the file's folders, or latitude/longitude ranges in settings. (e) An unknown enum value anywhere in a backup from a newer version rejects the whole file as "corrupt" (settings got `coerceInputValues` in AUD-009; the backup decode didn't). (f) `exportJson` reads the tables outside a transaction.
-- **Phase 5:** AUD-003 (English plurals), AUD-004 (Locate me on Android 8–10). Keep the same rules: a test first, one fix per `fix(AUD-NNN)` commit, update this file after every finding, and checkpoint with the owner after each phase or sub-area.
+- **Phase 4:** done; its carry-over items (a)–(f) are covered by AUD-011…017 and R5.
+- **Phase 5:** AUD-003 (English plurals), AUD-004 (Locate me on Android 8–10), AUD-018 (Settings › Language shows the stored copy), AUD-023 (rotation replays `EXTRA_OPEN`: verify on the emulator, then the one-line fix). AUD-022 (Notes export write failure) needs the owner's OK, since it changes Notes. Keep the same rules: a test first, one fix per `fix(AUD-NNN)` commit, update this file after every finding, and checkpoint with the owner after each phase or sub-area.
 
 ## Baseline (main @ 360ed0e, 2026-10-27, before any change)
 
@@ -89,11 +89,11 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 | Qazo (estimator ranges, counts) | 2 | ☑ (backup values → Phase 4) |
 | Pomodoro (pause/resume, clock change, process death, alarm) | 2, 5 | ◐ logic done; device check in 5 |
 | Notes model and editor (SENTINEL, DocEditor, undo) | 2 | ☑ |
-| Notes export (Markdown, HTML, file names, FileProvider) | 2, 4 | ◐ formats done; files in 4 |
+| Notes export (Markdown, HTML, file names, FileProvider) | 2, 4 | ☑ |
 | Database (schemas, migrations, indexes, orphans, nullability) | 3 | ☑ |
 | Settings (defaults, corrupt blob, unknown keys) | 3 | ☑ |
-| Backup / import / export (round trip, old files, bad input, transaction, after-import refresh) | 4 | ☐ |
-| Google Auto Backup rules and restore | 4, 5 | ☐ |
+| Backup / import / export (round trip, old files, bad input, transaction, after-import refresh) | 4 | ☑ |
+| Google Auto Backup rules and restore | 4, 5 | ☑ rules; a real restore and transfer on the Phase 6 checklist |
 | Onboarding | 5 | ☐ |
 | Notifications and alarms (permission, Doze, refill, boot/time/TZ/update) | 5 | ☐ |
 | Widgets (midnight, edits, import, R8) | 5 | ☐ |
@@ -137,6 +137,12 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **Auto Backup scope:** database, `files/datastore/` and preferences; `cache/` (including `cache/exports`) is never backed up; the undo snapshot (`files/pre-import-snapshot.json`) and the AppCompat language file stay on the phone. Notes attachments: AUD-019 (now in phone-to-phone transfers, decision 198). Per-phone preferences: AUD-020.
 - **After a restore on a new phone:** the setup is skipped because the city came back, and the prompts now ask again when needed (AUD-020). Alarms start when the app is first opened (`MindfulApp` → `RescheduleObserver`, mini-app `restore()`), as for any newly installed app. Restored `alarm_codes.xml` and `qazo_reminders.xml` only list old request codes; cancelling them with `FLAG_NO_CREATE` finds nothing, and old snoozes are dropped as overdue. A Pomodoro that was running when the backup ran finishes at its old deadline on first open (same as a late alarm).
 - **Language after a restore (Low, with AUD-018):** on Android 13+ the system restores the per-app language. On Android 8–12 AppCompat keeps it in a file under `files/` that isn't backed up, so the restored app follows the phone's language, while `AppSettings.language` came back with the old choice; Settings then shows the wrong one (AUD-018, Phase 5).
+
+### 4c Notes export files and shared text (2026-10-27)
+- **FileProvider:** `${applicationId}.notes.files` (not exported, `grantUriPermissions`) with `cache/camera/`, `cache/exports/` and `files/notes/`, which are the only folders the app shares from. Export intents set `FLAG_GRANT_READ_URI_PERMISSION` and `ClipData`, and `createChooser` passes the grant on (checked in `NoteExportTest`). The camera writes into one reused `cache/camera/shot.jpg`.
+- **File names:** `NoteExport.fileName` replaces `\ / : * ? " < > |` and line breaks with spaces, cuts to 60 characters and falls back to "Note", so Cyrillic and Uzbek titles keep their letters and a name stays under the 255-byte limit even in emoji (60 × 4 bytes). Two notes with the same title share one export file; the second overwrites the first, which matters only if the first is still being read. If the 60th character is half of an emoji, the name ends in a stray "?" (Low, cosmetic, left alone). Cleanup: AUD-021. Write failures: AUD-022.
+- **Text shared into the app:** `MainActivity.requestOf` takes `EXTRA_TEXT` from a `text/*` share, ignores blank text, and cuts it at 20,000 characters, silently (it travels as a navigation argument and in saved state, so the cap is deliberate). "/" in the text is safe: the request is split at its first "/" only (`substringAfter`), and Notes takes the rest after "share/". The share clears itself so a rotation doesn't add it twice; other links don't (AUD-023).
+- **Off the main thread:** all four exports write on `Dispatchers.IO`; backup export and import: AUD-013.
 
 ## Phase 2 notes
 
@@ -346,6 +352,28 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Reproduce: phone A finishes setup → Google backup → set up phone B from it → install Sakina → open it: no notification or battery prompt.
 - Fix: those three files are excluded from the cloud backup, from device transfers and from the Android 11 rules. The prompts already check the current state before asking (`checkSelfPermission`, `isIgnoringBatteryOptimizations`), so a new phone that has the permission isn't asked again. Test `AutoBackupRulesTest.aNewPhoneDoesntTakeTheOldOnesPerPhoneState` failed first (`missing (3)`), passes after. Full suite 757/757, lint 0 errors.
 - Status: Fixed (c18e794). A real restore is on the Phase 6 manual checklist.
+
+### AUD-021 [Low] Notes exports pile up in the cache
+- Location: `app/src/main/java/uz/sakina/notes/platform/NoteExport.kt:30` (`exportDir`)
+- Problem: every Share › Export (Markdown, HTML, PDF) and Share Screenshot writes `cache/exports/<title>.<ext>` and nothing ever deletes it. HTML exports carry every picture in Base64 and PDFs draw them in, so these run to megabytes. (The camera's target is one reused file, deleted before each shot.)
+- Impact: storage used by the app grows with every exported title, until Android trims the cache on low storage or the user clears it.
+- Fix: before writing an export, delete exports older than a day (the app it was shared to has read it by then; one from the last hour may still be in flight). Test `NoteExportTest.sharingAnExportClearsOutOnesFromEarlierDays` failed first (the two-day-old file was still there), passes after; the same test checks the chooser's intent carries `FLAG_GRANT_READ_URI_PERMISSION` and the file holds the note. Full suite 759/759, lint 0 errors.
+- Status: Fixed (83dc41b)
+
+### AUD-022 [Low] A Notes export that can't be written crashes the app
+- Location: `app/src/main/java/uz/sakina/notes/ui/editor/NoteEditorScreen.kt:378-383` (`scope.launch { NoteExport.share…(…) }`), `notes/platform/NoteExport.kt:46-72`
+- Problem: `writeText`, `pdf.writeTo` and `bitmap.compress` run without error handling, so an `IOException` (phone full) leaves the editor's coroutine scope and kills the process. A very long note with many pictures could also run out of memory building the HTML (every picture in Base64 in one string).
+- Impact: "Sakina keeps stopping" when exporting on a full phone; the note itself is safe.
+- Fix (proposal, not done: it changes how a Notes screen behaves and needs a new Notes string in every language): catch the failure and show "Couldn't export the note." as a toast, as the editor already does for pictures it can't add.
+- Status: Not fixed (Low; ask before changing Notes)
+
+### AUD-023 [Medium] Rotating the phone replays the notification, tile or widget link that opened the app
+- Location: `app/src/main/java/uz/sakina/MainActivity.kt:52` (`openRequest.value = requestOf(intent)` in `onCreate`), `:90-98` (`requestOf`), `ui/MindfulAppRoot.kt:151-172`
+- Problem: `onCreate` reads `EXTRA_OPEN` from the launch intent every time the activity is created, including recreation after a rotation, a dark-mode switch or a language change (`MainActivity` doesn't handle config changes itself). Only text shares clear themselves (`intent.action = null`, "handled once, not again on recreation"); `EXTRA_OPEN` stays on the intent. `MindfulAppRoot` then navigates again: to the mini-app (`launchSingleTop`) and, for a path, to its screen with no single-top, so "notes/quick" stacks another Quick Note editor.
+- Impact (expected from the code): after opening Qazo from its reminder and going back to Today, turning the phone sends you to Qazo again; after the Quick Note tile, each rotation adds another empty editor to go back through.
+- Reproduce: `adb shell am start -n uz.sakina.app/uz.sakina.MainActivity --es uz.sakina.OPEN notes/quick` → rotate the emulator twice → press Back.
+- Fix (proposal): remove `EXTRA_OPEN` from the intent once read, as the share path does (`intent.removeExtra(EXTRA_OPEN)` in `requestOf`). One line in `MainActivity`.
+- Status: Needs verification on the emulator (Phase 5: deep links and config changes)
 
 ## Questions for owner
 
