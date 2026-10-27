@@ -22,6 +22,8 @@ _Filled in at Phase 6._
 | 5 Android platform | Not started |
 | 6 Final verification | Not started |
 
+**Resuming in a new session:** check out `audit/full-review` and read CLAUDE.md, this file and the end of `docs/DECISIONS.md` (195 onward are from this audit). Then pick up at the first phase in the table above that isn't done. Carry-over items for later phases are under "For Phase 4" in the 2d notes and in the open findings (AUD-003, AUD-004). Keep the same rules: a test first, one fix per `fix(AUD-NNN)` commit, update this file after every finding, and checkpoint with the owner after each phase or sub-area.
+
 ## Baseline (main @ 360ed0e, 2026-10-27, before any change)
 
 | Check | Result |
