@@ -85,7 +85,9 @@ class HabitsViewModel @Inject constructor(
             today = today,
             habits = habits,
             doneDates = doneDates,
-            todayProgress = HabitAnalytics.today(series.map { it.current }.filter { it.kind == HabitKind.BUILD }, doneDates, today, skipped),
+            todayProgress = series.associateBy { it.current.id }.let { byId ->
+                HabitAnalytics.today(series.map { it.current }.filter { it.kind == HabitKind.BUILD }, doneDates, today, skipped) { byId.getValue(it.id) }
+            },
             week = series.associate { s -> s.current.id to HabitAnalytics.weekProgress(s, doneDates.getValue(s.current.id), today, skipped.getValue(s.current.id), weekStart) },
             best = habits.filter { it.streak > 0 }.maxByOrNull { it.streak },
             series = series.associateBy { it.current.id },

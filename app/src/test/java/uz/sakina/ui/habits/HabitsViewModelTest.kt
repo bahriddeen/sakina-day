@@ -69,6 +69,15 @@ class HabitsViewModelTest {
         assertThat(ui.best?.activity?.title).isEqualTo("Morning Dhikr")
     }
 
+    // Rescheduled from next week on (from Upcoming): it is still due today, on its older part (AUD-008).
+    @Test fun aHabitRescheduledFromALaterDayStillCountsTodayInTheRing() = runBlocking {
+        val original = env.planner.getActivity(dhikr)!!
+        env.planner.splitActivity(original, today.plusDays(7), original.copy(rule = RecurrenceRule.Weekly(setOf(1, 3, 5))))
+        env.planner.setStatus(dhikr, today, OccurrenceStatus.DONE, env.now)
+        val ui = vm.ui.await { it != null && it.habits.single().cells.last().done }!!
+        assertThat(ui.todayProgress).isEqualTo(uz.sakina.planner.TodayProgress(done = 1, scheduled = 1))
+    }
+
     @Test fun aDayOffCanBeTickedButDoesNotCountTowardTheStreak() = runBlocking {
         val tueOnly = env.planner.saveActivity(act("Class", RecurrenceRule.Weekly(setOf(2))))
         vm.ui.await { it != null && it.habits.size == 2 }
