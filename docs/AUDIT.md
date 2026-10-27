@@ -17,7 +17,7 @@ _Filled in at Phase 6._
 | 0 Baseline and map | Done (2026-10-27) |
 | 1 Architecture and wiring | Done (2026-10-27): AUD-001…004, R1–R3 |
 | 2 Domain logic | Done (2026-10-27): AUD-005…008; Q1–Q3 answered |
-| 3 Database and settings | In progress |
+| 3 Database and settings | Done (2026-10-27): AUD-009, AUD-010 |
 | 4 Backup, import, export | Not started |
 | 5 Android platform | Not started |
 | 6 Final verification | Not started |
@@ -88,8 +88,8 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 | Pomodoro (pause/resume, clock change, process death, alarm) | 2, 5 | ◐ logic done; device check in 5 |
 | Notes model and editor (SENTINEL, DocEditor, undo) | 2 | ☑ |
 | Notes export (Markdown, HTML, file names, FileProvider) | 2, 4 | ◐ formats done; files in 4 |
-| Database (schemas, migrations, indexes, orphans, nullability) | 3 | ☐ |
-| Settings (defaults, corrupt blob, unknown keys) | 3 | ☐ |
+| Database (schemas, migrations, indexes, orphans, nullability) | 3 | ☑ |
+| Settings (defaults, corrupt blob, unknown keys) | 3 | ☑ |
 | Backup / import / export (round trip, old files, bad input, transaction, after-import refresh) | 4 | ☐ |
 | Google Auto Backup rules and restore | 4, 5 | ☐ |
 | Onboarding | 5 | ☐ |
@@ -109,6 +109,14 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **Time sources:** "today" comes from `DayStateSource` (settings zone) everywhere it decides a day. Direct phone-zone uses are deliberate: geocoder places (decision 106), the auto-backup time shown next to the phone clock, Qazo reminder and Pomodoro clock times (decision 111). Initial `stateIn` values in the Notes and Qazo ViewModels use the phone date until the first emission (same tick); not worth a finding. Phone-zone capture in the `Clock` singleton: AUD-002.
 - **Compose:** screens use `collectAsStateWithLifecycle` (75 places). Only the Glance widgets use `collectAsState`, which is right for Glance. `remember { mutableStateOf(param) }` cases are sheets and dialogs seeded once on open. Settings and onboarding re-read permissions on resume. Lazy lists without keys are only static lists (widget kinds, years, labels). Material icons are only in `IconCatalog` (allowed) and Notes' `Icons.Rounded.Code` (text-format key, allowed). Colour literals are in places the decisions allow: onboarding's photo palette, the widgets backdrop (131), the dial's sun and moon and the streak flame (74), white ticks on fixed habit colours, the scrim, and Quick Add token tints passed through `.readable`. Non-tab scrolling screens pad for the navigation bar (`screenPadding()` or insets). Upcoming uses a fixed 96 dp bottom padding, and sheets inset themselves.
 - **Lint warnings triaged:** `InlinedApi` `FUSED_PROVIDER` is safe (it's a string constant, used only on API 30+ and inside `runCatching`, and only once `isProviderEnabled` returned true). Platform `ExifInterface` is fine at minSdk 26. `LocalContextResourcesRead` (3) is cosmetic, because an in-app language change recreates the activity. `UnusedAttribute` attributes are ignored on older APIs. `PluralsCandidate`: AUD-003. While reading that code: AUD-004.
+
+## Phase 3 notes: database and settings (2026-10-27)
+- **Schema and migrations:** `DB_VERSION` 8, `ALL_MIGRATIONS` 1→8, schemas `1.json`–`8.json`. `MigrationRegistrationTest` checks that every `MIGRATION_x_y` is in the list, that they chain from 1 to the latest, that every schema file exists, and that the app's own builder (`DataModule.database`) opens a version-1 file and keeps its rows. `MigrationTest` runs each step with `runMigrationsAndValidate` against the exported schema (so an upgraded database matches a fresh one) and checks rows survive. Every migration only adds: columns with defaults (`kind DEFAULT 'BUILD'`, `trackHabit DEFAULT 1`, matching the entities' `@ColumnInfo` defaults) or new tables and indexes. Builds leave `8.json` unchanged, so the entities match it. There's no `fallbackToDestructiveMigration`, so a missing step fails loudly instead of wiping data.
+- **Indexes:** occurrence_override PK `(activityId, date)` plus `date` and `movedToDate`; book_log PK `(bookId, date)`; day_note `(ownerType, ownerId, date)`; notes_note `folderId` and `deletedAt`; notes_folder `parentId`; qazo_log `at`; focus_session `startedAt`. Unindexed lookups (`status = 'DONE'` across overrides, `seriesId` across activities) are on small tables.
+- **Whole-table reads:** Habits and habit pages read every DONE, SKIPPED and SLIPPED mark (they need the whole history for streaks and best). Stats reads every DONE mark but uses at most 180 days (R4). Notes list rows leave out the body. Qazo totals are aggregated in SQL. Today, Upcoming and the Today widget read a date range.
+- **Orphans:** activity → overrides `ON DELETE CASCADE`; book → book_log `ON DELETE CASCADE`. Day notes have no foreign key, but every app delete path removes them (`PlannerRepository.deleteWithSnapshot` by series key, `BookRepository.deleteWithSnapshot`). Ids are AUTOINCREMENT, so a new row never picks up an old one's notes. Notes purge deletes attachment files with the rows. The plain `PlannerRepository.deleteActivity` and `BookRepository.delete` (which would leave day notes) are only used by tests (R2).
+- **Nullability:** entity → domain mapping is safe for anything the app writes. Two shapes only a backup file could carry would throw in `ActivityEntity.toDomain()` on every read: `anchorPrayer = SUNRISE` (`Anchor.AfterPrayer` requires a salah) and `fixedMinuteOfDay` outside 0–1439 (`Anchor.Fixed` requires it). `BackupManager.parse` doesn't check them. Carried to Phase 4. The unused `locked`/`sealed` columns stay harmless (`clearLocks` on start and after import).
+- **AppSettings:** every field has a default, unknown keys are ignored (`MindfulJson.ignoreUnknownKeys`), and a missing reminder entry is read null-safely. A single unknown enum value wiped everything (AUD-009, fixed), and an unreadable settings file crashed every launch (AUD-010, fixed).
 
 ## Phase 2 notes
 
@@ -245,5 +253,6 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 ## Recommendations (not implemented)
 
 - **R1 Ticks keep running in the background.** 15 ViewModels share `stateIn(..., SharingStarted.Eagerly, ...)` over `DayStateSource.state`, which is a cold flow with its own per-minute `delay` loop for every collector. They run for as long as the ViewModel lives, even while the app is in the background. Consider `WhileSubscribed(5_000)` with lifecycle-aware collection, or one shared ticker (`shareIn`). `delay` also doesn't count deep sleep, so refreshing on `ON_START` would guarantee a fresh "now" after waking (in practice the app is frozen while cached and the overdue tick runs on unfreeze).
-- **R2 Dead `BookRepository.delete(id)` / `restore(book)`.** Only tests use them; `delete(id)` would leave the book's day notes behind (`day_note` has no foreign key). Remove them, or route them through `deleteWithSnapshot`.
+- **R2 Dead `BookRepository.delete(id)` / `restore(book)` and `PlannerRepository.deleteActivity(id)`.** Only tests use them; both deletes would leave day notes behind (`day_note` has no foreign key). Remove them, or route them through `deleteWithSnapshot`.
+- **R4 Stats reads every DONE mark** (`StatsViewModel` → `observeAllDone()`) though it needs at most the last 180 days; `observeDone(from, to)` exists. Not a problem at today's sizes (years of daily habits are ~10k rows).
 - **R3 `EntryViewModel.save` writes in two transactions** (split/save, then `updateHabitLook`), so observers can see the in-between state for a frame and a process death between them leaves the look unapplied. One repository method doing both in one transaction would be cleaner.
