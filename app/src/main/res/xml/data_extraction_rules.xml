@@ -2,17 +2,25 @@
 <!-- Android 12+: back up the database, settings (DataStore) and preferences to the user's Google account
      and to device-to-device transfers. The pre-import undo snapshot is local only.
      Notes pictures and recordings (files/notes/) go only in device-to-device transfers: the Google backup holds
-     25 MB per app and skips the whole app above that, and a few dozen pictures can pass it. -->
+     25 MB per app and skips the whole app above that, and a few dozen pictures can pass it.
+     Preferences that describe this phone stay on it: whether it already asked for notifications and battery
+     (a new phone must ask again), widget previews it published, and when it was last backed up. -->
 <data-extraction-rules>
     <cloud-backup disableIfNoEncryptionCapabilities="false">
         <include domain="database" path="." />
         <include domain="file" path="datastore/" />
         <include domain="sharedpref" path="." />
+        <exclude domain="sharedpref" path="first_run.xml" />
+        <exclude domain="sharedpref" path="widgets.xml" />
+        <exclude domain="sharedpref" path="backup_meta.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="." />
         <include domain="file" path="datastore/" />
         <include domain="sharedpref" path="." />
         <include domain="file" path="notes/" />
+        <exclude domain="sharedpref" path="first_run.xml" />
+        <exclude domain="sharedpref" path="widgets.xml" />
+        <exclude domain="sharedpref" path="backup_meta.xml" />
     </device-transfer>
 </data-extraction-rules>

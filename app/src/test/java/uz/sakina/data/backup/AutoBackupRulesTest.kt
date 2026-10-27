@@ -13,21 +13,23 @@ import uz.sakina.R
 class AutoBackupRulesTest {
     private val resources = ApplicationProvider.getApplicationContext<android.content.Context>().resources
 
-    /** "domain:path" includes by section ("cloud-backup", "device-transfer" or "full-backup-content"). */
-    private fun includes(id: Int): Map<String, Set<String>> {
+    /** "domain:path" [tag]s ("include" or "exclude") by section ("cloud-backup", "device-transfer" or "full-backup-content"). */
+    private fun rules(id: Int, tag: String): Map<String, Set<String>> {
         val parser = resources.getXml(id)
         val found = mutableMapOf<String, MutableSet<String>>()
         var section = ""
         while (parser.next() != XmlResourceParser.END_DOCUMENT) {
             if (parser.eventType != XmlResourceParser.START_TAG) continue
             when (parser.name) {
-                "include" -> found.getOrPut(section) { mutableSetOf() } +=
+                "include", "exclude" -> if (parser.name == tag) found.getOrPut(section) { mutableSetOf() } +=
                     "${parser.getAttributeValue(null, "domain")}:${parser.getAttributeValue(null, "path")}"
                 else -> section = parser.name
             }
         }
         return found
     }
+
+    private fun includes(id: Int) = rules(id, "include")
 
     private val data = setOf("database:.", "file:datastore/", "sharedpref:.")
 
@@ -41,5 +43,15 @@ class AutoBackupRulesTest {
     @Test fun android11AndOlderBackUpTheDataAlone() {
         // That format has no separate phone-to-phone section to put the attachments in.
         assertThat(includes(R.xml.backup_rules).getValue("full-backup-content")).containsExactlyElementsIn(data)
+    }
+
+    @Test fun aNewPhoneDoesntTakeTheOldOnesPerPhoneState() {
+        // "Already asked for notifications and battery", "widget previews already published", "last backup ran at":
+        // true of the old phone only. Restored, the new phone would never ask for the permissions reminders need.
+        val local = setOf("sharedpref:first_run.xml", "sharedpref:widgets.xml", "sharedpref:backup_meta.xml")
+        val modern = rules(R.xml.data_extraction_rules, "exclude")
+        assertThat(modern["cloud-backup"].orEmpty()).containsExactlyElementsIn(local)
+        assertThat(modern["device-transfer"].orEmpty()).containsExactlyElementsIn(local)
+        assertThat(rules(R.xml.backup_rules, "exclude")["full-backup-content"].orEmpty()).containsExactlyElementsIn(local)
     }
 }

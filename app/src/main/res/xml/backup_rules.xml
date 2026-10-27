@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 and older: same scope as data_extraction_rules.xml. -->
+<!-- Android 11 and older: same scope as data_extraction_rules.xml's cloud backup. -->
 <full-backup-content>
     <include domain="database" path="." />
     <include domain="file" path="datastore/" />
     <include domain="sharedpref" path="." />
+    <exclude domain="sharedpref" path="first_run.xml" />
+    <exclude domain="sharedpref" path="widgets.xml" />
+    <exclude domain="sharedpref" path="backup_meta.xml" />
 </full-backup-content>
