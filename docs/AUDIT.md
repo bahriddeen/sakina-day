@@ -228,6 +228,14 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Fix: decode settings with `coerceInputValues = true` (a copy of `MindfulJson` used only by `SettingsRepository`), so an unknown enum value, or a null for a non-null field, takes that field's default and the rest is kept. Valid blobs decode exactly as before. Map keys and wrong types still fall back as today. The backup file's own decoding is left for Phase 4. Test `SettingsRepositoryTest.anUnknownValueFallsBackWithoutWipingTheOtherSettings` failed first (city was ""), passes after. Full suite 742/742, lint 0 errors.
 - Status: Fixed (2be2166)
 
+### AUD-010 [Medium] An unreadable settings file would crash the app on every launch
+- Location: `app/src/main/java/uz/sakina/di/DataModule.kt:43-45` (`PreferenceDataStoreFactory.create` without `corruptionHandler`)
+- Problem: when the DataStore file can't be parsed, every read of `store.data` throws `CorruptionException`. Settings feed `DayStateSource` (every screen), the theme, the alarm planner and the widgets, so the exception reaches ViewModel scopes and receivers on every start. DataStore writes atomically, so this needs a storage fault or a bad restore of the file, which is rare.
+- Impact: "Sakina keeps stopping" on every launch. The only way out is Settings › Apps › Clear storage, which also deletes the database (every task, habit, book and note) unless the user has a JSON export.
+- Reproduce: replace `files/datastore/settings.preferences_pb` with garbage → launch.
+- Fix: `corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }`. An unreadable file starts over with default settings (setup asks for the city again) and the database is untouched. Test `di/SettingsStoreTest` writes garbage into the app's settings file and reads it through `DataModule.settingsStore`. It failed first with `CorruptionException: Unable to parse preferences proto` and passes after. Full suite 743/743, lint 0 errors.
+- Status: Fixed (fd9380f)
+
 ## Questions for owner
 
 - ~~**Q3 (Notes search):** should Find and Notes search treat the Uzbek apostrophes `'`, `ʻ`, `’`, `‘` as the same character, as Quick Add already does?~~ Answered 2026-10-27: leave it as is.
