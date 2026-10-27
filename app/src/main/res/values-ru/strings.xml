@@ -349,6 +349,12 @@
         <item quantity="other">%1$d книги</item>
     </plurals>
     <plurals name="settings_import_notes">
+        <item quantity="one">%1$d заметка дня</item>
+        <item quantity="few">%1$d заметки дня</item>
+        <item quantity="many">%1$d заметок дня</item>
+        <item quantity="other">%1$d заметки дня</item>
+    </plurals>
+    <plurals name="settings_import_notebook">
         <item quantity="one">%1$d заметка</item>
         <item quantity="few">%1$d заметки</item>
         <item quantity="many">%1$d заметок</item>

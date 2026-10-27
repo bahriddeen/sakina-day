@@ -531,12 +531,13 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
 
 /** What the chosen backup holds, and a last chance to back out: importing replaces everything on the phone. */
 @Composable
-private fun ImportConfirmDialog(file: BackupFile, zone: ZoneId, onCancel: () -> Unit, onReplace: () -> Unit) {
+internal fun ImportConfirmDialog(file: BackupFile, zone: ZoneId, onCancel: () -> Unit, onReplace: () -> Unit) {
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val parts = buildList {
         add(pluralStringResource(R.plurals.settings_import_tasks, file.activities.size, file.activities.size))
         add(pluralStringResource(R.plurals.settings_import_books, file.books.size, file.books.size))
         if (file.notes.isNotEmpty()) add(pluralStringResource(R.plurals.settings_import_notes, file.notes.size, file.notes.size))
+        file.notesInNotes().takeIf { it > 0 }?.let { add(pluralStringResource(R.plurals.settings_import_notebook, it, it)) }
         if (file.hasQazoCounts()) add(stringResource(R.string.settings_import_qazo))
     }
     val date = DateTimeFormatter.ofPattern("EEE d MMM yyyy, HH:mm", locale).format(file.exportedAt.atZone(zone))
@@ -560,6 +561,13 @@ private fun ImportConfirmDialog(file: BackupFile, zone: ZoneId, onCancel: () -> 
         },
         containerColor = Tokens.Card,
     )
+}
+
+/** Notes in the Notes app's section, as its All Notes counts them (Recently Deleted left out); `notes` are day notes. */
+private fun BackupFile.notesInNotes(): Int {
+    val data = extras["notes"] ?: return 0
+    val d = runCatching { uz.sakina.util.MindfulJson.decodeFromJsonElement(uz.sakina.notes.NotesBackupData.serializer(), data) }.getOrNull() ?: return 0
+    return d.notes.count { it.deletedAt == null }
 }
 
 /** The Qazo section of a backup has counts or history in it (it is present, but empty, when the tracker was never used). */

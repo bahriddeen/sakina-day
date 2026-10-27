@@ -333,6 +333,10 @@
         <item quantity="other">%1$d books</item>
     </plurals>
     <plurals name="settings_import_notes">
+        <item quantity="one">%1$d day note</item>
+        <item quantity="other">%1$d day notes</item>
+    </plurals>
+    <plurals name="settings_import_notebook">
         <item quantity="one">%1$d note</item>
         <item quantity="other">%1$d notes</item>
     </plurals>
