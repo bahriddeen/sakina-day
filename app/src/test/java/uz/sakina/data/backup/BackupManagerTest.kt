@@ -100,6 +100,12 @@ class BackupManagerTest {
         assertThat(a.backup.hasUndo()).isFalse()
     }
 
+    @Test fun aFileSavedWithAByteOrderMarkImports() = runBlocking {
+        val a = Env("a").apply { seed() }
+        // Some Windows editors put U+FEFF in front of a UTF-8 file they save.
+        assertThat(a.backup.parse("﻿" + a.backup.exportJson())).isInstanceOf(BackupParseResult.Valid::class.java)
+    }
+
     @Test fun rejectsAnActivityTheAppCouldNotRead() = runBlocking {
         val a = Env("a").apply { seed() }
         val json = a.backup.exportJson()

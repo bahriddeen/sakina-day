@@ -86,7 +86,8 @@ class BackupManager @Inject constructor(
 
     /** Validates the whole file without touching stored data. Heavy for a large file: call it off the main thread. */
     fun parse(json: String): BackupParseResult {
-        val root = runCatching { MindfulJson.parseToJsonElement(json).jsonObject }.getOrNull()
+        // A leading byte-order mark: some Windows editors add one when they save a UTF-8 file.
+        val root = runCatching { MindfulJson.parseToJsonElement(json.removePrefix("\uFEFF")).jsonObject }.getOrNull()
             ?: return BackupParseResult.Invalid(BackupError.NOT_A_BACKUP)
         val version = root["schemaVersion"]?.jsonPrimitive?.intOrNull
             ?: return BackupParseResult.Invalid(BackupError.NOT_A_BACKUP)
