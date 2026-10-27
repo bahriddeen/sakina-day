@@ -18,7 +18,7 @@ _Filled in at Phase 6._
 | 1 Architecture and wiring | Done (2026-10-27): AUD-001…004, R1–R3 |
 | 2 Domain logic | Done (2026-10-27): AUD-005…008; Q1–Q3 answered |
 | 3 Database and settings | Done (2026-10-27): AUD-009, AUD-010 |
-| 4 Backup, import, export | Not started |
+| 4 Backup, import, export | In progress (2026-10-27): 4a backup file ◐ · 4b after import and Auto Backup ☐ · 4c Notes export and shared text ☐ |
 | 5 Android platform | Not started |
 | 6 Final verification | Not started |
 
@@ -119,6 +119,17 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **Orphans:** activity → overrides `ON DELETE CASCADE`; book → book_log `ON DELETE CASCADE`. Day notes have no foreign key, but every app delete path removes them (`PlannerRepository.deleteWithSnapshot` by series key, `BookRepository.deleteWithSnapshot`). Ids are AUTOINCREMENT, so a new row never picks up an old one's notes. Notes purge deletes attachment files with the rows. The plain `PlannerRepository.deleteActivity` and `BookRepository.delete` (which would leave day notes) are only used by tests (R2).
 - **Nullability:** entity → domain mapping is safe for anything the app writes. Two shapes only a backup file could carry would throw in `ActivityEntity.toDomain()` on every read: `anchorPrayer = SUNRISE` (`Anchor.AfterPrayer` requires a salah) and `fixedMinuteOfDay` outside 0–1439 (`Anchor.Fixed` requires it). `BackupManager.parse` doesn't check them. Carried to Phase 4. The unused `locked`/`sealed` columns stay harmless (`clearLocks` on start and after import).
 - **AppSettings:** every field has a default, unknown keys are ignored (`MindfulJson.ignoreUnknownKeys`), and a missing reminder entry is read null-safely. A single unknown enum value wiped everything (AUD-009, fixed), and an unreadable settings file crashed every launch (AUD-010, fixed).
+
+## Phase 4 notes: backup, import, export (2026-10-27)
+
+### 4a Backup file (validation, round trip, bad input, threading)
+- **Round trip:** importing `docs/demo/sakina-day-demo.json` with all three mini-apps and exporting again gives back every table and every `extras` section field for field. The only differences are `exportedAt` and the defaults newer versions add (`trackHabit` on 21 activities; `todayShortcuts`, `appIcon`, `onboardingDone` in settings). Probe in `scratchpad`; a committed test follows (see the AUD-011 commit's neighbours in git log).
+- **Old files:** `mindful-demo-backup.json` imports (`DemoBackupTest`). A file without a mini-app's section leaves that mini-app alone (decision 40, `MiniAppBackupTest`). Unknown keys are ignored (`MindfulJson.ignoreUnknownKeys`), and an unknown `extras` key (a future mini-app) is skipped.
+- **Bad input (probe):** empty text, `[]` and a truncated file → "not a Sakina backup"; `{"schemaVersion":1}` alone → "damaged"; `schemaVersion` 99 → "from a newer version". Parsing never writes. A read that fails or runs out of memory is caught (`runCatching` in the screen and in `parse`), so a huge file gets an error, not a crash.
+- **Import behaviour:** replace only, as the dialog says. Ids are kept, so `seriesId`, overrides, book logs and day notes (keyed by series key) still point at the right rows; importing the same file twice gives the same data. The core tables and every mini-app's `restore` run in one transaction; a failure rolls everything back (seen in the probe).
+- **Values the app never writes but a file can carry:** a sunrise anchor or minute 1440 imports and then breaks every read (AUD-011). Duplicate ids pass the check and fail in the database (AUD-012). A note whose folder isn't in the file shows under All Notes without a folder name, with nothing broken. A latitude of 200 gives prayer times through the AUD-005 fallback, again with nothing broken. Qazo and Pomodoro goals: AUD-016.
+- **A newer version's values (carry-over e):** an enum value this build doesn't know (a new category, calculation method, Qazo kind …) makes the whole file "damaged" (probe: `"category":"HEALTH"`, `"method":"TEHRAN"`). No such version exists yet, so this isn't a bug today: R5.
+- **`exportJson` outside a transaction (carry-over f):** each DAO read is its own query, so an edit landing between them could give an export where, say, an override has no activity. Then `parse` would refuse that file as damaged. It needs an edit during the few milliseconds of an export (from a notification button or the deadline alarm), so it's left as a note.
 
 ## Phase 2 notes
 
@@ -246,6 +257,67 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Fix: `corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }`. An unreadable file starts over with default settings (setup asks for the city again) and the database is untouched. Test `di/SettingsStoreTest` writes garbage into the app's settings file and reads it through `DataModule.settingsStore`. It failed first with `CorruptionException: Unable to parse preferences proto` and passes after. Full suite 743/743, lint 0 errors.
 - Status: Fixed (fd9380f)
 
+### AUD-011 [High] A backup with a sunrise or out-of-range time imports, then the app crashes on every launch
+- Location: `app/src/main/java/uz/sakina/data/backup/BackupManager.kt:97` (`parse`); thrown at `app/src/main/java/uz/sakina/data/db/Mappers.kt:32` → `planner/Model.kt:16,22`
+- Problem: `parse` checks each activity's rule (`RuleJson.decode`) but not its anchor. `ActivityEntity.toDomain()` builds `Anchor.AfterPrayer(SUNRISE)` or `Anchor.Fixed(1440)`, whose `init` blocks throw. So a file with `"anchorPrayer":"SUNRISE"`, or a null prayer with `fixedMinuteOfDay` outside 0–1439, passes the check and imports, and every later read of activities throws `IllegalArgumentException`.
+- Impact: the app crashes on every launch once the import commits. Today, `RescheduleObserver` (started with the app) and the widgets all read activities. Undo is in Settings, which can't be reached, so the only way out is Clear storage. No version of the app writes these values (the checks have been in `Anchor` since the first model commit), so it takes a hand-edited or damaged file.
+- Reproduce: export a backup, change one activity's `anchorPrayer` to `"SUNRISE"`, import it. Probe: `parse=Valid import=ok readActivities=IllegalArgumentException: Sunrise cannot anchor a task`.
+- Fix: `parse` requires every activity to map to the domain model (`toDomain()`, which decodes the rule as before and builds the anchor), so the file is refused as damaged before anything changes. Test `BackupManagerTest.rejectsAnActivityTheAppCouldNotRead` failed first (`expected: Invalid(CORRUPT_DATA) but was: Valid(… anchorPrayer=SUNRISE …)`), passes after. Full suite 744/744, lint 0 errors.
+- Status: Fixed (8b05be3)
+
+### AUD-012 [Medium] An import the database refuses (duplicate ids) crashes the app
+- Location: `app/src/main/java/uz/sakina/ui/settings/SettingsScreen.kt` (`onReplace` → `scope.launch { vm.import(file) … }`), `app/src/main/java/uz/sakina/data/backup/BackupManager.kt:143-160`
+- Problem: `parse` doesn't check that ids are unique, so a file with the same activity twice, the same prayer twice on one day, or two Qazo log entries with one id is accepted. The `@Insert` in `replaceAll` then throws `SQLiteConstraintException`. The transaction rolls back, so no data changes, but nothing catches the exception: it leaves the screen's `rememberCoroutineScope` and kills the process.
+- Impact: tapping Replace crashes the app ("Sakina keeps stopping"). Data is safe, and the Undo snapshot holds the same data. It needs a hand-merged or damaged file.
+- Reproduce: duplicate one object in a backup's `activities` (or `prayerLog`) and import it. Probe: `parse=Valid import=SQLiteConstraintException: UNIQUE constraint failed: activity.id`.
+- Fix: `SettingsViewModel.import` returns false when the database refuses the file (`SQLiteException`), and the screen says "This backup file is damaged." instead of "Backup restored". This covers every table and mini-app, not just the cases found.
+- Status: Fixing
+
+### AUD-013 [Medium] Backup JSON is built and parsed on the main thread
+- Location: `app/src/main/java/uz/sakina/ui/settings/SettingsScreen.kt:181-203` (`rememberCoroutineScope`, so `Dispatchers.Main`), `BackupManager.kt:69-83` (`exportJson`), `:86-107` (`parse`), `:123-136` (`undoLast`, `writeSnapshot`)
+- Problem: export encodes the whole file on the main thread; import parses and decodes it there (`parse` is a plain function called from the screen's scope), and `isValid` decodes each mini-app's section a second time; the undo snapshot written before an import or reset encodes it again. Notes pictures and recordings are in the file as Base64 (decision 67), so a notes library with pictures makes this tens of megabytes.
+- Impact: the screen freezes for a second or more on export, on choosing a file and on Replace, and on an old phone with many pictures it can reach "Sakina isn't responding".
+- Reproduce: Notes with 30+ pictures → Settings › Export, then Import the file.
+- Fix: `exportJson` and `undoLast` do their work on `Dispatchers.Default`, and `SettingsViewModel.parseBackup` becomes a suspend function that parses there. The screen already calls it from a coroutine.
+- Status: Not fixed
+
+### AUD-014 [Medium] Export crashes when the file can't be written, and says "Backup saved" when nothing was written
+- Location: `app/src/main/java/uz/sakina/ui/settings/SettingsScreen.kt:181-186`
+- Problem: `contentResolver.openOutputStream(uri)?.use { it.write(…) }` has no error handling. `openOutputStream` throws `FileNotFoundException` when the provider can't open the document, and `write` throws `IOException` when storage is full; either escapes the screen's coroutine scope and kills the process. When the provider returns no stream (`null`), nothing is written but "Backup saved" still shows.
+- Impact: a crash, or an empty file the user thinks is their backup.
+- Reproduce: export to a nearly full phone, or to a cloud folder whose provider fails.
+- Fix (proposal, **waiting for approval**, because it spans 5 files): catch the failure (and the null stream) and show a new message, "Couldn't save the backup." That's one new string in `values`, `values-uz` and `values-ru`, `values-uz-rXN` regenerated, and `SettingsScreen.kt`.
+- Status: Waiting for approval
+
+### AUD-015 [Medium] Leaving Settings or rotating during an import can stop it half-way
+- Location: `app/src/main/java/uz/sakina/ui/settings/SettingsScreen.kt` (`scope.launch { vm.import(file) … }`), `BackupManager.kt:110-163`
+- Problem: the import runs in the screen's `rememberCoroutineScope`, which is cancelled when the screen leaves the composition: Back, or any activity recreation (rotation, dark mode, a language change; `MainActivity` doesn't handle config changes itself). `replaceAll` commits the transaction, then writes settings, then runs each mini-app's `afterRestore`. A cancellation after the commit skips the rest: the data comes from the file but the settings (city, method, theme, reminders) stay the phone's, Qazo reminders aren't re-armed, and Notes keeps attachment files that no note uses any more.
+- Impact: a half-imported state with no message. More likely with a large notes backup, where the import takes seconds and there's no progress indicator.
+- Reproduce: import a large backup and press Back (or rotate) right after Replace.
+- Fix: `import`, `resetAll` and `undoLast` run under `NonCancellable`, so once started they finish whatever happens to the screen.
+- Status: Not fixed (to verify with a test first)
+
+### AUD-016 [Low] Qazo and Pomodoro goals from a backup aren't range-checked
+- Location: `app/src/main/java/uz/sakina/qazo/data/QazoRepository.kt:179` (`QazoProfileEntity.toDomain`), `app/src/main/java/uz/sakina/focus/data/FocusRepository.kt:69` (`FocusSettingsEntity.toDomain`); used at `qazo/QazoModule.kt:66`, `focus/FocusModule.kt:59`
+- Problem: every app write clamps these (Qazo goal 1–50, Pomodoro lengths 1–180, rounds 1–12, goal 1–24), and the limits haven't changed since they were added, but neither `isValid` nor the read path checks a file's values. A Qazo `dailyGoal` of 0 is accepted (probe: `qazo=0/4117`).
+- Impact: the More card shows "0 of 0 today" and divides by zero for its ring (NaN). Pomodoro lengths of 0 would make sessions end the moment they start.
+- Fix: clamp on read, the same way the writes do (`coerceIn(GOAL_RANGE)`, `sanitized()`). Valid data is unchanged.
+- Status: Not fixed
+
+### AUD-017 [Low] A backup saved with a byte-order mark is "not a Sakina backup"
+- Location: `app/src/main/java/uz/sakina/data/backup/BackupManager.kt:87`
+- Problem: the screen decodes the file as UTF-8 and keeps a leading U+FEFF, and `parseToJsonElement` refuses it (probe: `bom: parse=Invalid(NOT_A_BACKUP)`).
+- Impact: a backup that was opened and saved in an editor that adds a BOM (older Windows Notepad, some Windows tools) can't be imported, and the message says it isn't a backup at all.
+- Fix: `parse` drops a leading BOM.
+- Status: Not fixed
+
+### AUD-018 [Low] Settings › Language shows the stored copy, not the language the app is in
+- Location: `app/src/main/java/uz/sakina/ui/settings/SettingsScreen.kt:408` (`selected = s.language`); `BackupManager.kt:161` (`settings.replace(file.settings)`)
+- Problem: AppCompat keeps the app's language itself (`autoStoreLocales`). `AppSettings.language` is only a copy, written when a language is picked. It is "en" on a phone that got Russian or Uzbek from its system language without a pick (decision 137), and an import, reset or undo overwrites it with the file's value without changing the app's language.
+- Impact: Settings shows "English" ticked while the app is in Russian (or, after importing a backup made in Uzbek, "Oʻzbekcha").
+- Fix (proposal, Phase 5 languages): the row reads the current language the way the setup's picker does (`AppCompatDelegate.getApplicationLocales()`, then the system language).
+- Status: Not fixed (Phase 5)
+
 ## Questions for owner
 
 - ~~**Q3 (Notes search):** should Find and Notes search treat the Uzbek apostrophes `'`, `ʻ`, `’`, `‘` as the same character, as Quick Add already does?~~ Answered 2026-10-27: leave it as is.
@@ -257,4 +329,5 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **R1 Ticks keep running in the background.** 15 ViewModels share `stateIn(..., SharingStarted.Eagerly, ...)` over `DayStateSource.state`, which is a cold flow with its own per-minute `delay` loop for every collector. They run for as long as the ViewModel lives, even while the app is in the background. Consider `WhileSubscribed(5_000)` with lifecycle-aware collection, or one shared ticker (`shareIn`). `delay` also doesn't count deep sleep, so refreshing on `ON_START` would guarantee a fresh "now" after waking (in practice the app is frozen while cached and the overdue tick runs on unfreeze).
 - **R2 Dead `BookRepository.delete(id)` / `restore(book)` and `PlannerRepository.deleteActivity(id)`.** Only tests use them; both deletes would leave day notes behind (`day_note` has no foreign key). Remove them, or route them through `deleteWithSnapshot`.
 - **R4 Stats reads every DONE mark** (`StatsViewModel` → `observeAllDone()`) though it needs at most the last 180 days; `observeDone(from, to)` exists. Not a problem at today's sizes (years of daily habits are ~10k rows).
+- **R5 Backups from a newer version are called "damaged".** `CURRENT_SCHEMA_VERSION` has stayed 1 through database v8 because new fields have defaults, which works. But when a future version adds a value to an enum that backups carry (category, habit kind, calculation method, reminder sound, Qazo or Pomodoro kinds…), this version will refuse the whole file as "damaged" rather than "from a newer version". Either raise `CURRENT_SCHEMA_VERSION` whenever a new enum value can reach a backup, or decode backups with `coerceInputValues` (as settings now are, AUD-009) where a field has a safe default.
 - **R3 `EntryViewModel.save` writes in two transactions** (split/save, then `updateHabitLook`), so observers can see the in-between state for a frame and a process death between them leaves the look unapplied. One repository method doing both in one transaction would be cleaner.
