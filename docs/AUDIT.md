@@ -15,7 +15,7 @@ _Filled in at Phase 6._
 | Phase | Status |
 |---|---|
 | 0 Baseline and map | Done (2026-10-27) |
-| 1 Architecture and wiring | Not started |
+| 1 Architecture and wiring | Done (2026-10-27): AUD-001…004, R1–R3 |
 | 2 Domain logic | Not started |
 | 3 Database and settings | Not started |
 | 4 Backup, import, export | Not started |
@@ -75,7 +75,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 
 | Area | Phases | Status |
 |---|---|---|
-| Wiring: pure domain, repository-only writes, transactions, time sources, Hilt, Compose patterns, lint | 1 | ☐ |
+| Wiring: pure domain, repository-only writes, transactions, time sources, Hilt, Compose patterns, lint | 1 | ☑ |
 | Prayer times (TZ, DST, high latitude, Hijri boundary) | 2 | ☐ |
 | Planner / Today (midnight, after-Isha past midnight, recurrence, overrides) | 2 | ☐ |
 | Habits and series (split, stop/restart, delete/restore, QUIT) | 2 | ☐ |
@@ -99,9 +99,47 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 | Process death, config changes, deep links | 5 | ☐ |
 | Performance (main-thread DB/JSON, recomposition) | 5 | ☐ |
 
+## Phase 1 notes (what was checked and found clean)
+
+- **Pure domain:** `prayer/`, `planner/` (+ `parse/`), `focus/FocusEngine`, `qazo/QazoEstimator`, `notes/doc/` import nothing from Android, AndroidX, Dagger or coroutines. They use `util/MindfulJson` and `util/Serializers`, which are plain kotlinx-serialization.
+- **Writers:** DAOs are touched only by the six repositories, `BackupManager` and the three `MiniAppBackup` classes (in their modules). No ViewModel, composable or receiver calls a DAO, and there are no WorkManager workers. Multi-step repository writes are in `db.withTransaction`. Backup restore runs core tables and every mini-app's `restore` in one transaction (`BackupManager.kt:143`); settings are written after it commits.
+- **Hilt:** Qazo, Focus and Notes each bind `MiniApp`, `MiniAppLifecycle` and `MiniAppBackup` `@IntoSet`.
+- **Time sources:** "today" comes from `DayStateSource` (settings zone) everywhere it decides a day. Direct phone-zone uses are deliberate: geocoder places (decision 106), the auto-backup time shown next to the phone clock, Qazo reminder and Pomodoro clock times (decision 111). Initial `stateIn` values in the Notes and Qazo ViewModels use the phone date until the first emission (same tick); not worth a finding. Phone-zone capture in the `Clock` singleton: AUD-002.
+- **Compose:** screens use `collectAsStateWithLifecycle` (75 places). Only the Glance widgets use `collectAsState`, which is right for Glance. `remember { mutableStateOf(param) }` cases are sheets and dialogs seeded once on open. Settings and onboarding re-read permissions on resume. Lazy lists without keys are only static lists (widget kinds, years, labels). Material icons are only in `IconCatalog` (allowed) and Notes' `Icons.Rounded.Code` (text-format key, allowed). Colour literals are in places the decisions allow: onboarding's photo palette, the widgets backdrop (131), the dial's sun and moon and the streak flame (74), white ticks on fixed habit colours, the scrim, and Quick Add token tints passed through `.readable`. Non-tab scrolling screens pad for the navigation bar (`screenPadding()` or insets). Upcoming uses a fixed 96 dp bottom padding, and sheets inset themselves.
+- **Lint warnings triaged:** `InlinedApi` `FUSED_PROVIDER` is safe (it's a string constant, used only on API 30+ and inside `runCatching`, and only once `isProviderEnabled` returned true). Platform `ExifInterface` is fine at minSdk 26. `LocalContextResourcesRead` (3) is cosmetic, because an in-app language change recreates the activity. `UnusedAttribute` attributes are ignored on older APIs. `PluralsCandidate`: AUD-003. While reading that code: AUD-004.
+
 ## Findings
 
-_None yet._
+### AUD-001 [Critical] Notification "Done" on a task that no longer exists crashes the app
+- Location: `app/src/main/java/uz/sakina/notify/Receivers.kt:178` (ActionReceiver `ACTION_DONE`) → `app/src/main/java/uz/sakina/data/PlannerRepository.kt:167` (`setStatus`)
+- Problem: `setStatus` upserts an `occurrence_override` row without checking the activity exists. The table has a foreign key to `activity` (`Entities.kt:54`) and Room turns foreign keys on (`PRAGMA foreign_keys = ON` in the generated `MindfulDatabase_Impl`), so the insert throws `SQLiteConstraintException`. The receiver runs it in `receiverScope` (`SupervisorJob`, no exception handler, `Receivers.kt:27`), so the exception reaches the thread's default handler and kills the process. `AlarmReceiver` checks `isOccurrenceOpen` before showing a reminder, but nothing checks again when the button is pressed.
+- Impact: "Sakina keeps stopping". The task reminder stays in the shade after the task is deleted (deleting cancels alarms, not posted notifications), and tapping its ✓ Done crashes the app. The same happens after a backup import or reset that removed that task.
+- Reproduce: get a task reminder → open the app and delete that task → tap ✓ Done on the reminder still in the shade.
+- Fix: `setStatus` does nothing when the activity is gone (checked inside its transaction). Test `PlannerRepositoryTest.markingADeletedTaskDoneDoesNothing` failed first with `SQLiteConstraintException: FOREIGN KEY constraint failed`, passes after. Full suite 732/732, lint 0 errors.
+- Status: Fixed (5c6aa8a)
+
+### AUD-002 [Medium] The app clock keeps the phone's old timezone after a timezone change
+- Location: `app/src/main/java/uz/sakina/di/DataModule.kt:31` (`Clock.systemDefaultZone()`); used at `qazo/notify/QazoReminders.kt:103-106` and `focus/platform/FocusController.kt:127`
+- Problem: `Clock.systemDefaultZone()` captures `ZoneId.systemDefault()` once, when the singleton is created. Android updates the default zone when the phone's zone changes, but the captured clock keeps the old one until the process dies. `BootReceiver` reschedules Qazo reminders on `TIMEZONE_CHANGED` (`notify/Receivers.kt:214`) in the same live process, and `QazoReminders.nextTime` computes the wall time with `clock.zone`. Decision 111 says these reminder times follow the phone's clock.
+- Impact: after flying from Tashkent (UTC+5) to Istanbul (UTC+3) a 20:00 Qazo reminder rings at 18:00 local time until the app process is restarted; Pomodoro's "ends at" in its notification shows the old zone's time.
+- Reproduce: app running, set a Qazo reminder, change the phone's timezone in system settings, check `adb shell dumpsys alarm` for the reminder's trigger time.
+- Fix: `DataModule.clock()` now provides a `Clock` whose zone is read from `ZoneId.systemDefault()` on every call (instant and millis unchanged). Test `di/AppClockTest` failed first (`expected: Europe/Istanbul but was: Asia/Tashkent`), passes after. Full suite 733/733, lint 0 errors.
+- Status: Fixed (2113179)
+
+### AUD-003 [Low] English counts without plurals ("1 minutes", "1 pages a day", "1 pomodoros")
+- Location: `app/src/main/res/values/strings.xml` lines 83-85, 135-136, 164, 193, 258, 264, 308, 359, 367, 430-451, 470, 536-538, 573, 630-631, 666-669; `strings_widget.xml` 15, 29 (lint `PluralsCandidate`, 29 strings)
+- Problem: these English strings hard-code a plural noun after `%d`. Russian and Uzbek avoid the problem on purpose (abbreviations like "мин", "стр.", "Книг: %d"; Uzbek nouns don't take a plural after numbers), and `books_count` already has a `_one` twin. Only a few can actually show 1: `book_avg_pages` (1 page a day), `focus_notif_goal_reached` (goal of 1), `qazo_line_average`, `notif_prayer_lead`/`reminders_note_lead` if a 1-minute lead exists.
+- Impact: cosmetic English grammar.
+- Fix: deferred to Phase 5 (strings), converting only the ones that can show 1.
+- Status: Not fixed
+
+### AUD-004 [Medium] "Locate me" on Android 8–10 uses only the last known location
+- Location: `app/src/main/java/uz/sakina/ui/settings/Location.kt:39-40`
+- Problem: `freshLocation()` returns null below API 30 (`getCurrentLocation` is API 30+), so `current()` falls back to `getLastKnownLocation`, which is null on a phone where no app asked for a location recently. There is no `requestSingleUpdate` path for API 26–29.
+- Impact: on older phones "Locate me" (setup and Settings) can fail with "couldn't find location" while location is on and allowed; the user has to pick a city by hand.
+- Reproduce: Android 8–10 device or emulator with no recent location fix → setup › Locate me.
+- Fix: proposal for Phase 5: on API < 30 request one update (`requestSingleUpdate`, deprecated but available) with the same 15 s timeout.
+- Status: Needs verification (old device) · fix proposed for Phase 5
 
 ## Questions for owner
 
@@ -109,4 +147,6 @@ _None yet._
 
 ## Recommendations (not implemented)
 
-_None yet._
+- **R1 Ticks keep running in the background.** 15 ViewModels share `stateIn(..., SharingStarted.Eagerly, ...)` over `DayStateSource.state`, which is a cold flow with its own per-minute `delay` loop for every collector. They run for as long as the ViewModel lives, even while the app is in the background. Consider `WhileSubscribed(5_000)` with lifecycle-aware collection, or one shared ticker (`shareIn`). `delay` also doesn't count deep sleep, so refreshing on `ON_START` would guarantee a fresh "now" after waking (in practice the app is frozen while cached and the overdue tick runs on unfreeze).
+- **R2 Dead `BookRepository.delete(id)` / `restore(book)`.** Only tests use them; `delete(id)` would leave the book's day notes behind (`day_note` has no foreign key). Remove them, or route them through `deleteWithSnapshot`.
+- **R3 `EntryViewModel.save` writes in two transactions** (split/save, then `updateHabitLook`), so observers can see the in-between state for a frame and a process death between them leaves the look unapplied. One repository method doing both in one transaction would be cleaner.
