@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Rule
@@ -111,6 +112,27 @@ class BackupManagerTest {
         // The same activity at 23:59 is fine.
         assertThat(a.backup.parse(midnight.replace("\"fixedMinuteOfDay\":1440", "\"fixedMinuteOfDay\":1439")))
             .isInstanceOf(BackupParseResult.Valid::class.java)
+    }
+
+    @Test fun anImportWhoseScreenGoesAwayStillFinishes() = runBlocking {
+        val a = Env("a").apply { seed() }
+        val file = (a.backup.parse(a.backup.exportJson()) as BackupParseResult.Valid).file
+        val b = Env("b")
+        var job: kotlinx.coroutines.Job? = null
+        // Back or a rotation while the import runs cancels the screen's scope, here half-way through the transaction.
+        val leaving = object : uz.sakina.more.MiniAppBackup {
+            override val key = "leaving"
+            override suspend fun export(): kotlinx.serialization.json.JsonElement = kotlinx.serialization.json.JsonObject(emptyMap())
+            override fun isValid(data: kotlinx.serialization.json.JsonElement) = true
+            override suspend fun restore(data: kotlinx.serialization.json.JsonElement?) { job?.cancel() }
+        }
+        val backup = BackupManager(b.db, b.settings, File(tmp.root, "leaving-snapshot.json"), clock, setOf(leaving))
+        val running = launch { backup.import(file.copy(extras = mapOf("leaving" to kotlinx.serialization.json.JsonObject(emptyMap())))) }
+        job = running
+        running.join()
+        // All of it or none of it, never the file's data with the phone's settings: once started, it finishes.
+        assertThat(b.planner.observeActivities().first().map { it.title }).containsExactly("Gym")
+        assertThat(b.settings.current().city).isEqualTo("Andijon")
     }
 
     @Test fun resetThenUndoRestoresEverything() = runBlocking {

@@ -8,6 +8,7 @@ import javax.inject.Inject
 import javax.inject.Qualifier
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -108,13 +109,17 @@ class BackupManager @Inject constructor(
         )
     }
 
-    /** Replaces all data with [file], keeping a snapshot of the current data for [undoLast]. */
-    suspend fun import(file: BackupFile) {
+    /**
+     * Replaces all data with [file], keeping a snapshot of the current data for [undoLast]. Like [resetAll] and
+     * [undoLast], it finishes once started even if the screen that started it goes away (Back, a rotation): stopping
+     * after the data but before the settings would mix the file with the phone.
+     */
+    suspend fun import(file: BackupFile) = withContext(NonCancellable) {
         writeSnapshot()
         replaceAll(file, clearMissingMiniApps = false)
     }
 
-    suspend fun resetAll() {
+    suspend fun resetAll() = withContext(NonCancellable) {
         writeSnapshot()
         replaceAll(
             BackupFile(CURRENT_SCHEMA_VERSION, clock.instant(), emptyList(), emptyList(), emptyList(), emptyList(), AppSettings()),
@@ -122,12 +127,12 @@ class BackupManager @Inject constructor(
         )
     }
 
-    suspend fun undoLast(): Boolean {
-        val json = withContext(Dispatchers.IO) { snapshotFile.takeIf { it.exists() }?.readText() } ?: return false
-        val parsed = withContext(Dispatchers.Default) { parse(json) } as? BackupParseResult.Valid ?: return false
+    suspend fun undoLast(): Boolean = withContext(NonCancellable) {
+        val json = withContext(Dispatchers.IO) { snapshotFile.takeIf { it.exists() }?.readText() } ?: return@withContext false
+        val parsed = withContext(Dispatchers.Default) { parse(json) } as? BackupParseResult.Valid ?: return@withContext false
         replaceAll(parsed.file, clearMissingMiniApps = false)
         withContext(Dispatchers.IO) { snapshotFile.delete() }
-        return true
+        true
     }
 
     fun hasUndo(): Boolean = snapshotFile.exists()
