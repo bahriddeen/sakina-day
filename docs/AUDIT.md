@@ -19,7 +19,7 @@ _Filled in at Phase 6._
 | 2 Domain logic | Done (2026-10-27): AUD-005…008; Q1–Q3 answered |
 | 3 Database and settings | Done (2026-10-27): AUD-009, AUD-010 |
 | 4 Backup, import, export | Done (2026-10-27): AUD-011…023; Q4, Q5 answered |
-| 5 Android platform | In progress (2026-10-27): 5a links, config changes, process death ☑ (AUD-023…026) · 5b notifications and alarms ☑ (AUD-027) · 5c widgets, app icon, onboarding ☐ · 5d strings, location, performance ☐ |
+| 5 Android platform | In progress (2026-10-27): 5a links, config changes, process death ☑ (AUD-023…026) · 5b notifications and alarms ☑ (AUD-027) · 5c widgets, app icon, onboarding ☑ (no new findings) · 5d strings, location, performance ☐ |
 | 6 Final verification | Not started |
 
 **Resuming in a new session:** check out `audit/full-review` and read CLAUDE.md, this file and the end of `docs/DECISIONS.md` (195 onward are from this audit). Then pick up at the first phase in the table above that isn't done. Carry-over items:
@@ -94,12 +94,12 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 | Settings (defaults, corrupt blob, unknown keys) | 3 | ☑ |
 | Backup / import / export (round trip, old files, bad input, transaction, after-import refresh) | 4 | ☑ |
 | Google Auto Backup rules and restore | 4, 5 | ☑ rules; a real restore and transfer on the Phase 6 checklist |
-| Onboarding | 5 | ☐ |
+| Onboarding | 5 | ☑ (5c) |
 | Notifications and alarms (permission, Doze, refill, boot/time/TZ/update) | 5 | ☑ (5b); a firing on the emulator in Phase 6 |
-| Widgets (midnight, edits, import, R8) | 5 | ☐ |
+| Widgets (midnight, edits, import, R8) | 5 | ☑ (5c) |
 | Themes (contrast, literals) | 1, 5 | ☐ |
 | Languages (format args, plurals, both Uzbek alphabets, Russian) | 5 | ☐ |
-| App icon aliases | 5 | ☐ |
+| App icon aliases | 5 | ☑ (5c) |
 | Process death, config changes, deep links | 5 | ☑ (5a) |
 | Performance (main-thread DB/JSON, recomposition) | 5 | ☐ |
 
@@ -138,6 +138,11 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **Permission denied:** `post` checks `areNotificationsEnabled`, Qazo and Pomodoro check `POST_NOTIFICATIONS`, so nothing crashes and nothing posts. The setup and the first launch ask; every step can be skipped (decisions 121–122); Settings shows notifications off with a fix button. Today doesn't, which is the documented design. A restored phone now asks again (AUD-020).
 - **Buttons:** Done on a task that no longer exists (AUD-001, fixed); a reminder for a task done or skipped meanwhile isn't shown (`isOccurrenceOpen`); a button cancels its notification first.
 - **Channels:** created at every start (names follow the language); sounds are fixed at creation, which is AUD-027.
+
+### 5c Widgets, app icon, setup (2026-10-27)
+- **Widgets:** a non-waking `RTC` alarm redraws every placed widget at the start of each minute (`WidgetTicker`, cancelled when none is placed; with the screen off it waits until the screen comes on), which also covers midnight; edits, settings changes and imports refresh them through `RescheduleObserver`, the Pomodoro widget on every timer step, and the maintenance alarm, boot, time and update broadcasts refresh them too. Release build on the emulator (with the branch's changes): the two Today widgets, the Pomodoro widget and the Next prayer widget each draw their own content, so the R8 keep rules still separate the widget classes. `proguard-rules.pro` is untouched by the audit.
+- **App icon:** the system resolves exactly one launcher entry and one text-share target, `uz.sakina.app/uz.sakina.AppIconInk` (`cmd package query-activities`). `AppIconSwitcher` enables the target before disabling the rest, follows the setting at every start and after a restore or import, and falls back to Ink for unknown keys; `AppIconsTest` covers a fresh install, a pick and a restored setting. Component states survive updates, and no alias was renamed.
+- **Setup:** shown only when the setup was never finished and there's no city (`needsOnboarding`), decided once per launch and kept in saved state, so picking a city mid-way doesn't end it; its step is `rememberSaveable`. Location denied or unavailable says so and offers the city list (Android 8–10: AUD-004). Skipping every step leaves the app without a city, as decided (122). If the app is closed for good after a city was picked, the next launch skips the setup and the first-launch prompt asks for notifications instead (the setup didn't mark them asked). A restored phone: AUD-020. Covered by `OnboardingTest` (6 cases); not run on the emulator, since that needs wiping the app's data.
 
 ## Phase 4 notes: backup, import, export (2026-10-27)
 
