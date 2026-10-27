@@ -19,7 +19,7 @@ _Filled in at Phase 6._
 | 2 Domain logic | Done (2026-10-27): AUD-005…008; Q1–Q3 answered |
 | 3 Database and settings | Done (2026-10-27): AUD-009, AUD-010 |
 | 4 Backup, import, export | Done (2026-10-27): AUD-011…023; Q4, Q5 answered |
-| 5 Android platform | In progress (2026-10-27): 5a links, config changes, process death ☑ (AUD-023…026) · 5b notifications and alarms ☑ (AUD-027 waiting) · 5c widgets, app icon, onboarding ☐ · 5d strings, location, performance ☐ |
+| 5 Android platform | In progress (2026-10-27): 5a links, config changes, process death ☑ (AUD-023…026) · 5b notifications and alarms ☑ (AUD-027) · 5c widgets, app icon, onboarding ☐ · 5d strings, location, performance ☐ |
 | 6 Final verification | Not started |
 
 **Resuming in a new session:** check out `audit/full-review` and read CLAUDE.md, this file and the end of `docs/DECISIONS.md` (195 onward are from this audit). Then pick up at the first phase in the table above that isn't done. Carry-over items:
@@ -426,11 +426,13 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
   - **A (recommended): pin the two ids** with `res/values/public.xml` (`<public type="raw" name="adhan1" id="0x7f100000"/>`, same for adhan2), so every future build keeps the numbers existing channels already hold, plus a unit test that fails if `R.raw.adhan1`/`adhan2` ever differ from them. Two small files; no change for anyone today. I'd verify with `aapt2 dump` that the release APK keeps them, and that the adhan still plays on the emulator.
   - **B: name-based URIs** (`android.resource://uz.sakina.app/raw/adhan1`) with new channel ids (`…_v2`) and the old ones deleted. Stable from then on, but it resets each user's own settings for the prayer channels (importance, Do Not Disturb, vibration), and the resource shrinker must keep the names.
   - **C: only the tripwire test,** so whoever changes resources finds out before shipping.
-- Status: Waiting for approval
+- Decision: owner chose **A** (2026-10-27).
+- Fix: `res/values/public.xml` turned out not to be honoured in an app module (tried: the ids didn't move), so the ids are pinned with aapt2's own `--stable-ids` (`app/adhan-resource-ids.txt`, `uz.sakina.app:raw/adhan1 = 0x7f100000`, `…adhan2 = 0x7f100001`, passed through `androidResources.additionalParameters`). The names must use the application id; with the namespace `uz.sakina` aapt2 reserved the ids but didn't apply them. Gradle tracks the file's path, not its contents, which is fine for a file that must never change. Test `AdhanSoundIdsTest` checks `R.raw.adhan1`/`adhan2` and the URIs `Channels` builds. Shown to work by adding a raw file named before `adhan1`: without the pin the test failed (`expected: 2131755008 but was: 2131755009`); with it adhan1 stayed `0x7f100000` and the new file took `0x7f100002`. Release APK (`aapt2 dump`): `0x7f100000 raw/adhan1`, `0x7f100001 raw/adhan2`, as before. On the emulator the prayer channels still hold `…/2131755008` and `…/2131755009`, and Settings › Prayer reminders › Fajr › Play started the app's `MediaPlayer` (usage NOTIFICATION) from that URI. Full suite 765/765, lint 0 errors.
+- Status: Fixed (09b3ed6)
 
 ## Questions for owner
 
-- **Q6 (AUD-027, adhan channel sounds):** pin the adhan resource ids with `public.xml` plus a test (A, recommended), move to name-based sounds on new channels (B, resets the prayer channels' settings), or only add the test (C)?
+- ~~**Q6 (AUD-027, adhan channel sounds):** pin the ids (A), name-based sounds on new channels (B), or only a test (C)?~~ Answered 2026-10-27: A.
 - ~~**Q4 (AUD-019, Auto Backup):** include Notes pictures and recordings in phone-to-phone transfers only (A), in the Google cloud backup too (B), or leave them out and say so (C)?~~ Answered 2026-10-27: A. Decision 198.
 - ~~**Q5 (AUD-014):** OK to add one string, "Couldn't save the backup.", in every language for a failed export (5 files)?~~ Answered 2026-10-27: OK.
 - ~~**Q3 (Notes search):** should Find and Notes search treat the Uzbek apostrophes `'`, `ʻ`, `’`, `‘` as the same character, as Quick Add already does?~~ Answered 2026-10-27: leave it as is.
