@@ -220,6 +220,14 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Fix: `HabitAnalytics.today` takes the same optional `schedule` as `HabitStats.summarize`; the Habits view model passes each habit's series. Test `HabitsViewModelTest.aHabitRescheduledFromALaterDayStillCountsTodayInTheRing` failed first (`TodayProgress(done=0, scheduled=0)`), passes after. Full suite 741/741, lint 0 errors.
 - Status: Fixed (973e6d3)
 
+### AUD-009 [Medium] One unknown value in the settings wipes every setting and brings setup back
+- Location: `app/src/main/java/uz/sakina/data/settings/SettingsRepository.kt:30-31`
+- Problem: settings are one JSON blob. `decode` falls back to a fresh `AppSettings()` whenever decoding throws, and kotlinx throws for a single enum value this build doesn't know (`MindfulJson` ignores unknown keys but doesn't coerce values). The next `update` then writes those defaults over the stored blob, so the loss is permanent. Realistic triggers: an enum constant renamed or removed in a future version (`CalcMethod`, `AdhanSound`, `HighLatRule`, `ReminderMode`, `WeekStart`, `Appearance`, `LocationMode`, `Madhhab`), or a value added in a newer version reaching an older one.
+- Impact: city, coordinates, method, reminders, theme, language and the rest silently reset. `onboardingDone` and the city go too, so the first-run setup appears again and prayer reminders stop until a city is chosen.
+- Reproduce: store `{"city":"Andijon",…,"method":"TEHRAN","onboardingDone":true}` as the settings blob → `SettingsRepository.current().city` is "".
+- Fix: decode settings with `coerceInputValues = true` (a copy of `MindfulJson` used only by `SettingsRepository`), so an unknown enum value, or a null for a non-null field, takes that field's default and the rest is kept. Valid blobs decode exactly as before. Map keys and wrong types still fall back as today. The backup file's own decoding is left for Phase 4. Test `SettingsRepositoryTest.anUnknownValueFallsBackWithoutWipingTheOtherSettings` failed first (city was ""), passes after. Full suite 742/742, lint 0 errors.
+- Status: Fixed (2be2166)
+
 ## Questions for owner
 
 - ~~**Q3 (Notes search):** should Find and Notes search treat the Uzbek apostrophes `'`, `ʻ`, `’`, `‘` as the same character, as Quick Add already does?~~ Answered 2026-10-27: leave it as is.
