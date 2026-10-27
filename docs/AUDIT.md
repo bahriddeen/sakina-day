@@ -288,7 +288,8 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Impact: a crash, or an empty file the user thinks is their backup.
 - Reproduce: export to a nearly full phone, or to a cloud folder whose provider fails.
 - Fix (approved 2026-10-27, spans 5 files): catch the failure (and the null stream) and show a new message, "Couldn't save the backup." That's one new string in `values`, `values-uz` and `values-ru`, `values-uz-rXN` regenerated, and `SettingsScreen.kt`.
-- Status: Fixing
+- Fix: the write moved into `writeBackup(resolver, uri, json)` beside the screen, which returns false when the document can't be opened, the write fails, or the provider gives no stream; the screen then shows "Couldn't save the backup." ("Zaxirani saqlab boʻlmadi.", "Не удалось сохранить копию."). Tests `BackupWriteTest` (Robolectric's registered output streams): `aFullPhoneIsReportedNotThrown` and `aDocumentTheProviderCantOpenIsReportedNotThrown` failed first with the `IOException` / `FileNotFoundException` escaping, pass after; `theDocumentGetsTheBackup` checks the bytes. A document left half-written by a failed write stays in the folder the user picked (the provider owns it). Full suite 756/756, lint 0 errors.
+- Status: Fixed (2fd1b5f)
 
 ### AUD-015 [Medium] Leaving Settings or rotating during an import can stop it half-way
 - Location: `app/src/main/java/uz/sakina/ui/settings/SettingsScreen.kt` (`scope.launch { vm.import(file) … }`), `BackupManager.kt:110-163`
