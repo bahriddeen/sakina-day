@@ -16,7 +16,7 @@ _Filled in at Phase 6._
 |---|---|
 | 0 Baseline and map | Done (2026-10-27) |
 | 1 Architecture and wiring | Done (2026-10-27): AUD-001…004, R1–R3 |
-| 2 Domain logic | Not started |
+| 2 Domain logic | In progress: 2a time and prayers done; next 2b planner and habits |
 | 3 Database and settings | Not started |
 | 4 Backup, import, export | Not started |
 | 5 Android platform | Not started |
@@ -76,7 +76,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 | Area | Phases | Status |
 |---|---|---|
 | Wiring: pure domain, repository-only writes, transactions, time sources, Hilt, Compose patterns, lint | 1 | ☑ |
-| Prayer times (TZ, DST, high latitude, Hijri boundary) | 2 | ☐ |
+| Prayer times (TZ, DST, high latitude, Hijri boundary) | 2 | ◐ AUD-005 waiting for approval |
 | Planner / Today (midnight, after-Isha past midnight, recurrence, overrides) | 2 | ☐ |
 | Habits and series (split, stop/restart, delete/restore, QUIT) | 2 | ☐ |
 | Stats (zero division, >100%, streaks over splits and gaps, boundaries) | 2 | ☐ |
@@ -107,6 +107,16 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **Time sources:** "today" comes from `DayStateSource` (settings zone) everywhere it decides a day. Direct phone-zone uses are deliberate: geocoder places (decision 106), the auto-backup time shown next to the phone clock, Qazo reminder and Pomodoro clock times (decision 111). Initial `stateIn` values in the Notes and Qazo ViewModels use the phone date until the first emission (same tick); not worth a finding. Phone-zone capture in the `Clock` singleton: AUD-002.
 - **Compose:** screens use `collectAsStateWithLifecycle` (75 places). Only the Glance widgets use `collectAsState`, which is right for Glance. `remember { mutableStateOf(param) }` cases are sheets and dialogs seeded once on open. Settings and onboarding re-read permissions on resume. Lazy lists without keys are only static lists (widget kinds, years, labels). Material icons are only in `IconCatalog` (allowed) and Notes' `Icons.Rounded.Code` (text-format key, allowed). Colour literals are in places the decisions allow: onboarding's photo palette, the widgets backdrop (131), the dial's sun and moon and the streak flame (74), white ticks on fixed habit colours, the scrim, and Quick Add token tints passed through `.readable`. Non-tab scrolling screens pad for the navigation bar (`screenPadding()` or insets). Upcoming uses a fixed 96 dp bottom padding, and sheets inset themselves.
 - **Lint warnings triaged:** `InlinedApi` `FUSED_PROVIDER` is safe (it's a string constant, used only on API 30+ and inside `runCatching`, and only once `isProviderEnabled` returned true). Platform `ExifInterface` is fine at minSdk 26. `LocalContextResourcesRead` (3) is cosmetic, because an in-app language change recreates the activity. `UnusedAttribute` attributes are ignored on older APIs. `PluralsCandidate`: AUD-003. While reading that code: AUD-004.
+
+## Phase 2 notes
+
+### 2a Time and prayers (2026-10-27)
+- **Day boundaries:** `DaySchedule` runs midnight to midnight via `atStartOfDay(zone)`, so a DST day is 23 or 25 hours. Prayer times are instants. Fixed-time tasks go through `LocalDateTime.atZone`, which moves a time in a DST gap forward and picks the earlier offset in an overlap, without crashing. Today follows the date at midnight unless another day was picked, and picking today goes back to following it (`TodayScreen.kt:122`). Books, Notes, Qazo and Pomodoro "today" follow `DayStateSource.day`.
+- **After Isha past midnight:** chained tasks get instants after midnight and stay on the calendar day they belong to (the documented calendar-day model). `DayScheduleFactory.next()` doesn't look back at yesterday's Isha when it falls after midnight. That only happens with a hand-picked "middle of the night" rule at 46–48°, so it's left as is.
+- **Settings zone ≠ phone zone:** schedules, "today" and times shown use the settings zone. Travel detection: AUD-006.
+- **High latitudes:** the decision-109 default (one-seventh above 48°) works. Above about 65.7° in polar day or night the library returns no times: AUD-005.
+- **Hijri:** the civil date plus the offset (decisions 15 and the calendar-day update), so there's no boundary issue. `HijrahDate` only covers 1882–2174, which no screen can reach.
+- **Pomodoro:** remaining time is always `endsAt − now`. Pause stores what's left and resume sets a new `endsAt`. A late alarm finishes at the deadline and auto-starts from now. The screen clamps to the planned length when the clock is set back. Daily counts use the settings zone (sessions since today's start).
 
 ## Findings
 
@@ -141,9 +151,27 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Fix: proposal for Phase 5: on API < 30 request one update (`requestSingleUpdate`, deprecated but available) with the same 15 s timeout.
 - Status: Needs verification (old device) · fix proposed for Phase 5
 
+### AUD-005 [Critical] The app crashes on launch above about 65.7° latitude during polar day and polar night
+- Location: `app/src/main/java/uz/sakina/prayer/AdhanPrayerTimesSource.kt:32-40`
+- Problem: when the sun doesn't rise or set, adhan 1.2.1 can't compute sunrise or sunset and returns `null` for **every** time, whatever the high-latitude rule. `compute()` calls `t.fajr.toInstant()` and the other five without a null check, so it throws `NullPointerException`. It runs from `DayState.from` → `DayScheduleFactory.schedule`, which Today (the start screen), the widgets, the alarm planner and Upcoming all use. I checked it against the library with a probe (`scratchpad/adhan/P.java`): for 21 Jun and 21 Dec, Norilsk 69.35°N and Murmansk 68.97°N give `fajr=null sunrise=null … isha=null` with all three rules. Arkhangelsk 64.5°N is fine all year. The cut-off is about 65.7°N: at 66°, the sun's lowest point on 21 June is −0.56°, and sunset needs −0.83°.
+- Impact: anyone whose saved place is above the Arctic Circle (Murmansk, Norilsk, Vorkuta, Salekhard, Novy Urengoy, Tromsø …, many of them Russian-speaking Muslims, including Central Asian workers) can't open the app for weeks to months each summer and winter. The city can come from "Locate me" or a place search. Decision 18 ("the prayer library always applies a rule") isn't true at these latitudes.
+- Reproduce: Settings › location search "Norilsk" (or set lat 69.35, lng 88.2) with the phone's date in June or December → Today crashes.
+- Fix (proposal, **waiting for approval**, because it changes how prayer times are found (decision 18 / 109)):
+  - **A (recommended): nearest latitude.** When adhan returns null for a day, compute that day again at the same longitude with the latitude clamped to ±65° (the nearest latitude where every time exists, close to the "nearest city where day and night are distinct" rule many fatwas use). It's one function in `AdhanPrayerTimesSource`, plus a test for Norilsk in June and December. Reminders and the dial keep working.
+  - **B: no prayer times on those days.** Treat the day as having no schedule (like no location: prayer cards without times, no adhan alarms). That needs `DaySchedule?` handled in `DayScheduleFactory.currentPeriod/next` and their callers (more than 3 files).
+- Status: Waiting for approval
+
+### AUD-006 [High] Users in Samarkand, Bukhara and 7 other Uzbek cities always see "Your phone is now on Asia/Tashkent"
+- Location: `app/src/main/java/uz/sakina/ui/today/TodayViewModel.kt:84`, `app/src/main/java/uz/sakina/ui/settings/TravelUpdater.kt:29`; city data `ui/settings/Location.kt:83-92`
+- Problem: the offline city list gives 9 Uzbek cities (Samarqand, Buxoro, Qarshi, Navoiy, Termiz, Xiva, Nukus, …) the zone `Asia/Samarkand`. Android puts every phone in Uzbekistan on `Asia/Tashkent`: the emulator's `tzlookup.xml` has `<country code="uz" default="Asia/Tashkent">` with `Asia/Samarkand notafter="686091600000" repl="Asia/Tashkent"`, so `Asia/Samarkand` is never used after 1991. Today shows the travel card whenever the phone zone's id differs from the saved one, and `TravelUpdater` treats it as travel too. The two zones have had the same offset since 1992.
+- Impact: a permanent card at the top of Today, "Your phone is now on Asia/Tashkent · Prayer times are still for Samarqand. Update your location if you have travelled." It can't be dismissed, and picking the city again brings it back. This hits most of western and southern Uzbekistan when the city is chosen from the list (the setup suggests these cities). Prayer times themselves are right.
+- Reproduce: setup or Settings › city "Buxoro" on a phone with automatic time zone in Uzbekistan → Today.
+- Fix: `sameZone(phone, saved)` in `TravelUpdater.kt` treats `Asia/Samarkand` as `Asia/Tashkent` (Android's own replacement); Today's card and `TravelUpdater` both use it. Stored settings and the city list are unchanged. Tests `TravelUpdaterTest.aSamarkandCityOnAnUzbekPhoneIsNotTravel` (was `NEEDS_ATTENTION`) and `TodayViewModelTest.aSamarkandCityOnAnUzbekPhoneShowsNoTimezoneNotice` (was `Asia/Tashkent`) failed first, pass after. Full suite 735/735, lint 0 errors.
+- Status: Fixed (a77ffa9)
+
 ## Questions for owner
 
-_None yet._
+- **Q1 (AUD-005):** in polar day or night, use the nearest latitude where prayer times exist (65°, recommended), or show those days without prayer times?
 
 ## Recommendations (not implemented)
 
