@@ -19,12 +19,12 @@ _Filled in at Phase 6._
 | 2 Domain logic | Done (2026-10-27): AUD-005…008; Q1–Q3 answered |
 | 3 Database and settings | Done (2026-10-27): AUD-009, AUD-010 |
 | 4 Backup, import, export | Done (2026-10-27): AUD-011…023; Q4, Q5 answered |
-| 5 Android platform | Not started |
+| 5 Android platform | In progress (2026-10-27): 5a links, config changes, process death ◐ · 5b notifications and alarms ☐ · 5c widgets, app icon, onboarding ☐ · 5d strings, location, performance ☐ |
 | 6 Final verification | Not started |
 
 **Resuming in a new session:** check out `audit/full-review` and read CLAUDE.md, this file and the end of `docs/DECISIONS.md` (195 onward are from this audit). Then pick up at the first phase in the table above that isn't done. Carry-over items:
 - **Phase 4:** done; its carry-over items (a)–(f) are covered by AUD-011…017 and R5.
-- **Phase 5:** AUD-003 (English plurals), AUD-004 (Locate me on Android 8–10), AUD-018 (Settings › Language shows the stored copy), AUD-023 (rotation replays `EXTRA_OPEN`: verify on the emulator, then the one-line fix). Phase 6 device checklist so far: a phone-to-phone transfer (AUD-019), a Google restore asking for permissions again (AUD-020), a PDF export and a failed export on a full phone (AUD-022). Keep the same rules: a test first, one fix per `fix(AUD-NNN)` commit, update this file after every finding, and checkpoint with the owner after each phase or sub-area.
+- **Phase 5:** AUD-003 (English plurals), AUD-004 (Locate me on Android 8–10), AUD-018 (Settings › Language shows the stored copy). Phase 6 device checklist so far: a phone-to-phone transfer (AUD-019), a Google restore asking for permissions again (AUD-020), a PDF export and a failed export on a full phone (AUD-022). Keep the same rules: a test first, one fix per `fix(AUD-NNN)` commit, update this file after every finding, and checkpoint with the owner after each phase or sub-area.
 
 ## Baseline (main @ 360ed0e, 2026-10-27, before any change)
 
@@ -372,8 +372,9 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Problem: `onCreate` reads `EXTRA_OPEN` from the launch intent every time the activity is created, including recreation after a rotation, a dark-mode switch or a language change (`MainActivity` doesn't handle config changes itself). Only text shares clear themselves (`intent.action = null`, "handled once, not again on recreation"); `EXTRA_OPEN` stays on the intent. `MindfulAppRoot` then navigates again: to the mini-app (`launchSingleTop`) and, for a path, to its screen with no single-top, so "notes/quick" stacks another Quick Note editor.
 - Impact (expected from the code): after opening Qazo from its reminder and going back to Today, turning the phone sends you to Qazo again; after the Quick Note tile, each rotation adds another empty editor to go back through.
 - Reproduce: `adb shell am start -n uz.sakina.app/uz.sakina.MainActivity --es uz.sakina.OPEN notes/quick` → rotate the emulator twice → press Back.
-- Fix (proposal): remove `EXTRA_OPEN` from the intent once read, as the share path does (`intent.removeExtra(EXTRA_OPEN)` in `requestOf`). One line in `MainActivity`.
-- Status: Needs verification on the emulator (Phase 5: deep links and config changes)
+- Verified on the emulator (API 37, release build of `main`): Quick Note tile link, rotate to landscape and back, then Back presses went editor → Folders → editor → Folders → editor → Folders → More → Today: each rotation stacked a Folders list and an editor (`MindfulAppRoot` navigates to the mini-app's route with `launchSingleTop`, but the top was the editor, so Folders was pushed again too).
+- Fix: `onCreate` takes the request only on a fresh start: `openRequestAtCreate(intent, restored = savedInstanceState != null)`. Removing the extra alone wouldn't do, because after Android frees the app the system recreates it with the original launch intent and the saved back stack. `onNewIntent` is unchanged. Test `OpenRequestTest.aRecreatedActivityDoesntOpenItAgain` failed first (`expected: null but was: notes/quick`), passes after. On the emulator with the branch build, the same steps give editor → Folders → More → Today, as without rotating. Also checked: a link to the running app opens Qazo; an unknown id (`nosuchapp/x/y`) is ignored; an unknown Notes path opens Notes; no crash. Full suite 762/762, lint 0 errors, `assembleRelease` builds.
+- Status: Fixed (29ebad3)
 
 ## Questions for owner
 
