@@ -66,9 +66,10 @@ private fun FocusTimer.toEntity(): FocusStateEntity = when (this) {
     is FocusTimer.Paused -> FocusStateEntity(1, FocusStatus.PAUSED, mode, round, startedAt, null, remainingMs, plannedMs, label)
 }
 
+/** Sanitized as on every save, for values only a backup file could bring. */
 internal fun FocusSettingsEntity.toDomain() = FocusSettings(
     focusMin, shortBreakMin, longBreakMin, roundsUntilLongBreak, dailyGoal, autoStartBreaks, autoStartFocus, sound, vibrate, keepScreenOn,
-)
+).sanitized()
 
 internal fun FocusSettings.toEntity() = FocusSettingsEntity(
     1, focusMin, shortBreakMin, longBreakMin, roundsUntilLongBreak, dailyGoal, autoStartBreaks, autoStartFocus, sound, vibrate, keepScreenOn,

@@ -176,7 +176,9 @@ object QazoStats {
         entries.filter { it.kind == QazoLogKind.MADE_UP && it.at.atZone(zone).toLocalDate() == day }.sumOf { it.count }
 }
 
-internal fun QazoProfileEntity.toDomain() = QazoProfile(birthDate, gender, pubertyAge, startAge, avgHayzDays, includeWitr, dailyGoal)
+/** The goal is clamped as on every save, for a value only a backup file could bring. */
+internal fun QazoProfileEntity.toDomain() =
+    QazoProfile(birthDate, gender, pubertyAge, startAge, avgHayzDays, includeWitr, dailyGoal.coerceIn(QazoProfile.GOAL_RANGE))
 
 internal fun QazoProfile.toEntity() =
     QazoProfileEntity(1, birthDate, gender, pubertyAge, startAge, avgHayzDays, includeWitr, dailyGoal)
