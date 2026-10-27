@@ -338,6 +338,7 @@
     </plurals>
     <string name="settings_import_done">Zaxira tiklandi</string>
     <string name="settings_export_done">Zaxira saqlandi</string>
+    <string name="settings_export_failed">Zaxirani saqlab boʻlmadi.</string>
     <string name="settings_import_invalid">Bu fayl Sakina zaxirasi emas.</string>
     <string name="settings_import_newer">Bu zaxira Sakinaning yangiroq versiyasidan.</string>
     <string name="settings_import_corrupt">Zaxira fayli buzilgan.</string>

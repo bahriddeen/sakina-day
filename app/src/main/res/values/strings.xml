@@ -332,6 +332,7 @@
     </plurals>
     <string name="settings_import_done">Backup imported</string>
     <string name="settings_export_done">Backup saved</string>
+    <string name="settings_export_failed">Couldn’t save the backup.</string>
     <string name="settings_import_invalid">This file is not a Sakina backup.</string>
     <string name="settings_import_newer">This backup is from a newer version of Sakina.</string>
     <string name="settings_import_corrupt">This backup file is damaged.</string>

@@ -346,6 +346,7 @@
     </plurals>
     <string name="settings_import_done">Копия импортирована</string>
     <string name="settings_export_done">Копия сохранена</string>
+    <string name="settings_export_failed">Не удалось сохранить копию.</string>
     <string name="settings_import_invalid">Этот файл не является копией Sakina.</string>
     <string name="settings_import_newer">Эта копия сделана в более новой версии Sakina.</string>
     <string name="settings_import_corrupt">Файл копии повреждён.</string>

@@ -122,6 +122,18 @@ data class SettingsCallbacks(
     val openWidgets: () -> Unit = {},
 )
 
+/** Writes an export into the document the user picked; false when it couldn't be (the provider refused it, or the phone is full). */
+internal suspend fun writeBackup(resolver: android.content.ContentResolver, uri: android.net.Uri, json: String): Boolean =
+    withContext(Dispatchers.IO) {
+        try {
+            resolver.openOutputStream(uri)?.use { it.write(json.toByteArray()); true } ?: false
+        } catch (e: java.io.IOException) {
+            false
+        } catch (e: SecurityException) {
+            false
+        }
+    }
+
 private fun notificationsOn(context: Context) = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
 private fun hasLocationPermission(context: Context) =
@@ -153,6 +165,7 @@ fun SettingsScreen(
     val msg = mapOf(
         "located_fail" to stringResource(R.string.settings_location_failed),
         "exported" to stringResource(R.string.settings_export_done),
+        "export_failed" to stringResource(R.string.settings_export_failed),
         "imported" to stringResource(R.string.settings_import_done),
         "invalid" to stringResource(R.string.settings_import_invalid),
         "newer" to stringResource(R.string.settings_import_newer),
@@ -180,9 +193,7 @@ fun SettingsScreen(
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) scope.launch {
-            val json = vm.exportJson()
-            withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) } }
-            say("exported")
+            say(if (writeBackup(context.contentResolver, uri, vm.exportJson())) "exported" else "export_failed")
         }
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
