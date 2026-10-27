@@ -16,7 +16,7 @@ _Filled in at Phase 6._
 |---|---|
 | 0 Baseline and map | Done (2026-10-27) |
 | 1 Architecture and wiring | Done (2026-10-27): AUD-001…004, R1–R3 |
-| 2 Domain logic | In progress: 2a time and prayers, 2b planner/habits/stats done; next 2c Quick Add |
+| 2 Domain logic | In progress: 2a–2d done (time/prayers, planner/habits/stats, Quick Add, Qazo/Pomodoro); next 2e Notes |
 | 3 Database and settings | Not started |
 | 4 Backup, import, export | Not started |
 | 5 Android platform | Not started |
@@ -82,8 +82,8 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 | Stats (zero division, >100%, streaks over splits and gaps, boundaries) | 2 | ☑ |
 | Quick Add parser (en, ru, uz both alphabets, match positions, 12am/pm) | 2 | ☑ (Q2 open) |
 | Books | 2, 3 | ☐ |
-| Qazo (estimator ranges, counts) | 2 | ☐ |
-| Pomodoro (pause/resume, clock change, process death, alarm) | 2, 5 | ☐ |
+| Qazo (estimator ranges, counts) | 2 | ☑ (backup values → Phase 4) |
+| Pomodoro (pause/resume, clock change, process death, alarm) | 2, 5 | ◐ logic done; device check in 5 |
 | Notes model and editor (SENTINEL, DocEditor, undo) | 2 | ☐ |
 | Notes export (Markdown, HTML, file names, FileProvider) | 2, 4 | ☐ |
 | Database (schemas, migrations, indexes, orphans, nullability) | 3 | ☐ |
@@ -132,6 +132,12 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **Today:** recomputed from `DayStateSource` on every keystroke; a draft typed before midnight and added after keeps the day it showed. Empty or blank input gives no draft (Add disabled); emoji-only is a valid title. An end date before the start is dropped.
 - **Left alone (Low):** "29 feb" in a non-leap year isn't recognised and stays in the title (safer than guessing 28 Feb 2027 or 29 Feb 2028). A fixed time already past today is accepted without warning (already listed under "Still open" in DECISIONS).
 - **Question for owner (Q2):** Quick Add opened for another day (Today showing Friday, or Upcoming's +) counts typed relative words from that day: "tomorrow" means the day after Friday (`QuickAddViewModel.kt:87`). Decision 8 says relative words count from today's calendar date. Intended?
+
+### 2d Qazo and Pomodoro (2026-10-27)
+- **QazoEstimator:** periods are inclusive on both ends (`QazoPeriod.days`). `paint` clamps every period to the window, so periods outside it, or with the end before the start, add nothing. Each day is counted once (prayed before hayz and nifas). Hayz over 10 days and nifas over 40 are clamped, with a note. Someone younger than the puberty age gets 0 days. A start age far in the future counts until today (with a note). Puberty age is checked against 9–18, and start before puberty is refused. Birth dates centuries back stay within `Int` (`ByteArray(days)` is at most ~1 MB).
+- **Counts:** the count sheet caps each prayer at 999,999 (`QazoScreen.kt:500-501`), so `baselineFor` and the six-prayer total can't overflow from the UI. Made-up and missed counts are refused at 0 or less, and `setRemaining` floors at 0. A negative baseline after "set to 0" is consistent (`remaining` floors at 0).
+- **Pomodoro (with 2a):** the deadline is an exact `RTC_WAKEUP` alarm that survives the process being killed. `FocusReceiver` runs `onDeadline` with `goAsync`. App start, boot, update, clock and timezone changes call `restore()` → `reconcile`, which finishes a session past its deadline or re-arms a running one. All actions go through one mutex and one transaction (`FocusRepository.update`). An import stops a live timer (its state isn't backed up) and cancels its alarm and notification.
+- **For Phase 4:** a backup's Qazo `dailyGoal` and Pomodoro `dailyGoal` aren't checked by `isValid` or clamped on read (`FocusSettingsEntity.toDomain()` skips `sanitized()`), so a file with 0 would make the More cards' progress `done / 0`. Counter baselines from a file are unbounded.
 
 ## Findings
 
