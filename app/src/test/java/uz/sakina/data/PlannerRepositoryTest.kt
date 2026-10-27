@@ -228,6 +228,14 @@ class PlannerRepositoryTest {
         assertThat(notes.observe(uz.sakina.data.db.NoteOwner.HABIT, id).first().single().text).isEqualTo("Rained, ran anyway")
     }
 
+    // A reminder left in the shade after its task was deleted: its Done button must not crash (AUD-001).
+    @Test fun markingADeletedTaskDoneDoesNothing() = runBlocking {
+        val id = repo.saveActivity(activity("Gym"))
+        repo.deleteActivity(id)
+        repo.setStatus(id, day, OccurrenceStatus.DONE, now)
+        assertThat(repo.observeDone(day, day).first()).isEmpty()
+    }
+
     @Test fun oneNotePerDayAndAnEmptyNoteRemovesIt() = runBlocking {
         val notes = NoteRepository(db)
         notes.save(uz.sakina.data.db.NoteOwner.HABIT, 7, day, "first", now)
