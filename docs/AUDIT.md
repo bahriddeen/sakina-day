@@ -8,14 +8,14 @@ Running log of the full pre-release audit. A new session should be able to conti
 
 ## Summary
 
-Audit of `main` @ 360ed0e on branch `audit/full-review`, 27 Oct 2026. **28 findings: 24 fixed, 4 open (all Low).** Each fix is its own `fix(AUD-NNN)` commit with a test that failed first. On the tip: 768 tests pass (731 at the start), lint 0 errors (unchanged), the release build is signed and smoke-tested on the emulator. `main` hasn't moved since the branch was made.
+Audit of `main` @ 360ed0e on branch `audit/full-review`, 27 Oct 2026. **28 findings: 26 fixed, 2 open (both Low).** Each fix is its own `fix(AUD-NNN)` commit with a test that failed first. On the tip: 772 tests pass (731 at the start), lint 0 errors (unchanged), the release build is signed and smoke-tested on the emulator. `main` hasn't moved since the branch was made.
 
 | Severity | Found | Fixed | Open |
 |---|---|---|---|
 | Critical | 2 | 2 | 0 |
 | High | 3 | 3 | 0 |
 | Medium | 14 | 14 | 0 |
-| Low | 9 | 5 | 4 |
+| Low | 9 | 7 | 2 |
 
 **The ones that mattered most**
 - Crashes: the notification's Done on a deleted task (AUD-001); launch above the Arctic Circle in polar day and night (AUD-005, decision 195); every launch after importing a file with a sunrise anchor (AUD-011); an import the database refuses (AUD-012); an export that can't be written (AUD-014); a Notes export on a full phone (AUD-022).
@@ -24,8 +24,7 @@ Audit of `main` @ 360ed0e on branch `audit/full-review`, 27 Oct 2026. **28 findi
 - Silent failures: a restored phone never asking for notifications (AUD-020); Locate me on Android 8–10 (AUD-004); the adhan sound's resource number, pinned so no future build can silence it on installed phones (AUD-027, decision 199).
 
 **Open**
-- **Waiting for your approval:** AUD-003 (Low): five English strings that can read "1 pages", "1 pomodoros", "every 1 days" need plurals in every language (about 8 files, Q7).
-- **Not fixed (Low):** AUD-025 (rotating closes Quick Add), AUD-026 (the dial's labels at 200% text, a look decision), AUD-028 (the import dialog counts day notes as "notes" and doesn't mention the Notes app).
+- **Not fixed (Low):** AUD-025 (rotating closes Quick Add and loses its text), AUD-026 (the dial's labels at 200% text, a look decision).
 
 **Top recommendations** (not implemented; see Recommendations)
 1. **Before publishing anywhere:** replace Todoist's completion sound (decision 193 says Todoist owns it). On Google Play, `USE_EXACT_ALARM` is reserved for alarm-clock and calendar apps, so expect to justify it (decision 19).
@@ -63,7 +62,7 @@ Audit of `main` @ 360ed0e on branch `audit/full-review`, 27 Oct 2026. **28 findi
 | 5 Android platform | Done (2026-10-27): AUD-018, AUD-004, AUD-023…027 fixed; AUD-025, AUD-026 Low open; AUD-003 waiting (Q7) |
 | 6 Final verification | Done (2026-10-27): suite, lint, release, smoke test; AUD-028 |
 
-**Resuming in a new session:** every phase is done (see Summary). Next: the owner's go-ahead to merge into `main` as CLAUDE.md says (`--no-ff`, then the full suite and lint on the merged tip, then push), and the open Low items (Q7 / AUD-003 waits for approval). The manual checklist in the Summary is for real phones. Run `lintDebug` and `assembleRelease` as separate Gradle commands (5a notes).
+**Resuming in a new session:** every phase is done (see Summary). Next: the owner's go-ahead to merge into `main` as CLAUDE.md says (`--no-ff`, then the full suite and lint on the merged tip, then push). Open: AUD-025, AUD-026 (Low). The manual checklist in the Summary is for real phones. Run `lintDebug` and `assembleRelease` as separate Gradle commands (5a notes).
 
 ## Baseline (main @ 360ed0e, 2026-10-27, before any change)
 
@@ -490,8 +489,8 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Location: `app/src/main/java/uz/sakina/ui/settings/SettingsScreen.kt:539` (`file.notes.size` with `settings_import_notes`)
 - Problem: seen in the Phase 6 smoke test: "22 tasks and habits · 4 books · 6 notes · Qazo counts" for a file holding 7 notes in the Notes app. `file.notes` is the habit and book day notes; the Notes app's notes, folders and attachments travel in `extras["notes"]` and aren't counted, while Qazo is ("Qazo counts").
 - Impact: someone checking the dialog before Replace may think part of their Notes is missing, or that the file has no Notes at all.
-- Fix (proposal, not done: new strings in every language): call these "day notes", and add "N notes in Notes" from the Notes section, as Qazo has its line.
-- Status: Not fixed (Low)
+- Fix (approved by the owner 2026-10-27): `settings_import_notes` says "day note(s)" in English and "заметка дня" in Russian (Uzbek already said "izoh", which the Notes app calls "qayd"); a new `settings_import_notebook` ("7 notes", "7 ta qayd", "7 заметок") counts the Notes section's notes as All Notes does, leaving out Recently Deleted. Test `ImportDialogTest.dayNotesAndTheNotesAppAreCountedApart` (a real export with one day note and three Notes notes, one deleted) failed first (no "1 day note"), passes after. On the emulator the dialog now reads "22 tasks and habits · 4 books · 6 day notes · 7 notes · Qazo counts" (then cancelled). Full suite 772/772, lint 0 errors.
+- Status: Fixed (32b3a86)
 
 ## Questions for owner
 

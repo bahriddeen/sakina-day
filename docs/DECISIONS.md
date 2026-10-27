@@ -334,3 +334,5 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
     - **Notes exports are cleared from the cache after a day;** the app they were shared to has them by then (AUD-021).
     - **Two new messages:** "Couldn't save the backup." when an export can't be written, and "Couldn't export the note." for a Notes export (AUD-014, 022).
     - **Settings › Language shows the language the app is in,** the one picked in the app or else the phone's, not a stored copy (AUD-018).
+    - **Counts of one read right in English** ("every day", "every week", "1 page a day", "1 pomodoro"), with Russian forms that follow the number ("каждый 21 день", "из 8 помидоров") (AUD-003, the owner's go-ahead).
+    - **The import dialog counts day notes and the Notes app apart:** "6 day notes · 7 notes" (AUD-028, the owner's go-ahead).
