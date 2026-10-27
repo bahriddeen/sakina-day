@@ -11,6 +11,7 @@ import java.time.LocalDate
 
 class AdhanPrayerTimesSource(private val settings: PrayerSettings) : PrayerTimesSource {
     private val coordinates = Coordinates(settings.latitude, settings.longitude)
+    private val nearest = Coordinates(settings.latitude.coerceIn(-NEAREST_LATITUDE, NEAREST_LATITUDE), settings.longitude)
     private val params: CalculationParameters = settings.method.toAdhan().parameters.apply {
         madhab = when (settings.madhhab) {
             Madhhab.HANAFI -> Madhab.HANAFI
@@ -28,8 +29,13 @@ class AdhanPrayerTimesSource(private val settings: PrayerSettings) : PrayerTimes
         cache.getOrPut(date) { compute(date) }
     }
 
+    /**
+     * In polar day or night the sun neither sets nor rises, and the library then gives no times at all; on the days
+     * around them the sun stays so low that it puts Asr after Maghrib. Those days take the times of the nearest
+     * latitude that has every time in order, at the same longitude.
+     */
     private fun compute(date: LocalDate): CivilPrayerTimes {
-        val t = PrayerTimes(coordinates, DateComponents(date.year, date.monthValue, date.dayOfMonth), params)
+        val t = checkNotNull(timesAt(coordinates, date) ?: timesAt(nearest, date)) { "No prayer times at $nearest on $date" }
         return CivilPrayerTimes(
             date = date,
             fajr = t.fajr.toInstant(),
@@ -40,7 +46,17 @@ class AdhanPrayerTimesSource(private val settings: PrayerSettings) : PrayerTimes
             isha = t.isha.toInstant(),
         )
     }
+
+    private fun timesAt(at: Coordinates, date: LocalDate): PrayerTimes? =
+        PrayerTimes(at, DateComponents(date.year, date.monthValue, date.dayOfMonth), params)
+            .takeIf { t ->
+                val times = listOf(t.fajr, t.sunrise, t.dhuhr, t.asr, t.maghrib, t.isha)
+                times.all { it != null } && times.zipWithNext().all { (a, b) -> a.before(b) }
+            }
 }
+
+/** Degrees north or south up to which the sun rises and sets on every day of the year. */
+private const val NEAREST_LATITUDE = 65.0
 
 private fun CalcMethod.toAdhan(): CalculationMethod = when (this) {
     CalcMethod.MWL -> CalculationMethod.MUSLIM_WORLD_LEAGUE
