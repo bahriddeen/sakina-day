@@ -80,7 +80,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 | Planner / Today (midnight, after-Isha past midnight, recurrence, overrides) | 2 | ☑ |
 | Habits and series (split, stop/restart, delete/restore, QUIT) | 2 | ☑ |
 | Stats (zero division, >100%, streaks over splits and gaps, boundaries) | 2 | ☑ |
-| Quick Add parser (en, ru, uz both alphabets, match positions, 12am/pm) | 2 | ☑ (Q2 open) |
+| Quick Add parser (en, ru, uz both alphabets, match positions, 12am/pm) | 2 | ☑ |
 | Books | 2, 3 | ☐ |
 | Qazo (estimator ranges, counts) | 2 | ☑ (backup values → Phase 4) |
 | Pomodoro (pause/resume, clock change, process death, alarm) | 2, 5 | ◐ logic done; device check in 5 |
@@ -131,7 +131,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **Times:** `clock()` maps 12am → 00:00, 12pm → 12:00, "в 12 ночи" → 00:00, "в 12 дня" → 12:00; "at 0am", "24:00", "25:00" are left as text, so no minute 1440 reaches `Anchor.Fixed`. Durations 1–1440.
 - **Today:** recomputed from `DayStateSource` on every keystroke; a draft typed before midnight and added after keeps the day it showed. Empty or blank input gives no draft (Add disabled); emoji-only is a valid title. An end date before the start is dropped.
 - **Left alone (Low):** "29 feb" in a non-leap year isn't recognised and stays in the title (safer than guessing 28 Feb 2027 or 29 Feb 2028). A fixed time already past today is accepted without warning (already listed under "Still open" in DECISIONS).
-- **Question for owner (Q2):** Quick Add opened for another day (Today showing Friday, or Upcoming's +) counts typed relative words from that day: "tomorrow" means the day after Friday (`QuickAddViewModel.kt:87`). Decision 8 says relative words count from today's calendar date. Intended?
+- **Question for owner (Q2):** Quick Add opened for another day (Today showing Friday, or Upcoming's +) counts typed relative words from that day: "tomorrow" means the day after Friday (`QuickAddViewModel.kt:87`). Decision 8 says relative words count from today's calendar date. Owner: the current behaviour is right (decision 197).
 
 ### 2d Qazo and Pomodoro (2026-10-27)
 - **QazoEstimator:** periods are inclusive on both ends (`QazoPeriod.days`). `paint` clamps every period to the window, so periods outside it, or with the end before the start, add nothing. Each day is counted once (prayed before hayz and nifas). Hayz over 10 days and nifas over 40 are clamped, with a note. Someone younger than the puberty age gets 0 days. A start age far in the future counts until today (with a note). Puberty age is checked against 9–18, and start before puberty is refused. Birth dates centuries back stay within `Int` (`ByteArray(days)` is at most ~1 MB).
@@ -211,7 +211,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 
 ## Questions for owner
 
-- **Q2 (Quick Add):** opened for another day, should "tomorrow", "friday", "next week" count from that day (as now) or from the real today (decision 8)? Low; no change made.
+- ~~**Q2 (Quick Add):** opened for another day, should "tomorrow", "friday", "next week" count from that day (as now) or from the real today (decision 8)?~~ Answered 2026-10-27: the current behaviour is right (adding a task from an upcoming day). Decision 197.
 - ~~**Q1 (AUD-005):** in polar day or night, use the nearest latitude where prayer times exist (65°, recommended), or show those days without prayer times?~~ Answered 2026-10-27: nearest latitude (A).
 
 ## Recommendations (not implemented)
