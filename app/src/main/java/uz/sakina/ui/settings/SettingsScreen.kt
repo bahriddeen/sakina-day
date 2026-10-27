@@ -254,7 +254,7 @@ fun SettingsScreen(
             onCancel = { pendingImport = null },
             onReplace = {
                 pendingImport = null
-                scope.launch { vm.import(file); say("imported") }
+                scope.launch { say(if (vm.import(file)) "imported" else "corrupt") }
             },
         )
     }

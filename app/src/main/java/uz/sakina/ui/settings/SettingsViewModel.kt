@@ -1,5 +1,6 @@
 package uz.sakina.ui.settings
 
+import android.database.sqlite.SQLiteException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -63,7 +64,13 @@ class SettingsViewModel @Inject constructor(
 
     fun parseBackup(json: String): BackupParseResult = backup.parse(json)
 
-    suspend fun import(file: BackupFile) = backup.import(file)
+    /** False when the database refuses the file (say, an id used twice); the import's transaction then changed nothing. */
+    suspend fun import(file: BackupFile): Boolean = try {
+        backup.import(file)
+        true
+    } catch (e: SQLiteException) {
+        false
+    }
 
     suspend fun reset() = backup.resetAll()
 

@@ -96,4 +96,14 @@ class SettingsViewModelTest {
         assertThat(vm.parseBackup(json)).isInstanceOf(BackupParseResult.Valid::class.java)
         assertThat(vm.ui.await { it != null }!!.prayersOn).isEqualTo(5)
     }
+
+    @Test fun aFileTheDatabaseRefusesIsReportedAndChangesNothing() = runBlocking {
+        env.planner.saveActivity(Activity(0, "Gym", Category.PHYSICAL, Anchor.AfterPrayer(Prayer.ISHA), 90, RecurrenceRule.Daily, LocalDate.of(2026, 10, 1), null, 0, env.now))
+        val file = (vm.parseBackup(vm.exportJson()) as BackupParseResult.Valid).file
+        // The same activity twice: the check accepts it, the database's primary key doesn't.
+        val twice = file.copy(activities = file.activities + file.activities.map { it.copy(title = "Run") })
+        assertThat(vm.import(twice)).isFalse()
+        assertThat(env.planner.observeActivities().first().map { it.title }).containsExactly("Gym")
+        assertThat(vm.import(file)).isTrue()
+    }
 }
