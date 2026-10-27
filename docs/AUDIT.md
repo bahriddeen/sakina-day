@@ -278,8 +278,8 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Problem: export encodes the whole file on the main thread; import parses and decodes it there (`parse` is a plain function called from the screen's scope), and `isValid` decodes each mini-app's section a second time; the undo snapshot written before an import or reset encodes it again. Notes pictures and recordings are in the file as Base64 (decision 67), so a notes library with pictures makes this tens of megabytes.
 - Impact: the screen freezes for a second or more on export, on choosing a file and on Replace, and on an old phone with many pictures it can reach "Sakina isn't responding".
 - Reproduce: Notes with 30+ pictures → Settings › Export, then Import the file.
-- Fix: `exportJson` and `undoLast` do their work on `Dispatchers.Default`, and `SettingsViewModel.parseBackup` becomes a suspend function that parses there. The screen already calls it from a coroutine.
-- Status: Not fixed
+- Fix: `exportJson` and `undoLast` do their work on `Dispatchers.Default`, and `SettingsViewModel.parseBackup` becomes a suspend function that parses there. The screen already calls it from a coroutine. Test `SettingsViewModelTest.backupJsonIsBuiltAndCheckedOffTheMainThread` (a probe mini-app records the thread its `export` and `isValid` run on) failed first (both on `SDK 35 Main Thread`), passes after. Full suite 746/746, lint 0 errors.
+- Status: Fixed (15e57a7)
 
 ### AUD-014 [Medium] Export crashes when the file can't be written, and says "Backup saved" when nothing was written
 - Location: `app/src/main/java/uz/sakina/ui/settings/SettingsScreen.kt:181-186`
