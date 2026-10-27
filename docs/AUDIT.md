@@ -63,10 +63,7 @@ Audit of `main` @ 360ed0e on branch `audit/full-review`, 27 Oct 2026. **28 findi
 | 5 Android platform | Done (2026-10-27): AUD-018, AUD-004, AUD-023…027 fixed; AUD-025, AUD-026 Low open; AUD-003 waiting (Q7) |
 | 6 Final verification | Done (2026-10-27): suite, lint, release, smoke test; AUD-028 |
 
-**Resuming in a new session:** check out `audit/full-review` and read CLAUDE.md, this file and the end of `docs/DECISIONS.md` (195 onward are from this audit). Then pick up at the first phase in the table above that isn't done. Carry-over items:
-- **Phase 4:** done; its carry-over items (a)–(f) are covered by AUD-011…017 and R5.
-- **Phase 5:** done. Open: AUD-003 (English plurals, waiting for approval, Q7), AUD-025 and AUD-026 (Low, not fixed).
-- **Phase 6 device checklist so far:** a phone-to-phone transfer brings Notes pictures (AUD-019); a Google restore asks for notifications and battery again (AUD-020); a PDF export, and a failed export on a full phone (AUD-022); Locate me on an Android 8–10 phone (AUD-004); one prayer or task notification firing on the emulator. Run `lintDebug` and `assembleRelease` as separate Gradle commands (5a notes). Keep the same rules: a test first, one fix per `fix(AUD-NNN)` commit, update this file after every finding, and checkpoint with the owner after each phase or sub-area.
+**Resuming in a new session:** every phase is done (see Summary). Next: the owner's go-ahead to merge into `main` as CLAUDE.md says (`--no-ff`, then the full suite and lint on the merged tip, then push), and the open Low items (Q7 / AUD-003 waits for approval). The manual checklist in the Summary is for real phones. Run `lintDebug` and `assembleRelease` as separate Gradle commands (5a notes).
 
 ## Baseline (main @ 360ed0e, 2026-10-27, before any change)
 
