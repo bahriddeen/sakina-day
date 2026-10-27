@@ -24,7 +24,7 @@ _Filled in at Phase 6._
 
 **Resuming in a new session:** check out `audit/full-review` and read CLAUDE.md, this file and the end of `docs/DECISIONS.md` (195 onward are from this audit). Then pick up at the first phase in the table above that isn't done. Carry-over items:
 - **Phase 4:** done; its carry-over items (a)–(f) are covered by AUD-011…017 and R5.
-- **Phase 5:** AUD-003 (English plurals), AUD-004 (Locate me on Android 8–10), AUD-018 (Settings › Language shows the stored copy), AUD-023 (rotation replays `EXTRA_OPEN`: verify on the emulator, then the one-line fix). AUD-022 (Notes export write failure) needs the owner's OK, since it changes Notes. Keep the same rules: a test first, one fix per `fix(AUD-NNN)` commit, update this file after every finding, and checkpoint with the owner after each phase or sub-area.
+- **Phase 5:** AUD-003 (English plurals), AUD-004 (Locate me on Android 8–10), AUD-018 (Settings › Language shows the stored copy), AUD-023 (rotation replays `EXTRA_OPEN`: verify on the emulator, then the one-line fix). Phase 6 device checklist so far: a phone-to-phone transfer (AUD-019), a Google restore asking for permissions again (AUD-020), a PDF export and a failed export on a full phone (AUD-022). Keep the same rules: a test first, one fix per `fix(AUD-NNN)` commit, update this file after every finding, and checkpoint with the owner after each phase or sub-area.
 
 ## Baseline (main @ 360ed0e, 2026-10-27, before any change)
 
@@ -364,8 +364,8 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Location: `app/src/main/java/uz/sakina/notes/ui/editor/NoteEditorScreen.kt:378-383` (`scope.launch { NoteExport.share…(…) }`), `notes/platform/NoteExport.kt:46-72`
 - Problem: `writeText`, `pdf.writeTo` and `bitmap.compress` run without error handling, so an `IOException` (phone full) leaves the editor's coroutine scope and kills the process. A very long note with many pictures could also run out of memory building the HTML (every picture in Base64 in one string).
 - Impact: "Sakina keeps stopping" when exporting on a full phone; the note itself is safe.
-- Fix (proposal, not done: it changes how a Notes screen behaves and needs a new Notes string in every language): catch the failure and show "Couldn't export the note." as a toast, as the editor already does for pictures it can't add.
-- Status: Not fixed (Low; ask before changing Notes)
+- Fix (approved by the owner 2026-10-27; it changes the Notes editor and adds a Notes string): the four exports go through one `export(…)` that returns false when the write throws `IOException` or `OutOfMemoryError`, deletes the partial file and offers nothing to other apps; the editor then shows "Couldn't export the note." ("Qaydni eksport qilib bo‘lmadi.", "Не удалось экспортировать заметку."), the same toast style as "Couldn't add the picture.". A PDF whose write fails now closes its `PdfDocument`. Test `NoteExportTest.anExportThatCantBeWrittenIsReportedNotThrown` (a folder in the export's place) failed first with `FileNotFoundException` escaping, passes after for Markdown, HTML and the screenshot; Robolectric can't create a `PdfDocument` (native), so PDF is on the Phase 6 device checklist. Full suite 760/760, lint 0 errors.
+- Status: Fixed (b8d44d2)
 
 ### AUD-023 [Medium] Rotating the phone replays the notification, tile or widget link that opened the app
 - Location: `app/src/main/java/uz/sakina/MainActivity.kt:52` (`openRequest.value = requestOf(intent)` in `onCreate`), `:90-98` (`requestOf`), `ui/MindfulAppRoot.kt:151-172`
