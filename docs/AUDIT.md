@@ -308,8 +308,8 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Location: `app/src/main/java/uz/sakina/data/backup/BackupManager.kt:87`
 - Problem: the screen decodes the file as UTF-8 and keeps a leading U+FEFF, and `parseToJsonElement` refuses it (probe: `bom: parse=Invalid(NOT_A_BACKUP)`).
 - Impact: a backup that was opened and saved in an editor that adds a BOM (older Windows Notepad, some Windows tools) can't be imported, and the message says it isn't a backup at all.
-- Fix: `parse` drops a leading BOM.
-- Status: Not fixed
+- Fix: `parse` drops a leading BOM. Test `BackupManagerTest.aFileSavedWithAByteOrderMarkImports` failed first (`Invalid`), passes after. Full suite 749/749, lint 0 errors.
+- Status: Fixed (d64e2fb)
 
 ### AUD-018 [Low] Settings › Language shows the stored copy, not the language the app is in
 - Location: `app/src/main/java/uz/sakina/ui/settings/SettingsScreen.kt:408` (`selected = s.language`); `BackupManager.kt:161` (`settings.replace(file.settings)`)
