@@ -13,6 +13,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.io.File
 import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
 import javax.inject.Singleton
 import uz.sakina.data.backup.SnapshotFile
 import uz.sakina.data.db.MindfulDatabase
@@ -27,8 +29,16 @@ object DataModule {
             .addMigrations(*uz.sakina.data.db.ALL_MIGRATIONS)
             .build()
 
+    /** The phone's clock, in the phone's zone as it is now (`Clock.systemDefaultZone()` keeps the zone it started with). */
     @Provides @Singleton
-    fun clock(): Clock = Clock.systemDefaultZone()
+    fun clock(): Clock = PhoneClock
+
+    private object PhoneClock : Clock() {
+        override fun getZone(): ZoneId = ZoneId.systemDefault()
+        override fun withZone(zone: ZoneId): Clock = Clock.system(zone)
+        override fun instant(): Instant = Instant.now()
+        override fun millis(): Long = System.currentTimeMillis()
+    }
 
     @Provides @Singleton
     fun settingsStore(@ApplicationContext context: Context): DataStore<Preferences> =
