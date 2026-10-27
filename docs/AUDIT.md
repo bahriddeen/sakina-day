@@ -8,7 +8,48 @@ Running log of the full pre-release audit. A new session should be able to conti
 
 ## Summary
 
-_Filled in at Phase 6._
+Audit of `main` @ 360ed0e on branch `audit/full-review`, 27 Oct 2026. **28 findings: 24 fixed, 4 open (all Low).** Each fix is its own `fix(AUD-NNN)` commit with a test that failed first. On the tip: 768 tests pass (731 at the start), lint 0 errors (unchanged), the release build is signed and smoke-tested on the emulator. `main` hasn't moved since the branch was made.
+
+| Severity | Found | Fixed | Open |
+|---|---|---|---|
+| Critical | 2 | 2 | 0 |
+| High | 3 | 3 | 0 |
+| Medium | 14 | 14 | 0 |
+| Low | 9 | 5 | 4 |
+
+**The ones that mattered most**
+- Crashes: the notification's Done on a deleted task (AUD-001); launch above the Arctic Circle in polar day and night (AUD-005, decision 195); every launch after importing a file with a sunrise anchor (AUD-011); an import the database refuses (AUD-012); an export that can't be written (AUD-014); a Notes export on a full phone (AUD-022).
+- Data loss and wrong data: Notes pictures and recordings missing from phone-to-phone transfers (AUD-019, decision 198); one unknown settings value wiping every setting (AUD-009); an import stopped half-way by Back or a rotation (AUD-015); a rotation throwing away edits in the task, habit and book editors (AUD-024); a split habit losing its end date or restarting (AUD-007).
+- Wrong results: a permanent "phone is on Asia/Tashkent" card for 9 Uzbek cities (AUD-006); the Habits ring missing a habit rescheduled from a later day (AUD-008); the clock keeping the old timezone (AUD-002).
+- Silent failures: a restored phone never asking for notifications (AUD-020); Locate me on Android 8–10 (AUD-004); the adhan sound's resource number, pinned so no future build can silence it on installed phones (AUD-027, decision 199).
+
+**Open**
+- **Waiting for your approval:** AUD-003 (Low): five English strings that can read "1 pages", "1 pomodoros", "every 1 days" need plurals in every language (about 8 files, Q7).
+- **Not fixed (Low):** AUD-025 (rotating closes Quick Add), AUD-026 (the dial's labels at 200% text, a look decision), AUD-028 (the import dialog counts day notes as "notes" and doesn't mention the Notes app).
+
+**Top recommendations** (not implemented; see Recommendations)
+1. **Before publishing anywhere:** replace Todoist's completion sound (decision 193 says Todoist owns it). On Google Play, `USE_EXACT_ALARM` is reserved for alarm-clock and calendar apps, so expect to justify it (decision 19).
+2. **Add one line to CLAUDE.md:** never edit `app/adhan-resource-ids.txt` or rename `raw/adhan1`/`adhan2` (decision 199); that's where future sessions look.
+3. **R5:** raise `CURRENT_SCHEMA_VERSION` when a new enum value can reach a backup, so older versions say "newer version" instead of "damaged".
+4. **R1:** share one minute ticker instead of 15 eager ones that keep running in the background.
+5. **R6:** keep editor drafts in `SavedStateHandle`, so unsaved typing survives Android freeing the app.
+
+**Manual test checklist for real phones** (one current, one Android 8–9, API 26–28)
+- [ ] Install the release APK over the existing app (same key): data and the chosen icon stay.
+- [ ] Fresh install: the setup; **Locate me** with location on and no recent fix (on Android 8–10, the AUD-004 fix); allow notifications and the battery exemption.
+- [ ] A prayer reminder at its time plays **the adhan you picked**, overnight in Doze too (Fajr). Then once after installing an update (AUD-027).
+- [ ] A task reminder: ✓ Done and Snooze 10 min from the shade; reboot with a snooze pending, and it still rings.
+- [ ] Don't open the app for 3 days: reminders keep coming.
+- [ ] Change the phone's timezone (travel): the reminders and Today's travel card behave; a city in Samarqand or Buxoro shows no card (AUD-006).
+- [ ] Rotate in the task editor after a change, and after opening the Quick Note tile: the change stays, and Back doesn't go through extra editors (AUD-023, AUD-024).
+- [ ] Backup: Export to Downloads and to Drive, Import, Undo. Importing a damaged or non-backup file gives a message, not a crash. Back right after Replace still imports all of it.
+- [ ] Notes: Export PDF, HTML and Markdown and share each; export on a nearly full phone shows "Couldn't export the note." (AUD-022); share text containing "/" into Notes.
+- [ ] Phone-to-phone transfer to a new phone: Notes pictures and recordings arrive (AUD-019). Google restore: the app asks for notifications and battery again (AUD-020).
+- [ ] Widgets (Today, Next prayer, Pomodoro) on the home screen in the release build: each shows its own content and rolls over at midnight.
+- [ ] Settings › App icon: switch, and the launcher shows exactly one Sakina.
+- [ ] A phone in Russian with no language picked: Settings › Language shows Русский (AUD-018). Both Uzbek alphabets in Settings.
+- [ ] Android 8–9 only: notifications without a permission prompt; exact alarms; pictures in Notes are upright (platform `ExifInterface`); Notes search finds Cyrillic and ʻ words in any case (SQL `LIKE`, Phase 2e); widgets draw.
+- [ ] A city above 66° (Murmansk) in June or December: the app opens with prayer times (AUD-005).
 
 ## Progress
 
