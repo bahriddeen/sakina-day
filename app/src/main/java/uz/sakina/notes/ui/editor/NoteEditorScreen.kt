@@ -156,6 +156,8 @@ fun NoteEditorScreen(
     }
 
     val toastImage = stringResource(R.string.notes_image_error)
+    val toastExport = stringResource(R.string.notes_export_failed)
+    fun exportFailed() = Toast.makeText(context, toastExport, Toast.LENGTH_SHORT).show()
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri?.let { vm.addImage(it) { Toast.makeText(context, toastImage, Toast.LENGTH_SHORT).show() } }
     }
@@ -375,12 +377,12 @@ fun NoteEditorScreen(
             title = title,
             preview = summary.preview,
             onShare = { shareNote(context, vm.plainText(), title) },
-            onScreenshot = { scope.launch { NoteExport.shareImage(context, noteLayer.toImageBitmap().asAndroidBitmap(), title) } },
+            onScreenshot = { scope.launch { if (!NoteExport.shareImage(context, noteLayer.toImageBitmap().asAndroidBitmap(), title)) exportFailed() } },
             onCopy = { clipboard.setText(AnnotatedString(vm.plainText())); Toast.makeText(context, copied, Toast.LENGTH_SHORT).show() },
             onCopyMarkdown = { clipboard.setText(AnnotatedString(vm.markdown())); Toast.makeText(context, copied, Toast.LENGTH_SHORT).show() },
-            onExportMarkdown = { scope.launch { NoteExport.shareMarkdown(context, doc, title) } },
-            onExportPdf = { scope.launch { NoteExport.sharePdf(context, doc, title, vm.files) } },
-            onExportHtml = { scope.launch { NoteExport.shareHtml(context, doc, title, vm.files) } },
+            onExportMarkdown = { scope.launch { if (!NoteExport.shareMarkdown(context, doc, title)) exportFailed() } },
+            onExportPdf = { scope.launch { if (!NoteExport.sharePdf(context, doc, title, vm.files)) exportFailed() } },
+            onExportHtml = { scope.launch { if (!NoteExport.shareHtml(context, doc, title, vm.files)) exportFailed() } },
             onDismiss = { shareSheet = false },
         )
     }

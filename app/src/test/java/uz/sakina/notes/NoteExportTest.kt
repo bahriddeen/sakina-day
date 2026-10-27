@@ -24,6 +24,19 @@ class NoteExportTest {
         assertThat(NoteExport.fileName("a".repeat(300), "html")).isEqualTo("a".repeat(60) + ".html")
     }
 
+    @Test fun anExportThatCantBeWrittenIsReportedNotThrown(): Unit = runBlocking {
+        // A folder in the export's place makes every write fail, as a full phone does.
+        for (ext in listOf("md", "html", "png")) File(exports, "Trip.$ext").mkdirs()
+        val doc = NoteDoc.ofText("Trip\nSamarkand")
+        val files = uz.sakina.notes.data.NoteFiles(File(activity.filesDir, "notes").apply { mkdirs() })
+        assertThat(NoteExport.shareMarkdown(activity, doc, "Trip")).isFalse()
+        // PDF goes the same way, but Robolectric can't build a PdfDocument (it's native), so it's left to a device.
+        assertThat(NoteExport.shareHtml(activity, doc, "Trip", files)).isFalse()
+        assertThat(NoteExport.shareImage(activity, android.graphics.Bitmap.createBitmap(4, 4, android.graphics.Bitmap.Config.ARGB_8888), "Trip")).isFalse()
+        // Nothing half-made is offered to another app.
+        assertThat(shadowOf(activity).nextStartedActivity).isNull()
+    }
+
     @Test fun sharingAnExportClearsOutOnesFromEarlierDays(): Unit = runBlocking {
         val now = System.currentTimeMillis()
         val old = File(exports, "Old trip.html").apply { writeText("<html/>"); setLastModified(now - 2 * 24 * 3600_000L) }

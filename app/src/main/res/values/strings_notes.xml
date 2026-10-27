@@ -110,6 +110,7 @@
     <string name="notes_new_recording">New Recording</string>
     <string name="notes_record_failed">Couldn’t start recording.</string>
     <string name="notes_image_error">Couldn’t add the picture.</string>
+    <string name="notes_export_failed">Couldn’t export the note.</string>
     <string name="notes_mic_title">Microphone Access Needed</string>
     <string name="notes_mic_needed">To record voice notes, allow microphone access in Settings.</string>
     <string name="notes_open_settings">Open Settings</string>
