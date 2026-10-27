@@ -48,6 +48,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+    // The adhan notification channels hold their sound as a resource id, and a channel's sound can never change, so
+    // the ids installed phones have are pinned (adhan-resource-ids.txt; AdhanSoundIdsTest checks them).
+    androidResources { additionalParameters += listOf("--stable-ids", file("adhan-resource-ids.txt").path) }
     testOptions { unitTests { isIncludeAndroidResources = true } }
     // Room schemas for MigrationTest (Robolectric reads them from the debug build's assets; not in release).
     sourceSets.getByName("debug").assets.srcDir("$projectDir/schemas")
