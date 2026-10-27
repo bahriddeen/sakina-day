@@ -19,7 +19,7 @@ _Filled in at Phase 6._
 | 2 Domain logic | Done (2026-10-27): AUD-005…008; Q1–Q3 answered |
 | 3 Database and settings | Done (2026-10-27): AUD-009, AUD-010 |
 | 4 Backup, import, export | Done (2026-10-27): AUD-011…023; Q4, Q5 answered |
-| 5 Android platform | In progress (2026-10-27): 5a links, config changes, process death ☑ (AUD-023…026) · 5b notifications and alarms ☐ · 5c widgets, app icon, onboarding ☐ · 5d strings, location, performance ☐ |
+| 5 Android platform | In progress (2026-10-27): 5a links, config changes, process death ☑ (AUD-023…026) · 5b notifications and alarms ☑ (AUD-027 waiting) · 5c widgets, app icon, onboarding ☐ · 5d strings, location, performance ☐ |
 | 6 Final verification | Not started |
 
 **Resuming in a new session:** check out `audit/full-review` and read CLAUDE.md, this file and the end of `docs/DECISIONS.md` (195 onward are from this audit). Then pick up at the first phase in the table above that isn't done. Carry-over items:
@@ -95,7 +95,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 | Backup / import / export (round trip, old files, bad input, transaction, after-import refresh) | 4 | ☑ |
 | Google Auto Backup rules and restore | 4, 5 | ☑ rules; a real restore and transfer on the Phase 6 checklist |
 | Onboarding | 5 | ☐ |
-| Notifications and alarms (permission, Doze, refill, boot/time/TZ/update) | 5 | ☐ |
+| Notifications and alarms (permission, Doze, refill, boot/time/TZ/update) | 5 | ☑ (5b); a firing on the emulator in Phase 6 |
 | Widgets (midnight, edits, import, R8) | 5 | ☐ |
 | Themes (contrast, literals) | 1, 5 | ☐ |
 | Languages (format args, plurals, both Uzbek alphabets, Russian) | 5 | ☐ |
@@ -128,6 +128,16 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **Process death:** navigation restores its back stack; Notes saves as you type and keeps its note id in `SavedStateHandle`; the add-book sheet and setup use `rememberSaveable`. The task, habit and book editors reload the saved item, so unsaved typing is lost but nothing wrong is saved (R6).
 - **200% font:** AUD-026 (cosmetic).
 - **Tooling:** running `lintDebug` and `assembleRelease` in one Gradle call made lint crash once while analysing `OneTodayTest.kt` (`Unexpected failure during lint analysis … FirRegularClassImpl`, a lint/Kotlin analysis bug); each passes on its own. Run them as separate commands.
+
+### 5b Notifications and alarms (2026-10-27)
+- **Window and refill:** `AlarmScheduler.reschedule` plans 48 h of prayer and task alarms (`NotificationPlanner`, quit habits excluded) and always ends by arming a maintenance alarm at the next midnight + 1 min or in 12 h, whichever is sooner; the maintenance alarm runs `reschedule` again, so the window keeps rolling with the app never opened. Emulator (`dumpsys alarm`): 10 prayer alarms (48 h of five prayers), 16 task alarms, the Qazo reminder, the widget tick and `MAINTENANCE` at 00:01, all `RTC_WAKEUP`.
+- **Re-planning:** `RescheduleObserver` (settings, activities, nearby overrides; debounced 800 ms, `runCatching`) while the process lives; `BootReceiver` on `BOOT_COMPLETED`, `TIME_SET`, `TIMEZONE_CHANGED` and `MY_PACKAGE_REPLACED` (manifest matches; all four may reach a manifest receiver on API 26+), which also re-arms Qazo reminders and reconciles Pomodoro. DST needs no broadcast: alarms are instants from the zone-aware schedule, and the maintenance run re-plans daily.
+- **Doze:** `setExactAndAllowWhileIdle` with `USE_EXACT_ALARM` (decision 19), `SCHEDULE_EXACT_ALARM` up to API 32, and `setAndAllowWhileIdle` if exact alarms aren't allowed. On Android 12 a user who revokes "Alarms & reminders" stops the app and cancels all its alarms, the maintenance one included, until the app is opened again; Android doesn't allow more than that.
+- **Cancelling:** keys are stored as `"code|action"` and cancelled with the same component, action and code (`FLAG_NO_CREATE`). Snoozes are saved, dropped once 30 min overdue or no longer open, and the scheduler keeps their keys. Qazo reminders all use one action, so the code alone identifies them.
+- **Request codes:** `String.hashCode` of `p:<day>:<prayer>`, `t:<id>:<day>` and `s:<id>:<day>`. Tasks and snoozes share an action, so a collision between them would overwrite an alarm. A brute force over 800 days with task ids 1–3,000 found no collision inside any 3-day window, none among prayer codes, and no task notification id equal to a prayer one. Notification buttons use the notification's code with their own action (Prayed) or `code xor action.hashCode()` (Done, Snooze).
+- **Permission denied:** `post` checks `areNotificationsEnabled`, Qazo and Pomodoro check `POST_NOTIFICATIONS`, so nothing crashes and nothing posts. The setup and the first launch ask; every step can be skipped (decisions 121–122); Settings shows notifications off with a fix button. Today doesn't, which is the documented design. A restored phone now asks again (AUD-020).
+- **Buttons:** Done on a task that no longer exists (AUD-001, fixed); a reminder for a task done or skipped meanwhile isn't shown (`isOccurrenceOpen`); a button cancels its notification first.
+- **Channels:** created at every start (names follow the language); sounds are fixed at creation, which is AUD-027.
 
 ## Phase 4 notes: backup, import, export (2026-10-27)
 
@@ -407,8 +417,20 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Fix: not proposed in code; it's a look decision for the dial (shrink the centre text to fit, or cap its scale).
 - Status: Not fixed (Low; look for the owner)
 
+### AUD-027 [Medium] The adhan channels point at numeric resource ids that a future build can renumber
+- Location: `app/src/main/java/uz/sakina/notify/Channels.kt:31` (`android.resource://<package>/<id>`), `:44-47` (the two adhan channels)
+- Problem: a notification channel's sound is fixed when the channel is first created; Android never lets the app change it (`createNotificationChannels` with an existing id only updates the name). The adhan channels store their sound as `android.resource://uz.sakina.app/<numeric id>`. Today those ids are right: the emulator's channels hold `2131755008` and `2131755009`, which are `0x7f100000 raw/adhan1` and `0x7f100001 raw/adhan2` in the current release APK (`aapt2 dump resources`). But nothing keeps them there. aapt2 numbers resources at every build, by type and then name; a new resource type that sorts before `raw` (the first `menu`, `navigation`, `interpolator`… in the app or in a library after an upgrade) or a raw file named before `adhan1` would renumber them. The APK's raw ids already have a gap at `0x7f100002`.
+- Impact: after such an update every existing install keeps the old number, so the Fajr adhan plays some other resource, or the system's fallback, or nothing, with no error. New installs would be fine, which makes it easy to miss in testing.
+- Reproduce: not reproducible today; the risk is the next resource change.
+- Fix (proposal, **waiting for approval**, because it's a build-level resource change):
+  - **A (recommended): pin the two ids** with `res/values/public.xml` (`<public type="raw" name="adhan1" id="0x7f100000"/>`, same for adhan2), so every future build keeps the numbers existing channels already hold, plus a unit test that fails if `R.raw.adhan1`/`adhan2` ever differ from them. Two small files; no change for anyone today. I'd verify with `aapt2 dump` that the release APK keeps them, and that the adhan still plays on the emulator.
+  - **B: name-based URIs** (`android.resource://uz.sakina.app/raw/adhan1`) with new channel ids (`…_v2`) and the old ones deleted. Stable from then on, but it resets each user's own settings for the prayer channels (importance, Do Not Disturb, vibration), and the resource shrinker must keep the names.
+  - **C: only the tripwire test,** so whoever changes resources finds out before shipping.
+- Status: Waiting for approval
+
 ## Questions for owner
 
+- **Q6 (AUD-027, adhan channel sounds):** pin the adhan resource ids with `public.xml` plus a test (A, recommended), move to name-based sounds on new channels (B, resets the prayer channels' settings), or only add the test (C)?
 - ~~**Q4 (AUD-019, Auto Backup):** include Notes pictures and recordings in phone-to-phone transfers only (A), in the Google cloud backup too (B), or leave them out and say so (C)?~~ Answered 2026-10-27: A. Decision 198.
 - ~~**Q5 (AUD-014):** OK to add one string, "Couldn't save the backup.", in every language for a failed export (5 files)?~~ Answered 2026-10-27: OK.
 - ~~**Q3 (Notes search):** should Find and Notes search treat the Uzbek apostrophes `'`, `ʻ`, `’`, `‘` as the same character, as Quick Add already does?~~ Answered 2026-10-27: leave it as is.
