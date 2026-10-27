@@ -9,6 +9,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.Json
 import uz.sakina.util.MindfulJson
 
 @Singleton
@@ -28,5 +29,10 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
     suspend fun replace(settings: AppSettings) = update { settings }
 
     private fun decode(raw: String?): AppSettings =
-        raw?.let { runCatching { MindfulJson.decodeFromString(AppSettings.serializer(), it) }.getOrNull() } ?: AppSettings()
+        raw?.let { runCatching { lenient.decodeFromString(AppSettings.serializer(), it) }.getOrNull() } ?: AppSettings()
+
+    private companion object {
+        /** A value this build doesn't know (a renamed choice, or one from a newer version) takes its default alone. */
+        val lenient = Json(MindfulJson) { coerceInputValues = true }
+    }
 }
