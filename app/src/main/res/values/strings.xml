@@ -600,7 +600,7 @@
     <string name="habits_reorder_handle">Drag to move</string>
     <!-- Week start -->
     <string name="settings_week_start">Week starts on</string>
-    <string name="settings_completion_sound">Completion sound</string>
+    <string name="settings_completion_sound">Sounds</string>
     <string name="settings_today_shortcuts">Qazo and Notes on Today</string>
     <string name="settings_today_shortcuts_sub">Shortcuts under the prayer times</string>
     <string name="week_start_monday">Monday</string>
