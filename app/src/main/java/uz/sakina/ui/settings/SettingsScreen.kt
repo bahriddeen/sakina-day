@@ -58,6 +58,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
@@ -416,7 +417,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                 SettingsSection(stringResource(R.string.settings_section_app)) {
                     ChoiceRow(
                         title = stringResource(R.string.settings_language),
-                        selected = s.language,
+                        selected = appLanguage(AppCompatDelegate.getApplicationLocales().toLanguageTags(), LocalConfiguration.current.locales[0].language),
                         options = APP_LANGUAGES.map { (code, name) -> Option(code, name) },
                         onSelect = cb.setLanguage,
                         leadingIcon = Cupertino.BubbleLeftBubbleRight,
@@ -669,6 +670,19 @@ private fun FajrIshaPreview(s: AppSettings, today: LocalDate, change: (AppSettin
 
 /** "Özbekça": Uzbek in the 2026 Latin alphabet (values-uz-rXN). XN is a private-use region code. */
 const val UZBEK_NEW_ALPHABET = "uz-XN"
+
+/**
+ * The language the app is showing: the one picked in the app ([appLocales], AppCompat's tags, which it keeps itself),
+ * else the [phone]'s when the app has it, else English. `AppSettings.language` is only a copy, written on a pick.
+ */
+internal fun appLanguage(appLocales: String, phone: String): String = when {
+    appLocales.startsWith(UZBEK_NEW_ALPHABET) -> UZBEK_NEW_ALPHABET
+    appLocales.startsWith("uz") -> "uz"
+    appLocales.startsWith("ru") -> "ru"
+    appLocales.isNotEmpty() -> "en"
+    phone == "uz" || phone == "ru" -> phone
+    else -> "en"
+}
 
 /** The app's languages, as (code, name in that language), for Settings and the first-run setup. */
 val APP_LANGUAGES = listOf("en" to "English", "uz" to "Oʻzbekcha", UZBEK_NEW_ALPHABET to "Özbekça", "ru" to "Русский")
