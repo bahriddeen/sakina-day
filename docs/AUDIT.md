@@ -19,7 +19,7 @@ _Filled in at Phase 6._
 | 2 Domain logic | Done (2026-10-27): AUD-005…008; Q1–Q3 answered |
 | 3 Database and settings | Done (2026-10-27): AUD-009, AUD-010 |
 | 4 Backup, import, export | Done (2026-10-27): AUD-011…023; Q4, Q5 answered |
-| 5 Android platform | In progress (2026-10-27): 5a links, config changes, process death ☑ (AUD-023…026) · 5b notifications and alarms ☑ (AUD-027) · 5c widgets, app icon, onboarding ☑ (no new findings) · 5d strings, location, performance ☐ |
+| 5 Android platform | Done (2026-10-27): AUD-018, AUD-004, AUD-023…027 fixed; AUD-025, AUD-026 Low open; AUD-003 waiting (Q7) |
 | 6 Final verification | Not started |
 
 **Resuming in a new session:** check out `audit/full-review` and read CLAUDE.md, this file and the end of `docs/DECISIONS.md` (195 onward are from this audit). Then pick up at the first phase in the table above that isn't done. Carry-over items:
@@ -97,11 +97,11 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 | Onboarding | 5 | ☑ (5c) |
 | Notifications and alarms (permission, Doze, refill, boot/time/TZ/update) | 5 | ☑ (5b); a firing on the emulator in Phase 6 |
 | Widgets (midnight, edits, import, R8) | 5 | ☑ (5c) |
-| Themes (contrast, literals) | 1, 5 | ☐ |
-| Languages (format args, plurals, both Uzbek alphabets, Russian) | 5 | ☐ |
+| Themes (contrast, literals) | 1, 5 | ☑ (literals in Phase 1; contrast by `ThemeCatalogTest`, passing) |
+| Languages (format args, plurals, both Uzbek alphabets, Russian) | 5 | ☑ (5d; AUD-003 waiting) |
 | App icon aliases | 5 | ☑ (5c) |
 | Process death, config changes, deep links | 5 | ☑ (5a) |
-| Performance (main-thread DB/JSON, recomposition) | 5 | ☐ |
+| Performance (main-thread DB/JSON, recomposition) | 5 | ☑ (5d) |
 
 ## Phase 1 notes (what was checked and found clean)
 
@@ -143,6 +143,11 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **Widgets:** a non-waking `RTC` alarm redraws every placed widget at the start of each minute (`WidgetTicker`, cancelled when none is placed; with the screen off it waits until the screen comes on), which also covers midnight; edits, settings changes and imports refresh them through `RescheduleObserver`, the Pomodoro widget on every timer step, and the maintenance alarm, boot, time and update broadcasts refresh them too. Release build on the emulator (with the branch's changes): the two Today widgets, the Pomodoro widget and the Next prayer widget each draw their own content, so the R8 keep rules still separate the widget classes. `proguard-rules.pro` is untouched by the audit.
 - **App icon:** the system resolves exactly one launcher entry and one text-share target, `uz.sakina.app/uz.sakina.AppIconInk` (`cmd package query-activities`). `AppIconSwitcher` enables the target before disabling the rest, follows the setting at every start and after a restore or import, and falls back to Ink for unknown keys; `AppIconsTest` covers a fresh install, a pick and a restored setting. Component states survive updates, and no alias was renamed.
 - **Setup:** shown only when the setup was never finished and there's no city (`needsOnboarding`), decided once per launch and kept in saved state, so picking a city mid-way doesn't end it; its step is `rememberSaveable`. Location denied or unavailable says so and offers the city list (Android 8–10: AUD-004). Skipping every step leaves the app without a city, as decided (122). If the app is closed for good after a city was picked, the next launch skips the setup and the first-launch prompt asks for notifications instead (the setup didn't mark them asked). A restored phone: AUD-020. Covered by `OnboardingTest` (6 cases); not run on the emulator, since that needs wiping the app's data.
+
+### 5d Strings, location, performance (2026-10-27)
+- **Format arguments:** a script compared every `<string>` and `<plurals>` in `values`, `values-uz`, `values-uz-rXN` and `values-ru` (873 strings, 23 plurals): every key exists in all four, every placeholder has the same position and conversion (`%1$s`, `%2$d` …) in each, every Russian plural has one/few/many/other and every Uzbek one one/other. No mismatch, so no runtime `UnknownFormatConversionException` from a translation. Russian "one" forms all keep the number (they also cover 21, 31 …); the English and Uzbek "one" forms that drop it ("Delete Note?") are right, since there "one" means exactly 1.
+- **English plurals:** AUD-003 narrowed to five strings, waiting for approval (Q7). **Language row:** AUD-018, fixed. **Locate me on Android 8–10:** AUD-004, fixed.
+- **Performance:** Room isn't allowed on the main thread in the app (no `allowMainThreadQueries` outside tests), so any such query would crash at once. Backup JSON: AUD-013. Notes saves 600 ms after the last change and encodes inside Room's transaction. Today ticks once a minute (`DayStateSource`); the only per-frame or sub-second loops are the Pomodoro screen's countdown, a one-frame wait before focusing a Notes line, and the recording meter (80 ms, only while recording). `MainActivity` reads settings once with `runBlocking` before the first frame, a small DataStore file, so the app opens in its theme. The 15 eager per-minute tickers are R1.
 
 ## Phase 4 notes: backup, import, export (2026-10-27)
 
@@ -230,8 +235,9 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Location: `app/src/main/res/values/strings.xml` lines 83-85, 135-136, 164, 193, 258, 264, 308, 359, 367, 430-451, 470, 536-538, 573, 630-631, 666-669; `strings_widget.xml` 15, 29 (lint `PluralsCandidate`, 29 strings)
 - Problem: these English strings hard-code a plural noun after `%d`. Russian and Uzbek avoid the problem on purpose (abbreviations like "мин", "стр.", "Книг: %d"; Uzbek nouns don't take a plural after numbers), and `books_count` already has a `_one` twin. Only a few can actually show 1: `book_avg_pages` (1 page a day), `focus_notif_goal_reached` (goal of 1), `qazo_line_average`, `notif_prayer_lead`/`reminders_note_lead` if a 1-minute lead exists.
 - Impact: cosmetic English grammar.
-- Fix: deferred to Phase 5 (strings), converting only the ones that can show 1.
-- Status: Not fixed
+- Phase 5 check, which of the 29 can actually show a 1 with a plural noun in English: `repeat_every_n_days` / `repeat_every_n_weeks` ("every 1 days", "every 1 weeks": the editor's Custom stepper and Quick Add both allow 1, `EntryViewModel.kt:117`, `SmartAddParser.kt:246`), `book_avg_pages` ("1 pages a day", `BookDetail.kt:278`), `focus_notif_goal_reached` and `focus_today_line` ("1 pomodoros" with a daily goal of 1, `FocusController.kt:153`, `FocusScreen.kt:310`). The rest can't: lead times start at 5 min, hayz at 3 days, streak goals are fixed lengths, totals are thousands, and "%d done", "%d left", "%1$d of %2$d" read fine at 1.
+- Fix (proposal, **waiting for approval**, because it spans more than 3 files): turn those five into `<plurals>` in `values`, `values-uz` and `values-ru` (Russian one/few/many/other, Uzbek one/other; `RussianLanguageTest` and `UzbekAlphabetsTest` need every key everywhere), regenerate `values-uz-rXN`, and switch the four call sites to `pluralStringResource` / `getQuantityString`. About 8 files.
+- Status: Waiting for approval
 
 ### AUD-004 [Medium] "Locate me" on Android 8–10 uses only the last known location
 - Location: `app/src/main/java/uz/sakina/ui/settings/Location.kt:39-40`
@@ -437,6 +443,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 
 ## Questions for owner
 
+- **Q7 (AUD-003, Low):** turn the five English strings that can read "1 pages", "1 pomodoros", "every 1 days" into plurals in every language (about 8 files)?
 - ~~**Q6 (AUD-027, adhan channel sounds):** pin the ids (A), name-based sounds on new channels (B), or only a test (C)?~~ Answered 2026-10-27: A.
 - ~~**Q4 (AUD-019, Auto Backup):** include Notes pictures and recordings in phone-to-phone transfers only (A), in the Google cloud backup too (B), or leave them out and say so (C)?~~ Answered 2026-10-27: A. Decision 198.
 - ~~**Q5 (AUD-014):** OK to add one string, "Couldn't save the backup.", in every language for a failed export (5 files)?~~ Answered 2026-10-27: OK.
