@@ -86,9 +86,10 @@ class AlarmReceiver : BroadcastReceiver() {
                 .putExtra(EXTRA_PRAYER, prayer.name).putExtra(EXTRA_DAY, day).putExtra(EXTRA_CODE, id),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val n = NotificationCompat.Builder(context, Channels.prayer(sound))
+        val color = settings.notificationColor()
+        fun reminder(channel: String) = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_moon)
-            .setColor(settings.notificationColor())
+            .setColor(color)
             .setContentTitle(name)
             .setContentText(if (lead > 0) context.getString(R.string.notif_prayer_lead, name, lead) else context.getString(R.string.notif_prayer_on_time, name))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
@@ -96,8 +97,18 @@ class AlarmReceiver : BroadcastReceiver() {
             .setContentIntent(openApp(context))
             .setAutoCancel(true)
             .addAction(0, context.getString(R.string.notif_prayed), prayed)
-            .build()
-        post(context, id, n)
+        val recording = AdhanRecordings.forPrayer(sound, prayer) ?: return post(context, id, reminder(Channels.prayer(sound)).build())
+
+        // A reciter plays in full from AdhanPlayerService, and only out loud: silent, vibrate and Do Not Disturb get
+        // the reminder without it (its channel vibrates where the phone allows).
+        val manager = context.getSystemService(NotificationManager::class.java)
+        if (!manager.areNotificationsEnabled()) return
+        val after = reminder(Channels.PRAYER_RECITED).setOnlyAlertOnce(true).build()
+        val ringer = context.getSystemService(android.media.AudioManager::class.java).ringerMode
+        if (!AdhanRecordings.mayPlayAloud(ringer, manager.currentInterruptionFilter)) return post(context, id, after)
+        val playing = AdhanPlayerService.withStop(context, reminder(Channels.PRAYER_RECITED), id).build()
+        // If Android won't start the service, Qassas's adhan from its channel rather than nothing.
+        if (!AdhanPlayerService.start(context, recording, id, playing, after)) post(context, id, reminder(Channels.prayer(AdhanSound.ADHAN1)).build())
     }
 
     private suspend fun showTask(context: Context, intent: Intent) {
@@ -174,6 +185,7 @@ class ActionReceiver : BroadcastReceiver() {
         val day = intent.getStringExtra(AlarmReceiver.EXTRA_DAY)?.let(LocalDate::parse) ?: return
         when (intent.action) {
             ACTION_PRAYED -> async {
+                AdhanPlayerService.stop(context, code)
                 val prayer = Prayer.valueOf(intent.getStringExtra(AlarmReceiver.EXTRA_PRAYER) ?: return@async)
                 planner.setPrayed(day, prayer, true, clock.instant())
             }

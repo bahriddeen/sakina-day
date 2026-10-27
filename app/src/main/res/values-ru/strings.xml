@@ -393,6 +393,7 @@
     <string name="notif_channel_adhan1">Время намазов (азан, Кассас)</string>
     <string name="notif_channel_adhan2">Время намазов (азан, Ярраги)</string>
     <string name="notif_channel_vibrate">Время намазов (без звука)</string>
+    <string name="notif_channel_recited">Время намазов (полный азан)</string>
     <string name="notif_channel_tasks">Напоминания о задачах</string>
     <string name="notif_prayer_on_time">%1$s — время намаза.</string>
     <string name="notif_prayer_lead">%1$s через %2$d мин.</string>
@@ -404,6 +405,19 @@
     <string name="reminders_adhan2_short">Азан, Ярраги</string>
     <string name="reminders_vibrate_short">Только вибрация</string>
     <string name="reminders_phone_short">Звук телефона</string>
+    <string name="reminders_reciter_abdulbasit_abdussamad">Азан, Абдул-Басит</string>
+    <string name="reminders_reciter_ahmad_al_nufais">Азан, Ахмад ан-Нуфайс</string>
+    <string name="reminders_reciter_ahmad_al_nufais_2">Азан, Ахмад ан-Нуфайс (2)</string>
+    <string name="reminders_reciter_aknazar_maratuly">Азан, Акназар Маратулы</string>
+    <string name="reminders_reciter_ali_ahmed_mulla">Азан, Али Ахмед Мулла</string>
+    <string name="reminders_reciter_baubek_berdigaliuly">Азан, Баубек Бердигалиулы</string>
+    <string name="reminders_reciter_mansoor_zahrani">Азан, Мансур аз-Захрани</string>
+    <string name="reminders_reciter_mishari_rashid">Азан, Мишари Рашид</string>
+    <string name="reminders_reciter_mustafa_ismail">Азан, Мустафа Исмаил</string>
+    <string name="reminders_reciter_mustafa_ozcan">Азан, Мустафа Озджан</string>
+    <string name="reminders_reciter_nasser_al_qatami">Азан, Насер аль-Катами</string>
+    <string name="reminders_reciter_raad_al_kurdi">Азан, Раад аль-Курди</string>
+    <string name="reminders_reciter_saidmukhammed_nygmat">Азан, Саидмухаммед Ныгмат</string>
     <string name="notif_channel_phone">Время намазов (звук телефона)</string>
     <string name="reminders_play">Прослушать: %1$s</string>
     <string name="reminders_stop">Стоп</string>

@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import uz.sakina.data.settings.AdhanSound
 import uz.sakina.notify.Channels
+import uz.sakina.prayer.Prayer
 
 /**
  * Plays a prayer reminder's sound so it can be heard before it is picked: the adhan, the phone's notification
@@ -26,9 +27,10 @@ class SoundPreview(private val context: Context) {
     private var player: MediaPlayer? = null
     private val main = Handler(Looper.getMainLooper())
 
-    fun toggle(sound: AdhanSound) = if (playing == sound) stop() else play(sound)
+    /** [prayer]: whose sheet it is, so Fajr's plays a reciter's Fajr version. */
+    fun toggle(sound: AdhanSound, prayer: Prayer) = if (playing == sound) stop() else play(sound, prayer)
 
-    fun play(sound: AdhanSound) {
+    fun play(sound: AdhanSound, prayer: Prayer) {
         stop()
         playing = sound
         if (sound == AdhanSound.VIBRATE) {
@@ -36,7 +38,7 @@ class SoundPreview(private val context: Context) {
             main.postDelayed({ if (playing == AdhanSound.VIBRATE) playing = null }, VIBRATION.sum())
             return
         }
-        val uri = Channels.soundUri(context, sound) ?: return stop()
+        val uri = Channels.soundUri(context, sound, prayer) ?: return stop()
         player = runCatching {
             MediaPlayer().apply {
                 setAudioAttributes(Channels.prayerAudio)

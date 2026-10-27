@@ -377,6 +377,7 @@
     <string name="notif_channel_adhan1">Namoz vaqtlari (Azon, Qassos)</string>
     <string name="notif_channel_adhan2">Namoz vaqtlari (Azon, Yarrohiy)</string>
     <string name="notif_channel_vibrate">Namoz vaqtlari (ovozsiz)</string>
+    <string name="notif_channel_recited">Namoz vaqtlari (toʻliq azon)</string>
     <string name="notif_channel_tasks">Vazifa eslatmalari</string>
     <string name="notif_prayer_on_time">%1$s namozining vaqti kirdi.</string>
     <string name="notif_prayer_lead">%2$d daqiqadan soʻng %1$s namozi.</string>
@@ -388,6 +389,19 @@
     <string name="reminders_adhan2_short">Azon, Yarrohiy</string>
     <string name="reminders_vibrate_short">Faqat tebranish</string>
     <string name="reminders_phone_short">Telefon ovozi</string>
+    <string name="reminders_reciter_abdulbasit_abdussamad">Azon, Abdulbosit</string>
+    <string name="reminders_reciter_ahmad_al_nufais">Azon, Ahmad an-Nufays</string>
+    <string name="reminders_reciter_ahmad_al_nufais_2">Azon, Ahmad an-Nufays (2)</string>
+    <string name="reminders_reciter_aknazar_maratuly">Azon, Aknazar Maratuly</string>
+    <string name="reminders_reciter_ali_ahmed_mulla">Azon, Ali Ahmad Mulla</string>
+    <string name="reminders_reciter_baubek_berdigaliuly">Azon, Baubek Berdigaliuly</string>
+    <string name="reminders_reciter_mansoor_zahrani">Azon, Mansur az-Zahroniy</string>
+    <string name="reminders_reciter_mishari_rashid">Azon, Mishari Roshid</string>
+    <string name="reminders_reciter_mustafa_ismail">Azon, Mustafo Ismoil</string>
+    <string name="reminders_reciter_mustafa_ozcan">Azon, Mustafo Oʻzjan</string>
+    <string name="reminders_reciter_nasser_al_qatami">Azon, Nosir al-Qatomiy</string>
+    <string name="reminders_reciter_raad_al_kurdi">Azon, Raad al-Kurdiy</string>
+    <string name="reminders_reciter_saidmukhammed_nygmat">Azon, Saidmuhammad Nygmat</string>
     <string name="notif_channel_phone">Namoz vaqtlari (telefon ovozi)</string>
     <string name="reminders_play">Tinglash: %1$s</string>
     <string name="reminders_stop">Toʻxtatish</string>

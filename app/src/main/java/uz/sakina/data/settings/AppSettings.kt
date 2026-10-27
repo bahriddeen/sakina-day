@@ -11,8 +11,16 @@ import uz.sakina.prayer.PrayerSettings
 import uz.sakina.util.InstantSerializer
 
 @Serializable enum class ReminderMode { OFF, ON_TIME, LEAD }
-/** A prayer reminder's sound. PHONE is the phone's default notification sound, whatever it is set to. */
-@Serializable enum class AdhanSound { ADHAN1, ADHAN2, VIBRATE, PHONE }
+/**
+ * A prayer reminder's sound. PHONE is the phone's default notification sound, whatever it is set to. From
+ * ABDULBASIT_ABDUSSAMAD on, reciters' adhans played in full ([uz.sakina.notify.AdhanRecordings]). The names are stored
+ * in settings and backups: never rename one.
+ */
+@Serializable enum class AdhanSound {
+    ADHAN1, ADHAN2, VIBRATE, PHONE,
+    ABDULBASIT_ABDUSSAMAD, AHMAD_AL_NUFAIS, AHMAD_AL_NUFAIS_2, AKNAZAR_MARATULY, ALI_AHMED_MULLA, BAUBEK_BERDIGALIULY,
+    MANSOOR_ZAHRANI, MISHARI_RASHID, MUSTAFA_ISMAIL, MUSTAFA_OZCAN, NASSER_AL_QATAMI, RAAD_AL_KURDI, SAIDMUKHAMMED_NYGMAT,
+}
 @Serializable enum class LocationMode { GPS, MANUAL }
 
 /** First day of the week for calendars, habit weeks and "next week" (Monday by default, as in Uzbekistan). */

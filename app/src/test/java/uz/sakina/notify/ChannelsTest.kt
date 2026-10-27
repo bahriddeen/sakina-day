@@ -14,8 +14,15 @@ class ChannelsTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
     @Test fun everySoundHasItsOwnChannel() {
-        val ids = AdhanSound.entries.map { Channels.prayer(it) }
-        assertThat(ids).containsNoDuplicates()
+        // A channel's sound is fixed, so each channel sound gets its own; the reciters share one silent channel,
+        // since AdhanPlayerService plays them.
+        val (recited, channelSounds) = AdhanSound.entries.partition(AdhanRecordings::isRecited)
+        assertThat(channelSounds.map { Channels.prayer(it) }).containsNoDuplicates()
+        assertThat(recited.map { Channels.prayer(it) }.toSet()).containsExactly(Channels.PRAYER_RECITED)
+        assertThat(channelSounds.map { Channels.prayer(it) }).doesNotContain(Channels.PRAYER_RECITED)
+        Channels.create(context)
+        val manager = context.getSystemService(android.app.NotificationManager::class.java)
+        assertThat(manager.getNotificationChannel(Channels.PRAYER_RECITED).sound).isNull()
     }
 
     @Test fun theChannelsExistOnceCreated() {

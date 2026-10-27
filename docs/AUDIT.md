@@ -62,7 +62,7 @@ Audit of `main` @ 360ed0e on branch `audit/full-review`, 27 Oct 2026. **28 findi
 | 5 Android platform | Done (2026-10-27): AUD-018, AUD-004, AUD-023…027 fixed; AUD-025, AUD-026 Low open; AUD-003 waiting (Q7) |
 | 6 Final verification | Done (2026-10-27): suite, lint, release, smoke test; AUD-028 |
 
-**Resuming in a new session:** every phase is done (see Summary). Next: the owner's go-ahead to merge into `main` as CLAUDE.md says (`--no-ff`, then the full suite and lint on the merged tip, then push). Open: AUD-025, AUD-026 (Low). The manual checklist in the Summary is for real phones. Run `lintDebug` and `assembleRelease` as separate Gradle commands (5a notes).
+**Resuming in a new session:** the audit is finished, merged into `main` (`4ce534d`, `--no-ff`, full suite and lint on the merged tip) and pushed on 27 Oct. Open: AUD-025, AUD-026 (Low). The manual checklist in the Summary is for real phones. Run `lintDebug` and `assembleRelease` as separate Gradle commands (5a notes).
 
 ## Baseline (main @ 360ed0e, 2026-10-27, before any change)
 

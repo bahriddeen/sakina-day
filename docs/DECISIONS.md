@@ -336,3 +336,12 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
     - **Settings › Language shows the language the app is in,** the one picked in the app or else the phone's, not a stored copy (AUD-018).
     - **Counts of one read right in English** ("every day", "every week", "1 page a day", "1 pomodoro"), with Russian forms that follow the number ("каждый 21 день", "из 8 помидоров") (AUD-003, the owner's go-ahead).
     - **The import dialog counts day notes and the Notes app apart:** "6 day notes · 7 notes" (AUD-028, the owner's go-ahead).
+
+## Reciters' adhans (27 Oct)
+201. **Thirteen reciters' adhans join Adhan, Qassas and Yarrahi** in Settings › Prayer reminders (the owner's request and files, from the Sajda app, for personal use only: `docs/licenses/sajda-adhans.txt`). They're listed after Qassas and Yarrahi as "Adhan, Mishary Rashid" and so on, and the reminder sheet now scrolls; each can be heard there first, and in Fajr's sheet the preview is the Fajr version.
+    - **They play to the end.** A notification channel's sound gets cut off, so these play from a foreground service whose notification is the prayer reminder with a **Stop** button. The sound ends when the recording does, on Stop, when the reminder is swiped away or Prayed is tapped, when a call or another app takes the audio, or when the phone is turned silent or into Do Not Disturb. The reminder then stays in the shade without Stop.
+    - **Fajr uses the reciter's Fajr version** when there is one (Aknazar Maratuly, Baubek Berdigaliuly, Mansour al-Zahrani, Mishary Rashid); other reciters play their usual adhan at Fajr.
+    - **Silent mode and Do Not Disturb are respected:** with the ringer on silent or vibrate, or Do Not Disturb on, the reminder comes without the adhan (vibrating where the phone allows). The adhan plays at the notification volume, like Qassas and Yarrahi.
+    - **"N min before" reminders play the whole adhan too,** as Qassas and Yarrahi already did for those reminders (my call, to keep the two kinds alike).
+    - If Android ever refuses to start the player, the reminder falls back to Qassas's adhan rather than staying silent.
+    - Qassas and Yarrahi are unchanged, still their channels' sounds with their pinned resource ids (199). The recordings make the app about 14 MB bigger (26 MB).

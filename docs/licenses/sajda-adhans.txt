@@ -1,0 +1,17 @@
+app/src/main/res/raw/adhan_full_*.mp3 (13 files) and app/src/main/res/raw/adhan_fajr_*.mp3 (4 files)
+
+Adhan recordings by Abdul Basit Abdus Samad, Ahmad al-Nufais (two recordings), Aknazar Maratuly, Ali Ahmed Mulla,
+Baubek Berdigaliuly, Mansour al-Zahrani, Mishary Rashid, Mustafa Ismail, Mustafa Ozcan, Nasser al-Qatami,
+Raad al-Kurdi and Saidmukhammed Nygmat, and the Fajr adhans of Aknazar Maratuly, Baubek Berdigaliuly,
+Mansour al-Zahrani and Mishary Rashid. Extracted from the Sajda app by the owner and supplied for this app
+(27 Oct 2026); copied unchanged, only renamed.
+
+PERSONAL USE ONLY. These recordings are not licensed to this app. They may be used on the owner's own phones but
+must not be distributed: remove or replace them with recordings licensed for distribution before the app is
+published anywhere (Google Play, a shared APK, or any other public build). The same applies to the completion and
+Pomodoro sounds (res/raw/sound_*.m4a, from Todoist; docs/DECISIONS.md 192-194) and to adhan1/adhan2 (from the
+owner's original app, decision 20), whose licences haven't been checked.
+
+When replacing a recording, keep its file name, so the app's sound choices (stored in settings and backups) stay as
+they are. adhan1 and adhan2 keep their resource ids (app/adhan-resource-ids.txt, decision 199); the files here
+don't need that, because they play from AdhanPlayerService rather than as a notification channel's sound.
