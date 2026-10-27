@@ -294,8 +294,8 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Problem: the import runs in the screen's `rememberCoroutineScope`, which is cancelled when the screen leaves the composition: Back, or any activity recreation (rotation, dark mode, a language change; `MainActivity` doesn't handle config changes itself). `replaceAll` commits the transaction, then writes settings, then runs each mini-app's `afterRestore`. A cancellation after the commit skips the rest: the data comes from the file but the settings (city, method, theme, reminders) stay the phone's, Qazo reminders aren't re-armed, and Notes keeps attachment files that no note uses any more.
 - Impact: a half-imported state with no message. More likely with a large notes backup, where the import takes seconds and there's no progress indicator.
 - Reproduce: import a large backup and press Back (or rotate) right after Replace.
-- Fix: `import`, `resetAll` and `undoLast` run under `NonCancellable`, so once started they finish whatever happens to the screen.
-- Status: Not fixed (to verify with a test first)
+- Fix: `import`, `resetAll` and `undoLast` run under `NonCancellable`, so once started they finish whatever happens to the screen (the "Backup restored" message is lost if the screen is gone, nothing else). Test `BackupManagerTest.anImportWhoseScreenGoesAwayStillFinishes` (a probe mini-app cancels the import's job from inside the transaction) failed first exactly as described: the file's activity was there but the city was `""`. Passes after. Full suite 747/747, lint 0 errors.
+- Status: Fixed (4193570)
 
 ### AUD-016 [Low] Qazo and Pomodoro goals from a backup aren't range-checked
 - Location: `app/src/main/java/uz/sakina/qazo/data/QazoRepository.kt:179` (`QazoProfileEntity.toDomain`), `app/src/main/java/uz/sakina/focus/data/FocusRepository.kt:69` (`FocusSettingsEntity.toDomain`); used at `qazo/QazoModule.kt:66`, `focus/FocusModule.kt:59`
