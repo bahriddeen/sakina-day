@@ -20,7 +20,7 @@ _Filled in at Phase 6._
 | 3 Database and settings | Done (2026-10-27): AUD-009, AUD-010 |
 | 4 Backup, import, export | Done (2026-10-27): AUD-011…023; Q4, Q5 answered |
 | 5 Android platform | Done (2026-10-27): AUD-018, AUD-004, AUD-023…027 fixed; AUD-025, AUD-026 Low open; AUD-003 waiting (Q7) |
-| 6 Final verification | Not started |
+| 6 Final verification | Done (2026-10-27): suite, lint, release, smoke test; AUD-028 |
 
 **Resuming in a new session:** check out `audit/full-review` and read CLAUDE.md, this file and the end of `docs/DECISIONS.md` (195 onward are from this audit). Then pick up at the first phase in the table above that isn't done. Carry-over items:
 - **Phase 4:** done; its carry-over items (a)–(f) are covered by AUD-011…017 and R5.
@@ -120,6 +120,12 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **Orphans:** activity → overrides `ON DELETE CASCADE`; book → book_log `ON DELETE CASCADE`. Day notes have no foreign key, but every app delete path removes them (`PlannerRepository.deleteWithSnapshot` by series key, `BookRepository.deleteWithSnapshot`). Ids are AUTOINCREMENT, so a new row never picks up an old one's notes. Notes purge deletes attachment files with the rows. The plain `PlannerRepository.deleteActivity` and `BookRepository.delete` (which would leave day notes) are only used by tests (R2).
 - **Nullability:** entity → domain mapping is safe for anything the app writes. Two shapes only a backup file could carry would throw in `ActivityEntity.toDomain()` on every read: `anchorPrayer = SUNRISE` (`Anchor.AfterPrayer` requires a salah) and `fixedMinuteOfDay` outside 0–1439 (`Anchor.Fixed` requires it). `BackupManager.parse` doesn't check them. Carried to Phase 4. The unused `locked`/`sealed` columns stay harmless (`clearLocks` on start and after import).
 - **AppSettings:** every field has a default, unknown keys are ignored (`MindfulJson.ignoreUnknownKeys`), and a missing reminder entry is read null-safely. A single unknown enum value wiped everything (AUD-009, fixed), and an unreadable settings file crashed every launch (AUD-010, fixed).
+
+## Phase 6: final verification (2026-10-27)
+- **Branch tip `7a929f7`:** `testDebugUnitTest --rerun` 768 tests in 124 classes, 0 failures, 0 errors, 0 skipped (49 s); `lintDebug` 0 errors, the same 90 warnings by id as the baseline; `assembleRelease` builds, v2-signed with the release key (`CN=Mindful`), `0x7f100000 raw/adhan1`, `0x7f100001 raw/adhan2`, and the dex has the new code (`requestSingleUpdate`).
+- **Every fix re-checked:** all 24 fixed findings' commits are ancestors of the tip, and every test their entries name passed in that run (a script over the JUnit results).
+- **Smoke test** (emulator API 37, the tip's release APK installed over the existing data): Today (prayer card, tasks), Habits (8 habits, quit-habit clean days), Stats, Books, More › Qazo (4,115 left, estimate), Pomodoro and Notes (7 notes in 3 folders) all open. Settings › Export through the system picker → "Backup saved" (112 KB in Downloads); Import of that file → the confirm dialog (AUD-028) → Replace → "Backup imported"; afterwards the same counts, the theme kept, alarms registered again. A task added with Quick Add ("Audit smoke test at 16:40") rang at 16:40:05 with ✓ Done and Snooze; Done from the shade ticked it on Today and removed the notification; the task was then deleted (Undo offered) and its alarm went with it. The crash buffer stayed empty the whole session. Earlier in Phase 5 on the same emulator: rotations (AUD-023, AUD-024), 200% font (AUD-026), widgets in release, the adhan preview (AUD-027).
+- **Left on the emulator:** its data is as it was (the import put back identical data; the test task is deleted, so one activity id is used up), plus `Download/sakina-backup-2026-10-27.json` and the app's undo snapshot of the import.
 
 ## Phase 5 notes: Android platform (2026-10-27)
 
@@ -441,6 +447,13 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Decision: owner chose **A** (2026-10-27).
 - Fix: `res/values/public.xml` turned out not to be honoured in an app module (tried: the ids didn't move), so the ids are pinned with aapt2's own `--stable-ids` (`app/adhan-resource-ids.txt`, `uz.sakina.app:raw/adhan1 = 0x7f100000`, `…adhan2 = 0x7f100001`, passed through `androidResources.additionalParameters`). The names must use the application id; with the namespace `uz.sakina` aapt2 reserved the ids but didn't apply them. Gradle tracks the file's path, not its contents, which is fine for a file that must never change. Test `AdhanSoundIdsTest` checks `R.raw.adhan1`/`adhan2` and the URIs `Channels` builds. Shown to work by adding a raw file named before `adhan1`: without the pin the test failed (`expected: 2131755008 but was: 2131755009`); with it adhan1 stayed `0x7f100000` and the new file took `0x7f100002`. Release APK (`aapt2 dump`): `0x7f100000 raw/adhan1`, `0x7f100001 raw/adhan2`, as before. On the emulator the prayer channels still hold `…/2131755008` and `…/2131755009`, and Settings › Prayer reminders › Fajr › Play started the app's `MediaPlayer` (usage NOTIFICATION) from that URI. Full suite 765/765, lint 0 errors.
 - Status: Fixed (09b3ed6)
+
+### AUD-028 [Low] The import dialog's "notes" are day notes, and the Notes app isn't mentioned
+- Location: `app/src/main/java/uz/sakina/ui/settings/SettingsScreen.kt:539` (`file.notes.size` with `settings_import_notes`)
+- Problem: seen in the Phase 6 smoke test: "22 tasks and habits · 4 books · 6 notes · Qazo counts" for a file holding 7 notes in the Notes app. `file.notes` is the habit and book day notes; the Notes app's notes, folders and attachments travel in `extras["notes"]` and aren't counted, while Qazo is ("Qazo counts").
+- Impact: someone checking the dialog before Replace may think part of their Notes is missing, or that the file has no Notes at all.
+- Fix (proposal, not done: new strings in every language): call these "day notes", and add "N notes in Notes" from the Notes section, as Qazo has its line.
+- Status: Not fixed (Low)
 
 ## Questions for owner
 
