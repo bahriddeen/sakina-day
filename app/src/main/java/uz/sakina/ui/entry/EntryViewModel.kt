@@ -270,7 +270,7 @@ class EntryViewModel @Inject constructor(
             editing.startDate >= s.day || (s.anchorValue() == editing.anchor && s.rule() == editing.rule) -> planner.saveActivity(
                 build(s, editing.id, editing.startDate, editing.sortOrder, keep = editing).copy(createdAt = editing.createdAt, endDate = editing.endDate),
             )
-            else -> planner.splitActivity(editing, s.day, build(s, 0, s.day, editing.sortOrder, keep = editing))
+            else -> planner.splitActivity(editing, s.day, build(s, 0, s.day, editing.sortOrder, endDate = editing.endDate, keep = editing))
         }
         // The look and tracking belong to the whole habit, every part of it, not just the part edited. "Only this day"
         // keeps the series' name, area and kind (those were changed for that day) but still takes the new look.

@@ -94,6 +94,37 @@ class EntryViewModelTest {
         assertThat(done[today]).isEqualTo(copy.id)
     }
 
+    // "Gym every Tue Thu until 31 Oct", rescheduled from today on: the new part still ends on 31 Oct (AUD-007).
+    @Test fun aScheduleChangeFromThisDayOnKeepsTheUntilDate() = runBlocking {
+        val until = LocalDate.of(2026, 10, 31)
+        val id = env.planner.saveActivity(
+            Activity(0, "Gym", Category.PHYSICAL, Anchor.AfterPrayer(Prayer.ISHA), 90, RecurrenceRule.Weekly(setOf(2, 4)), LocalDate.of(2026, 10, 1), until, 0, env.now),
+        )
+        vm.load(activityId = id, date = today.toString(), prefillText = null)
+        vm.state.await { it.loaded && it.editing != null }
+        vm.update { it.copy(weeklyDays = setOf(2, 4, 6)) }
+        vm.save(EditScope.ALL_FUTURE)
+        val copy = env.planner.observeActivities().first().single { it.id != id }
+        assertThat(copy.startDate).isEqualTo(today)
+        assertThat(copy.endDate).isEqualTo(until)
+    }
+
+    // A habit stopped last week, its time changed from today on: it stays stopped, and the stopped days aren't added back.
+    @Test fun aScheduleChangeOnAStoppedHabitKeepsItStopped() = runBlocking {
+        val ended = today.minusDays(5)
+        val id = env.planner.saveActivity(
+            Activity(0, "Gym", Category.PHYSICAL, Anchor.AfterPrayer(Prayer.ISHA), 90, RecurrenceRule.Daily, LocalDate.of(2026, 10, 1), ended, 0, env.now),
+        )
+        vm.load(activityId = id, date = null, prefillText = null)
+        vm.state.await { it.loaded && it.editing != null }
+        vm.update { it.copy(prayer = Prayer.FAJR) }
+        vm.save(EditScope.ALL_FUTURE)
+        val all = env.planner.observeActivities().first()
+        assertThat(all.single { it.id == id }.endDate).isEqualTo(ended)
+        assertThat(all.none { it.occursOn(today) }).isTrue()
+        assertThat(uz.sakina.planner.HabitSeries.stopped(all, today)).hasSize(1)
+    }
+
     @Test fun allFutureNonScheduleEditUpdatesInPlaceAndKeepsHistory() = runBlocking {
         val id = existing()
         env.planner.setStatus(id, today.minusDays(5), OccurrenceStatus.DONE, env.now)

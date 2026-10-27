@@ -80,11 +80,12 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
     }
 
     /**
-     * Ends [original] the day before [day] and continues it as [replacement] from [day]; marks already made
-     * for [day] and later move to the new series. Returns the new id.
+     * Ends [original] the day before [day] (or earlier, if it had already ended) and continues it as [replacement]
+     * from [day]; marks already made for [day] and later move to the new series. Returns the new id.
      */
     suspend fun splitActivity(original: Activity, day: LocalDate, replacement: Activity): Long = db.withTransaction {
-        activities.update(original.copy(endDate = day.minusDays(1)).toEntity())
+        val end = day.minusDays(1).let { before -> original.endDate?.let { minOf(it, before) } ?: before }
+        activities.update(original.copy(endDate = end).toEntity())
         val newId = activities.insert(replacement.copy(id = 0, startDate = day, seriesId = original.seriesKey).toEntity())
         val moved = overrides.getForActivityFrom(original.id, day)
         overrides.deleteForActivityFrom(original.id, day)
