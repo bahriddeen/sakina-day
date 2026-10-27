@@ -66,7 +66,8 @@ class BackupManager @Inject constructor(
     private val miniApps: Set<@JvmSuppressWildcards MiniAppBackup>,
 ) {
 
-    suspend fun exportJson(): String {
+    /** Off the main thread: with Notes pictures and recordings in it, the file can run to megabytes. */
+    suspend fun exportJson(): String = withContext(Dispatchers.Default) {
         val file = BackupFile(
             schemaVersion = CURRENT_SCHEMA_VERSION,
             exportedAt = clock.instant(),
@@ -79,10 +80,10 @@ class BackupManager @Inject constructor(
             bookLog = db.bookDao().getAllLogs(),
             notes = db.noteDao().getAll(),
         )
-        return MindfulJson.encodeToString(BackupFile.serializer(), file)
+        MindfulJson.encodeToString(BackupFile.serializer(), file)
     }
 
-    /** Validates the whole file without touching stored data. */
+    /** Validates the whole file without touching stored data. Heavy for a large file: call it off the main thread. */
     fun parse(json: String): BackupParseResult {
         val root = runCatching { MindfulJson.parseToJsonElement(json).jsonObject }.getOrNull()
             ?: return BackupParseResult.Invalid(BackupError.NOT_A_BACKUP)
@@ -123,7 +124,7 @@ class BackupManager @Inject constructor(
 
     suspend fun undoLast(): Boolean {
         val json = withContext(Dispatchers.IO) { snapshotFile.takeIf { it.exists() }?.readText() } ?: return false
-        val parsed = parse(json) as? BackupParseResult.Valid ?: return false
+        val parsed = withContext(Dispatchers.Default) { parse(json) } as? BackupParseResult.Valid ?: return false
         replaceAll(parsed.file, clearMissingMiniApps = false)
         withContext(Dispatchers.IO) { snapshotFile.delete() }
         return true

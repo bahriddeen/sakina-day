@@ -106,4 +106,29 @@ class SettingsViewModelTest {
         assertThat(env.planner.observeActivities().first().map { it.title }).containsExactly("Gym")
         assertThat(vm.import(file)).isTrue()
     }
+
+    @Test fun backupJsonIsBuiltAndCheckedOffTheMainThread() = runBlocking {
+        // Robolectric runs the test on the main thread, where the screen's coroutines start.
+        val main = Thread.currentThread()
+        assertThat(android.os.Looper.getMainLooper().thread).isSameInstanceAs(main)
+        val seen = mutableListOf<Thread>()
+        val probe = object : uz.sakina.more.MiniAppBackup {
+            override val key = "probe"
+            override suspend fun export(): kotlinx.serialization.json.JsonElement {
+                seen += Thread.currentThread()
+                return kotlinx.serialization.json.JsonObject(emptyMap())
+            }
+            override fun isValid(data: kotlinx.serialization.json.JsonElement): Boolean {
+                seen += Thread.currentThread()
+                return true
+            }
+            override suspend fun restore(data: kotlinx.serialization.json.JsonElement?) = Unit
+        }
+        val withProbe = env.vm {
+            SettingsViewModel(env.settings, BackupManager(env.db, env.settings, File(snapshot.parentFile, "p.json"), env.clock, setOf(probe)), FakeLocation(andijon), ZoneSource { phoneZone })
+        }
+        assertThat(withProbe.parseBackup(withProbe.exportJson())).isInstanceOf(BackupParseResult.Valid::class.java)
+        assertThat(seen).hasSize(2)
+        assertThat(seen).doesNotContain(main)
+    }
 }
