@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -275,7 +276,7 @@ fun BookDetailContent(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Stat(color, androidx.compose.ui.res.pluralStringResource(R.plurals.book_streak, ui.streak, ui.streak))
                     Stat(color, androidx.compose.ui.res.pluralStringResource(R.plurals.book_days_read, ui.daysRead, ui.daysRead))
-                    if (ui.daysRead > 0) Stat(color, stringResource(R.string.book_avg_pages, ui.averagePages))
+                    if (ui.daysRead > 0) Stat(color, pluralStringResource(R.plurals.book_avg_pages, ui.averagePages, ui.averagePages))
                     ui.pagesOn[ui.today]?.let { Stat(color, stringResource(R.string.book_today_pages, it)) }
                 }
             }

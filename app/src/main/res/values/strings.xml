@@ -132,8 +132,14 @@
     <string name="repeat_monthly_on">monthly · day %1$d</string>
     <string name="repeat_monthly_first">monthly · 1st %1$s</string>
     <string name="repeat_monthly_last">monthly · last day</string>
-    <string name="repeat_every_n_days">every %1$d days</string>
-    <string name="repeat_every_n_weeks">every %1$d weeks</string>
+    <plurals name="repeat_every_n_days">
+        <item quantity="one">every day</item>
+        <item quantity="other">every %1$d days</item>
+    </plurals>
+    <plurals name="repeat_every_n_weeks">
+        <item quantity="one">every week</item>
+        <item quantity="other">every %1$d weeks</item>
+    </plurals>
 
     <!-- Entry editor -->
     <string name="entry_new_title">New task</string>
@@ -431,7 +437,10 @@
     <string name="focus_round">%1$d of %2$d before the long break</string>
     <string name="focus_label_hint">What are you focusing on?</string>
     <string name="focus_today">Today</string>
-    <string name="focus_today_line">%1$d of %2$d pomodoros · %3$s of focus</string>
+    <plurals name="focus_today_line">
+        <item quantity="one">%1$d of %2$d pomodoro · %3$s of focus</item>
+        <item quantity="other">%1$d of %2$d pomodoros · %3$s of focus</item>
+    </plurals>
     <string name="focus_sessions_today">Today’s sessions</string>
     <string name="focus_sessions_empty">No sessions yet today. Pick a task and press start.</string>
     <string name="focus_stopped_after">Stopped after %1$s</string>
@@ -446,7 +455,10 @@
     <string name="focus_notif_left">%1$s left</string>
     <string name="focus_notif_focus_done">Focus finished</string>
     <string name="focus_notif_break_done">Break is over</string>
-    <string name="focus_notif_goal_reached">Daily goal reached: %1$d pomodoros</string>
+    <plurals name="focus_notif_goal_reached">
+        <item quantity="one">Daily goal reached: %1$d pomodoro</item>
+        <item quantity="other">Daily goal reached: %1$d pomodoros</item>
+    </plurals>
     <string name="focus_notif_next_running">%1$s running</string>
     <string name="focus_notif_next_ready">Next: %1$s · %2$d min</string>
     <string name="focus_notif_today">%1$d of %2$d today</string>
@@ -667,7 +679,10 @@
     <string name="book_pages_of">%1$d of %2$d pages</string>
     <string name="book_finished_on">Finished on %1$s</string>
     <string name="book_read_again">Read again</string>
-    <string name="book_avg_pages">%1$d pages a day</string>
+    <plurals name="book_avg_pages">
+        <item quantity="one">%1$d page a day</item>
+        <item quantity="other">%1$d pages a day</item>
+    </plurals>
     <string name="book_today_pages">Today +%1$d</string>
     <string name="book_reading_days">Reading days</string>
     <string name="book_log_hint">Pages you add from now on are recorded by day.</string>

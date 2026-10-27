@@ -150,7 +150,7 @@ class FocusController @Inject constructor(
         val done = repo.sessionsSince(day.today.atStartOfDay(day.zone).toInstant()).first()
             .count { it.completed && it.session.mode == FocusMode.FOCUS }
         val title = when {
-            finished.mode == FocusMode.FOCUS && done == settings.dailyGoal -> context.getString(R.string.focus_notif_goal_reached, done)
+            finished.mode == FocusMode.FOCUS && done == settings.dailyGoal -> context.resources.getQuantityString(R.plurals.focus_notif_goal_reached, done, done)
             finished.mode == FocusMode.FOCUS -> context.getString(R.string.focus_notif_focus_done)
             else -> context.getString(R.string.focus_notif_break_done)
         }
