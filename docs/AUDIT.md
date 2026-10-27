@@ -16,7 +16,7 @@ _Filled in at Phase 6._
 |---|---|
 | 0 Baseline and map | Done (2026-10-27) |
 | 1 Architecture and wiring | Done (2026-10-27): AUD-001…004, R1–R3 |
-| 2 Domain logic | In progress: 2a time and prayers done; next 2b planner and habits |
+| 2 Domain logic | In progress: 2a time and prayers, 2b planner/habits/stats done; next 2c Quick Add |
 | 3 Database and settings | Not started |
 | 4 Backup, import, export | Not started |
 | 5 Android platform | Not started |
@@ -77,9 +77,9 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 |---|---|---|
 | Wiring: pure domain, repository-only writes, transactions, time sources, Hilt, Compose patterns, lint | 1 | ☑ |
 | Prayer times (TZ, DST, high latitude, Hijri boundary) | 2 | ☑ |
-| Planner / Today (midnight, after-Isha past midnight, recurrence, overrides) | 2 | ☐ |
-| Habits and series (split, stop/restart, delete/restore, QUIT) | 2 | ☐ |
-| Stats (zero division, >100%, streaks over splits and gaps, boundaries) | 2 | ☐ |
+| Planner / Today (midnight, after-Isha past midnight, recurrence, overrides) | 2 | ☑ |
+| Habits and series (split, stop/restart, delete/restore, QUIT) | 2 | ☑ |
+| Stats (zero division, >100%, streaks over splits and gaps, boundaries) | 2 | ☑ |
 | Quick Add parser (en, ru, uz both alphabets, match positions, 12am/pm) | 2 | ☐ |
 | Books | 2, 3 | ☐ |
 | Qazo (estimator ranges, counts) | 2 | ☐ |
@@ -117,6 +117,14 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **High latitudes:** the decision-109 default (one-seventh above 48°) works. Above about 65.7° in polar day or night the library returns no times: AUD-005.
 - **Hijri:** the civil date plus the offset (decisions 15 and the calendar-day update), so there's no boundary issue. `HijrahDate` only covers 1882–2174, which no screen can reach.
 - **Pomodoro:** remaining time is always `endsAt − now`. Pause stores what's left and resume sets a new `endsAt`. A late alarm finishes at the deadline and auto-starts from now. The screen clamps to the planned length when the clock is set back. Daily counts use the settings zone (sessions since today's start).
+
+### 2b Planner, habits and stats (2026-10-27)
+- **RecurrenceRule:** a monthly date beyond the month's length uses the last day (31st → 30 Apr, 29th → 28 Feb in a common year), which is documented on the rule. The end date is inclusive and the start date bounds every rule. `EveryN` counts from the part's start, so a schedule change restarts the cadence from that day. Weekly days are ISO numbers, and only display order follows `LocalWeekStart` (`weekOrder`). `Weekdays` is Mon–Fri.
+- **Overrides:** "This day only" skips the routine's day and adds a one-off in one transaction. A split moves marks from the split day on to the new part. DONE on a day off is allowed (decision 153) and is left out of streaks and rates, which only look at scheduled days. Overrides for a deleted activity cascade away (FK `ON DELETE CASCADE`).
+- **Series:** an edit on the first day, or a second edit on the same day, is saved in place (`editing.startDate >= s.day`). An edit on the last day keeps the end date (after AUD-007). Stop then Restart on the same day starts the new part today, or tomorrow if today was done. Delete and Undo bring back every part, its overrides and its notes (`deleteWithSnapshot`/`restoreActivity`, tested). `habitOrder` and look carry over through `build(keep = editing)` and `updateHabitLook`. Notes are keyed by the series key.
+- **QUIT habits:** filtered out of `DayPlanner` (so Today, the Today widget and Upcoming), `NotificationPlanner`, the Habits ring and Stats (which only count DONE marks; quit habits record SLIPPED). Clean days start at the habit's start date; a slip today removes today; an unmarked today counts as clean (decision 49).
+- **Stats:** `StatsCalculator` guards every division (`max == 0`, `prev == 0`, `activeDays` at least 1). Habit percentages are done ÷ counted scheduled days, so never above 100%. Streaks treat gaps between a habit's parts as unscheduled, so a stopped gap doesn't break them (decision 42). Week progress uses the user's week start; Stats windows are rolling.
+- **Left alone (Low):** stopping a quit habit on a day it was marked slipped leaves that slip on a day after the part's end, so it no longer shows. A habit row shows its newest part's title and cadence while an older part is still running (after a future-dated reschedule).
 
 ## Findings
 
@@ -171,6 +179,22 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Reproduce: setup or Settings › city "Buxoro" on a phone with automatic time zone in Uzbekistan → Today.
 - Fix: `sameZone(phone, saved)` in `TravelUpdater.kt` treats `Asia/Samarkand` as `Asia/Tashkent` (Android's own replacement); Today's card and `TravelUpdater` both use it. Stored settings and the city list are unchanged. Tests `TravelUpdaterTest.aSamarkandCityOnAnUzbekPhoneIsNotTravel` (was `NEEDS_ATTENTION`) and `TodayViewModelTest.aSamarkandCityOnAnUzbekPhoneShowsNoTimezoneNotice` (was `Asia/Tashkent`) failed first, pass after. Full suite 735/735, lint 0 errors.
 - Status: Fixed (a77ffa9)
+
+### AUD-007 [Medium] "This and all future days" drops a habit's end date, and restarts a stopped habit
+- Location: `app/src/main/java/uz/sakina/ui/entry/EntryViewModel.kt:268` (split branch of `save`), `app/src/main/java/uz/sakina/data/PlannerRepository.kt:87` (`splitActivity`)
+- Problem: a schedule change "from this day on" splits the activity. The new part is built with `build(s, 0, s.day, …)`, whose `endDate` defaults to null, so it forgets the original's end date. The other two save paths keep it (`copy(endDate = editing.endDate)` in place, `endDate = s.endDate` for new tasks). `splitActivity` then always sets the original's end to the day before the edit, even when the original had already ended earlier. The ✎ button shows on a stopped habit's page too, and the editor opens on today.
+- Impact: (1) "Gym every Tue Thu until 31 Oct" (from Quick Add's "until" / "for 3 weeks") whose time is changed from today on now runs forever. (2) Changing the time of a stopped habit (stopped on 8 Oct, edited on 13 Oct) quietly restarts it: it's back on Today, in reminders and in the Habits list, and the days it was stopped (9–12 Oct) become scheduled, so they count as missed in its streak, rate and heatmap.
+- Reproduce: (1) Quick Add "Gym every tue thu until 31 oct" → open it → change the prayer → "This and all future days" → the task still shows in November. (2) Habit page › Stop → later ✎ → change the time → "This and all future days" → the habit is running again and the stopped days show as missed.
+- Fix: the new part keeps the original's end date, and `splitActivity` never moves an end date later (the original ends on the earlier of the day before the edit and its own end). A stopped habit edited this way stays stopped. Its newest part, with the new schedule, starts after its end and has no days, so Restart picks up the new time. Tests `EntryViewModelTest.aScheduleChangeFromThisDayOnKeepsTheUntilDate` (was `null`) and `aScheduleChangeOnAStoppedHabitKeepsItStopped` (end moved from 2026-10-08 to 2026-10-12) failed first, pass after. Full suite 740/740, lint 0 errors.
+- Status: Fixed (ba4e8ae)
+
+### AUD-008 [Medium] Habits' "N left today" and ring leave out a habit rescheduled from a later day
+- Location: `app/src/main/java/uz/sakina/ui/habits/HabitsViewModel.kt:88` → `planner/HabitAnalytics.kt:74-81`
+- Problem: the summary card counts habits due today with `series.map { it.current }`, where `current` is the part with the latest start date. When a habit's schedule is changed "from this day on" on a future day (Upcoming opens the editor for that day), the newest part starts then, so `current.occursOn(today)` is false even though the older part still covers today. The Today/Not-today groups use the whole series (`HabitStats.summarize(..., schedule = s)`), so the list and the card disagree.
+- Impact: the habit is listed under "Today" and can be ticked, but the card says "Nothing due today" or "All done today" (or one fewer left) and the ring ignores it, until the day the new schedule starts.
+- Reproduce: Upcoming › a day next week › tap a daily habit › change its days › "This and all future days" → Habits tab: the habit is under Today, the card doesn't count it.
+- Fix: `HabitAnalytics.today` takes the same optional `schedule` as `HabitStats.summarize`; the Habits view model passes each habit's series. Test `HabitsViewModelTest.aHabitRescheduledFromALaterDayStillCountsTodayInTheRing` failed first (`TodayProgress(done=0, scheduled=0)`), passes after. Full suite 741/741, lint 0 errors.
+- Status: Fixed (973e6d3)
 
 ## Questions for owner
 
