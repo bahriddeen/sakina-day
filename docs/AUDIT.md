@@ -22,7 +22,9 @@ _Filled in at Phase 6._
 | 5 Android platform | Not started |
 | 6 Final verification | Not started |
 
-**Resuming in a new session:** check out `audit/full-review` and read CLAUDE.md, this file and the end of `docs/DECISIONS.md` (195 onward are from this audit). Then pick up at the first phase in the table above that isn't done. Carry-over items for later phases are under "For Phase 4" in the 2d notes and in the open findings (AUD-003, AUD-004). Keep the same rules: a test first, one fix per `fix(AUD-NNN)` commit, update this file after every finding, and checkpoint with the owner after each phase or sub-area.
+**Resuming in a new session:** check out `audit/full-review` and read CLAUDE.md, this file and the end of `docs/DECISIONS.md` (195 onward are from this audit). Then pick up at the first phase in the table above that isn't done. Carry-over items:
+- **Phase 4 (backup import validation):** `BackupManager.parse` doesn't check (a) activity anchors (`anchorPrayer = SUNRISE` or `fixedMinuteOfDay` outside 0–1439 make `ActivityEntity.toDomain()` throw on every read), (b) Qazo `dailyGoal` and Pomodoro `dailyGoal` (0 makes the More cards' progress `done / 0`; `FocusSettingsEntity.toDomain()` skips `sanitized()`), (c) Qazo counter baselines (unbounded), (d) Notes notes whose `folderId` isn't in the file's folders, or latitude/longitude ranges in settings. (e) An unknown enum value anywhere in a backup from a newer version rejects the whole file as "corrupt" (settings got `coerceInputValues` in AUD-009; the backup decode didn't). (f) `exportJson` reads the tables outside a transaction.
+- **Phase 5:** AUD-003 (English plurals), AUD-004 (Locate me on Android 8–10). Keep the same rules: a test first, one fix per `fix(AUD-NNN)` commit, update this file after every finding, and checkpoint with the owner after each phase or sub-area.
 
 ## Baseline (main @ 360ed0e, 2026-10-27, before any change)
 
