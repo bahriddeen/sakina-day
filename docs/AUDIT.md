@@ -76,7 +76,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 | Area | Phases | Status |
 |---|---|---|
 | Wiring: pure domain, repository-only writes, transactions, time sources, Hilt, Compose patterns, lint | 1 | ☑ |
-| Prayer times (TZ, DST, high latitude, Hijri boundary) | 2 | ◐ AUD-005 waiting for approval |
+| Prayer times (TZ, DST, high latitude, Hijri boundary) | 2 | ☑ |
 | Planner / Today (midnight, after-Isha past midnight, recurrence, overrides) | 2 | ☐ |
 | Habits and series (split, stop/restart, delete/restore, QUIT) | 2 | ☐ |
 | Stats (zero division, >100%, streaks over splits and gaps, boundaries) | 2 | ☐ |
@@ -159,7 +159,10 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Fix (proposal, **waiting for approval**, because it changes how prayer times are found (decision 18 / 109)):
   - **A (recommended): nearest latitude.** When adhan returns null for a day, compute that day again at the same longitude with the latitude clamped to ±65° (the nearest latitude where every time exists, close to the "nearest city where day and night are distinct" rule many fatwas use). It's one function in `AdhanPrayerTimesSource`, plus a test for Norilsk in June and December. Reminders and the dial keep working.
   - **B: no prayer times on those days.** Treat the day as having no schedule (like no location: prayer cards without times, no adhan alarms). That needs `DaySchedule?` handled in `DayScheduleFactory.currentPeriod/next` and their callers (more than 3 files).
-- Status: Waiting for approval
+- Decision: owner chose **A** (2026-10-27).
+- Fix: `AdhanPrayerTimesSource.compute` uses the library's times when all six exist and are in order; otherwise it recomputes at the same longitude with the latitude clamped to ±65°. While testing, a whole-year check for Norilsk showed a second symptom near polar night: on 17 Jan the library puts Hanafi Asr (07:41 UTC) after Maghrib (07:23 UTC). That's no crash, but it's out of order. Such days take the 65° times as well, which is the same "nearest latitude where the times exist" rule. A probe of 2,233,800 cases (40–65° in both hemispheres, every day of 2026, the app's ten methods, both madhhabs, all three night rules) found no missing or out-of-order time, so nothing changes at or below 65° and the fallback always has valid times. Tests: `polarDayAndNightUseTheNearestLatitudeWithPrayerTimes` and `theSouthernPolarRegionUsesTheNearestLatitudeToo` failed first with the predicted `NullPointerException … "t.fajr" is null`; `everyDayOfTheYearHasTimesInsideTheArcticCircle` failed on 17 Jan before the ordering check. All pass. Full suite 738/738, lint 0 errors.
+- Side note: adhan leaves the current time's milliseconds in its results (e.g. `18:51:00.911Z`), so the same day computed twice differs by milliseconds. It's harmless (comparisons are against minute-scale times); the tests compare to the minute.
+- Status: Fixed (f19719d)
 
 ### AUD-006 [High] Users in Samarkand, Bukhara and 7 other Uzbek cities always see "Your phone is now on Asia/Tashkent"
 - Location: `app/src/main/java/uz/sakina/ui/today/TodayViewModel.kt:84`, `app/src/main/java/uz/sakina/ui/settings/TravelUpdater.kt:29`; city data `ui/settings/Location.kt:83-92`
@@ -171,7 +174,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 
 ## Questions for owner
 
-- **Q1 (AUD-005):** in polar day or night, use the nearest latitude where prayer times exist (65°, recommended), or show those days without prayer times?
+- ~~**Q1 (AUD-005):** in polar day or night, use the nearest latitude where prayer times exist (65°, recommended), or show those days without prayer times?~~ Answered 2026-10-27: nearest latitude (A).
 
 ## Recommendations (not implemented)
 
