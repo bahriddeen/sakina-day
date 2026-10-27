@@ -1,14 +1,17 @@
 package uz.sakina.ui.settings
 
+import android.database.sqlite.SQLiteException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import uz.sakina.data.backup.BackupFile
 import uz.sakina.data.backup.BackupManager
 import uz.sakina.data.backup.BackupParseResult
@@ -61,9 +64,15 @@ class SettingsViewModel @Inject constructor(
 
     suspend fun exportJson(): String = backup.exportJson()
 
-    fun parseBackup(json: String): BackupParseResult = backup.parse(json)
+    suspend fun parseBackup(json: String): BackupParseResult = withContext(Dispatchers.Default) { backup.parse(json) }
 
-    suspend fun import(file: BackupFile) = backup.import(file)
+    /** False when the database refuses the file (say, an id used twice); the import's transaction then changed nothing. */
+    suspend fun import(file: BackupFile): Boolean = try {
+        backup.import(file)
+        true
+    } catch (e: SQLiteException) {
+        false
+    }
 
     suspend fun reset() = backup.resetAll()
 

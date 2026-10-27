@@ -79,6 +79,27 @@ class MiniAppBackupTest {
         assertThat(backup.parse(MindfulJson.encodeToString(BackupFile.serializer(), sound))).isInstanceOf(BackupParseResult.Valid::class.java)
     }
 
+    @Test fun goalsAndLengthsFromAFileStayInTheRangesTheAppAllows(): Unit = runBlocking {
+        env.qazo.startManual()
+        env.focus.saveSettings(uz.sakina.focus.FocusSettings())
+        val file = (backup.parse(backup.exportJson()) as BackupParseResult.Valid).file
+        val qazo = MindfulJson.decodeFromJsonElement(QazoBackupData.serializer(), file.extras.getValue("qazo"))
+        val focus = MindfulJson.decodeFromJsonElement(uz.sakina.focus.FocusBackupData.serializer(), file.extras.getValue("focus"))
+        // Values the app never saves (its steppers stop at 1); a goal of 0 made the More cards divide by zero.
+        val odd = file.copy(
+            extras = file.extras +
+                ("qazo" to MindfulJson.encodeToJsonElement(QazoBackupData.serializer(), qazo.copy(profile = qazo.profile!!.copy(dailyGoal = 0)))) +
+                ("focus" to MindfulJson.encodeToJsonElement(
+                    uz.sakina.focus.FocusBackupData.serializer(),
+                    focus.copy(settings = focus.settings!!.copy(focusMin = 0, shortBreakMin = 0, longBreakMin = 999, roundsUntilLongBreak = 0, dailyGoal = 0)),
+                )),
+        )
+        backup.import((backup.parse(MindfulJson.encodeToString(BackupFile.serializer(), odd)) as BackupParseResult.Valid).file)
+        assertThat(env.qazo.observe().first().profile.dailyGoal).isEqualTo(1)
+        assertThat(env.focus.currentSettings())
+            .isEqualTo(uz.sakina.focus.FocusSettings(focusMin = 1, shortBreakMin = 1, longBreakMin = 180, roundsUntilLongBreak = 1, dailyGoal = 1))
+    }
+
     @Test fun notesTheirFoldersFilesAndLockedNotesTravelInTheBackupFile(): Unit = runBlocking {
         val repo = env.notebook
         val folder = repo.createFolder("Trips", null, "emoji:✈️", "sky")

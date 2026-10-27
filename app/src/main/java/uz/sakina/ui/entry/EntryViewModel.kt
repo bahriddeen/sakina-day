@@ -133,9 +133,17 @@ class EntryViewModel @Inject constructor(
     private val _state = MutableStateFlow(EntryState())
     val state: StateFlow<EntryState> = _state.asStateFlow()
 
-    /** [asHabit]: opened from the Habits tab's +, so a new one starts tracked as a daily habit. */
-    fun load(activityId: Long, date: String?, prefillText: String?, asHabit: Boolean = false) {
+    private var loadedFor: List<Any?>? = null
+
+    /**
+     * [asHabit]: opened from the Habits tab's +, so a new one starts tracked as a daily habit. Asked again for the
+     * same task (the screen is composed again after a rotation or a dark-mode switch), it keeps what is being edited.
+     */
+    fun load(activityId: Long, date: String?, prefillText: String?, asHabit: Boolean = false) =
         viewModelScope.launch {
+            val key = listOf(activityId, date, prefillText, asHabit)
+            if (key == loadedFor) return@launch
+            loadedFor = key
             val ds = dayState.state.first()
             val day = date?.let(LocalDate::parse) ?: ds.today
             val existing = if (activityId > 0) planner.getActivity(activityId) else null
@@ -156,7 +164,6 @@ class EntryViewModel @Inject constructor(
             }
             _state.value = withPreview(s)
         }
-    }
 
     private fun fromActivity(base: EntryState, a: Activity): EntryState {
         val r = a.rule
@@ -270,7 +277,7 @@ class EntryViewModel @Inject constructor(
             editing.startDate >= s.day || (s.anchorValue() == editing.anchor && s.rule() == editing.rule) -> planner.saveActivity(
                 build(s, editing.id, editing.startDate, editing.sortOrder, keep = editing).copy(createdAt = editing.createdAt, endDate = editing.endDate),
             )
-            else -> planner.splitActivity(editing, s.day, build(s, 0, s.day, editing.sortOrder, keep = editing))
+            else -> planner.splitActivity(editing, s.day, build(s, 0, s.day, editing.sortOrder, endDate = editing.endDate, keep = editing))
         }
         // The look and tracking belong to the whole habit, every part of it, not just the part edited. "Only this day"
         // keeps the series' name, area and kind (those were changed for that day) but still takes the new look.

@@ -39,6 +39,12 @@ class TravelUpdaterTest {
         assertThat(s.locationMode).isEqualTo(LocationMode.GPS)
     }
 
+    // Android puts every Uzbek phone on Asia/Tashkent; the city list keeps Asia/Samarkand for the west (AUD-006).
+    @Test fun aSamarkandCityOnAnUzbekPhoneIsNotTravel() = runBlocking {
+        env.settings.update { it.copy(city = "Buxoro", timezone = "Asia/Samarkand", locationMode = LocationMode.MANUAL) }
+        assertThat(updater("Asia/Tashkent", london).refreshIfZoneChanged()).isEqualTo(TravelResult.NO_CHANGE)
+    }
+
     @Test fun manualCityOrNoFixNeedsTheUser() = runBlocking {
         assertThat(updater("Europe/London", null).refreshIfZoneChanged()).isEqualTo(TravelResult.NEEDS_ATTENTION)
         env.settings.update { it.copy(locationMode = LocationMode.MANUAL) }

@@ -80,11 +80,12 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
     }
 
     /**
-     * Ends [original] the day before [day] and continues it as [replacement] from [day]; marks already made
-     * for [day] and later move to the new series. Returns the new id.
+     * Ends [original] the day before [day] (or earlier, if it had already ended) and continues it as [replacement]
+     * from [day]; marks already made for [day] and later move to the new series. Returns the new id.
      */
     suspend fun splitActivity(original: Activity, day: LocalDate, replacement: Activity): Long = db.withTransaction {
-        activities.update(original.copy(endDate = day.minusDays(1)).toEntity())
+        val end = day.minusDays(1).let { before -> original.endDate?.let { minOf(it, before) } ?: before }
+        activities.update(original.copy(endDate = end).toEntity())
         val newId = activities.insert(replacement.copy(id = 0, startDate = day, seriesId = original.seriesKey).toEntity())
         val moved = overrides.getForActivityFrom(original.id, day)
         overrides.deleteForActivityFrom(original.id, day)
@@ -164,15 +165,17 @@ class PlannerRepository @Inject constructor(private val db: MindfulDatabase) {
         db.noteDao().insertAll(snapshot.notes)
     }
 
+    /** Does nothing once the activity is gone (a reminder's Done tapped after the task was deleted). */
     suspend fun setStatus(activityId: Long, date: LocalDate, status: OccurrenceStatus?, now: Instant) =
         db.withTransaction {
+            val activity = activities.getById(activityId) ?: return@withTransaction
             val current = overrides.get(activityId, date)
                 ?: OccurrenceOverrideEntity(activityId, date, null, null, null, null)
             val done = status == OccurrenceStatus.DONE
             val next = current.copy(
                 status = status,
                 doneAt = if (done) now else null,
-                doneMinutes = if (done) activities.getById(activityId)?.durationMin else null,
+                doneMinutes = if (done) activity.durationMin else null,
             )
             if (next.status == null && next.movedToDate == null && next.sortOrderOverride == null) {
                 overrides.delete(activityId, date)

@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -307,7 +308,7 @@ private fun TodayCard(ui: FocusUi) {
             Column(Modifier.padding(start = 16.dp).weight(1f)) {
                 Text(stringResource(R.string.focus_today), style = Type.CardTitle.copy(fontWeight = FontWeight.Normal))
                 Text(
-                    stringResource(R.string.focus_today_line, done, goal, durationText(ui.focusMinutesToday)),
+                    pluralStringResource(R.plurals.focus_today_line, goal, done, goal, durationText(ui.focusMinutesToday)),
                     style = Type.Secondary,
                 )
             }

@@ -2,6 +2,7 @@ package uz.sakina.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import java.time.Instant
 import java.time.ZoneId
@@ -78,8 +79,9 @@ fun repeatText(rule: RecurrenceRule): String? = when (rule) {
     is RecurrenceRule.MonthlyDate -> stringResource(R.string.repeat_monthly_on, rule.dayOfMonth)
     is RecurrenceRule.MonthlyFirstWeekday -> stringResource(R.string.repeat_monthly_first, weekdayShort(rule.weekday))
     RecurrenceRule.MonthlyLastDay -> stringResource(R.string.repeat_monthly_last)
-    is RecurrenceRule.EveryN -> stringResource(
-        if (rule.unit == IntervalUnit.DAYS) R.string.repeat_every_n_days else R.string.repeat_every_n_weeks,
+    is RecurrenceRule.EveryN -> pluralStringResource(
+        if (rule.unit == IntervalUnit.DAYS) R.plurals.repeat_every_n_days else R.plurals.repeat_every_n_weeks,
+        rule.n,
         rule.n,
     )
 }

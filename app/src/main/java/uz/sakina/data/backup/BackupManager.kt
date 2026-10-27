@@ -8,6 +8,7 @@ import javax.inject.Inject
 import javax.inject.Qualifier
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -20,9 +21,9 @@ import uz.sakina.data.db.BookEntity
 import uz.sakina.data.db.MindfulDatabase
 import uz.sakina.data.db.OccurrenceOverrideEntity
 import uz.sakina.data.db.PrayerLogEntity
+import uz.sakina.data.db.toDomain
 import uz.sakina.data.settings.AppSettings
 import uz.sakina.data.settings.SettingsRepository
-import uz.sakina.planner.RuleJson
 import uz.sakina.util.InstantSerializer
 import uz.sakina.util.MindfulJson
 
@@ -66,7 +67,8 @@ class BackupManager @Inject constructor(
     private val miniApps: Set<@JvmSuppressWildcards MiniAppBackup>,
 ) {
 
-    suspend fun exportJson(): String {
+    /** Off the main thread: with Notes pictures and recordings in it, the file can run to megabytes. */
+    suspend fun exportJson(): String = withContext(Dispatchers.Default) {
         val file = BackupFile(
             schemaVersion = CURRENT_SCHEMA_VERSION,
             exportedAt = clock.instant(),
@@ -79,12 +81,13 @@ class BackupManager @Inject constructor(
             bookLog = db.bookDao().getAllLogs(),
             notes = db.noteDao().getAll(),
         )
-        return MindfulJson.encodeToString(BackupFile.serializer(), file)
+        MindfulJson.encodeToString(BackupFile.serializer(), file)
     }
 
-    /** Validates the whole file without touching stored data. */
+    /** Validates the whole file without touching stored data. Heavy for a large file: call it off the main thread. */
     fun parse(json: String): BackupParseResult {
-        val root = runCatching { MindfulJson.parseToJsonElement(json).jsonObject }.getOrNull()
+        // A leading byte-order mark: some Windows editors add one when they save a UTF-8 file.
+        val root = runCatching { MindfulJson.parseToJsonElement(json.removePrefix("\uFEFF")).jsonObject }.getOrNull()
             ?: return BackupParseResult.Invalid(BackupError.NOT_A_BACKUP)
         val version = root["schemaVersion"]?.jsonPrimitive?.intOrNull
             ?: return BackupParseResult.Invalid(BackupError.NOT_A_BACKUP)
@@ -94,7 +97,8 @@ class BackupManager @Inject constructor(
             ?: return BackupParseResult.Invalid(BackupError.CORRUPT_DATA)
         val ids = file.activities.map { it.id }.toSet()
         val consistent = file.overrides.all { it.activityId in ids } &&
-            file.activities.all { runCatching { RuleJson.decode(it.ruleJson) }.isSuccess } &&
+            // Everything a read of the activity checks (its rule and anchor), so nothing that imports breaks later.
+            file.activities.all { runCatching { it.toDomain() }.isSuccess } &&
             file.books.all { it.totalPages > 0 && it.currentPage in 0..it.totalPages } &&
             miniApps.all { m -> file.extras[m.key]?.let(m::isValid) ?: true } &&
             file.bookLog.all { log -> log.pages > 0 && file.books.any { it.id == log.bookId } } &&
@@ -106,13 +110,17 @@ class BackupManager @Inject constructor(
         )
     }
 
-    /** Replaces all data with [file], keeping a snapshot of the current data for [undoLast]. */
-    suspend fun import(file: BackupFile) {
+    /**
+     * Replaces all data with [file], keeping a snapshot of the current data for [undoLast]. Like [resetAll] and
+     * [undoLast], it finishes once started even if the screen that started it goes away (Back, a rotation): stopping
+     * after the data but before the settings would mix the file with the phone.
+     */
+    suspend fun import(file: BackupFile) = withContext(NonCancellable) {
         writeSnapshot()
         replaceAll(file, clearMissingMiniApps = false)
     }
 
-    suspend fun resetAll() {
+    suspend fun resetAll() = withContext(NonCancellable) {
         writeSnapshot()
         replaceAll(
             BackupFile(CURRENT_SCHEMA_VERSION, clock.instant(), emptyList(), emptyList(), emptyList(), emptyList(), AppSettings()),
@@ -120,12 +128,12 @@ class BackupManager @Inject constructor(
         )
     }
 
-    suspend fun undoLast(): Boolean {
-        val json = withContext(Dispatchers.IO) { snapshotFile.takeIf { it.exists() }?.readText() } ?: return false
-        val parsed = parse(json) as? BackupParseResult.Valid ?: return false
+    suspend fun undoLast(): Boolean = withContext(NonCancellable) {
+        val json = withContext(Dispatchers.IO) { snapshotFile.takeIf { it.exists() }?.readText() } ?: return@withContext false
+        val parsed = withContext(Dispatchers.Default) { parse(json) } as? BackupParseResult.Valid ?: return@withContext false
         replaceAll(parsed.file, clearMissingMiniApps = false)
         withContext(Dispatchers.IO) { snapshotFile.delete() }
-        return true
+        true
     }
 
     fun hasUndo(): Boolean = snapshotFile.exists()

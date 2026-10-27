@@ -124,8 +124,14 @@
     <string name="repeat_monthly_on">har oy · %1$d-kuni</string>
     <string name="repeat_monthly_first">har oy · birinçi %1$s</string>
     <string name="repeat_monthly_last">har oy · oxirgi kun</string>
-    <string name="repeat_every_n_days">har %1$d kunda</string>
-    <string name="repeat_every_n_weeks">har %1$d haftada</string>
+    <plurals name="repeat_every_n_days">
+        <item quantity="one">har %1$d kunda</item>
+        <item quantity="other">har %1$d kunda</item>
+    </plurals>
+    <plurals name="repeat_every_n_weeks">
+        <item quantity="one">har %1$d haftada</item>
+        <item quantity="other">har %1$d haftada</item>
+    </plurals>
 
     <string name="entry_new_title">Yangi vazifa</string>
     <string name="entry_edit_title">Vazifani tahrirlaş</string>
@@ -337,8 +343,13 @@
         <item quantity="one">%1$d izoh</item>
         <item quantity="other">%1$d izoh</item>
     </plurals>
+    <plurals name="settings_import_notebook">
+        <item quantity="one">%1$d ta qayd</item>
+        <item quantity="other">%1$d ta qayd</item>
+    </plurals>
     <string name="settings_import_done">Zaxira tiklandi</string>
     <string name="settings_export_done">Zaxira saqlandi</string>
+    <string name="settings_export_failed">Zaxirani saqlab bölmadi.</string>
     <string name="settings_import_invalid">Bu fayl Sakina zaxirasi emas.</string>
     <string name="settings_import_newer">Bu zaxira Sakinaning yangiroq versiyasidan.</string>
     <string name="settings_import_corrupt">Zaxira fayli buzilgan.</string>
@@ -435,7 +446,10 @@
     <string name="focus_round">Uzun tanaffusgaça %1$d / %2$d</string>
     <string name="focus_label_hint">Nimaga eʼtibor qaratyapsiz?</string>
     <string name="focus_today">Bugun</string>
-    <string name="focus_today_line">%1$d / %2$d pomodoro · %3$s diqqat</string>
+    <plurals name="focus_today_line">
+        <item quantity="one">%1$d / %2$d pomodoro · %3$s diqqat</item>
+        <item quantity="other">%1$d / %2$d pomodoro · %3$s diqqat</item>
+    </plurals>
     <string name="focus_sessions_today">Bugungi seanslar</string>
     <string name="focus_sessions_empty">Bugun hali seans yöq. Işni tanlang va boşlang.</string>
     <string name="focus_stopped_after">%1$s dan keyin töxtatildi</string>
@@ -450,7 +464,10 @@
     <string name="focus_notif_left">%1$s qoldi</string>
     <string name="focus_notif_focus_done">Diqqat seansi tugadi</string>
     <string name="focus_notif_break_done">Tanaffus tugadi</string>
-    <string name="focus_notif_goal_reached">Kunlik maqsadga yetdingiz: %1$d pomodoro</string>
+    <plurals name="focus_notif_goal_reached">
+        <item quantity="one">Kunlik maqsadga yetdingiz: %1$d pomodoro</item>
+        <item quantity="other">Kunlik maqsadga yetdingiz: %1$d pomodoro</item>
+    </plurals>
     <string name="focus_notif_next_running">%1$s boşlandi</string>
     <string name="focus_notif_next_ready">Keyingisi: %1$s · %2$d daq</string>
     <string name="focus_notif_today">bugun %1$d / %2$d</string>
@@ -671,7 +688,10 @@
     <string name="book_pages_of">%1$d / %2$d sahifa</string>
     <string name="book_finished_on">%1$s kuni tugatildi</string>
     <string name="book_read_again">Qayta öqiş</string>
-    <string name="book_avg_pages">kuniga %1$d sahifa</string>
+    <plurals name="book_avg_pages">
+        <item quantity="one">kuniga %1$d sahifa</item>
+        <item quantity="other">kuniga %1$d sahifa</item>
+    </plurals>
     <string name="book_today_pages">Bugun +%1$d</string>
     <string name="book_reading_days">Öqiş kunlari</string>
     <string name="book_log_hint">Bundan keyin qöşgan sahifalaringiz kunlar böyiça yoziladi.</string>

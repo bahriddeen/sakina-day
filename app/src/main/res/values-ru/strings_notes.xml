@@ -110,6 +110,7 @@
     <string name="notes_new_recording">Новая запись</string>
     <string name="notes_record_failed">Не удалось начать запись.</string>
     <string name="notes_image_error">Не удалось добавить изображение.</string>
+    <string name="notes_export_failed">Не удалось экспортировать заметку.</string>
     <string name="notes_mic_title">Нужен доступ к микрофону</string>
     <string name="notes_mic_needed">Чтобы записывать голосовые заметки, разрешите доступ к микрофону в настройках.</string>
     <string name="notes_open_settings">Открыть настройки</string>

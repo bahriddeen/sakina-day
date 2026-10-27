@@ -70,14 +70,15 @@ object HabitAnalytics {
         return WeekProgress(done = days.count { it in doneDates }, scheduled = days.size)
     }
 
-    /** How many of the habits scheduled today are done. */
+    /** How many of the habits scheduled today are done. [schedule]: a habit's days, all its parts for a series. */
     fun today(
         habits: List<Activity>,
         doneDates: Map<Long, Set<LocalDate>>,
         today: LocalDate,
         skipped: Map<Long, Set<LocalDate>> = emptyMap(),
+        schedule: (Activity) -> Schedulable = { it },
     ): TodayProgress {
-        val due = habits.filter { it.occursOn(today) && today !in skipped[it.id].orEmpty() }
+        val due = habits.filter { schedule(it).occursOn(today) && today !in skipped[it.id].orEmpty() }
         return TodayProgress(done = due.count { today in doneDates[it.id].orEmpty() }, scheduled = due.size)
     }
 }

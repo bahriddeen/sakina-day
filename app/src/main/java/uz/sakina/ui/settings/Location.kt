@@ -4,8 +4,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.location.Geocoder
 import android.location.Location
+import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
+import android.os.Bundle
+import android.os.Looper
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.ZoneId
 import java.util.Locale
@@ -25,7 +28,9 @@ interface LocationProvider {
 }
 
 /** Uses the platform LocationManager and Geocoder; no Google Play location library. */
-class AndroidLocationProvider @Inject constructor(@ApplicationContext private val context: Context) : LocationProvider {
+class AndroidLocationProvider internal constructor(private val context: Context, private val sdk: Int) : LocationProvider {
+    @Inject constructor(@ApplicationContext context: Context) : this(context, Build.VERSION.SDK_INT)
+
     private val manager = context.getSystemService(LocationManager::class.java)
 
     @SuppressLint("MissingPermission")
@@ -37,14 +42,34 @@ class AndroidLocationProvider @Inject constructor(@ApplicationContext private va
 
     @SuppressLint("MissingPermission")
     private suspend fun freshLocation(): Location? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
         val provider = listOf(LocationManager.FUSED_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
             .firstOrNull { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) } ?: return null
         return withTimeoutOrNull(15_000) {
             suspendCancellableCoroutine { cont ->
-                manager.getCurrentLocation(provider, null, context.mainExecutor) { cont.resume(it) }
+                // SDK_INT too, so lint sees the guard; [sdk] lets a test take the older path on a newer runtime.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && sdk >= Build.VERSION_CODES.R) {
+                    manager.getCurrentLocation(provider, null, context.mainExecutor) { cont.resume(it) }
+                } else {
+                    // Android 8–10 have no getCurrentLocation: one update, the same way.
+                    val listener = SingleFix { if (cont.isActive) cont.resume(it) }
+                    cont.invokeOnCancellation { manager.removeUpdates(listener) }
+                    @Suppress("DEPRECATION")
+                    manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())
+                }
             }
         }
+    }
+
+    /**
+     * Every method is overridden: before Android 11 the platform's LocationListener has no default bodies, so one
+     * left out would throw AbstractMethodError when the system called it. A provider turned off answers null.
+     */
+    private class SingleFix(private val done: (Location?) -> Unit) : LocationListener {
+        override fun onLocationChanged(location: Location) = done(location)
+        @Deprecated("Deprecated in Java")
+        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
+        override fun onProviderEnabled(provider: String) = Unit
+        override fun onProviderDisabled(provider: String) = done(null)
     }
 
     @SuppressLint("MissingPermission")

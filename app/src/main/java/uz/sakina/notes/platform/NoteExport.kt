@@ -15,6 +15,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.content.FileProvider
 import java.io.File
+import java.io.IOException
 import java.util.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -27,7 +28,17 @@ import uz.sakina.notes.doc.NoteText
 
 /** "Share Note" exports, like the reference app: Markdown, HTML and PDF files, and a picture of the note. */
 object NoteExport {
-    private fun exportDir(context: Context) = File(context.cacheDir, "exports").apply { mkdirs() }
+    /**
+     * Exports from earlier days go first: the app a file was shared to has read it by then, and HTML and PDF ones
+     * with pictures can be megabytes each. Called on the IO dispatcher.
+     */
+    private fun exportDir(context: Context) = File(context.cacheDir, "exports").apply {
+        mkdirs()
+        val cutoff = System.currentTimeMillis() - KEEP_MS
+        listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.delete() }
+    }
+
+    private const val KEEP_MS = 24 * 60 * 60 * 1000L
 
     /** A file name from the note's title, without characters other apps choke on. */
     fun fileName(title: String, extension: String): String {
@@ -43,33 +54,44 @@ object NoteExport {
         context.startActivity(Intent.createChooser(send, title))
     }
 
-    suspend fun shareMarkdown(context: Context, doc: NoteDoc, title: String) {
-        val file = withContext(Dispatchers.IO) { File(exportDir(context), fileName(title, "md")).apply { writeText(Markdown.export(doc)) } }
-        shareFile(context, file, "text/markdown", title)
+    /**
+     * Writes the export with [write] and offers it to other apps. False when it couldn't be written: the phone is full,
+     * or a long note's pictures didn't fit in memory (the HTML holds them all in one string).
+     */
+    private suspend fun export(context: Context, title: String, extension: String, mime: String, write: (File) -> Unit): Boolean {
+        val file = withContext(Dispatchers.IO) {
+            val out = File(exportDir(context), fileName(title, extension))
+            try {
+                out.also(write)
+            } catch (e: IOException) {
+                out.delete()
+                null
+            } catch (e: OutOfMemoryError) {
+                out.delete()
+                null
+            }
+        } ?: return false
+        shareFile(context, file, mime, title)
+        return true
     }
 
-    suspend fun shareHtml(context: Context, doc: NoteDoc, title: String, files: NoteFiles) {
-        val file = withContext(Dispatchers.IO) {
+    suspend fun shareMarkdown(context: Context, doc: NoteDoc, title: String): Boolean =
+        export(context, title, "md", "text/markdown") { it.writeText(Markdown.export(doc)) }
+
+    suspend fun shareHtml(context: Context, doc: NoteDoc, title: String, files: NoteFiles): Boolean =
+        export(context, title, "html", "text/html") { file ->
             val enc = Base64.getEncoder()
             val html = NoteHtml.render(doc, title) { a ->
                 files.file(a.id).takeIf { it.exists() }?.let { "data:image/jpeg;base64," + enc.encodeToString(it.readBytes()) }
             }
-            File(exportDir(context), fileName(title, "html")).apply { writeText(html) }
+            file.writeText(html)
         }
-        shareFile(context, file, "text/html", title)
-    }
 
-    suspend fun sharePdf(context: Context, doc: NoteDoc, title: String, files: NoteFiles) {
-        val file = withContext(Dispatchers.IO) { File(exportDir(context), fileName(title, "pdf")).also { writePdf(doc, files, it) } }
-        shareFile(context, file, "application/pdf", title)
-    }
+    suspend fun sharePdf(context: Context, doc: NoteDoc, title: String, files: NoteFiles): Boolean =
+        export(context, title, "pdf", "application/pdf") { writePdf(doc, files, it) }
 
-    suspend fun shareImage(context: Context, bitmap: Bitmap, title: String) {
-        val file = withContext(Dispatchers.IO) {
-            File(exportDir(context), fileName(title, "png")).apply { outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } }
-        }
-        shareFile(context, file, "image/png", title)
-    }
+    suspend fun shareImage(context: Context, bitmap: Bitmap, title: String): Boolean =
+        export(context, title, "png", "image/png") { file -> file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } }
 
     /** A4 pages: each line in its style (headings larger, code monospaced), list markers, pictures fitted to width. */
     fun writePdf(doc: NoteDoc, files: NoteFiles, out: File) {
@@ -143,7 +165,10 @@ object NoteExport {
             y += 4
         }
         pdf.finishPage(page)
-        out.outputStream().use { pdf.writeTo(it) }
-        pdf.close()
+        try {
+            out.outputStream().use { pdf.writeTo(it) }
+        } finally {
+            pdf.close()
+        }
     }
 }

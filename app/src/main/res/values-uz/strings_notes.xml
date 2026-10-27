@@ -110,6 +110,7 @@
     <string name="notes_new_recording">Yangi yozuv</string>
     <string name="notes_record_failed">Yozishni boshlab bo‘lmadi.</string>
     <string name="notes_image_error">Rasmni qo‘shib bo‘lmadi.</string>
+    <string name="notes_export_failed">Qaydni eksport qilib bo‘lmadi.</string>
     <string name="notes_mic_title">Mikrofonga ruxsat kerak</string>
     <string name="notes_mic_needed">Ovozli qayd yozish uchun sozlamalarda mikrofonga ruxsat bering.</string>
     <string name="notes_open_settings">Sozlamalarni ochish</string>

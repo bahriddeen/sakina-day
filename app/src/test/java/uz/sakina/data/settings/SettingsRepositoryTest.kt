@@ -36,6 +36,19 @@ class SettingsRepositoryTest {
         assertThat(s.reminders.values.all { it.mode == ReminderMode.ON_TIME }).isTrue()
     }
 
+    // One value this build doesn't know (a newer version's method or sound) falls back alone; the city stays (AUD-009).
+    @Test fun anUnknownValueFallsBackWithoutWipingTheOtherSettings() = runBlocking {
+        store.edit {
+            it[stringPreferencesKey("app_settings")] = """{"city":"Andijon","latitude":40.78,"longitude":72.34,"timezone":"Asia/Tashkent",""" +
+                """"method":"TEHRAN","onboardingDone":true,"reminders":{"FAJR":{"mode":"LEAD","leadMin":15,"sound":"NEW_SOUND"}}}"""
+        }
+        val s = repo.current()
+        assertThat(s.city).isEqualTo("Andijon")
+        assertThat(s.onboardingDone).isTrue()
+        assertThat(s.method).isEqualTo(CalcMethod.MWL)
+        assertThat(s.reminders.getValue(Prayer.FAJR)).isEqualTo(ReminderPref(mode = ReminderMode.LEAD, leadMin = 15))
+    }
+
     @Test fun updatePersistsAndBuildsPrayerSettings() = runBlocking {
         repo.update { it.copy(city = "Andijon", latitude = 40.78, longitude = 72.34, timezone = "Asia/Tashkent", method = CalcMethod.ISNA) }
         val s = repo.current()

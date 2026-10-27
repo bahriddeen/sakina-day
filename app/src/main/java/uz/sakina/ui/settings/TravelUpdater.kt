@@ -11,6 +11,15 @@ fun interface ZoneSource {
     fun current(): ZoneId
 }
 
+/**
+ * Whether the phone's timezone [phone] is the saved location's [saved]. Android puts every phone in Uzbekistan on
+ * Asia/Tashkent (it retired Asia/Samarkand, the same clock since 1991), while the city list keeps Asia/Samarkand for
+ * the west of the country.
+ */
+fun sameZone(phone: String, saved: String): Boolean = canonicalZone(phone) == canonicalZone(saved)
+
+private fun canonicalZone(id: String) = if (id == "Asia/Samarkand") "Asia/Tashkent" else id
+
 enum class TravelResult { NO_CHANGE, UPDATED, NEEDS_ATTENTION }
 
 /**
@@ -26,7 +35,7 @@ class TravelUpdater @Inject constructor(
     suspend fun refreshIfZoneChanged(): TravelResult {
         val s = settings.current()
         val phone = zone.current().id
-        if (s.timezone == phone) return TravelResult.NO_CHANGE
+        if (sameZone(phone, s.timezone)) return TravelResult.NO_CHANGE
         if (s.locationMode != LocationMode.GPS) return TravelResult.NEEDS_ATTENTION
         val place = location.current() ?: return TravelResult.NEEDS_ATTENTION
         settings.update {

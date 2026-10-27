@@ -104,7 +104,6 @@ import uz.sakina.ui.prayerName
 import uz.sakina.ui.settings.APP_LANGUAGES
 import uz.sakina.ui.settings.AppIconImage
 import uz.sakina.ui.settings.Place
-import uz.sakina.ui.settings.UZBEK_NEW_ALPHABET
 import uz.sakina.ui.theme.LocalMindfulColors
 import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
@@ -227,16 +226,7 @@ private fun AppIcon(modifier: Modifier) {
 @Composable
 private fun LanguagePicker(onPick: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val tags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
-    val system = LocalConfiguration.current.locales[0].language
-    val current = when {
-        tags.startsWith(UZBEK_NEW_ALPHABET) -> UZBEK_NEW_ALPHABET
-        tags.startsWith("uz") -> "uz"
-        tags.startsWith("ru") -> "ru"
-        tags.isNotEmpty() -> "en"
-        system == "uz" || system == "ru" -> system
-        else -> "en"
-    }
+    val current = uz.sakina.ui.settings.appLanguage(AppCompatDelegate.getApplicationLocales().toLanguageTags(), LocalConfiguration.current.locales[0].language)
     Box {
         Row(
             Modifier.clip(RoundedCornerShape(20.dp)).background(Tokens.Card).border(1.dp, Tokens.PillBorder, RoundedCornerShape(20.dp))

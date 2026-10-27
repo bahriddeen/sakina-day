@@ -58,6 +58,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
@@ -122,6 +123,18 @@ data class SettingsCallbacks(
     val openWidgets: () -> Unit = {},
 )
 
+/** Writes an export into the document the user picked; false when it couldn't be (the provider refused it, or the phone is full). */
+internal suspend fun writeBackup(resolver: android.content.ContentResolver, uri: android.net.Uri, json: String): Boolean =
+    withContext(Dispatchers.IO) {
+        try {
+            resolver.openOutputStream(uri)?.use { it.write(json.toByteArray()); true } ?: false
+        } catch (e: java.io.IOException) {
+            false
+        } catch (e: SecurityException) {
+            false
+        }
+    }
+
 private fun notificationsOn(context: Context) = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
 private fun hasLocationPermission(context: Context) =
@@ -153,6 +166,7 @@ fun SettingsScreen(
     val msg = mapOf(
         "located_fail" to stringResource(R.string.settings_location_failed),
         "exported" to stringResource(R.string.settings_export_done),
+        "export_failed" to stringResource(R.string.settings_export_failed),
         "imported" to stringResource(R.string.settings_import_done),
         "invalid" to stringResource(R.string.settings_import_invalid),
         "newer" to stringResource(R.string.settings_import_newer),
@@ -180,9 +194,7 @@ fun SettingsScreen(
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) scope.launch {
-            val json = vm.exportJson()
-            withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) } }
-            say("exported")
+            say(if (writeBackup(context.contentResolver, uri, vm.exportJson())) "exported" else "export_failed")
         }
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -254,7 +266,7 @@ fun SettingsScreen(
             onCancel = { pendingImport = null },
             onReplace = {
                 pendingImport = null
-                scope.launch { vm.import(file); say("imported") }
+                scope.launch { say(if (vm.import(file)) "imported" else "corrupt") }
             },
         )
     }
@@ -405,7 +417,7 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                 SettingsSection(stringResource(R.string.settings_section_app)) {
                     ChoiceRow(
                         title = stringResource(R.string.settings_language),
-                        selected = s.language,
+                        selected = appLanguage(AppCompatDelegate.getApplicationLocales().toLanguageTags(), LocalConfiguration.current.locales[0].language),
                         options = APP_LANGUAGES.map { (code, name) -> Option(code, name) },
                         onSelect = cb.setLanguage,
                         leadingIcon = Cupertino.BubbleLeftBubbleRight,
@@ -519,12 +531,13 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
 
 /** What the chosen backup holds, and a last chance to back out: importing replaces everything on the phone. */
 @Composable
-private fun ImportConfirmDialog(file: BackupFile, zone: ZoneId, onCancel: () -> Unit, onReplace: () -> Unit) {
+internal fun ImportConfirmDialog(file: BackupFile, zone: ZoneId, onCancel: () -> Unit, onReplace: () -> Unit) {
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val parts = buildList {
         add(pluralStringResource(R.plurals.settings_import_tasks, file.activities.size, file.activities.size))
         add(pluralStringResource(R.plurals.settings_import_books, file.books.size, file.books.size))
         if (file.notes.isNotEmpty()) add(pluralStringResource(R.plurals.settings_import_notes, file.notes.size, file.notes.size))
+        file.notesInNotes().takeIf { it > 0 }?.let { add(pluralStringResource(R.plurals.settings_import_notebook, it, it)) }
         if (file.hasQazoCounts()) add(stringResource(R.string.settings_import_qazo))
     }
     val date = DateTimeFormatter.ofPattern("EEE d MMM yyyy, HH:mm", locale).format(file.exportedAt.atZone(zone))
@@ -548,6 +561,13 @@ private fun ImportConfirmDialog(file: BackupFile, zone: ZoneId, onCancel: () -> 
         },
         containerColor = Tokens.Card,
     )
+}
+
+/** Notes in the Notes app's section, as its All Notes counts them (Recently Deleted left out); `notes` are day notes. */
+private fun BackupFile.notesInNotes(): Int {
+    val data = extras["notes"] ?: return 0
+    val d = runCatching { uz.sakina.util.MindfulJson.decodeFromJsonElement(uz.sakina.notes.NotesBackupData.serializer(), data) }.getOrNull() ?: return 0
+    return d.notes.count { it.deletedAt == null }
 }
 
 /** The Qazo section of a backup has counts or history in it (it is present, but empty, when the tracker was never used). */
@@ -658,6 +678,19 @@ private fun FajrIshaPreview(s: AppSettings, today: LocalDate, change: (AppSettin
 
 /** "Özbekça": Uzbek in the 2026 Latin alphabet (values-uz-rXN). XN is a private-use region code. */
 const val UZBEK_NEW_ALPHABET = "uz-XN"
+
+/**
+ * The language the app is showing: the one picked in the app ([appLocales], AppCompat's tags, which it keeps itself),
+ * else the [phone]'s when the app has it, else English. `AppSettings.language` is only a copy, written on a pick.
+ */
+internal fun appLanguage(appLocales: String, phone: String): String = when {
+    appLocales.startsWith(UZBEK_NEW_ALPHABET) -> UZBEK_NEW_ALPHABET
+    appLocales.startsWith("uz") -> "uz"
+    appLocales.startsWith("ru") -> "ru"
+    appLocales.isNotEmpty() -> "en"
+    phone == "uz" || phone == "ru" -> phone
+    else -> "en"
+}
 
 /** The app's languages, as (code, name in that language), for Settings and the first-run setup. */
 val APP_LANGUAGES = listOf("en" to "English", "uz" to "Oʻzbekcha", UZBEK_NEW_ALPHABET to "Özbekça", "ru" to "Русский")

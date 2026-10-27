@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Rule
@@ -97,6 +98,69 @@ class BackupManagerTest {
         // Parsing never touches stored data.
         assertThat(a.planner.observeActivities().first()).hasSize(1)
         assertThat(a.backup.hasUndo()).isFalse()
+    }
+
+    @Test fun textInEveryScriptSurvivesTheFile() = runBlocking {
+        val a = Env("a")
+        val title = "Qurʼon oʻqish · Çorşanba gʻöğ · Чтение Корана 🕌 \"tafsir\" \\ end"
+        val note = "Первая строка\nIkkinchi qator ʻ’‘\r\n🤲 \"quoted\" \t tab"
+        val id = a.planner.saveActivity(
+            Activity(0, title, Category.SPIRITUAL, Anchor.AfterPrayer(Prayer.FAJR), 15, RecurrenceRule.Daily, day, null, 0, clock.instant()),
+        )
+        uz.sakina.data.NoteRepository(a.db).save(uz.sakina.data.db.NoteOwner.HABIT, id, day, note, clock.instant())
+        a.books.addBook("Saodat asri qissalari — «Ёқубий»", 300, clock.instant())
+        a.settings.update { it.copy(displayName = "Oʻgʻiloy 👋", city = "Санкт-Петербург") }
+
+        // Written and read back the way Settings does: UTF-8 bytes through a file.
+        val bytes = a.backup.exportJson().toByteArray()
+        val b = Env("b")
+        b.backup.import((b.backup.parse(bytes.decodeToString()) as BackupParseResult.Valid).file)
+        assertThat(b.planner.observeActivities().first().single().title).isEqualTo(title)
+        assertThat(uz.sakina.data.NoteRepository(b.db).observe(uz.sakina.data.db.NoteOwner.HABIT, id).first().single().text).isEqualTo(note)
+        assertThat(b.books.observeBooks().first().single().title).isEqualTo("Saodat asri qissalari — «Ёқубий»")
+        assertThat(b.settings.current().displayName).isEqualTo("Oʻgʻiloy 👋")
+        assertThat(b.settings.current().city).isEqualTo("Санкт-Петербург")
+    }
+
+    @Test fun aFileSavedWithAByteOrderMarkImports() = runBlocking {
+        val a = Env("a").apply { seed() }
+        // Some Windows editors put U+FEFF in front of a UTF-8 file they save.
+        assertThat(a.backup.parse("﻿" + a.backup.exportJson())).isInstanceOf(BackupParseResult.Valid::class.java)
+    }
+
+    @Test fun rejectsAnActivityTheAppCouldNotRead() = runBlocking {
+        val a = Env("a").apply { seed() }
+        val json = a.backup.exportJson()
+        assertThat(json).contains("\"anchorPrayer\":\"ISHA\",\"fixedMinuteOfDay\":null")
+        // Sunrise can't anchor a task, and a minute of day runs 0..1439; imported, either would break every read.
+        val sunrise = json.replace("\"anchorPrayer\":\"ISHA\"", "\"anchorPrayer\":\"SUNRISE\"")
+        val midnight = json.replace("\"anchorPrayer\":\"ISHA\",\"fixedMinuteOfDay\":null", "\"anchorPrayer\":null,\"fixedMinuteOfDay\":1440")
+        assertThat(a.backup.parse(sunrise)).isEqualTo(BackupParseResult.Invalid(BackupError.CORRUPT_DATA))
+        assertThat(a.backup.parse(midnight)).isEqualTo(BackupParseResult.Invalid(BackupError.CORRUPT_DATA))
+        // The same activity at 23:59 is fine.
+        assertThat(a.backup.parse(midnight.replace("\"fixedMinuteOfDay\":1440", "\"fixedMinuteOfDay\":1439")))
+            .isInstanceOf(BackupParseResult.Valid::class.java)
+    }
+
+    @Test fun anImportWhoseScreenGoesAwayStillFinishes() = runBlocking {
+        val a = Env("a").apply { seed() }
+        val file = (a.backup.parse(a.backup.exportJson()) as BackupParseResult.Valid).file
+        val b = Env("b")
+        var job: kotlinx.coroutines.Job? = null
+        // Back or a rotation while the import runs cancels the screen's scope, here half-way through the transaction.
+        val leaving = object : uz.sakina.more.MiniAppBackup {
+            override val key = "leaving"
+            override suspend fun export(): kotlinx.serialization.json.JsonElement = kotlinx.serialization.json.JsonObject(emptyMap())
+            override fun isValid(data: kotlinx.serialization.json.JsonElement) = true
+            override suspend fun restore(data: kotlinx.serialization.json.JsonElement?) { job?.cancel() }
+        }
+        val backup = BackupManager(b.db, b.settings, File(tmp.root, "leaving-snapshot.json"), clock, setOf(leaving))
+        val running = launch { backup.import(file.copy(extras = mapOf("leaving" to kotlinx.serialization.json.JsonObject(emptyMap())))) }
+        job = running
+        running.join()
+        // All of it or none of it, never the file's data with the phone's settings: once started, it finishes.
+        assertThat(b.planner.observeActivities().first().map { it.title }).containsExactly("Gym")
+        assertThat(b.settings.current().city).isEqualTo("Andijon")
     }
 
     @Test fun resetThenUndoRestoresEverything() = runBlocking {
