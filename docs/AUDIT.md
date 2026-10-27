@@ -270,8 +270,8 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Problem: `parse` doesn't check that ids are unique, so a file with the same activity twice, the same prayer twice on one day, or two Qazo log entries with one id is accepted. The `@Insert` in `replaceAll` then throws `SQLiteConstraintException`. The transaction rolls back, so no data changes, but nothing catches the exception: it leaves the screen's `rememberCoroutineScope` and kills the process.
 - Impact: tapping Replace crashes the app ("Sakina keeps stopping"). Data is safe, and the Undo snapshot holds the same data. It needs a hand-merged or damaged file.
 - Reproduce: duplicate one object in a backup's `activities` (or `prayerLog`) and import it. Probe: `parse=Valid import=SQLiteConstraintException: UNIQUE constraint failed: activity.id`.
-- Fix: `SettingsViewModel.import` returns false when the database refuses the file (`SQLiteException`), and the screen says "This backup file is damaged." instead of "Backup restored". This covers every table and mini-app, not just the cases found.
-- Status: Fixing
+- Fix: `SettingsViewModel.import` returns false when the database refuses the file (`SQLiteException`), and the screen says "This backup file is damaged." (the existing message) instead of "Backup restored". This covers every table and mini-app, not just the cases found. Test `SettingsViewModelTest.aFileTheDatabaseRefusesIsReportedAndChangesNothing` failed first with `SQLiteConstraintException: UNIQUE constraint failed: activity.id`, passes after (and checks the data is unchanged). Full suite 745/745, lint 0 errors.
+- Status: Fixed (d3f7961)
 
 ### AUD-013 [Medium] Backup JSON is built and parsed on the main thread
 - Location: `app/src/main/java/uz/sakina/ui/settings/SettingsScreen.kt:181-203` (`rememberCoroutineScope`, so `Dispatchers.Main`), `BackupManager.kt:69-83` (`exportJson`), `:86-107` (`parse`), `:123-136` (`undoLast`, `writeSnapshot`)
