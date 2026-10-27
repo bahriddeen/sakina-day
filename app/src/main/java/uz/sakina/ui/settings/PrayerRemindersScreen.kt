@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -97,6 +99,20 @@ fun PrayerRemindersContent(
     val soundOptions = listOf(
         AdhanSound.ADHAN1 to stringResource(R.string.reminders_adhan1_short),
         AdhanSound.ADHAN2 to stringResource(R.string.reminders_adhan2_short),
+        // Reciters, played in full (AdhanRecordings).
+        AdhanSound.ABDULBASIT_ABDUSSAMAD to stringResource(R.string.reminders_reciter_abdulbasit_abdussamad),
+        AdhanSound.AHMAD_AL_NUFAIS to stringResource(R.string.reminders_reciter_ahmad_al_nufais),
+        AdhanSound.AHMAD_AL_NUFAIS_2 to stringResource(R.string.reminders_reciter_ahmad_al_nufais_2),
+        AdhanSound.AKNAZAR_MARATULY to stringResource(R.string.reminders_reciter_aknazar_maratuly),
+        AdhanSound.ALI_AHMED_MULLA to stringResource(R.string.reminders_reciter_ali_ahmed_mulla),
+        AdhanSound.BAUBEK_BERDIGALIULY to stringResource(R.string.reminders_reciter_baubek_berdigaliuly),
+        AdhanSound.MANSOOR_ZAHRANI to stringResource(R.string.reminders_reciter_mansoor_zahrani),
+        AdhanSound.MISHARI_RASHID to stringResource(R.string.reminders_reciter_mishari_rashid),
+        AdhanSound.MUSTAFA_ISMAIL to stringResource(R.string.reminders_reciter_mustafa_ismail),
+        AdhanSound.MUSTAFA_OZCAN to stringResource(R.string.reminders_reciter_mustafa_ozcan),
+        AdhanSound.NASSER_AL_QATAMI to stringResource(R.string.reminders_reciter_nasser_al_qatami),
+        AdhanSound.RAAD_AL_KURDI to stringResource(R.string.reminders_reciter_raad_al_kurdi),
+        AdhanSound.SAIDMUKHAMMED_NYGMAT to stringResource(R.string.reminders_reciter_saidmukhammed_nygmat),
         AdhanSound.VIBRATE to stringResource(R.string.reminders_vibrate_short),
         AdhanSound.PHONE to stringResource(R.string.reminders_phone_short),
     )
@@ -172,7 +188,7 @@ private fun ReminderSheet(
         LEADS.map { it to if (it <= 10) stringResource(R.string.reminders_before, it) else it.toString() }
     val current = whenCode(pref)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Tokens.Card) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             Text(stringResource(R.string.reminders_sheet_title, prayerName(prayer)), style = Type.Body.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold))
             SheetLabel(stringResource(R.string.reminders_when), Modifier.padding(top = 16.dp, bottom = 10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -201,7 +217,7 @@ private fun ReminderSheet(
                         ) {
                             Radio(sound == pref.sound)
                             Text(label, style = Type.Body, modifier = Modifier.padding(start = 14.dp).weight(1f))
-                            PlayButton(playing = preview.playing == sound, label = label) { preview.toggle(sound) }
+                            PlayButton(playing = preview.playing == sound, label = label) { preview.toggle(sound, prayer) }
                         }
                     }
                 }

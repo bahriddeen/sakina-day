@@ -373,6 +373,7 @@
     <string name="notif_channel_adhan1">Prayer times (Adhan, Qassas)</string>
     <string name="notif_channel_adhan2">Prayer times (Adhan, Yarrahi)</string>
     <string name="notif_channel_vibrate">Prayer times (silent)</string>
+    <string name="notif_channel_recited">Prayer times (full adhan)</string>
     <string name="notif_channel_tasks">Task reminders</string>
     <string name="notif_prayer_on_time">%1$s — it is time to pray.</string>
     <string name="notif_prayer_lead">%1$s in %2$d minutes.</string>
@@ -384,6 +385,19 @@
     <string name="reminders_adhan2_short">Adhan, Yarrahi</string>
     <string name="reminders_vibrate_short">Vibrate only</string>
     <string name="reminders_phone_short">Phone’s sound</string>
+    <string name="reminders_reciter_abdulbasit_abdussamad">Adhan, Abdul Basit</string>
+    <string name="reminders_reciter_ahmad_al_nufais">Adhan, Ahmad al-Nufais</string>
+    <string name="reminders_reciter_ahmad_al_nufais_2">Adhan, Ahmad al-Nufais (2)</string>
+    <string name="reminders_reciter_aknazar_maratuly">Adhan, Aknazar Maratuly</string>
+    <string name="reminders_reciter_ali_ahmed_mulla">Adhan, Ali Ahmed Mulla</string>
+    <string name="reminders_reciter_baubek_berdigaliuly">Adhan, Baubek Berdigaliuly</string>
+    <string name="reminders_reciter_mansoor_zahrani">Adhan, Mansour al-Zahrani</string>
+    <string name="reminders_reciter_mishari_rashid">Adhan, Mishary Rashid</string>
+    <string name="reminders_reciter_mustafa_ismail">Adhan, Mustafa Ismail</string>
+    <string name="reminders_reciter_mustafa_ozcan">Adhan, Mustafa Özcan</string>
+    <string name="reminders_reciter_nasser_al_qatami">Adhan, Nasser al-Qatami</string>
+    <string name="reminders_reciter_raad_al_kurdi">Adhan, Raad al-Kurdi</string>
+    <string name="reminders_reciter_saidmukhammed_nygmat">Adhan, Saidmukhammed Nygmat</string>
     <string name="notif_channel_phone">Prayer times (phone’s sound)</string>
     <string name="reminders_play">Play %1$s</string>
     <string name="reminders_stop">Stop</string>

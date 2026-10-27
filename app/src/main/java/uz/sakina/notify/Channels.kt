@@ -13,11 +13,15 @@ import uz.sakina.data.settings.AdhanSound
 object Channels {
     const val TASKS = "tasks_v1"
 
+    /** The reciters' channel: no sound of its own, since [AdhanPlayerService] plays the whole adhan. */
+    const val PRAYER_RECITED = "prayer_recited_v1"
+
     fun prayer(sound: AdhanSound): String = when (sound) {
         AdhanSound.ADHAN1 -> "prayer_adhan1_v1"
         AdhanSound.ADHAN2 -> "prayer_adhan2_v1"
         AdhanSound.VIBRATE -> "prayer_vibrate_v1"
         AdhanSound.PHONE -> "prayer_phone_v1"
+        else -> PRAYER_RECITED
     }
 
     /** Where each sound plays from; the phone's is a link to its default notification sound, so it follows changes. */
@@ -26,7 +30,12 @@ object Channels {
         AdhanSound.ADHAN2 -> raw(context, R.raw.adhan2)
         AdhanSound.PHONE -> Settings.System.DEFAULT_NOTIFICATION_URI
         AdhanSound.VIBRATE -> null
+        else -> AdhanRecordings.forPrayer(sound, uz.sakina.prayer.Prayer.DHUHR)?.let { raw(context, it) }
     }
+
+    /** What [sound] plays for [prayer]: a reciter's Fajr version at Fajr, otherwise as [soundUri]. */
+    fun soundUri(context: Context, sound: AdhanSound, prayer: uz.sakina.prayer.Prayer): Uri? =
+        AdhanRecordings.forPrayer(sound, prayer)?.let { raw(context, it) } ?: soundUri(context, sound)
 
     private fun raw(context: Context, id: Int) = Uri.parse("${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/$id")
 
@@ -49,8 +58,10 @@ object Channels {
             .apply { setSound(null, null); enableVibration(true); vibrationPattern = longArrayOf(0, 400, 200, 400) }
         val phone = NotificationChannel(prayer(AdhanSound.PHONE), context.getString(R.string.notif_channel_phone), NotificationManager.IMPORTANCE_HIGH)
             .apply { setSound(Settings.System.DEFAULT_NOTIFICATION_URI, attrs); enableVibration(true) }
+        val recited = NotificationChannel(PRAYER_RECITED, context.getString(R.string.notif_channel_recited), NotificationManager.IMPORTANCE_HIGH)
+            .apply { setSound(null, null); enableVibration(true) }
         val tasks = NotificationChannel(TASKS, context.getString(R.string.notif_channel_tasks), NotificationManager.IMPORTANCE_HIGH)
             .apply { enableVibration(true) }
-        manager.createNotificationChannels(listOf(adhan1, adhan2, silent, phone, tasks))
+        manager.createNotificationChannels(listOf(adhan1, adhan2, silent, phone, recited, tasks))
     }
 }
