@@ -301,8 +301,8 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Location: `app/src/main/java/uz/sakina/qazo/data/QazoRepository.kt:179` (`QazoProfileEntity.toDomain`), `app/src/main/java/uz/sakina/focus/data/FocusRepository.kt:69` (`FocusSettingsEntity.toDomain`); used at `qazo/QazoModule.kt:66`, `focus/FocusModule.kt:59`
 - Problem: every app write clamps these (Qazo goal 1–50, Pomodoro lengths 1–180, rounds 1–12, goal 1–24), and the limits haven't changed since they were added, but neither `isValid` nor the read path checks a file's values. A Qazo `dailyGoal` of 0 is accepted (probe: `qazo=0/4117`).
 - Impact: the More card shows "0 of 0 today" and divides by zero for its ring (NaN). Pomodoro lengths of 0 would make sessions end the moment they start.
-- Fix: clamp on read, the same way the writes do (`coerceIn(GOAL_RANGE)`, `sanitized()`). Valid data is unchanged.
-- Status: Not fixed
+- Fix: clamp on read, the same way the writes do (`coerceIn(GOAL_RANGE)`, `sanitized()`). Valid data is unchanged. Test `MiniAppBackupTest.goalsAndLengthsFromAFileStayInTheRangesTheAppAllows` failed first (`expected: 1 but was: 0`), passes after. Full suite 748/748, lint 0 errors.
+- Status: Fixed (bb34d1c)
 
 ### AUD-017 [Low] A backup saved with a byte-order mark is "not a Sakina backup"
 - Location: `app/src/main/java/uz/sakina/data/backup/BackupManager.kt:87`
