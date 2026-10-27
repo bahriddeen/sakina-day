@@ -80,7 +80,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 | Planner / Today (midnight, after-Isha past midnight, recurrence, overrides) | 2 | ☑ |
 | Habits and series (split, stop/restart, delete/restore, QUIT) | 2 | ☑ |
 | Stats (zero division, >100%, streaks over splits and gaps, boundaries) | 2 | ☑ |
-| Quick Add parser (en, ru, uz both alphabets, match positions, 12am/pm) | 2 | ☐ |
+| Quick Add parser (en, ru, uz both alphabets, match positions, 12am/pm) | 2 | ☑ (Q2 open) |
 | Books | 2, 3 | ☐ |
 | Qazo (estimator ranges, counts) | 2 | ☐ |
 | Pomodoro (pause/resume, clock change, process death, alarm) | 2, 5 | ☐ |
@@ -126,6 +126,13 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **Stats:** `StatsCalculator` guards every division (`max == 0`, `prev == 0`, `activeDays` at least 1). Habit percentages are done ÷ counted scheduled days, so never above 100%. Streaks treat gaps between a habit's parts as unscheduled, so a stopped gap doesn't break them (decision 42). Week progress uses the user's week start; Stats windows are rolling.
 - **Left alone (Low):** stopping a quit habit on a day it was marked slipped leaves that slip on a day after the part's end, so it no longer shows. A habit row shows its newest part's title and cadence while an older part is still running (after a future-dated reschedule).
 
+### 2c Quick Add (2026-10-27)
+- **Match positions:** `SmartAddParser` matches on `normalizeApostrophes(input)`, which maps one character to one (`lowercaseChar`, apostrophes to `'`), so ranges index the original text. The 2026 alphabet is handled by widening each pattern (`sh` → `(?:sh|ş)`, `ch` → `(?:ch|ç)`) rather than rewriting the text, so `ş`/`ç` (1 char) and `sh`/`ch` (2 chars) both report their own true ranges. A probe of 27 inputs (both alphabets, uppercase `ÇORŞANBA`, Turkish `İ`, `ʼ`/`ʻ` apostrophes, emoji, Russian) found no range that didn't cut out exactly its token's text. Disabled ranges are dropped when the text changes (`QuickAddViewModel.onTextChange`).
+- **Times:** `clock()` maps 12am → 00:00, 12pm → 12:00, "в 12 ночи" → 00:00, "в 12 дня" → 12:00; "at 0am", "24:00", "25:00" are left as text, so no minute 1440 reaches `Anchor.Fixed`. Durations 1–1440.
+- **Today:** recomputed from `DayStateSource` on every keystroke; a draft typed before midnight and added after keeps the day it showed. Empty or blank input gives no draft (Add disabled); emoji-only is a valid title. An end date before the start is dropped.
+- **Left alone (Low):** "29 feb" in a non-leap year isn't recognised and stays in the title (safer than guessing 28 Feb 2027 or 29 Feb 2028). A fixed time already past today is accepted without warning (already listed under "Still open" in DECISIONS).
+- **Question for owner (Q2):** Quick Add opened for another day (Today showing Friday, or Upcoming's +) counts typed relative words from that day: "tomorrow" means the day after Friday (`QuickAddViewModel.kt:87`). Decision 8 says relative words count from today's calendar date. Intended?
+
 ## Findings
 
 ### AUD-001 [Critical] Notification "Done" on a task that no longer exists crashes the app
@@ -167,7 +174,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Fix (proposal, **waiting for approval**, because it changes how prayer times are found (decision 18 / 109)):
   - **A (recommended): nearest latitude.** When adhan returns null for a day, compute that day again at the same longitude with the latitude clamped to ±65° (the nearest latitude where every time exists, close to the "nearest city where day and night are distinct" rule many fatwas use). It's one function in `AdhanPrayerTimesSource`, plus a test for Norilsk in June and December. Reminders and the dial keep working.
   - **B: no prayer times on those days.** Treat the day as having no schedule (like no location: prayer cards without times, no adhan alarms). That needs `DaySchedule?` handled in `DayScheduleFactory.currentPeriod/next` and their callers (more than 3 files).
-- Decision: owner chose **A** (2026-10-27).
+- Decision: owner chose **A** (2026-10-27), and approved extending it to the out-of-order days near polar night.
 - Fix: `AdhanPrayerTimesSource.compute` uses the library's times when all six exist and are in order; otherwise it recomputes at the same longitude with the latitude clamped to ±65°. While testing, a whole-year check for Norilsk showed a second symptom near polar night: on 17 Jan the library puts Hanafi Asr (07:41 UTC) after Maghrib (07:23 UTC). That's no crash, but it's out of order. Such days take the 65° times as well, which is the same "nearest latitude where the times exist" rule. A probe of 2,233,800 cases (40–65° in both hemispheres, every day of 2026, the app's ten methods, both madhhabs, all three night rules) found no missing or out-of-order time, so nothing changes at or below 65° and the fallback always has valid times. Tests: `polarDayAndNightUseTheNearestLatitudeWithPrayerTimes` and `theSouthernPolarRegionUsesTheNearestLatitudeToo` failed first with the predicted `NullPointerException … "t.fajr" is null`; `everyDayOfTheYearHasTimesInsideTheArcticCircle` failed on 17 Jan before the ordering check. All pass. Full suite 738/738, lint 0 errors.
 - Side note: adhan leaves the current time's milliseconds in its results (e.g. `18:51:00.911Z`), so the same day computed twice differs by milliseconds. It's harmless (comparisons are against minute-scale times); the tests compare to the minute.
 - Status: Fixed (f19719d)
@@ -198,6 +205,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 
 ## Questions for owner
 
+- **Q2 (Quick Add):** opened for another day, should "tomorrow", "friday", "next week" count from that day (as now) or from the real today (decision 8)? Low; no change made.
 - ~~**Q1 (AUD-005):** in polar day or night, use the nearest latitude where prayer times exist (65°, recommended), or show those days without prayer times?~~ Answered 2026-10-27: nearest latitude (A).
 
 ## Recommendations (not implemented)
