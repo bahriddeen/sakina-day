@@ -16,8 +16,8 @@ _Filled in at Phase 6._
 |---|---|
 | 0 Baseline and map | Done (2026-10-27) |
 | 1 Architecture and wiring | Done (2026-10-27): AUD-001…004, R1–R3 |
-| 2 Domain logic | Done (2026-10-27): AUD-005…008; Q2 answered, Q3 open |
-| 3 Database and settings | Not started |
+| 2 Domain logic | Done (2026-10-27): AUD-005…008; Q1–Q3 answered |
+| 3 Database and settings | In progress |
 | 4 Backup, import, export | Not started |
 | 5 Android platform | Not started |
 | 6 Final verification | Not started |
@@ -86,7 +86,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 | Books | 2, 3 | ☐ |
 | Qazo (estimator ranges, counts) | 2 | ☑ (backup values → Phase 4) |
 | Pomodoro (pause/resume, clock change, process death, alarm) | 2, 5 | ◐ logic done; device check in 5 |
-| Notes model and editor (SENTINEL, DocEditor, undo) | 2 | ☑ (Q3 open) |
+| Notes model and editor (SENTINEL, DocEditor, undo) | 2 | ☑ |
 | Notes export (Markdown, HTML, file names, FileProvider) | 2, 4 | ◐ formats done; files in 4 |
 | Database (schemas, migrations, indexes, orphans, nullability) | 3 | ☐ |
 | Settings (defaults, corrupt blob, unknown keys) | 3 | ☐ |
@@ -148,7 +148,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **NoteMath:** "1,5 + 1,5 =" → 3; "1,000 + 1 =" → 1001 (thousands, documented on `parseNumber`); "10 / 0 =" → "—"; "0 / 0 =" and "sqrt(-1) =" → no answer; anything that throws in the recursive parser, even a 5,000-deep expression, is caught by `runCatching` (probe).
 - **Find:** `indexOf(ignoreCase = true)` compares character by character, so ranges stay exact. Cyrillic (москва/МОСКВА → Москва), ç/Ç and emoji match. **Global search** is SQL `LIKE`; I checked on the emulator's own SQLite (API 37, a dex run through `app_process`) that `LIKE` ignores case for Cyrillic, `ʻ` words and `ç`, so it isn't a bug there. Older Android is on the manual checklist.
 - **Left alone (Low):** Math answers always use a decimal point ("€5 + €2,5 =" → "€7.5"). Markdown export doesn't escape a plain line that looks like Markdown ("* not a list" comes back as a bullet). Neither is a regression; both match the reference app's simple export.
-- **Question for owner (Q3, Low):** Find and Notes search treat the Uzbek apostrophes as different characters. "o'zbekiston" (typed `'`) doesn't find "Oʻzbekiston" (written `ʻ`, as the Uzbek keyboard and the app's own strings do). With Whole Words, "qish" matches inside "o'qish", because `'` isn't a letter while `ʻ` is. Quick Add, the category guess and city and icon search already treat them alike (`normalizeApostrophes`); decision 113 left Notes search unchanged for the ş/ç alphabet. Should Notes treat `'`, `ʻ`, `’` and `‘` alike? It's a Notes behaviour change, so I've left it.
+- **Question for owner (Q3, Low):** Find and Notes search treat the Uzbek apostrophes as different characters. "o'zbekiston" (typed `'`) doesn't find "Oʻzbekiston" (written `ʻ`, as the Uzbek keyboard and the app's own strings do). With Whole Words, "qish" matches inside "o'qish", because `'` isn't a letter while `ʻ` is. Quick Add, the category guess and city and icon search already treat them alike (`normalizeApostrophes`); decision 113 left Notes search unchanged for the ş/ç alphabet. Should Notes treat `'`, `ʻ`, `’` and `‘` alike? It's a Notes behaviour change, so I've left it. Owner: leave it as is.
 
 ## Findings
 
@@ -222,7 +222,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 
 ## Questions for owner
 
-- **Q3 (Notes search):** should Find and Notes search treat the Uzbek apostrophes `'`, `ʻ`, `’`, `‘` as the same character, as Quick Add already does? Low; no change made.
+- ~~**Q3 (Notes search):** should Find and Notes search treat the Uzbek apostrophes `'`, `ʻ`, `’`, `‘` as the same character, as Quick Add already does?~~ Answered 2026-10-27: leave it as is.
 - ~~**Q2 (Quick Add):** opened for another day, should "tomorrow", "friday", "next week" count from that day (as now) or from the real today (decision 8)?~~ Answered 2026-10-27: the current behaviour is right (adding a task from an upcoming day). Decision 197.
 - ~~**Q1 (AUD-005):** in polar day or night, use the nearest latitude where prayer times exist (65°, recommended), or show those days without prayer times?~~ Answered 2026-10-27: nearest latitude (A).
 
