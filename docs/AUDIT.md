@@ -19,7 +19,7 @@ _Filled in at Phase 6._
 | 2 Domain logic | Done (2026-10-27): AUD-005…008; Q1–Q3 answered |
 | 3 Database and settings | Done (2026-10-27): AUD-009, AUD-010 |
 | 4 Backup, import, export | Done (2026-10-27): AUD-011…023; Q4, Q5 answered |
-| 5 Android platform | In progress (2026-10-27): 5a links, config changes, process death ◐ · 5b notifications and alarms ☐ · 5c widgets, app icon, onboarding ☐ · 5d strings, location, performance ☐ |
+| 5 Android platform | In progress (2026-10-27): 5a links, config changes, process death ☑ (AUD-023…026) · 5b notifications and alarms ☐ · 5c widgets, app icon, onboarding ☐ · 5d strings, location, performance ☐ |
 | 6 Final verification | Not started |
 
 **Resuming in a new session:** check out `audit/full-review` and read CLAUDE.md, this file and the end of `docs/DECISIONS.md` (195 onward are from this audit). Then pick up at the first phase in the table above that isn't done. Carry-over items:
@@ -119,6 +119,15 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - **Orphans:** activity → overrides `ON DELETE CASCADE`; book → book_log `ON DELETE CASCADE`. Day notes have no foreign key, but every app delete path removes them (`PlannerRepository.deleteWithSnapshot` by series key, `BookRepository.deleteWithSnapshot`). Ids are AUTOINCREMENT, so a new row never picks up an old one's notes. Notes purge deletes attachment files with the rows. The plain `PlannerRepository.deleteActivity` and `BookRepository.delete` (which would leave day notes) are only used by tests (R2).
 - **Nullability:** entity → domain mapping is safe for anything the app writes. Two shapes only a backup file could carry would throw in `ActivityEntity.toDomain()` on every read: `anchorPrayer = SUNRISE` (`Anchor.AfterPrayer` requires a salah) and `fixedMinuteOfDay` outside 0–1439 (`Anchor.Fixed` requires it). `BackupManager.parse` doesn't check them. Carried to Phase 4. The unused `locked`/`sealed` columns stay harmless (`clearLocks` on start and after import).
 - **AppSettings:** every field has a default, unknown keys are ignored (`MindfulJson.ignoreUnknownKeys`), and a missing reminder entry is read null-safely. A single unknown enum value wiped everything (AUD-009, fixed), and an unreadable settings file crashed every launch (AUD-010, fixed).
+
+## Phase 5 notes: Android platform (2026-10-27)
+
+### 5a Links, configuration changes, process death
+- **`EXTRA_OPEN` and `singleTask`:** a link reaching the running app goes through `onNewIntent` (seen: Qazo opens). An unknown mini-app id (`nosuchapp/x/y`) is ignored; an unknown Notes path opens Notes' first screen (`deepLink` returns null); a blank shared text is ignored. A recreated activity replayed its launch link: AUD-023, fixed and checked on the emulator.
+- **Configuration changes:** rotation, a dark-mode switch and an in-app language change all recreate `MainActivity` (no `configChanges`). Navigation and view models survive; the editors' `LaunchedEffect` loads didn't (AUD-024, fixed; Quick Add AUD-025). Today, Habits, Stats, Books and the mini-apps derive everything from flows, so they come back as they were. The setup keeps its step (`rememberSaveable`) and `setupAtLaunch` (saved state).
+- **Process death:** navigation restores its back stack; Notes saves as you type and keeps its note id in `SavedStateHandle`; the add-book sheet and setup use `rememberSaveable`. The task, habit and book editors reload the saved item, so unsaved typing is lost but nothing wrong is saved (R6).
+- **200% font:** AUD-026 (cosmetic).
+- **Tooling:** running `lintDebug` and `assembleRelease` in one Gradle call made lint crash once while analysing `OneTodayTest.kt` (`Unexpected failure during lint analysis … FirRegularClassImpl`, a lint/Kotlin analysis bug); each passes on its own. Run them as separate commands.
 
 ## Phase 4 notes: backup, import, export (2026-10-27)
 
@@ -390,6 +399,13 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Impact: a half-typed Quick Add line disappears when the phone is turned or the theme follows the system into dark mode.
 - Fix (proposal, not done): save the request with `rememberSaveable` and a small saver, give each request a session id, and have `open` keep the text when asked again for the same session. Two files.
 - Status: Not fixed (Low)
+
+### AUD-026 [Low] At 200% font size the prayer dial's labels run into each other
+- Location: `app/src/main/java/uz/sakina/ui/today/PrayerDial.kt` (centre text and prayer labels), `qazo/ui/QazoScreen.kt` (the "Prayers" column header)
+- Problem: seen on the emulator at Settings › Display › Font size 200%: the dial's centre line "NEXT · MAGHRIB" is wider than the ring and runs over it and the Isha and Fajr labels, and "Maghrib" and "Sunrise" are shortened to "Magh" and "Sun"; on Qazo the "Prayers" header wraps inside the word ("Prayer / s"). Everything else checked (Today's list, the task editor, Qazo's counters, the tab bar) scales and stays usable.
+- Impact: cosmetic for people with very large text; nothing is unreachable.
+- Fix: not proposed in code; it's a look decision for the dial (shrink the centre text to fit, or cap its scale).
+- Status: Not fixed (Low; look for the owner)
 
 ## Questions for owner
 
