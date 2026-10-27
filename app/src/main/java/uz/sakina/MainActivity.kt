@@ -49,7 +49,7 @@ class MainActivity : AppCompatActivity() {
         val systemDark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
             android.content.res.Configuration.UI_MODE_NIGHT_YES
         applySystemBars(ThemeCatalog.colors(ThemeCatalog.byKey(initial.theme), initial.appearance.isDark(systemDark)))
-        openRequest.value = requestOf(intent)
+        openRequest.value = openRequestAtCreate(intent, restored = savedInstanceState != null)
         // Decided once per launch (and kept across rotation), so picking a city mid-setup doesn't end it.
         val setupAtLaunch = savedInstanceState?.getBoolean(SETUP_KEY) ?: uz.sakina.ui.onboarding.needsOnboarding(initial)
         this.setupAtLaunch = setupAtLaunch
@@ -87,17 +87,6 @@ class MainActivity : AppCompatActivity() {
         requestOf(intent)?.let { openRequest.value = it }
     }
 
-    /** A mini-app screen to open: from a notification or tile ([EXTRA_OPEN]), or text shared into Notes. */
-    private fun requestOf(intent: android.content.Intent?): String? {
-        intent ?: return null
-        if (intent.action == android.content.Intent.ACTION_SEND && intent.type?.startsWith("text/") == true) {
-            val text = intent.getStringExtra(android.content.Intent.EXTRA_TEXT)?.take(20_000)?.takeIf { it.isNotBlank() } ?: return null
-            intent.action = null // handled once, not again on recreation
-            return "notes/share/$text"
-        }
-        return intent.getStringExtra(EXTRA_OPEN)
-    }
-
     companion object {
         const val EXTRA_OPEN = "uz.sakina.OPEN"
     }
@@ -133,3 +122,22 @@ class MainActivity : AppCompatActivity() {
 }
 
 private const val SETUP_KEY = "setup_at_launch"
+
+/** A mini-app screen to open: from a notification or tile ([MainActivity.EXTRA_OPEN]), or text shared into Notes. */
+internal fun requestOf(intent: android.content.Intent?): String? {
+    intent ?: return null
+    if (intent.action == android.content.Intent.ACTION_SEND && intent.type?.startsWith("text/") == true) {
+        val text = intent.getStringExtra(android.content.Intent.EXTRA_TEXT)?.take(20_000)?.takeIf { it.isNotBlank() } ?: return null
+        intent.action = null // handled once, not again on recreation
+        return "notes/share/$text"
+    }
+    return intent.getStringExtra(MainActivity.EXTRA_OPEN)
+}
+
+/**
+ * The screen to open as the activity is created. A [restored] activity (after a rotation, a dark-mode or language
+ * switch, or Android freeing the app) gets its screens back from saved state, with the same launch intent, which
+ * was handled when it first came; opening it again stacked another copy of the screen.
+ */
+internal fun openRequestAtCreate(intent: android.content.Intent?, restored: Boolean): String? =
+    if (restored) null else requestOf(intent)
