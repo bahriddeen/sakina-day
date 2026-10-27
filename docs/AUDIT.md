@@ -238,8 +238,8 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Problem: `freshLocation()` returns null below API 30 (`getCurrentLocation` is API 30+), so `current()` falls back to `getLastKnownLocation`, which is null on a phone where no app asked for a location recently. There is no `requestSingleUpdate` path for API 26–29.
 - Impact: on older phones "Locate me" (setup and Settings) can fail with "couldn't find location" while location is on and allowed; the user has to pick a city by hand.
 - Reproduce: Android 8–10 device or emulator with no recent location fix → setup › Locate me.
-- Fix: proposal for Phase 5: on API < 30 request one update (`requestSingleUpdate`, deprecated but available) with the same 15 s timeout.
-- Status: Needs verification (old device) · fix proposed for Phase 5
+- Fix: below Android 11 `freshLocation` requests one update (`requestSingleUpdate` on the main looper, the same 15 s limit, removed if cancelled), with a listener that overrides all four methods: before API 30 `LocationListener` has no default bodies, so a missing `onStatusChanged` or `onProviderDisabled` would throw `AbstractMethodError` on those phones. A provider turned off answers null. The SDK level comes through an internal constructor (Hilt uses the one with `Build.VERSION.SDK_INT`), so a test can take the old path on Robolectric's API 35; the guard also checks `SDK_INT` so lint's `NewApi` sees it. Test `LocateMeTest.android8To10AskForAFreshFixWhenThePhoneHasNoRecentOne` (no last known location, a GPS fix simulated after the request) failed first (`expected not to be: null`), passes after. Full suite 768/768, lint 0 errors.
+- Status: Fixed (7077fce). Needs a real Android 8–10 phone (Phase 6 checklist); only an API 37 emulator is set up.
 
 ### AUD-005 [Critical] The app crashes on launch above about 65.7° latitude during polar day and polar night
 - Location: `app/src/main/java/uz/sakina/prayer/AdhanPrayerTimesSource.kt:32-40`
