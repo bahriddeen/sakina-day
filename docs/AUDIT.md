@@ -100,7 +100,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 | Themes (contrast, literals) | 1, 5 | ☐ |
 | Languages (format args, plurals, both Uzbek alphabets, Russian) | 5 | ☐ |
 | App icon aliases | 5 | ☐ |
-| Process death, config changes, deep links | 5 | ☐ |
+| Process death, config changes, deep links | 5 | ☑ (5a) |
 | Performance (main-thread DB/JSON, recomposition) | 5 | ☐ |
 
 ## Phase 1 notes (what was checked and found clean)
