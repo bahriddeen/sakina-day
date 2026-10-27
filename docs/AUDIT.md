@@ -281,8 +281,8 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Problem: these English strings hard-code a plural noun after `%d`. Russian and Uzbek avoid the problem on purpose (abbreviations like "мин", "стр.", "Книг: %d"; Uzbek nouns don't take a plural after numbers), and `books_count` already has a `_one` twin. Only a few can actually show 1: `book_avg_pages` (1 page a day), `focus_notif_goal_reached` (goal of 1), `qazo_line_average`, `notif_prayer_lead`/`reminders_note_lead` if a 1-minute lead exists.
 - Impact: cosmetic English grammar.
 - Phase 5 check, which of the 29 can actually show a 1 with a plural noun in English: `repeat_every_n_days` / `repeat_every_n_weeks` ("every 1 days", "every 1 weeks": the editor's Custom stepper and Quick Add both allow 1, `EntryViewModel.kt:117`, `SmartAddParser.kt:246`), `book_avg_pages` ("1 pages a day", `BookDetail.kt:278`), `focus_notif_goal_reached` and `focus_today_line` ("1 pomodoros" with a daily goal of 1, `FocusController.kt:153`, `FocusScreen.kt:310`). The rest can't: lead times start at 5 min, hayz at 3 days, streak goals are fixed lengths, totals are thousands, and "%d done", "%d left", "%1$d of %2$d" read fine at 1.
-- Fix (proposal, **waiting for approval**, because it spans more than 3 files): turn those five into `<plurals>` in `values`, `values-uz` and `values-ru` (Russian one/few/many/other, Uzbek one/other; `RussianLanguageTest` and `UzbekAlphabetsTest` need every key everywhere), regenerate `values-uz-rXN`, and switch the four call sites to `pluralStringResource` / `getQuantityString`. About 8 files.
-- Status: Waiting for approval
+- Fix (approved by the owner 2026-10-27): the five are `<plurals>` in `values`, `values-uz` and `values-ru`, `values-uz-rXN` regenerated, and the four call sites use `pluralStringResource` / `getQuantityString` (`focus_today_line` by the goal, since it reads "of N"). English: "every day", "every week", "1 page a day", "Daily goal reached: 1 pomodoro", "0 of 1 pomodoro". Russian gets real forms where the noun changes ("каждый 21 день", "каждые 3 дня", "2 помидора", "из 8 помидоров"); "стр." stays as it was. Uzbek keeps one text for both, as Uzbek doesn't pluralise after a number. Test `PluralWordingTest`: `everyNDaysOrWeeks` failed first (`expected: every day but was: every 1 days`); `pagesAndPomodoros` and `russianFormsFollowTheNumber` cover the rest. Lint's `PluralsCandidate` went from 29 to 24 (the rest can't show 1). Full suite 771/771, lint 0 errors.
+- Status: Fixed (b24b505)
 
 ### AUD-004 [Medium] "Locate me" on Android 8–10 uses only the last known location
 - Location: `app/src/main/java/uz/sakina/ui/settings/Location.kt:39-40`
@@ -495,7 +495,7 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 
 ## Questions for owner
 
-- **Q7 (AUD-003, Low):** turn the five English strings that can read "1 pages", "1 pomodoros", "every 1 days" into plurals in every language (about 8 files)?
+- ~~**Q7 (AUD-003, Low):** plurals for the five English strings that can read "1 pages", "1 pomodoros", "every 1 days"?~~ Answered 2026-10-27: fix it.
 - ~~**Q6 (AUD-027, adhan channel sounds):** pin the ids (A), name-based sounds on new channels (B), or only a test (C)?~~ Answered 2026-10-27: A.
 - ~~**Q4 (AUD-019, Auto Backup):** include Notes pictures and recordings in phone-to-phone transfers only (A), in the Google cloud backup too (B), or leave them out and say so (C)?~~ Answered 2026-10-27: A. Decision 198.
 - ~~**Q5 (AUD-014):** OK to add one string, "Couldn't save the backup.", in every language for a failed export (5 files)?~~ Answered 2026-10-27: OK.
