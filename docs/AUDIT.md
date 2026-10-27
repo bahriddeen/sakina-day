@@ -353,8 +353,8 @@ Status: ☐ not started · ◐ in progress · ☑ done. Phase in brackets.
 - Location: `app/src/main/java/uz/sakina/ui/settings/SettingsScreen.kt:408` (`selected = s.language`); `BackupManager.kt:161` (`settings.replace(file.settings)`)
 - Problem: AppCompat keeps the app's language itself (`autoStoreLocales`). `AppSettings.language` is only a copy, written when a language is picked. It is "en" on a phone that got Russian or Uzbek from its system language without a pick (decision 137), and an import, reset or undo overwrites it with the file's value without changing the app's language.
 - Impact: Settings shows "English" ticked while the app is in Russian (or, after importing a backup made in Uzbek, "Oʻzbekcha").
-- Fix (proposal, Phase 5 languages): the row reads the current language the way the setup's picker does (`AppCompatDelegate.getApplicationLocales()`, then the system language).
-- Status: Not fixed (Phase 5)
+- Fix: the row reads the current language the way the setup's picker did (`AppCompatDelegate.getApplicationLocales()`, then the phone's language when the app has it, else English), now one shared `appLanguage()` used by both. `AppSettings.language` is left as it is. Tests `SettingsLanguageTest`: `aPhoneInRussianShowsRussianThoughNoLanguageWasPicked` (Robolectric `ru`, stored "en") failed first (no "Русский" on screen), and `theLanguagePickedInTheAppWinsOverThePhonesAndTheStoredCopy` covers a pick, the new alphabet and an unsupported phone language. Full suite 767/767, lint 0 errors.
+- Status: Fixed (be700b4)
 
 ### AUD-019 [High] Google Auto Backup leaves out Notes pictures and recordings
 - Location: `app/src/main/res/xml/data_extraction_rules.xml`, `app/src/main/res/xml/backup_rules.xml`; files in `filesDir/notes/` (`notes/NotesModule.kt:211`)
