@@ -54,12 +54,15 @@ import uz.sakina.testing.TestEnv
 /**
  * Builds a demo backup with two months of believable use, through the app's own code, and exports it the way
  * Settings › Export backup does: build/demo/sakina-day-demo.json. Copy it to docs/demo/ to publish a new one.
- * Deterministic (fixed seed), so running it again gives the same file.
+ * Deterministic (fixed seed), so running it again gives the same file. For a demo that ends today, set DEMO_NOW:
+ * `DEMO_NOW=2026-10-28T09:15 ./gradlew testDebugUnitTest --tests 'uz.sakina.demo.DemoDataGenerator' --rerun`.
  */
 @RunWith(AndroidJUnit4::class)
 class DemoDataGenerator {
-    private val today = LocalDate.of(2026, 10, 15)
-    private val env = TestEnv("2026-10-15T20:30")
+    /** "Now" for the demo: DEMO_NOW (e.g. 2026-10-28T09:15, Tashkent time) for a file that ends today, else 15 Oct 20:30. */
+    private val now = System.getenv("DEMO_NOW") ?: "2026-10-15T20:30"
+    private val today = java.time.LocalDateTime.parse(now).toLocalDate()
+    private val env = TestEnv(now)
     private val zone = env.zone
     private val rnd = Random(2026)
     private val start = today.minusDays(60)
@@ -153,7 +156,7 @@ class DemoDataGenerator {
         var day = start
         while (day <= today) {
             for (p in listOf(Prayer.FAJR, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA)) {
-                if (day == today && p == Prayer.ISHA) continue
+                if (day == today && (p == Prayer.ISHA || prayerTime(day, p) > env.now)) continue
                 val chance = if (p == Prayer.FAJR) 0.82 else 0.95
                 if (rnd.nextDouble() < chance) prayerLog += PrayerLogEntity(day, p, prayerTime(day, p).plusSeconds(60L * (5 + rnd.nextInt(30))))
             }
@@ -212,7 +215,7 @@ class DemoDataGenerator {
             val d = today.minusDays(back.toLong())
             if (back > 0 && rnd.nextDouble() < 0.2) continue
             val count = if (back == 0) 3 else 2 + rnd.nextInt(5)
-            repeat(count) { i -> env.qazo.madeUp(QazoPrayer.entries[i % 6], at(d, 20 * 60 + 5 * i)) }
+            repeat(count) { i -> env.qazo.madeUp(QazoPrayer.entries[i % 6], minOf(at(d, 20 * 60 + 5 * i), env.now.minusSeconds(600L * (count - i)))) }
         }
 
         // Pomodoro: focus sessions on most weekdays for the last two weeks, with labels.
@@ -223,6 +226,7 @@ class DemoDataGenerator {
             val sessions = if (back == 0) 3 else 2 + rnd.nextInt(5)
             var t = at(d, 9 * 60 + rnd.nextInt(30))
             repeat(sessions) {
+                if (t.plus(Duration.ofMinutes(25)) > env.now) return@repeat
                 val label = labels[rnd.nextInt(labels.size)]
                 env.focus.update { timer, s -> FocusEngine.start(timer, s, t, label) }
                 t = t.plus(Duration.ofMinutes(25))
@@ -234,7 +238,7 @@ class DemoDataGenerator {
 
         // Notes: three folders and notes edited over the last weeks.
         fun notesAt(day: LocalDate, minute: Int) =
-            NotesRepository(env.db, java.time.Clock.fixed(at(day, minute), zone), env.notebook.files)
+            NotesRepository(env.db, java.time.Clock.fixed(minOf(at(day, minute), env.now), zone), env.notebook.files)
         var nextId = 1L
         fun b(type: BlockType, text: String = "", checked: Boolean = false, spans: List<Span> = emptyList(), indent: Int = 0) =
             Block(nextId++, type, text, spans, indent, checked)
