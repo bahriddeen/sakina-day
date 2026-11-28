@@ -16,8 +16,10 @@ import uz.sakina.data.settings.AppSettings
 import uz.sakina.notes.data.NotesWelcome
 import uz.sakina.notes.doc.MathMode
 import uz.sakina.notes.doc.NoteDoc
+import uz.sakina.notes.ui.FoldersViewModel
 import uz.sakina.notes.ui.welcomeTexts
 import uz.sakina.testing.TestEnv
+import uz.sakina.testing.await
 
 /** The welcome note is added once, and only to someone who has no notes at all. */
 @RunWith(AndroidJUnit4::class)
@@ -64,6 +66,12 @@ class NotesWelcomeTest {
         repo.deleteForever(listOf(mine))
         welcome.addOnce(texts)
         assertThat(repo.rows.first()).isEmpty()
+    }
+
+    @Test fun theNotesFirstScreenAsksForIt() {
+        val vm = env.vm { FoldersViewModel(repo, env.clock, env.dayState, welcome) }
+        vm.addWelcomeNote(texts)
+        assertThat(repo.rows.await { it.isNotEmpty() }.single().title).isEqualTo(texts.title)
     }
 
     @Test fun aNoteInRecentlyDeletedCounts(): Unit = runBlocking {

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,6 +65,8 @@ import uz.sakina.notes.NoteScope
 import uz.sakina.notes.data.NoteRow
 import uz.sakina.notes.data.NotesFolderEntity
 import uz.sakina.notes.data.NotesRepository
+import uz.sakina.notes.data.NotesWelcome
+import uz.sakina.notes.doc.WelcomeTexts
 
 data class FoldersUi(
     val all: Int = 0,
@@ -74,7 +78,12 @@ data class FoldersUi(
 )
 
 @HiltViewModel
-class FoldersViewModel @Inject constructor(private val repo: NotesRepository, private val clock: Clock, dayState: uz.sakina.ui.state.DayStateSource) : ViewModel() {
+class FoldersViewModel @Inject constructor(
+    private val repo: NotesRepository,
+    private val clock: Clock,
+    dayState: uz.sakina.ui.state.DayStateSource,
+    private val welcome: NotesWelcome,
+) : ViewModel() {
     val query = MutableStateFlow("")
     private val expanded = MutableStateFlow<Set<Long>>(emptySet())
     /** The app's today and timezone for "Today", "Yesterday" and times on rows; rolls over at the app's midnight. */
@@ -98,6 +107,11 @@ class FoldersViewModel @Inject constructor(private val repo: NotesRepository, pr
     val results: StateFlow<List<NoteRow>?> = query.flatMapLatest { q ->
         if (q.isBlank()) flowOf(null) else repo.search(q).map { NoteLists.sorted(it, uz.sakina.notes.data.NoteSort.EDITED, true) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Someone with no notes finds the welcome note, once; [texts] are in the screen's language. */
+    fun addWelcomeNote(texts: WelcomeTexts) {
+        viewModelScope.launch { welcome.addOnce(texts) }
+    }
 
     fun toggle(id: Long) = expanded.update { if (id in it) it - id else it + id }
 
@@ -137,6 +151,8 @@ fun FoldersScreen(
     var moving by remember { mutableStateOf<NotesFolderEntity?>(null) }
     var deleting by remember { mutableStateOf<NotesFolderEntity?>(null) }
     var editMode by rememberSaveable { mutableStateOf(false) }
+    val resources = LocalContext.current.resources
+    LaunchedEffect(Unit) { vm.addWelcomeNote(welcomeTexts(resources)) }
     FoldersContent(
         editMode = editMode,
         onToggleEdit = { editMode = !editMode },
