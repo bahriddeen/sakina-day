@@ -98,7 +98,7 @@ class DemoBackupTest {
     }
 
     /** Fields added after the demo was made; an export writes them with their defaults. */
-    private val addedSince = setOf("trackHabit", "todayShortcuts", "appIcon", "onboardingDone")
+    private val addedSince = setOf("trackHabit", "todayShortcuts", "appIcon", "onboardingDone", "duha", "tahajjud")
 
     private fun compare(path: String, want: JsonElement?, got: JsonElement?, out: MutableList<String>) {
         when {

@@ -9,6 +9,8 @@ import uz.sakina.planner.Activity
 import uz.sakina.planner.Category
 import uz.sakina.planner.DayPlanner
 import uz.sakina.planner.OccurrenceOverride
+import uz.sakina.prayer.Nafl
+import uz.sakina.prayer.NaflTimes
 import uz.sakina.prayer.Prayer
 import uz.sakina.ui.state.DayState
 
@@ -35,6 +37,11 @@ sealed interface AlarmEvent {
         val category: Category,
     ) : AlarmEvent {
         override val requestCode: Int get() = "t:$activityId:$day".hashCode()
+    }
+
+    /** A Duha or Tahajjud reminder; [day] is the date whose prayer times it was worked out from. */
+    data class NaflAlarm(override val at: Instant, val nafl: Nafl, val day: LocalDate) : AlarmEvent {
+        override val requestCode: Int get() = "n:$day:$nafl".hashCode()
     }
 }
 
@@ -81,6 +88,16 @@ object NotificationPlanner {
                     events += AlarmEvent.TaskAlarm(start, a.id, day, a.title, a.durationMin, a.category)
                 }
             }
+        }
+        // One day further than the rest: its last third of the night can start before midnight, inside the window.
+        for (offset in 0L..3L) {
+            val day = state.today.plusDays(offset)
+            val schedule = state.schedule(day) ?: break
+            val previous = state.schedule(day.minusDays(1)) ?: break
+            listOf(
+                Nafl.DUHA to NaflTimes.duha(schedule, settings.duha),
+                Nafl.TAHAJJUD to NaflTimes.tahajjud(previous, schedule, settings.tahajjud),
+            ).forEach { (nafl, at) -> if (at != null && at > now && at <= until) events += AlarmEvent.NaflAlarm(at, nafl, day) }
         }
         return events.sortedBy { it.at }
     }

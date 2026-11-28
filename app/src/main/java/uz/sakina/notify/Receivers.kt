@@ -22,6 +22,7 @@ import uz.sakina.data.PlannerRepository
 import uz.sakina.data.settings.AdhanSound
 import uz.sakina.data.settings.SettingsRepository
 import uz.sakina.planner.OccurrenceStatus
+import uz.sakina.prayer.Nafl
 import uz.sakina.prayer.Prayer
 
 private val receiverScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -45,6 +46,24 @@ private fun prayerLabel(context: Context, p: Prayer): String = context.getString
     },
 )
 
+/** A Duha or Tahajjud reminder: which one and that it is time, with no buttons. */
+internal fun naflNotification(context: Context, nafl: Nafl, color: Int, tap: PendingIntent): Notification {
+    val (title, text) = when (nafl) {
+        Nafl.DUHA -> R.string.nafl_duha to R.string.notif_nafl_duha
+        Nafl.TAHAJJUD -> R.string.nafl_tahajjud to R.string.notif_nafl_tahajjud
+    }
+    return NotificationCompat.Builder(context, Channels.NAFL)
+        .setSmallIcon(R.drawable.ic_stat_moon)
+        .setColor(color)
+        .setContentTitle(context.getString(title))
+        .setContentText(context.getString(text))
+        .setCategory(NotificationCompat.CATEGORY_REMINDER)
+        .setPriority(NotificationCompat.PRIORITY_HIGH)
+        .setContentIntent(tap)
+        .setAutoCancel(true)
+        .build()
+}
+
 @AndroidEntryPoint
 class AlarmReceiver : BroadcastReceiver() {
     @Inject lateinit var scheduler: AlarmScheduler
@@ -59,6 +78,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 widget.refresh()
             }
             ACTION_PRAYER -> async { showPrayer(context, intent) }
+            ACTION_NAFL -> async { showNafl(context, intent) }
             // A snoozed or stale alarm may outlive its task; only notify while the occurrence is still open.
             ACTION_TASK -> async {
                 if (intent.getBooleanExtra(EXTRA_SNOOZED, false)) scheduler.clearSnooze(intent.getIntExtra(EXTRA_CODE, 0))
@@ -111,6 +131,11 @@ class AlarmReceiver : BroadcastReceiver() {
         if (!AdhanPlayerService.start(context, recording, id, playing, after)) post(context, id, reminder(Channels.prayer(AdhanSound.ADHAN1)).build())
     }
 
+    private suspend fun showNafl(context: Context, intent: Intent) {
+        val nafl = Nafl.valueOf(intent.getStringExtra(EXTRA_NAFL) ?: return)
+        post(context, intent.getIntExtra(EXTRA_CODE, 0), naflNotification(context, nafl, settings.notificationColor(), openApp(context)))
+    }
+
     private suspend fun showTask(context: Context, intent: Intent) {
         val id = intent.getIntExtra(EXTRA_CODE, 0)
         val title = intent.getStringExtra(EXTRA_TITLE) ?: return
@@ -143,6 +168,7 @@ class AlarmReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_PRAYER = "uz.sakina.PRAYER"
         const val ACTION_TASK = "uz.sakina.TASK"
+        const val ACTION_NAFL = "uz.sakina.NAFL"
         const val ACTION_MAINTENANCE = "uz.sakina.MAINTENANCE"
         const val EXTRA_PRAYER = "prayer"
         const val EXTRA_DAY = "day"
@@ -153,6 +179,7 @@ class AlarmReceiver : BroadcastReceiver() {
         const val EXTRA_TITLE = "title"
         const val EXTRA_DURATION = "duration"
         const val EXTRA_SNOOZED = "snoozed"
+        const val EXTRA_NAFL = "nafl"
 
         fun intentFor(context: Context, event: AlarmEvent): Intent {
             val i = Intent(context, AlarmReceiver::class.java).putExtra(EXTRA_CODE, event.requestCode)
@@ -160,6 +187,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 is AlarmEvent.PrayerAlarm -> i.setAction(ACTION_PRAYER)
                     .putExtra(EXTRA_PRAYER, event.prayer.name).putExtra(EXTRA_DAY, event.day.toString())
                     .putExtra(EXTRA_SOUND, event.sound.name).putExtra(EXTRA_LEAD, event.leadMin)
+                is AlarmEvent.NaflAlarm -> i.setAction(ACTION_NAFL).putExtra(EXTRA_NAFL, event.nafl.name)
                 is AlarmEvent.TaskAlarm -> i.setAction(ACTION_TASK)
                     .putExtra(EXTRA_ACTIVITY, event.activityId).putExtra(EXTRA_DAY, event.day.toString())
                     .putExtra(EXTRA_TITLE, event.title).putExtra(EXTRA_DURATION, event.durationMin)

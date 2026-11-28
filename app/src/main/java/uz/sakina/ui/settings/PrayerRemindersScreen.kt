@@ -269,7 +269,7 @@ private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Radio(selected: Boolean) {
+internal fun Radio(selected: Boolean) {
     Box(
         Modifier.size(22.dp).clip(CircleShape)
             .background(if (selected) Tokens.Selected else Color.Transparent)

@@ -18,7 +18,10 @@ import uz.sakina.planner.OccurrenceOverride
 import uz.sakina.planner.OccurrenceStatus
 import uz.sakina.planner.RecurrenceRule
 import uz.sakina.prayer.CalcMethod
+import uz.sakina.prayer.DuhaReminder
+import uz.sakina.prayer.Nafl
 import uz.sakina.prayer.Prayer
+import uz.sakina.prayer.TahajjudReminder
 import uz.sakina.ui.state.DayState
 
 class NotificationPlannerTest {
@@ -76,5 +79,47 @@ class NotificationPlannerTest {
         val quit = gym.copy(id = 2, title = "No sugar", kind = uz.sakina.planner.HabitKind.QUIT)
         val tasks = plan(activities = listOf(quit)).filterIsInstance<AlarmEvent.TaskAlarm>()
         assertThat(tasks).isEmpty()
+    }
+
+    private val naflOn = base.copy(duha = DuhaReminder.AFTER_SUNRISE_45, tahajjud = TahajjudReminder.LAST_THIRD)
+    private fun nafl(settings: AppSettings) = plan(settings).filterIsInstance<AlarmEvent.NaflAlarm>()
+
+    // The prayer library leaves the current millisecond on its times, so two plans are compared to the second.
+    private fun Instant.seconds() = truncatedTo(java.time.temporal.ChronoUnit.SECONDS)
+    private fun naflSeconds(settings: AppSettings) = nafl(settings).map { it.copy(at = it.at.seconds()) }
+    private fun List<AlarmEvent>.prayerSeconds() = filterIsInstance<AlarmEvent.PrayerAlarm>().map { it.copy(at = it.at.seconds()) }
+
+    @Test fun naflRemindersInTheNext48Hours() {
+        assertThat(nafl(base)).isEmpty()
+        val events = nafl(naflOn)
+        val days = arrayOf(LocalDate.of(2026, 10, 13), LocalDate.of(2026, 10, 14))
+        assertThat(events.filter { it.nafl == Nafl.DUHA }.map { it.day }).containsExactly(*days)
+        assertThat(events.filter { it.nafl == Nafl.TAHAJJUD }.map { it.day }).containsExactly(*days)
+        assertThat(events.all { it.at > now && it.at <= now.plus(Duration.ofHours(48)) }).isTrue()
+        val all = plan(naflOn)
+        assertThat(all.map { it.requestCode }.toSet()).hasSize(all.size)
+        assertThat(all.prayerSeconds()).isEqualTo(plan().prayerSeconds())
+    }
+
+    @Test fun naflNeedsALocationAndIgnoresTheTaskToggle() {
+        assertThat(nafl(AppSettings(timezone = zone.id, duha = DuhaReminder.HALFWAY, tahajjud = TahajjudReminder.LAST_THIRD))).isEmpty()
+        assertThat(naflSeconds(naflOn.copy(taskRemindersEnabled = false))).isEqualTo(naflSeconds(naflOn))
+    }
+
+    @Test fun aLastThirdBeforeMidnightIsPlanned() {
+        // Tashkent's coordinates read on a UTC clock: Fajr just after midnight, so the last third starts the evening before.
+        val events = nafl(base.copy(timezone = "UTC", tahajjud = TahajjudReminder.LAST_THIRD))
+        assertThat(events).isNotEmpty()
+        assertThat(events.all { it.at.atZone(ZoneId.of("UTC")).toLocalDate() == it.day.minusDays(1) }).isTrue()
+    }
+
+    @Test fun farNorthNeverPutsDuhaAtDhuhr() {
+        for (date in listOf("2026-06-21", "2026-12-21")) {
+            val north = AppSettings(latitude = 69.65, longitude = 18.96, timezone = "Europe/Oslo", duha = DuhaReminder.AFTER_SUNRISE_60, tahajjud = TahajjudReminder.BEFORE_FAJR_90)
+            val state = DayState.from(north, Instant.parse("${date}T00:00:00Z"))
+            NotificationPlanner.plan(state, emptyList(), emptyList()).filterIsInstance<AlarmEvent.NaflAlarm>()
+                .filter { it.nafl == Nafl.DUHA }
+                .forEach { assertThat(it.at).isLessThan(state.schedule(it.day)!!.timeOf(Prayer.DHUHR)) }
+        }
     }
 }
