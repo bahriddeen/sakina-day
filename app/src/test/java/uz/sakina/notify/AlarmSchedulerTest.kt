@@ -18,6 +18,7 @@ import uz.sakina.planner.Category
 import uz.sakina.planner.OccurrenceStatus
 import uz.sakina.planner.RecurrenceRule
 import uz.sakina.prayer.Prayer
+import uz.sakina.prayer.TahajjudReminder
 import uz.sakina.testing.TestEnv
 
 @RunWith(AndroidJUnit4::class)
@@ -48,6 +49,23 @@ class AlarmSchedulerTest {
         scheduler.reschedule()
         assertThat(before).isGreaterThan(0)
         assertThat(actions().count { it == AlarmReceiver.ACTION_PRAYER }).isEqualTo(0)
+    }
+
+    private fun naflTimes() = alarms.scheduledAlarms
+        .filter { shadowOf(it.operation).savedIntent.action == AlarmReceiver.ACTION_NAFL }
+        .map { it.triggerAtTime / 1000 }.sorted() // seconds: the prayer library's milliseconds vary between runs
+
+    @Test fun naflAlarmsFollowTheChoice() = runBlocking {
+        env.settings.update { it.copy(tahajjud = TahajjudReminder.BEFORE_FAJR_30) }
+        scheduler.reschedule()
+        val half = naflTimes()
+        env.settings.update { it.copy(tahajjud = TahajjudReminder.BEFORE_FAJR_90) }
+        scheduler.reschedule()
+        assertThat(half).isNotEmpty()
+        assertThat(naflTimes()).isEqualTo(half.map { it - 3_600 })
+        env.settings.update { it.copy(tahajjud = TahajjudReminder.OFF) }
+        scheduler.reschedule()
+        assertThat(naflTimes()).isEmpty()
     }
 
     private fun simulateReboot() {

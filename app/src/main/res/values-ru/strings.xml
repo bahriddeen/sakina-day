@@ -812,4 +812,9 @@
     <string name="onb_turn_off">Отключить</string>
     <string name="onb_done">Готово</string>
     <string name="onb_continue">Продолжить</string>
+    <string name="nafl_title">Духа и тахаджуд</string>
+    <string name="nafl_duha">Духа</string>
+    <string name="nafl_tahajjud">Тахаджуд</string>
+    <string name="notif_nafl_duha">Время намаза духа.</string>
+    <string name="notif_nafl_tahajjud">Время намаза тахаджуд.</string>
 </resources>

@@ -783,4 +783,9 @@
     <string name="onb_turn_off">Öçiriş</string>
     <string name="onb_done">Bajarildi</string>
     <string name="onb_continue">Davom etiş</string>
+    <string name="nafl_title">Zuho va Tahajjud</string>
+    <string name="nafl_duha">Zuho</string>
+    <string name="nafl_tahajjud">Tahajjud</string>
+    <string name="notif_nafl_duha">Zuho namozi vaqti böldi.</string>
+    <string name="notif_nafl_tahajjud">Tahajjud namozi vaqti böldi.</string>
 </resources>

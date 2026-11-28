@@ -31,6 +31,13 @@ class ChannelsTest {
         AdhanSound.entries.forEach { assertThat(manager.getNotificationChannel(Channels.prayer(it))).isNotNull() }
     }
 
+    @Test fun naflUsesThePhonesSoundOnItsOwnChannel() {
+        Channels.create(context)
+        val channel = context.getSystemService(android.app.NotificationManager::class.java).getNotificationChannel(Channels.NAFL)
+        assertThat(channel.sound).isEqualTo(Settings.System.DEFAULT_NOTIFICATION_URI)
+        assertThat(AdhanSound.entries.map { Channels.prayer(it) }).doesNotContain(Channels.NAFL)
+    }
+
     /** The phone's option links to the default notification sound, so it follows what the phone is set to. */
     @Test fun thePhonesSoundFollowsTheDefault() {
         assertThat(Channels.soundUri(context, AdhanSound.PHONE)).isEqualTo(Settings.System.DEFAULT_NOTIFICATION_URI)

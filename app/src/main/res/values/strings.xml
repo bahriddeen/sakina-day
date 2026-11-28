@@ -778,4 +778,9 @@
     <string name="onb_turn_off">Turn off</string>
     <string name="onb_done">Done</string>
     <string name="onb_continue">Continue</string>
+    <string name="nafl_title">Duha and Tahajjud</string>
+    <string name="nafl_duha">Duha</string>
+    <string name="nafl_tahajjud">Tahajjud</string>
+    <string name="notif_nafl_duha">It is time for the Duha prayer.</string>
+    <string name="notif_nafl_tahajjud">It is time for the Tahajjud prayer.</string>
 </resources>
