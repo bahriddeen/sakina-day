@@ -82,6 +82,7 @@ import uz.sakina.ui.nav.HabitDetailRoute
 import uz.sakina.ui.nav.BooksRoute
 import uz.sakina.ui.nav.EntryRoute
 import uz.sakina.ui.nav.HabitsRoute
+import uz.sakina.ui.nav.NaflRemindersRoute
 import uz.sakina.ui.nav.PrayerRemindersRoute
 import uz.sakina.ui.nav.MoreRoute
 import uz.sakina.ui.nav.SettingsRoute
@@ -91,6 +92,7 @@ import uz.sakina.ui.nav.StatsRoute
 import uz.sakina.ui.nav.TodayRoute
 import uz.sakina.ui.quickadd.QuickAddContent
 import uz.sakina.ui.quickadd.QuickAddViewModel
+import uz.sakina.ui.settings.NaflRemindersScreen
 import uz.sakina.ui.settings.PrayerRemindersScreen
 import uz.sakina.ui.settings.SettingsScreen
 import uz.sakina.ui.stats.StatsScreen
@@ -256,6 +258,7 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                 composable<SettingsRoute> {
                     SettingsScreen(
                         onOpenReminders = { nav.navigate(PrayerRemindersRoute) },
+                        onOpenNafl = { nav.navigate(NaflRemindersRoute) },
                         onOpenTheme = { nav.navigate(uz.sakina.ui.settings.ThemeRoute) { launchSingleTop = true } },
                         onOpenAppIcon = { nav.navigate(uz.sakina.ui.settings.AppIconRoute) { launchSingleTop = true } },
                         onOpenWidgets = { nav.navigate(uz.sakina.ui.settings.WidgetsRoute) { launchSingleTop = true } },
@@ -268,6 +271,7 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                 // Each mini-app adds its own screens; nothing here changes when one is added.
                 miniApps.forEach { app -> with(app) { screens(nav) } }
                 composable<PrayerRemindersRoute> { PrayerRemindersScreen(onBack = { nav.popBackStack() }) }
+                composable<NaflRemindersRoute> { NaflRemindersScreen(onBack = { nav.popBackStack() }) }
                 composable<EntryRoute> { back ->
                     val r = back.toRoute<EntryRoute>()
                     EntryScreen(

@@ -778,4 +778,14 @@
     <string name="onb_turn_off">Turn off</string>
     <string name="onb_done">Done</string>
     <string name="onb_continue">Continue</string>
+    <string name="nafl_title">Duha and Tahajjud</string>
+    <string name="nafl_duha">Duha</string>
+    <string name="nafl_tahajjud">Tahajjud</string>
+    <string name="notif_nafl_duha">It is time for the Duha prayer.</string>
+    <string name="notif_nafl_tahajjud">It is time for the Tahajjud prayer.</string>
+    <string name="nafl_after_sunrise">%1$d min after sunrise</string>
+    <string name="nafl_halfway">Halfway to Dhuhr</string>
+    <string name="nafl_before_fajr">%1$d min before Fajr</string>
+    <string name="nafl_last_third">Last third of the night</string>
+    <string name="nafl_footnote">Uses your phone’s notification sound. Silent mode and Do Not Disturb apply.</string>
 </resources>

@@ -13,6 +13,9 @@ import uz.sakina.data.settings.AdhanSound
 object Channels {
     const val TASKS = "tasks_v1"
 
+    /** Duha and Tahajjud: the phone's default notification sound, on a channel Android's settings can change apart. */
+    const val NAFL = "nafl_v1"
+
     /** The reciters' channel: no sound of its own, since [AdhanPlayerService] plays the whole adhan. */
     const val PRAYER_RECITED = "prayer_recited_v1"
 
@@ -62,6 +65,8 @@ object Channels {
             .apply { setSound(null, null); enableVibration(true) }
         val tasks = NotificationChannel(TASKS, context.getString(R.string.notif_channel_tasks), NotificationManager.IMPORTANCE_HIGH)
             .apply { enableVibration(true) }
-        manager.createNotificationChannels(listOf(adhan1, adhan2, silent, phone, recited, tasks))
+        val nafl = NotificationChannel(NAFL, context.getString(R.string.nafl_title), NotificationManager.IMPORTANCE_HIGH)
+            .apply { setSound(Settings.System.DEFAULT_NOTIFICATION_URI, attrs); enableVibration(true) }
+        manager.createNotificationChannels(listOf(adhan1, adhan2, silent, phone, recited, tasks, nafl))
     }
 }

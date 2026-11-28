@@ -345,3 +345,13 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
     - **"N min before" reminders play the whole adhan too,** as Qassas and Yarrahi already did for those reminders (my call, to keep the two kinds alike).
     - If Android ever refuses to start the player, the reminder falls back to Qassas's adhan rather than staying silent.
     - Qassas and Yarrahi are unchanged, still their channels' sounds with their pinned resource ids (199). The recordings make the app about 14 MB bigger (26 MB).
+
+## Duha and Tahajjud reminders (28 Nov)
+
+202. **Duha and Tahajjud have optional reminders on their own screen**, Settings › Duha and Tahajjud, between Prayer reminders and Task reminders (the owner's request). Both start off.
+    - **Choices (the owner picked this mix):** Duha 20, 45 or 60 minutes after sunrise, or halfway from sunrise to Dhuhr. Tahajjud 30, 60 or 90 minutes before Fajr, or the start of the last third of the night (Maghrib to Fajr).
+    - **Skipped** when Duha would reach Dhuhr, or Tahajjud would fall at or before that night's Isha, which mostly matters far north.
+    - **A plain notification:** "It is time for the … prayer", no buttons, the phone's notification sound on its own channel. Silent mode and Do Not Disturb apply; it is not an alarm clock.
+    - **Not tracked.** They aren't part of the five prayers: nothing on Today, the widget or Qazo, and no ticks.
+    - Uzbek calls Duha "Zuho".
+

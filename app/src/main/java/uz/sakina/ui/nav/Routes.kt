@@ -9,6 +9,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object MoreRoute
 @Serializable data object SettingsRoute
 @Serializable data object PrayerRemindersRoute
+@Serializable data object NaflRemindersRoute
 @Serializable data class HabitDetailRoute(val activityId: Long)
 
 /**

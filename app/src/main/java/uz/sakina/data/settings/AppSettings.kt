@@ -4,10 +4,12 @@ import java.time.Instant
 import java.time.ZoneId
 import kotlinx.serialization.Serializable
 import uz.sakina.prayer.CalcMethod
+import uz.sakina.prayer.DuhaReminder
 import uz.sakina.prayer.HighLatRule
 import uz.sakina.prayer.Madhhab
 import uz.sakina.prayer.Prayer
 import uz.sakina.prayer.PrayerSettings
+import uz.sakina.prayer.TahajjudReminder
 import uz.sakina.util.InstantSerializer
 
 @Serializable enum class ReminderMode { OFF, ON_TIME, LEAD }
@@ -58,6 +60,8 @@ data class AppSettings(
     val language: String = "en",
     val reminders: Map<Prayer, ReminderPref> = Prayer.entries.filter { it.isSalah }.associateWith { ReminderPref() },
     val taskRemindersEnabled: Boolean = true,
+    val duha: DuhaReminder = DuhaReminder.OFF,
+    val tahajjud: TahajjudReminder = TahajjudReminder.OFF,
     /** Plays a short chime when something is marked done. */
     val completionSound: Boolean = true,
     /** Qazo and Notes buttons under Today's prayer dial. */

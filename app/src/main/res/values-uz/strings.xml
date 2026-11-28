@@ -782,4 +782,14 @@
     <string name="onb_turn_off">Oʻchirish</string>
     <string name="onb_done">Bajarildi</string>
     <string name="onb_continue">Davom etish</string>
+    <string name="nafl_title">Zuho va Tahajjud</string>
+    <string name="nafl_duha">Zuho</string>
+    <string name="nafl_tahajjud">Tahajjud</string>
+    <string name="notif_nafl_duha">Zuho namozi vaqti boʻldi.</string>
+    <string name="notif_nafl_tahajjud">Tahajjud namozi vaqti boʻldi.</string>
+    <string name="nafl_after_sunrise">Quyosh chiqqanidan %1$d daqiqa keyin</string>
+    <string name="nafl_halfway">Quyosh chiqishi va Peshin oʻrtasida</string>
+    <string name="nafl_before_fajr">Bomdoddan %1$d daqiqa oldin</string>
+    <string name="nafl_last_third">Tunning oxirgi uchdan biri</string>
+    <string name="nafl_footnote">Telefoningizning bildirishnoma ovozida chalinadi. Ovozsiz va “Bezovta qilinmasin” rejimlari amal qiladi.</string>
 </resources>
