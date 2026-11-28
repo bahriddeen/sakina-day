@@ -33,7 +33,8 @@ class TestEnv(now: String = "2026-10-13T23:11") {
     private val dir: File = Files.createTempDirectory("mindful").toFile()
     val db: MindfulDatabase = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), MindfulDatabase::class.java)
         .allowMainThreadQueries().build()
-    val settings = SettingsRepository(PreferenceDataStoreFactory.create(scope = scope) { File(dir, "s.preferences_pb") })
+    val store = PreferenceDataStoreFactory.create(scope = scope) { File(dir, "s.preferences_pb") }
+    val settings = SettingsRepository(store)
     val planner = PlannerRepository(db)
     val books = BookRepository(db)
     val notes = uz.sakina.data.NoteRepository(db)

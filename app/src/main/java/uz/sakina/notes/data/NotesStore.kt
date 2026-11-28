@@ -161,6 +161,10 @@ interface NotesDao {
     @Query("SELECT files FROM notes_note")
     suspend fun allFiles(): List<String>
 
+    /** Every note, those in Recently Deleted too. */
+    @Query("SELECT COUNT(*) FROM notes_note")
+    suspend fun noteCount(): Int
+
     @Insert suspend fun insertNote(note: NotesNoteEntity): Long
     @Insert suspend fun insertNotes(notes: List<NotesNoteEntity>)
     @Update suspend fun updateNote(note: NotesNoteEntity)

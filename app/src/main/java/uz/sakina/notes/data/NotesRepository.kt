@@ -11,6 +11,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import uz.sakina.data.db.MindfulDatabase
+import uz.sakina.notes.doc.MathMode
 import uz.sakina.notes.doc.NoteDoc
 import uz.sakina.notes.doc.NoteText
 import uz.sakina.util.MindfulJson
@@ -139,15 +140,18 @@ class NotesRepository @Inject constructor(
 
     // ---- Notes ----
 
-    /** Saves a new note and returns its id. */
-    suspend fun createNote(doc: NoteDoc, folderId: Long?, quick: Boolean = false): Long {
+    /** Whether there is any note at all, counting Recently Deleted. */
+    suspend fun hasAnyNote(): Boolean = dao.noteCount() > 0
+
+    /** Saves a new note and returns its id. [math] is the note's own Math Results mode; null follows the settings. */
+    suspend fun createNote(doc: NoteDoc, folderId: Long?, quick: Boolean = false, math: MathMode? = null): Long {
         val at = now()
         val s = NoteText.summary(doc)
         return dao.insertNote(
             NotesNoteEntity(
                 folderId = folderId, quick = quick && folderId == null, title = s.title, preview = s.preview, plain = s.plain,
                 body = MindfulJson.encodeToString(NoteDoc.serializer(), doc), thumb = s.thumb, files = filesOf(doc),
-                createdAt = at, editedAt = at,
+                createdAt = at, editedAt = at, math = math,
             ),
         )
     }

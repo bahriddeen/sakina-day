@@ -15,6 +15,7 @@ import androidx.core.content.FileProvider
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import uz.sakina.R
 import uz.sakina.notes.data.NoteFiles
 import uz.sakina.notes.doc.Attachment
 import uz.sakina.notes.doc.AttachmentKind
@@ -61,6 +62,24 @@ object NoteMedia {
             files.dir.mkdirs()
             files.file(id).outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 85, it) }
             Attachment(id, AttachmentKind.IMAGE, width = bmp.width, height = bmp.height)
+        }.getOrNull()
+    }
+
+    /**
+     * The welcome note's picture: a wide 3:2 strip of the first-run mosque photo, around the minaret and the
+     * umbrellas, saved as an ordinary attachment. Null when it can't be saved.
+     */
+    suspend fun welcomePhoto(context: Context, files: NoteFiles): Attachment? = withContext(Dispatchers.IO) {
+        runCatching {
+            val options = BitmapFactory.Options().apply { inScaled = false }
+            val full = BitmapFactory.decodeResource(context.resources, R.drawable.onboarding_mosque, options)
+            val height = minOf(full.height, full.width * 2 / 3)
+            val top = minOf(full.height / 5, full.height - height)
+            val strip = Bitmap.createBitmap(full, 0, top, full.width, height)
+            val id = files.newId("jpg")
+            files.dir.mkdirs()
+            files.file(id).outputStream().use { check(strip.compress(Bitmap.CompressFormat.JPEG, 85, it)) }
+            Attachment(id, AttachmentKind.IMAGE, width = strip.width, height = strip.height)
         }.getOrNull()
     }
 
