@@ -22,7 +22,9 @@ import uz.sakina.planner.parse.QuickAddResolver
 import uz.sakina.planner.parse.QuickAddContext
 import uz.sakina.planner.CategoryClassifier
 import uz.sakina.prayer.CalcMethod
+import uz.sakina.prayer.DuhaReminder
 import uz.sakina.prayer.Prayer
+import uz.sakina.prayer.TahajjudReminder
 import uz.sakina.ui.books.BookActions
 import uz.sakina.ui.books.BooksContent
 import uz.sakina.ui.books.BooksUi
@@ -36,6 +38,7 @@ import uz.sakina.ui.habits.HabitsUi
 import uz.sakina.ui.quickadd.QuickAddContent
 import uz.sakina.ui.quickadd.QuickAddPreview
 import uz.sakina.ui.quickadd.QuickAddState
+import uz.sakina.ui.settings.NaflRemindersContent
 import uz.sakina.ui.settings.PrayerRemindersContent
 import uz.sakina.ui.settings.SettingsCallbacks
 import uz.sakina.ui.settings.SettingsContent
@@ -149,5 +152,9 @@ open class ScreensScreenshotTest : ScreenshotTestBase() {
 
     @Test fun reminders() = snap("reminders") {
         PrayerRemindersContent(AppSettings().reminders, {}, { _, _ -> })
+    }
+
+    @Test fun naflReminders() = snap("nafl-reminders") {
+        NaflRemindersContent(DuhaReminder.HALFWAY, TahajjudReminder.OFF, {}, {}, {})
     }
 }

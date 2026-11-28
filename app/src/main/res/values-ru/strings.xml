@@ -817,4 +817,9 @@
     <string name="nafl_tahajjud">Тахаджуд</string>
     <string name="notif_nafl_duha">Время намаза духа.</string>
     <string name="notif_nafl_tahajjud">Время намаза тахаджуд.</string>
+    <string name="nafl_after_sunrise">Через %1$d мин после восхода</string>
+    <string name="nafl_halfway">Посередине между восходом и намазом Зухр</string>
+    <string name="nafl_before_fajr">За %1$d мин до намаза Фаджр</string>
+    <string name="nafl_last_third">Последняя треть ночи</string>
+    <string name="nafl_footnote">Используется звук уведомлений телефона. Беззвучный режим и «Не беспокоить» действуют.</string>
 </resources>

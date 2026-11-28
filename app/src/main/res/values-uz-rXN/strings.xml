@@ -788,4 +788,9 @@
     <string name="nafl_tahajjud">Tahajjud</string>
     <string name="notif_nafl_duha">Zuho namozi vaqti böldi.</string>
     <string name="notif_nafl_tahajjud">Tahajjud namozi vaqti böldi.</string>
+    <string name="nafl_after_sunrise">Quyoş çiqqanidan %1$d daqiqa keyin</string>
+    <string name="nafl_halfway">Quyoş çiqişi va Peşin örtasida</string>
+    <string name="nafl_before_fajr">Bomdoddan %1$d daqiqa oldin</string>
+    <string name="nafl_last_third">Tunning oxirgi uçdan biri</string>
+    <string name="nafl_footnote">Telefoningizning bildirişnoma ovozida çalinadi. Ovozsiz va “Bezovta qilinmasin” rejimlari amal qiladi.</string>
 </resources>

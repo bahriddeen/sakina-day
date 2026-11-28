@@ -81,6 +81,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uz.sakina.R
+import uz.sakina.prayer.DuhaReminder
+import uz.sakina.prayer.TahajjudReminder
 import uz.sakina.data.backup.BackupError
 import uz.sakina.data.backup.BackupFile
 import uz.sakina.data.backup.BackupParseResult
@@ -112,6 +114,7 @@ data class SettingsCallbacks(
     val pick: (Place) -> Unit = {},
     val useLocation: () -> Unit = {},
     val openReminders: () -> Unit = {},
+    val openNafl: () -> Unit = {},
     val openTheme: () -> Unit = {},
     val openAppIcon: () -> Unit = {},
     val setLanguage: (String) -> Unit = {},
@@ -143,6 +146,7 @@ private fun hasLocationPermission(context: Context) =
 @Composable
 fun SettingsScreen(
     onOpenReminders: () -> Unit,
+    onOpenNafl: () -> Unit = {},
     onOpenTheme: () -> Unit = {},
     onOpenAppIcon: () -> Unit = {},
     onOpenWidgets: () -> Unit = {},
@@ -230,6 +234,7 @@ fun SettingsScreen(
                     else locationPermission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
                 },
                 openReminders = onOpenReminders,
+                openNafl = onOpenNafl,
                 openTheme = onOpenTheme,
                 openAppIcon = onOpenAppIcon,
                 setLanguage = { code ->
@@ -403,6 +408,14 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                         value = if (ui.prayersOn == 0) stringResource(R.string.settings_all_silent) else "${ui.prayersOn}/5",
                         icon = Cupertino.Bell,
                         onClick = cb.openReminders,
+                    )
+                    RowDivider()
+                    val naflOn = listOf(s.duha != DuhaReminder.OFF, s.tahajjud != TahajjudReminder.OFF).count { it }
+                    SettingsRow(
+                        label = stringResource(R.string.nafl_title),
+                        value = if (naflOn == 0) stringResource(R.string.reminders_off) else "$naflOn/2",
+                        icon = Cupertino.MoonStars,
+                        onClick = cb.openNafl,
                     )
                     RowDivider()
                     SwitchRow(
