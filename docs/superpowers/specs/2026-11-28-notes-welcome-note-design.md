@@ -17,7 +17,7 @@ A new user opens Notes and finds it empty. A welcome note shows what a note can 
 - A full user guide, a second "More tips" note, or a way to bring the note back.
 - Sample photos or recordings.
 - Mentioning anything the app lacks: tables, scanning, file attachments, widgets, locks, cloud backup, covers, background photos, link previews, swipe to indent.
-- Nested lists. The editor has no indent button (`NoteEditorViewModel.indent` is never called); that is a separate fix.
+- Nested lists. The indent and outdent keys were removed on purpose (DECISIONS 87).
 
 ## Approaches
 
