@@ -213,8 +213,6 @@ private fun naflTimes() = alarms.scheduledAlarms
 }
 ```
 
-`TestEnv`'s settings must have a location for this; if they have none, set Tashkent's coordinates in the first `update`.
-
 Add to `ChannelsTest`:
 
 ```kotlin
@@ -347,8 +345,8 @@ Add the strings and run `tools/uz_new_alphabet.py`. In `docs/DECISIONS.md`, appe
 Run: `./gradlew testDebugUnitTest --tests 'uz.sakina.ui.settings.*'`
 Expected: PASS.
 
-Run: `./gradlew recordRoborazziDebug --tests 'uz.sakina.ui.ScreensScreenshotTest.settings' --tests 'uz.sakina.ui.ScreensScreenshotTest.naflReminders' --tests 'uz.sakina.ui.RussianScreensTest*'`
-Open the new PNGs in `app/screenshots/` (use the Russian class name from `RussianScreenshotTests.kt`). Expected: the new row sits between the other two, and no label is cut off. Keep only screenshot changes that belong to this work.
+Run: `./gradlew recordRoborazziDebug --tests 'uz.sakina.ui.ScreensScreenshotTest.settings' --tests 'uz.sakina.ui.ScreensScreenshotTest.naflReminders' --tests 'uz.sakina.ui.ScreensRussianScreenshotTest'`
+Open the new PNGs in `app/screenshots/`. Expected: the new row sits between the other two, and no label is cut off. Keep only screenshot changes that belong to this work.
 
 - [ ] **Step 5: Commit** the changed files by name, `feat: Duha and Tahajjud reminder screen`.
 
