@@ -6,3 +6,5 @@ Photo: the Prophet's Mosque (Al-Masjid an-Nabawi), Madinah, by Yasmine Arfaoui o
 Unsplash License: free to use for commercial and non-commercial purposes, without permission or attribution
 (credit is appreciated). It may not be sold unaltered or used to build a competing photo service.
 https://unsplash.com/license
+
+The Notes welcome note also places a cropped copy of it in the user's note.

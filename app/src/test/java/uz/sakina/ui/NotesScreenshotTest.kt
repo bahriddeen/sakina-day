@@ -1,5 +1,15 @@
 package uz.sakina.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.time.Instant
 import java.time.LocalDate
@@ -14,6 +24,11 @@ import uz.sakina.notes.data.NoteRow
 import uz.sakina.notes.data.NoteSort
 import uz.sakina.notes.data.NotesFolderEntity
 import uz.sakina.notes.data.NotesSettingsEntity
+import uz.sakina.notes.doc.NoteText
+import uz.sakina.notes.doc.WelcomeNote
+import uz.sakina.notes.ui.NotesColors
+import uz.sakina.notes.ui.editor.TextBlock
+import uz.sakina.notes.ui.welcomeTexts
 import uz.sakina.notes.ui.FoldersContent
 import uz.sakina.notes.ui.FoldersUi
 import uz.sakina.notes.ui.NoteListContent
@@ -75,6 +90,19 @@ open class NotesScreenshotTest : ScreenshotTestBase() {
 
     @Test fun settings() = snap("notes_settings") {
         NotesSettingsContent(NotesSettingsEntity(), onBack = {}, onUpdate = {}, onOpenMathGuide = {})
+    }
+
+    /** The welcome note's lines as the editor draws them (without its photo, which loads off the main thread). */
+    @Test @Config(qualifiers = "w360dp-h1600dp-xxhdpi") fun welcomeNote() = snap("notes_welcome") {
+        val doc = WelcomeNote.build(welcomeTexts(LocalContext.current.resources), null)
+        val numbers = NoteText.listNumbers(doc)
+        Column(Modifier.fillMaxSize().background(NotesColors.Page).padding(horizontal = 20.dp)) {
+            for (b in doc.blocks) TextBlock(
+                block = b, value = TextFieldValue(b.text), number = numbers[b.id], scale = 1f, serif = false,
+                readOnly = true, hits = emptyList(), current = null, ghost = null, focusRequester = remember { FocusRequester() },
+                onValueChange = {}, onFocus = {}, onToggleCheck = {},
+            )
+        }
     }
 
 }

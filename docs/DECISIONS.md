@@ -355,3 +355,12 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
     - **Not tracked.** They aren't part of the five prayers: nothing on Today, the widget or Qazo, and no ticks.
     - Uzbek calls Duha "Zuho".
 
+
+## Notes welcome note (28 Nov)
+203. **Someone with no notes finds a welcome note** the first time they open Notes (the owner's request, modelled on the iNotes one but shorter):
+    - **A "try it" note:** checklists, text styles, lists and quotes, quick maths, photos and voice, and keeping things tidy. It describes only what this app does; nested lists are left out (87).
+    - **Who:** only with no notes at all, Recently Deleted included. Updating users with no notes get it too. A first note made as a Quick Note or from shared text means no welcome note.
+    - **Once ever.** Deleting it never brings it back, nor does importing a backup. After that it is an ordinary note, not pinned.
+    - **Language:** the app's language at that first opening.
+    - **One picture,** a wide strip of the setup's mosque photo. No GIF (pictures are saved as JPEG) and no sample recording.
+    - Its own Math Results mode is Suggest Result, so "press Enter" works whatever the setting (my call).

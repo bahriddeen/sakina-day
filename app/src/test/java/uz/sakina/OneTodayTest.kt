@@ -20,6 +20,7 @@ import uz.sakina.focus.FocusEngine
 import uz.sakina.focus.FocusMiniApp
 import uz.sakina.focus.platform.FocusController
 import uz.sakina.focus.ui.FocusViewModel
+import uz.sakina.notes.data.NotesWelcome
 import uz.sakina.notes.ui.FoldersViewModel
 import uz.sakina.qazo.QazoMiniApp
 import uz.sakina.qazo.QazoPrayer
@@ -110,7 +111,8 @@ class OneTodayTest {
     }
 
     @Test fun notesDateSectionsUseTheAppsDay() {
-        val vm = env.vm { FoldersViewModel(env.notebook, env.clock, env.dayState) }
+        val welcome = NotesWelcome(env.notebook, env.store, ApplicationProvider.getApplicationContext())
+        val vm = env.vm { FoldersViewModel(env.notebook, env.clock, env.dayState, welcome) }
         assertThat(vm.day.await { it.today == appToday }.zone).isEqualTo(kiritimati)
     }
 
