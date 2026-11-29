@@ -6,6 +6,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,6 +88,8 @@ fun AlarmEditScreen(onClose: () -> Unit, vm: AlarmEditViewModel = hiltViewModel(
     var page by rememberSaveable(stateSaver = EditPage.Saver) { mutableStateOf(EditPage.Main) }
     val phrase = stringResource(R.string.alarm_phrase_default)
     val snackbar = remember { SnackbarHostState() }
+    // Kept here, so coming back from a page finds the editor where it was left.
+    val scroll = rememberScrollState()
     AlarmMessageEffect(vm.message.collectAsStateWithLifecycle().value, snackbar, vm::shown, {})
     val task = draft.tasks.getOrNull(page.task)
     fun back() {
@@ -106,7 +109,7 @@ fun AlarmEditScreen(onClose: () -> Unit, vm: AlarmEditViewModel = hiltViewModel(
                     onOpen = { page = it },
                     onTest = { vm.test(phrase) },
                     onDelete = { vm.delete(onClose) },
-                    onClose = onClose, onSave = { vm.save(phrase, onClose) },
+                    onClose = onClose, onSave = { vm.save(phrase, onClose) }, scroll = scroll,
                 )
                 EditPage.Kind.REPEAT -> AlarmRepeatPage(draft.days, { d -> vm.update { it.copy(days = d) } }, ::back)
                 EditPage.Kind.SOUND -> AlarmSoundPage(draft.sound, (draft.time as? AlarmTime.AtPrayer)?.anchor, { s -> vm.update { it.copy(sound = s) } }, ::back)
@@ -150,6 +153,7 @@ internal fun AlarmEditContent(
     onSave: () -> Unit,
     zone: ZoneId = ZoneId.systemDefault(),
     now: Instant = Instant.now(),
+    scroll: ScrollState = rememberScrollState(),
 ) {
     val text = AlarmText(LocalContext.current)
     Column(Modifier.fillMaxSize().background(AlarmColors.Page)) {
@@ -158,7 +162,7 @@ internal fun AlarmEditContent(
             left = { AlarmRoundIcon(Cupertino.Xmark, stringResource(R.string.close), filled = false, onClick = onClose) },
             right = { AlarmRoundIcon(Cupertino.Checkmark, stringResource(R.string.save), filled = true, enabled = draft.time is AlarmTime.Fixed || hasCity, onClick = onSave) },
         )
-        Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(top = 6.dp, bottom = 32.dp).navigationBarsPadding()) {
+        Column(Modifier.fillMaxSize().imePadding().verticalScroll(scroll).padding(top = 6.dp, bottom = 32.dp).navigationBarsPadding()) {
             val atPrayer = draft.time is AlarmTime.AtPrayer
             AlarmSegments(
                 listOf(false to stringResource(R.string.alarm_mode_time), true to stringResource(R.string.alarm_mode_prayer)), atPrayer, Modifier.padding(horizontal = 16.dp),

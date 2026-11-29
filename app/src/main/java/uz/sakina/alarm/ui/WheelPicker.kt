@@ -54,6 +54,8 @@ import kotlinx.coroutines.launch
 fun WheelPicker(items: List<String>, selected: Int, onSelect: (Int) -> Unit, label: String, modifier: Modifier = Modifier, endless: Boolean = false) {
     val density = LocalDensity.current
     val row: Dp = with(density) { 40.dp * fontScale.coerceIn(1f, 1.5f) }
+    // "Last third of the night" has to fit half the width of a phone.
+    val longest = remember(items) { items.maxOf { it.length } }
     val count = if (endless) items.size * ROUNDS else items.size
     val start = if (endless) items.size * (ROUNDS / 2) + selected else selected
     val list = rememberLazyListState(start)
@@ -100,7 +102,7 @@ fun WheelPicker(items: List<String>, selected: Int, onSelect: (Int) -> Unit, lab
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        items[i.mod(items.size)], style = AlarmType.Wheel, color = AlarmColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                        items[i.mod(items.size)], style = if (longest > 16) AlarmType.WheelSmall else AlarmType.Wheel, color = AlarmColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 6.dp),
                     )
                 }

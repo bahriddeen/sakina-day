@@ -112,6 +112,7 @@ object AlarmType {
     val RowTime = figures(52, FontWeight.Normal)
     val RingTime = figures(88, FontWeight.Normal)
     val Wheel = figures(23, FontWeight.Normal)
+    val WheelSmall = figures(17, FontWeight.Normal)
     val Count = figures(80, FontWeight.Medium)
     val Problem = figures(44, FontWeight.Medium)
     val Key = figures(30, FontWeight.Normal)
