@@ -463,6 +463,18 @@ class RingScreensTest {
         gone("I can’t do this")
     }
 
+    /** One task left: the number of tasks stays the same, the task doesn't. */
+    @Test fun theWayOutFromTheLastTaskOpensTheMath() {
+        open(hard(AlarmTask.Shake(10)), "Shake")
+        now = now.plusSeconds(120)
+        compose.waitForIdle()
+        node("I can’t do this").performClick()
+        node("Do math").performClick()
+        compose.waitForIdle()
+        node("Problem 1 of 6").assertIsDisplayed()
+        gone("Do 6 math problems instead?")
+    }
+
     @Test fun changingYourMindGoesBackToTheTask() {
         open(hard(AlarmTask.Code(listOf(7))), "Barcode")
         now = now.plusSeconds(120)

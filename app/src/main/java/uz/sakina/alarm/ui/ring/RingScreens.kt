@@ -259,7 +259,8 @@ private fun TaskPage(
     random: Random, onBack: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
-    var asking by remember(s.pending.size) { mutableStateOf(false) }
+    // By the tasks themselves: the way out from the last one leaves their number as it was.
+    var asking by remember(s.pending) { mutableStateOf(false) }
     var instead by remember(s.since) { mutableStateOf(false) }
     val total = maxOf(s.alarm.tasks.size, s.pending.size)
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
