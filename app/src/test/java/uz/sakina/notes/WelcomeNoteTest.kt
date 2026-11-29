@@ -50,8 +50,7 @@ class WelcomeNoteTest {
     }
 
     @Test fun english() = check()
-    @Test @Config(qualifiers = "uz") fun ozbekcha() = check()
-    @Test @Config(qualifiers = "uz-rXN") fun ozbekca() = check()
+    @Test @Config(qualifiers = "uz") fun uzbek() = check()
     @Test @Config(qualifiers = "ru-rRU") fun russian() = check()
 
     @Test fun linesFollowTheDesign() {

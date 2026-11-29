@@ -689,15 +689,11 @@ private fun FajrIshaPreview(s: AppSettings, today: LocalDate, change: (AppSettin
     )
 }
 
-/** "Özbekça": Uzbek in the 2026 Latin alphabet (values-uz-rXN). XN is a private-use region code. */
-const val UZBEK_NEW_ALPHABET = "uz-XN"
-
 /**
  * The language the app is showing: the one picked in the app ([appLocales], AppCompat's tags, which it keeps itself),
  * else the [phone]'s when the app has it, else English. `AppSettings.language` is only a copy, written on a pick.
  */
 internal fun appLanguage(appLocales: String, phone: String): String = when {
-    appLocales.startsWith(UZBEK_NEW_ALPHABET) -> UZBEK_NEW_ALPHABET
     appLocales.startsWith("uz") -> "uz"
     appLocales.startsWith("ru") -> "ru"
     appLocales.isNotEmpty() -> "en"
@@ -706,4 +702,4 @@ internal fun appLanguage(appLocales: String, phone: String): String = when {
 }
 
 /** The app's languages, as (code, name in that language), for Settings and the first-run setup. */
-val APP_LANGUAGES = listOf("en" to "English", "uz" to "Oʻzbekcha", UZBEK_NEW_ALPHABET to "Özbekça", "ru" to "Русский")
+val APP_LANGUAGES = listOf("en" to "English", "uz" to "Özbekça", "ru" to "Русский")
