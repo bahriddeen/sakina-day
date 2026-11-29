@@ -364,3 +364,12 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
     - **Language:** the app's language at that first opening.
     - **One picture,** a wide strip of the setup's mosque photo. No GIF (pictures are saved as JPEG) and no sample recording.
     - Its own Math Results mode is Suggest Result, so "press Enter" works whatever the setting (my call).
+
+## Uzbek in the new alphabet only (29 Nov)
+204. **There is one Uzbek, "Özbekça", in the 2026 alphabet** (ş, ç, ö, ğ), at the owner's request. This replaces 112: the old alphabet is gone from the app, and Settings › Language offers English, Özbekça and Русский.
+    - **Everyone on either old option, and phones set to Uzbek, see it** after updating. Old backups import the same way.
+    - **Typing in the old spelling still works** in Quick Add, the category guess, and city and icon search (113 stands for typed text).
+    - **Your own content isn't rewritten:** notes, tasks, habits, names and an already added welcome note stay as written.
+    - **Built-in city names change in every language** (Toşkent, Farğona, Qöqon, Marğilon, Qarşi, Urganç, Çirçiq), so English shows them too; "Tashkent" and the old spellings still find them. A saved city with exactly an old built-in name follows (my call).
+    - **Weekday, month and place names Android supplies are converted** in Uzbek (my call).
+    - **Not covered:** the built-in words of Android's date and time pickers (Qazo profile dates, task and Qazo reminder times), and system screens such as permission dialogs and the share sheet, which follow the phone.
