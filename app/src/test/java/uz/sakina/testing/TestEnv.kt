@@ -40,6 +40,7 @@ class TestEnv(now: String = "2026-10-13T23:11") {
     val notes = uz.sakina.data.NoteRepository(db)
     val qazo = uz.sakina.qazo.data.QazoRepository(db)
     val focus = uz.sakina.focus.data.FocusRepository(db)
+    val alarms = uz.sakina.alarm.data.AlarmRepository(db)
     val notebook = uz.sakina.notes.data.NotesRepository(db, clock, uz.sakina.notes.data.NoteFiles(File(dir, "notes").apply { mkdirs() }))
     val dayState = DayStateSource(settings, clock)
     val now: Instant get() = clock.instant()

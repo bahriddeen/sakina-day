@@ -121,4 +121,14 @@ class MigrationTest {
             assertThat(c.getInt(2)).isEqualTo(30)
         }
     }
+
+    @Test fun v8ToV9AddsTheAlarmTablesAndKeepsNotes() {
+        helper.createDatabase("m9.db", 8).use { db ->
+            db.execSQL("INSERT INTO notes_folder (name, createdAt) VALUES ('Ideas', 0)")
+        }
+        val db = helper.runMigrationsAndValidate("m9.db", 9, true, MIGRATION_8_9)
+        db.query("SELECT name FROM notes_folder").use { c -> c.moveToFirst(); assertThat(c.getString(0)).isEqualTo("Ideas") }
+        db.execSQL("INSERT INTO alarm_code (name, value) VALUES ('Soap', '4780000000014')")
+        db.query("SELECT COUNT(*) FROM alarm").use { c -> c.moveToFirst(); assertThat(c.getInt(0)).isEqualTo(0) }
+    }
 }

@@ -1,0 +1,227 @@
+<resources>
+    <!-- The Alarm mini-app. Every key is in values, values-uz and values-ru. -->
+
+    <!-- More card and notifications -->
+    <string name="alarm_title">Alarm</string>
+    <string name="alarm_description">Alarms that follow your prayers, and hard ones that make you get up</string>
+    <string name="alarm_status_none">No alarms on</string>
+    <string name="alarm_status_next">Next %1$s, %2$s</string>
+    <string name="alarm_day_today">today</string>
+    <string name="alarm_day_tomorrow">tomorrow</string>
+    <string name="alarm_channel_ring">Alarms ringing</string>
+    <string name="alarm_channel_info">Alarm notices</string>
+    <string name="alarm_snooze_for">Snooze %1$d min</string>
+    <string name="alarm_snooze_left">Snooze · %1$d left</string>
+    <string name="alarm_stop">Stop</string>
+    <string name="alarm_slide_to_stop">slide to stop</string>
+    <string name="alarm_start_tasks">Start tasks</string>
+    <string name="alarm_start_task">Start: %1$s</string>
+    <string name="alarm_turn_off">Turn off</string>
+    <string name="alarm_end_test">End test</string>
+    <string name="alarm_tap_to_start">Tap to start the tasks</string>
+    <string name="alarm_snoozed_until">Snoozed until %1$s</string>
+    <string name="alarm_rings_again">Rings again at %1$s</string>
+    <string name="alarm_will_ask">“Are you up?” at %1$s</string>
+    <string name="alarm_missed">Missed alarm</string>
+    <string name="alarm_at">%1$s · %2$s</string>
+    <string name="alarm_ringing_now">Ringing now</string>
+
+    <!-- Times and days -->
+    <string name="alarm_before">%1$s, %2$d min before</string>
+    <string name="alarm_after">%1$s, %2$d min after</string>
+    <string name="alarm_last_third">Last third of the night</string>
+    <string name="alarm_every_day">every day</string>
+    <string name="alarm_weekends">weekends</string>
+    <string name="alarm_rings_in">Rings in %1$s</string>
+    <string name="alarm_rings_soon">Rings in less than a minute</string>
+    <string name="alarm_in_min">%1$d min</string>
+    <string name="alarm_in_h">%1$d h</string>
+    <string name="alarm_in_hm">%1$d h %2$d min</string>
+    <string name="alarm_in_d">%1$d d</string>
+    <string name="alarm_in_dh">%1$d d %2$d h</string>
+
+    <!-- List -->
+    <string name="alarm_list">Alarms</string>
+    <string name="alarm_section_prayer">Prayer</string>
+    <string name="alarm_section_other">Other</string>
+    <string name="alarm_none">No alarms</string>
+    <string name="alarm_none_text">Tap + to add one, or start with this:</string>
+    <string name="alarm_suggest_fajr">Wake up for Fajr</string>
+    <string name="alarm_edit">Edit</string>
+    <string name="alarm_add">Add alarm</string>
+    <string name="alarm_deleted">Alarm deleted</string>
+    <string name="alarm_hard_with">hard: %1$s</string>
+    <string name="alarm_locked">Finish the tasks first</string>
+    <string name="alarm_too_many">You already have 50 alarms</string>
+    <string name="alarm_no_city">Set your city in Settings</string>
+    <string name="alarm_delete_cd">Delete %1$s</string>
+
+    <!-- Editor -->
+    <string name="alarm_new">New alarm</string>
+    <string name="alarm_edit_title">Edit alarm</string>
+    <string name="alarm_mode_time">Time</string>
+    <string name="alarm_mode_prayer">Prayer</string>
+    <string name="alarm_hours">Hours</string>
+    <string name="alarm_minutes">Minutes</string>
+    <string name="alarm_at_the_time">At the time</string>
+    <string name="alarm_min_before">%1$d min before</string>
+    <string name="alarm_min_after">%1$d min after</string>
+    <string name="alarm_next_at">%1$s, %2$s</string>
+    <string name="alarm_repeat">Repeat</string>
+    <string name="alarm_never">Never</string>
+    <string name="alarm_label">Label</string>
+    <string name="alarm_sound">Sound</string>
+    <string name="alarm_snooze">Snooze</string>
+    <string name="alarm_snooze_length">Snooze length</string>
+    <string name="alarm_snooze_max">Snoozes at most</string>
+    <string name="alarm_hard">Hard alarm</string>
+    <string name="alarm_hard_hint">It stops only after the tasks.</string>
+    <string name="alarm_task_add">Add a task</string>
+    <string name="alarm_check">Are you up?</string>
+    <string name="alarm_check_hint">It asks after the tasks and rings again if you don’t answer.</string>
+    <string name="alarm_off">Off</string>
+    <string name="alarm_way_out">Way out</string>
+    <string name="alarm_way_out_hint">If you can’t do a task, after 2 minutes you can do math problems instead.</string>
+    <string name="alarm_volume">Volume</string>
+    <string name="alarm_rise">Rises over</string>
+    <string name="alarm_rise_none">At once</string>
+    <string name="alarm_rise_sec">%1$d s</string>
+    <string name="alarm_vibrate">Vibrate</string>
+    <string name="alarm_test">Test this alarm</string>
+    <string name="alarm_test_soon">Rings in 5 seconds</string>
+    <string name="alarm_delete">Delete alarm</string>
+
+    <!-- Tasks -->
+    <string name="alarm_task_math">Math</string>
+    <string name="alarm_task_shake">Shake</string>
+    <string name="alarm_task_code">Barcode</string>
+    <string name="alarm_task_steps">Steps</string>
+    <string name="alarm_task_memory">Memory</string>
+    <string name="alarm_task_typing">Typing</string>
+    <string name="alarm_level_easy">Easy</string>
+    <string name="alarm_level_medium">Medium</string>
+    <string name="alarm_level_hard">Hard</string>
+    <string name="alarm_strength_gentle">Gentle</string>
+    <string name="alarm_strength_normal">Normal</string>
+    <string name="alarm_strength_strong">Strong</string>
+    <string name="alarm_difficulty">Difficulty</string>
+    <string name="alarm_strength">How hard</string>
+    <string name="alarm_how_many">How many</string>
+    <string name="alarm_board">Board</string>
+    <string name="alarm_rounds">Rounds</string>
+    <string name="alarm_times">Times</string>
+    <string name="alarm_phrase">Phrase</string>
+    <string name="alarm_phrase_default">Prayer is better than sleep</string>
+    <string name="alarm_example">For example: %1$s</string>
+    <string name="alarm_board_size">%1$d × %2$d</string>
+    <string name="alarm_try">Try it</string>
+    <string name="alarm_remove_task">Remove task</string>
+    <plurals name="alarm_problems">
+        <item quantity="one">%1$d problem</item>
+        <item quantity="other">%1$d problems</item>
+    </plurals>
+    <plurals name="alarm_shakes">
+        <item quantity="one">%1$d shake</item>
+        <item quantity="other">%1$d shakes</item>
+    </plurals>
+    <plurals name="alarm_steps">
+        <item quantity="one">%1$d step</item>
+        <item quantity="other">%1$d steps</item>
+    </plurals>
+    <plurals name="alarm_rounds_n">
+        <item quantity="one">%1$d round</item>
+        <item quantity="other">%1$d rounds</item>
+    </plurals>
+    <plurals name="alarm_times_n">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
+    <string name="alarm_two_parts">%1$s · %2$s</string>
+
+    <!-- Codes -->
+    <string name="alarm_codes">Codes</string>
+    <string name="alarm_codes_hint">Pick the codes that stop it: any one will do. Something away from your bed works best.</string>
+    <string name="alarm_code_none">No code chosen</string>
+    <string name="alarm_code_add">Scan a new code</string>
+    <string name="alarm_code_name">Name this code</string>
+    <string name="alarm_code_name_hint">Bathroom soap</string>
+    <string name="alarm_code_delete_title">Delete this code?</string>
+    <string name="alarm_code_delete_text">No alarm uses it.</string>
+    <plurals name="alarm_code_used">
+        <item quantity="one">%1$d alarm uses it. If no other code is left, it will ask for math instead.</item>
+        <item quantity="other">%1$d alarms use it. Those with no other code will ask for math instead.</item>
+    </plurals>
+    <string name="alarm_code_too_many">You already have 50 codes</string>
+    <string name="alarm_code_point">Point the camera at a barcode or QR code</string>
+    <string name="alarm_camera_why">The camera is used only to read codes. Nothing is saved or sent.</string>
+    <string name="alarm_camera_allow">Allow the camera</string>
+    <string name="alarm_camera_settings">Open settings</string>
+    <string name="alarm_camera_failed">The camera can’t be opened</string>
+
+    <!-- Sounds -->
+    <string name="alarm_sounds_own">Sakina</string>
+    <string name="alarm_sounds_adhan">Adhan</string>
+    <string name="alarm_sounds_phone">Phone</string>
+    <string name="alarm_tone_dawn">Dawn</string>
+    <string name="alarm_tone_bell">Bell</string>
+    <string name="alarm_tone_pulse">Pulse</string>
+    <string name="alarm_sound_none">None</string>
+    <string name="alarm_sound_none_text">None, vibrates only</string>
+    <string name="alarm_sound_phone_default">Phone’s alarm sound</string>
+    <string name="alarm_sound_phone_other">A phone sound</string>
+    <string name="alarm_play_cd">Play %1$s</string>
+    <string name="alarm_stop_cd">Stop %1$s</string>
+
+    <!-- Ringing -->
+    <string name="alarm_task_of">Task %1$d of %2$d</string>
+    <string name="alarm_round_of">Round %1$d of %2$d</string>
+    <string name="alarm_problem_of">Problem %1$d of %2$d</string>
+    <string name="alarm_time_of">%1$d of %2$d</string>
+    <string name="alarm_shake_hint">Shake the phone</string>
+    <string name="alarm_steps_hint">Walk with the phone in your hand</string>
+    <string name="alarm_memory_look">Remember these tiles</string>
+    <string name="alarm_memory_tap">Now tap them</string>
+    <string name="alarm_memory_wrong">Not that one. Look again.</string>
+    <string name="alarm_tile_cd">Tile %1$d</string>
+    <string name="alarm_tile_lit_cd">Tile %1$d, lit</string>
+    <string name="alarm_typing_hint">Type this</string>
+    <string name="alarm_scan_any">Scan one of these: %1$s</string>
+    <string name="alarm_scan_one">Scan: %1$s</string>
+    <string name="alarm_scan_wrong">Not this code</string>
+    <string name="alarm_torch">Torch</string>
+    <string name="alarm_wrong_answer">Not quite. Try again.</string>
+    <string name="alarm_key_delete">Delete</string>
+    <string name="alarm_key_ok">OK</string>
+    <string name="alarm_cant">I can’t do this</string>
+    <plurals name="alarm_cant_title">
+        <item quantity="one">Do %1$d math problem instead?</item>
+        <item quantity="other">Do %1$d math problems instead?</item>
+    </plurals>
+    <string name="alarm_cant_text">They replace every task that is left.</string>
+    <string name="alarm_cant_yes">Do math</string>
+    <string name="alarm_instead">This task can’t run now, so here is math instead.</string>
+    <string name="alarm_check_text">Answer before the time runs out, or it rings again.</string>
+    <string name="alarm_check_yes">I’m up</string>
+    <plurals name="alarm_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+
+    <!-- What blocks alarms -->
+    <string name="alarm_blocked">Alarms may not ring</string>
+    <string name="alarm_fix">Fix</string>
+    <string name="alarm_block_notifications">Notifications are off</string>
+    <string name="alarm_block_notifications_text">Without them the ringing page can’t open by itself.</string>
+    <string name="alarm_block_screen">Full-screen alarms are off</string>
+    <string name="alarm_block_screen_text">Allow full-screen notifications, so it opens over the lock screen.</string>
+    <string name="alarm_block_exact">Exact alarms aren’t allowed</string>
+    <string name="alarm_block_exact_text">Android may ring late or not at all.</string>
+    <string name="alarm_block_battery">Battery saving may stop it</string>
+    <string name="alarm_block_battery_text">Let Sakina run without battery limits.</string>
+    <string name="alarm_block_silence">Total silence is on</string>
+    <string name="alarm_block_silence_text">Do Not Disturb is blocking alarms too. They won’t be heard until it is off.</string>
+    <string name="alarm_block_xiaomi">Check your phone’s own permissions</string>
+    <string name="alarm_block_xiaomi_text">Xiaomi, Redmi and POCO need three more: “Show on lock screen”, “Open new windows while running in the background”, and Autostart.</string>
+    <string name="alarm_block_xiaomi_done">I’ve allowed them</string>
+    <string name="alarm_block_none">Nothing is blocking your alarms.</string>
+</resources>

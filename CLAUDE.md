@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Sakina (package `uz.sakina.app`; some identifiers still say "Mindful") is an offline-only Android planner (Kotlin, Jetpack Compose, Room, Hilt). Days are organised around the five daily prayers. It also has habits, books, statistics, and a "More" hub of mini-apps (Qazo tracker, Pomodoro, Notes). There is no backend: data lives on the phone, in Google Auto Backup and in JSON export/import. UI languages: English, Uzbek (Latin, 2026 alphabet) and Russian. Nine colour themes, each light and dark (`docs/THEMES.md`).
+Sakina (package `uz.sakina.app`; some identifiers still say "Mindful") is an offline-only Android planner (Kotlin, Jetpack Compose, Room, Hilt). Days are organised around the five daily prayers. It also has habits, books, statistics, and a "More" hub of mini-apps (Qazo tracker, Pomodoro, Notes, Alarm). There is no backend: data lives on the phone, in Google Auto Backup and in JSON export/import. UI languages: English, Uzbek (Latin, 2026 alphabet) and Russian. Nine colour themes, each light and dark (`docs/THEMES.md`).
 
 ## Commands
 
@@ -94,6 +94,15 @@ Package root: `app/src/main/java/uz/sakina/`.
 - `notify/AlarmScheduler` keeps 48 hours of exact alarms (`USE_EXACT_ALARM`), driven by `NotificationPlanner`.
 - Cancelling a PendingIntent needs the same action and request code, so the scheduler stores both as `"code|action"`.
 - Pomodoro (`focus/platform/FocusController`) has no foreground service: an exact alarm at `endsAt` plus a chronometer notification; the UI derives remaining time from timestamps. Every action goes through `FocusRepository.update`.
+
+**Alarm (`alarm/`)**
+- Room (`alarm/data`) is the truth, but **ringing never opens it**. `platform/AlarmController` keeps `RingFile` (one JSON file in device-protected storage: alarms, two weeks of ring times, running sessions) and arms `AlarmManager.setAlarmClock` from that copy. After a restart the app runs before the phone is unlocked, when settings, Room and ordinary preferences throw: nothing built by `MindfulApp`, `AlarmReceivers`, `RingService` or `RingActivity` may touch them. In `MindfulApp` every injected field is `dagger.Lazy`, and ordinary start-up waits in `startUnlocked`. `LockedStartTest` guards this; only `uz.sakina.alarm.*` components may be `directBootAware`.
+- Every rule of ringing is in the pure `RingEngine` (state to state); `RingLoop` makes the sound match the state twice a second, so the service can die and restart at any moment. UI and notification buttons go through `AlarmController.act { state, now -> RingEngine.… }`.
+- An alarm rings once per day: `RingData.handled` holds the last day rung, so a prayer time that moves later after it rang doesn't ring again. Saving an alarm sets `since`, which clears that.
+- Android traps found on the way: the service notification needs `FOREGROUND_SERVICE_IMMEDIATE`; under total silence the alarm volume reads 0, so `RingVolume` doesn't touch it then; CameraX needs its configuration given explicitly before unlock; the app's language isn't applied before unlock, so `AppLanguage.of` wraps contexts; a horizontal slide near the edge needs `systemGestureExclusion`.
+- `AlarmTask`, `AlarmAnchor` and sound keys are stored in the database, backups and the copy: never rename one. Task engines (`alarm/task`) are pure. Colours and type: `AlarmColors` / `AlarmType`; the ringing page uses `RingColors` (always black, it can't read the theme).
+- Strings are in `strings_alarm.xml` (all three languages).
+- **Trying it on the emulator:** it has one CPU core and starves; start a throwaway copy with `-read-only -cores 4 -memory 4096`. `Test this alarm` in the editor rings in 5 s. Before unlock: `adb shell locksettings set-pin 1234`, `adb reboot`; `uiautomator` sees nothing then, so use screenshots. Barcodes: `adb emu virtualscene-image wall code.png`, then `adb emu automation play <sdk>/emulator/resources/macros/Walk_to_image_room`. Shaking: alternate `adb emu sensor set acceleration 45:0:0` and `0:9.81:0`.
 
 ## Tests
 

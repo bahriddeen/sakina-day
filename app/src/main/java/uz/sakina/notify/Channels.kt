@@ -27,6 +27,9 @@ object Channels {
         else -> PRAYER_RECITED
     }
 
+    /** The prayer channels that play a sound themselves. */
+    val prayerSounds: Set<String> = setOf(prayer(AdhanSound.ADHAN1), prayer(AdhanSound.ADHAN2), prayer(AdhanSound.PHONE))
+
     /** Where each sound plays from; the phone's is a link to its default notification sound, so it follows changes. */
     fun soundUri(context: Context, sound: AdhanSound): Uri? = when (sound) {
         AdhanSound.ADHAN1 -> raw(context, R.raw.adhan1)

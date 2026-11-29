@@ -1,0 +1,227 @@
+<resources>
+    <!-- The Alarm mini-app. Every key is in values, values-uz and values-ru. -->
+
+    <!-- More card and notifications -->
+    <string name="alarm_title">Budilnik</string>
+    <string name="alarm_description">Namozlaringizga ergaşadigan va örningizdan turğizadigan budilniklar</string>
+    <string name="alarm_status_none">Yoqilgan budilnik yöq</string>
+    <string name="alarm_status_next">Keyingisi %1$s, %2$s</string>
+    <string name="alarm_day_today">bugun</string>
+    <string name="alarm_day_tomorrow">ertaga</string>
+    <string name="alarm_channel_ring">Budilnik jiringlaşi</string>
+    <string name="alarm_channel_info">Budilnik xabarlari</string>
+    <string name="alarm_snooze_for">%1$d daqiqaga keçiktiriş</string>
+    <string name="alarm_snooze_left">Keçiktiriş · %1$d ta qoldi</string>
+    <string name="alarm_stop">Töxtatiş</string>
+    <string name="alarm_slide_to_stop">töxtatiş uçun suring</string>
+    <string name="alarm_start_tasks">Topşiriqlarni boşlaş</string>
+    <string name="alarm_start_task">Boşlaş: %1$s</string>
+    <string name="alarm_turn_off">Öçirib qöyiş</string>
+    <string name="alarm_end_test">Sinovni tugatiş</string>
+    <string name="alarm_tap_to_start">Topşiriqlarni boşlaş uçun bosing</string>
+    <string name="alarm_snoozed_until">%1$s gaça keçiktirildi</string>
+    <string name="alarm_rings_again">%1$s da yana jiringlaydi</string>
+    <string name="alarm_will_ask">%1$s da «Uyğoqmisiz?» deb söraydi</string>
+    <string name="alarm_missed">Ötkazib yuborilgan budilnik</string>
+    <string name="alarm_at">%1$s · %2$s</string>
+    <string name="alarm_ringing_now">Hozir jiringlayapti</string>
+
+    <!-- Times and days -->
+    <string name="alarm_before">%1$sdan %2$d daqiqa oldin</string>
+    <string name="alarm_after">%1$sdan %2$d daqiqa keyin</string>
+    <string name="alarm_last_third">Tunning oxirgi uçdan biri</string>
+    <string name="alarm_every_day">har kuni</string>
+    <string name="alarm_weekends">dam oliş kunlari</string>
+    <string name="alarm_rings_in">%1$sdan keyin jiringlaydi</string>
+    <string name="alarm_rings_soon">Bir daqiqaga qolmay jiringlaydi</string>
+    <string name="alarm_in_min">%1$d daqiqa</string>
+    <string name="alarm_in_h">%1$d soat</string>
+    <string name="alarm_in_hm">%1$d soat %2$d daqiqa</string>
+    <string name="alarm_in_d">%1$d kun</string>
+    <string name="alarm_in_dh">%1$d kun %2$d soat</string>
+
+    <!-- List -->
+    <string name="alarm_list">Budilniklar</string>
+    <string name="alarm_section_prayer">Namoz</string>
+    <string name="alarm_section_other">Boşqa</string>
+    <string name="alarm_none">Budilnik yöq</string>
+    <string name="alarm_none_text">Qöşiş uçun + ni bosing yoki şundan boşlang:</string>
+    <string name="alarm_suggest_fajr">Bomdodga turiş</string>
+    <string name="alarm_edit">Tahrirlaş</string>
+    <string name="alarm_add">Budilnik qöşiş</string>
+    <string name="alarm_deleted">Budilnik öçirildi</string>
+    <string name="alarm_hard_with">qiyin: %1$s</string>
+    <string name="alarm_locked">Avval topşiriqlarni tugating</string>
+    <string name="alarm_too_many">Sizda allaqaçon 50 ta budilnik bor</string>
+    <string name="alarm_no_city">Sozlamalarda şahringizni tanlang</string>
+    <string name="alarm_delete_cd">%1$s: öçiriş</string>
+
+    <!-- Editor -->
+    <string name="alarm_new">Yangi budilnik</string>
+    <string name="alarm_edit_title">Budilnikni tahrirlaş</string>
+    <string name="alarm_mode_time">Vaqt</string>
+    <string name="alarm_mode_prayer">Namoz</string>
+    <string name="alarm_hours">Soat</string>
+    <string name="alarm_minutes">Daqiqa</string>
+    <string name="alarm_at_the_time">Öz vaqtida</string>
+    <string name="alarm_min_before">%1$d daqiqa oldin</string>
+    <string name="alarm_min_after">%1$d daqiqa keyin</string>
+    <string name="alarm_next_at">%1$s, %2$s</string>
+    <string name="alarm_repeat">Takrorlaş</string>
+    <string name="alarm_never">Heç qaçon</string>
+    <string name="alarm_label">Nomi</string>
+    <string name="alarm_sound">Ovoz</string>
+    <string name="alarm_snooze">Keçiktiriş</string>
+    <string name="alarm_snooze_length">Keçiktiriş vaqti</string>
+    <string name="alarm_snooze_max">Keçiktiriş soni</string>
+    <string name="alarm_hard">Qiyin budilnik</string>
+    <string name="alarm_hard_hint">Faqat topşiriqlardan keyin töxtaydi.</string>
+    <string name="alarm_task_add">Topşiriq qöşiş</string>
+    <string name="alarm_check">Uyğoqmisiz?</string>
+    <string name="alarm_check_hint">Topşiriqlardan keyin söraydi, javob bermasangiz yana jiringlaydi.</string>
+    <string name="alarm_off">Öçiq</string>
+    <string name="alarm_way_out">Çiqiş yöli</string>
+    <string name="alarm_way_out_hint">Topşiriqni bajara olmasangiz, 2 daqiqadan keyin öröniga misol yeçasiz.</string>
+    <string name="alarm_volume">Balandligi</string>
+    <string name="alarm_rise">Asta balandlaşadi</string>
+    <string name="alarm_rise_none">Birdan</string>
+    <string name="alarm_rise_sec">%1$d soniya</string>
+    <string name="alarm_vibrate">Tebraniş</string>
+    <string name="alarm_test">Budilnikni sinab köriş</string>
+    <string name="alarm_test_soon">5 soniyadan keyin jiringlaydi</string>
+    <string name="alarm_delete">Budilnikni öçiriş</string>
+
+    <!-- Tasks -->
+    <string name="alarm_task_math">Misol</string>
+    <string name="alarm_task_shake">Silkitiş</string>
+    <string name="alarm_task_code">Ştrix-kod</string>
+    <string name="alarm_task_steps">Qadamlar</string>
+    <string name="alarm_task_memory">Xotira</string>
+    <string name="alarm_task_typing">Yoziş</string>
+    <string name="alarm_level_easy">Oson</string>
+    <string name="alarm_level_medium">Örtaça</string>
+    <string name="alarm_level_hard">Qiyin</string>
+    <string name="alarm_strength_gentle">Yengil</string>
+    <string name="alarm_strength_normal">Oddiy</string>
+    <string name="alarm_strength_strong">Kuçli</string>
+    <string name="alarm_difficulty">Qiyinligi</string>
+    <string name="alarm_strength">Qançalik kuçli</string>
+    <string name="alarm_how_many">Neçta</string>
+    <string name="alarm_board">Maydon</string>
+    <string name="alarm_rounds">Bosqiçlar</string>
+    <string name="alarm_times">Neçi marta</string>
+    <string name="alarm_phrase">Ibora</string>
+    <string name="alarm_phrase_default">Namoz uyqudan yaxşiroq</string>
+    <string name="alarm_example">Masalan: %1$s</string>
+    <string name="alarm_board_size">%1$d × %2$d</string>
+    <string name="alarm_try">Sinab köriş</string>
+    <string name="alarm_remove_task">Topşiriqni olib taşlaş</string>
+    <plurals name="alarm_problems">
+        <item quantity="one">%1$d ta misol</item>
+        <item quantity="other">%1$d ta misol</item>
+    </plurals>
+    <plurals name="alarm_shakes">
+        <item quantity="one">%1$d marta</item>
+        <item quantity="other">%1$d marta</item>
+    </plurals>
+    <plurals name="alarm_steps">
+        <item quantity="one">%1$d qadam</item>
+        <item quantity="other">%1$d qadam</item>
+    </plurals>
+    <plurals name="alarm_rounds_n">
+        <item quantity="one">%1$d bosqiç</item>
+        <item quantity="other">%1$d bosqiç</item>
+    </plurals>
+    <plurals name="alarm_times_n">
+        <item quantity="one">%1$d marta</item>
+        <item quantity="other">%1$d marta</item>
+    </plurals>
+    <string name="alarm_two_parts">%1$s · %2$s</string>
+
+    <!-- Codes -->
+    <string name="alarm_codes">Kodlar</string>
+    <string name="alarm_codes_hint">Töxtatadigan kodlarni tanlang, bittasi yetarli. Karavotdan uzoqdagi narsa yaxşiroq.</string>
+    <string name="alarm_code_none">Kod tanlanmagan</string>
+    <string name="alarm_code_add">Yangi kodni skanerlaş</string>
+    <string name="alarm_code_name">Bu kodga nom bering</string>
+    <string name="alarm_code_name_hint">Yuviniş xonasidagi sovun</string>
+    <string name="alarm_code_delete_title">Bu kod öçirilsinmi?</string>
+    <string name="alarm_code_delete_text">Undan heç qaysi budilnik foydalanmaydi.</string>
+    <plurals name="alarm_code_used">
+        <item quantity="one">Undan %1$d ta budilnik foydalanadi. Boşqa kodi qolmagani misol söraydi.</item>
+        <item quantity="other">Undan %1$d ta budilnik foydalanadi. Boşqa kodi qolmagani misol söraydi.</item>
+    </plurals>
+    <string name="alarm_code_too_many">Sizda allaqaçon 50 ta kod bor</string>
+    <string name="alarm_code_point">Kamerani ştrix-kod yoki QR-kodga tuting</string>
+    <string name="alarm_camera_why">Kamera faqat kod öqiş uçun işlatiladi. Heç narsa saqlanmaydi va yuborilmaydi.</string>
+    <string name="alarm_camera_allow">Kameraga ruxsat beriş</string>
+    <string name="alarm_camera_settings">Sozlamalarni oçiş</string>
+    <string name="alarm_camera_failed">Kamera oçilmadi</string>
+
+    <!-- Sounds -->
+    <string name="alarm_sounds_own">Sakina</string>
+    <string name="alarm_sounds_adhan">Azon</string>
+    <string name="alarm_sounds_phone">Telefon</string>
+    <string name="alarm_tone_dawn">Tong</string>
+    <string name="alarm_tone_bell">Qönğiroq</string>
+    <string name="alarm_tone_pulse">Puls</string>
+    <string name="alarm_sound_none">Ovozsiz</string>
+    <string name="alarm_sound_none_text">Ovozsiz, faqat tebranadi</string>
+    <string name="alarm_sound_phone_default">Telefonning budilnik ovozi</string>
+    <string name="alarm_sound_phone_other">Telefon ovozi</string>
+    <string name="alarm_play_cd">%1$s: eşitiş</string>
+    <string name="alarm_stop_cd">%1$s: töxtatiş</string>
+
+    <!-- Ringing -->
+    <string name="alarm_task_of">%2$d topşiriqdan %1$d-si</string>
+    <string name="alarm_round_of">%2$d bosqiçdan %1$d-si</string>
+    <string name="alarm_problem_of">%2$d misoldan %1$d-si</string>
+    <string name="alarm_time_of">%1$d / %2$d</string>
+    <string name="alarm_shake_hint">Telefonni silkiting</string>
+    <string name="alarm_steps_hint">Telefonni qölda uşlab yuring</string>
+    <string name="alarm_memory_look">Bu katakçalarni eslab qoling</string>
+    <string name="alarm_memory_tap">Endi ularni bosing</string>
+    <string name="alarm_memory_wrong">U emas. Yana qarang.</string>
+    <string name="alarm_tile_cd">%1$d-katakça</string>
+    <string name="alarm_tile_lit_cd">%1$d-katakça, yonğan</string>
+    <string name="alarm_typing_hint">Şuni yozing</string>
+    <string name="alarm_scan_any">Şulardan birini skanerlang: %1$s</string>
+    <string name="alarm_scan_one">Skanerlang: %1$s</string>
+    <string name="alarm_scan_wrong">Bu kod emas</string>
+    <string name="alarm_torch">Fonar</string>
+    <string name="alarm_wrong_answer">Notöğri. Yana urinib köring.</string>
+    <string name="alarm_key_delete">Öçiriş</string>
+    <string name="alarm_key_ok">OK</string>
+    <string name="alarm_cant">Buni qila olmayman</string>
+    <plurals name="alarm_cant_title">
+        <item quantity="one">Öröniga %1$d ta misol yeçasizmi?</item>
+        <item quantity="other">Öröniga %1$d ta misol yeçasizmi?</item>
+    </plurals>
+    <string name="alarm_cant_text">Ular qolgan barça topşiriqlarning örnini bosadi.</string>
+    <string name="alarm_cant_yes">Misol yeçiş</string>
+    <string name="alarm_instead">Bu topşiriqni hozir bajarib bölmaydi, öröniga misol yeçing.</string>
+    <string name="alarm_check_text">Vaqt tugaguniça javob bering, aks holda yana jiringlaydi.</string>
+    <string name="alarm_check_yes">Uyğoqman</string>
+    <plurals name="alarm_seconds">
+        <item quantity="one">%1$d soniya</item>
+        <item quantity="other">%1$d soniya</item>
+    </plurals>
+
+    <!-- What blocks alarms -->
+    <string name="alarm_blocked">Budilnik jiringlamasligi mumkin</string>
+    <string name="alarm_fix">Tuzatiş</string>
+    <string name="alarm_block_notifications">Bildirişnomalar öçiq</string>
+    <string name="alarm_block_notifications_text">Ularsiz jiringlaş sahifasi öz-özidan oçilmaydi.</string>
+    <string name="alarm_block_screen">Töliq ekranli budilnik öçiq</string>
+    <string name="alarm_block_screen_text">Qulf ekrani ustida oçilişi uçun töliq ekranli bildirişnomalarga ruxsat bering.</string>
+    <string name="alarm_block_exact">Aniq vaqtli budilnikka ruxsat yöq</string>
+    <string name="alarm_block_exact_text">Android keç jiringlatişi yoki umuman jiringlatmasligi mumkin.</string>
+    <string name="alarm_block_battery">Batareya tejaş töxtatib qöyişi mumkin</string>
+    <string name="alarm_block_battery_text">Sakinaga batareya çeklovisiz işlaşga ruxsat bering.</string>
+    <string name="alarm_block_silence">Mutlaq sukunat yoqilgan</string>
+    <string name="alarm_block_silence_text">«Bezovta qilinmasin» budilniklarni ham bloklayapti. Öçirilmaguniça eşitilmaydi.</string>
+    <string name="alarm_block_xiaomi">Telefonning öz ruxsatlarini tekşiring</string>
+    <string name="alarm_block_xiaomi_text">Xiaomi, Redmi va POCO yana uçtasini talab qiladi: «Qulf ekranida körsatiş», «Fonda işlayotganda yangi oynalar oçiş» va Avtomatik işga tuşiriş.</string>
+    <string name="alarm_block_xiaomi_done">Ruxsat berdim</string>
+    <string name="alarm_block_none">Budilniklaringizga heç narsa xalaqit bermayapti.</string>
+</resources>

@@ -15,9 +15,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.toArgb
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import uz.sakina.data.settings.SettingsRepository
 import uz.sakina.ui.MindfulAppRoot
@@ -34,6 +40,8 @@ class MainActivity : AppCompatActivity() {
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { askBackgroundOnce() }
 
     @Inject lateinit var settings: SettingsRepository
+    @Inject lateinit var alarmClock: uz.sakina.alarm.platform.RingFile
+    @Inject lateinit var alarms: uz.sakina.alarm.platform.AlarmController
 
     private var setupAtLaunch = false
 
@@ -67,6 +75,17 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+        // An alarm that rings (or asks "Are you up?") while the app is open, or when it is opened, shows its page: so it
+        // can always be reached, even with notifications or full-screen alarms turned off.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                alarmClock.data.map { it.state.front != null }.distinctUntilChanged().collect { ringing ->
+                    if (ringing) startActivity(android.content.Intent(this@MainActivity, uz.sakina.alarm.ui.ring.RingActivity::class.java))
+                }
+            }
+        }
+        // Also after a language change, so the copy the alarms ring from speaks it before the next unlock too.
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { alarms.sync() } }
         // The setup asks for notifications and battery itself.
         if (!setupAtLaunch) requestNotificationsOnce()
     }
