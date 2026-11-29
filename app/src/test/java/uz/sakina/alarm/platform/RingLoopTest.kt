@@ -46,9 +46,10 @@ class RingLoopTest {
     private val shown = mutableListOf<RingSession>()
     private var hushes = 0
     private var wakes = 0
+    private var alives = 0
     private val loop = RingLoop(
         app, file, progress, clock, player, RingVolume(audio, app.getSystemService(NotificationManager::class.java), file), audio,
-        uptime = { uptime }, show = { shown += it }, hushAdhan = { hushes++ }, wake = { wakes++ },
+        uptime = { uptime }, show = { shown += it }, hushAdhan = { hushes++ }, wake = { wakes++ }, alive = { alives++ },
     )
 
     @Before fun setUp() {
@@ -184,6 +185,15 @@ class RingLoopTest {
         step()
         step()
         assertThat(wakes).isEqualTo(1)
+    }
+
+    /** So a clock that is moved can be told from time that passed, and a restart knows when the ringing stopped. */
+    @Test fun itSaysItIsAliveEveryHalfMinute() {
+        ring(ordinary)
+        repeat(10) { step() }
+        assertThat(alives).isEqualTo(0)
+        repeat(4) { step(15_000) }
+        assertThat(alives).isEqualTo(2)
     }
 
     // --- Calls ------------------------------------------------------------------------------------------------

@@ -397,7 +397,7 @@
             android:name=".alarm.platform.RingService"
             android:directBootAware="true"
             android:exported="false"
-            android:foregroundServiceType="systemExempted" />
+            android:foregroundServiceType="systemExempted|mediaPlayback" />
         <activity
             android:name=".alarm.ui.ring.RingActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale"

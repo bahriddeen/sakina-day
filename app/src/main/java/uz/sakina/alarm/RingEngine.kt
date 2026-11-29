@@ -146,10 +146,14 @@ object RingEngine {
 
     // --- Time passing -----------------------------------------------------------------------------------------
 
-    /** Everything that is due at [now]. */
+    /**
+     * Everything that is due at [now]. A ring that was last alive long before or after [now] is one whose clock was
+     * moved (this can run before Android announces it): the jump isn't ringing, so it doesn't use up the hour.
+     */
     fun tick(state: RingState, now: Instant): RingOutcome = each(state, now) { s ->
         val due = s.until != null && !now.isBefore(s.until)
         when {
+            s.phase == RingPhase.RINGING && s.jumped(now) -> s.rebased(now)
             !due -> s
             s.phase == RingPhase.SNOOZED || s.phase == RingPhase.PAUSED -> s.queued(now)
             s.phase == RingPhase.CHECKING -> s.unanswered(now)
@@ -188,13 +192,7 @@ object RingEngine {
                 RingPhase.PAUSED -> s.atMost(now, PAUSE)
                 RingPhase.WAITING -> s.atMost(now, Duration.ofMinutes(s.alarm.checkMin.toLong()))
                 RingPhase.CHECKING -> s.atMost(now, CHECK_FOR)
-                RingPhase.RINGING ->
-                    if (now.isBefore(s.aliveAt.minus(CLOCK_JUMP)) || now.isAfter(s.aliveAt.plus(CLOCK_JUMP))) {
-                        val opened = s.taskOpenedAt?.let { now.minus(Duration.between(it, s.aliveAt)) }
-                        s.copy(rungMs = s.rungMs + between(s.since, s.aliveAt)).ringing(now).copy(taskOpenedAt = opened)
-                    } else {
-                        s
-                    }
+                RingPhase.RINGING -> if (s.jumped(now)) s.rebased(now) else s
                 RingPhase.QUEUED -> s.copy(aliveAt = now)
             }
         },
@@ -236,6 +234,14 @@ object RingEngine {
             canSnooze(this) -> snoozed(now)
             else -> null
         }
+    }
+
+    private fun RingSession.jumped(now: Instant): Boolean = now.isBefore(aliveAt.minus(CLOCK_JUMP)) || now.isAfter(aliveAt.plus(CLOCK_JUMP))
+
+    /** The same ring on the moved clock: what it rang so far counts, and the way out's two minutes go on. */
+    private fun RingSession.rebased(now: Instant): RingSession {
+        val opened = taskOpenedAt?.let { now.minus(Duration.between(it, aliveAt)) }
+        return copy(rungMs = rungMs + between(since, aliveAt)).ringing(now).copy(taskOpenedAt = opened)
     }
 
     private fun RingSession.atMost(now: Instant, length: Duration): RingSession {

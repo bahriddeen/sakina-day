@@ -24,6 +24,7 @@ class RingLoop(
     private val show: (RingSession) -> Unit,
     private val hushAdhan: () -> Unit,
     private val wake: suspend () -> Unit,
+    private val alive: suspend () -> Unit,
 ) {
     /** The ring being played: which alarm, which phase, since when. */
     private data class Ring(val alarmId: Long, val phase: RingPhase, val since: Instant)
@@ -31,6 +32,7 @@ class RingLoop(
     private var ring: Ring? = null
     private var startedAt = 0L
     private var woken: Instant? = null
+    private var aliveAt = 0L
 
     /** False once nothing is in front: everything is stopped and put back. */
     suspend fun step(): Boolean {
@@ -53,6 +55,10 @@ class RingLoop(
             player.setGain(RingPlayer.gain(now - startedAt, s.alarm.riseSec, progress.quiet(now)))
             if (!call) volume.hold(s.alarm.volume, s.alarm.isHard)
         }
+        if (now - aliveAt >= ALIVE_MS) {
+            aliveAt = now
+            alive()
+        }
         // The alarm clock does this too; here it is on the second.
         val until = s.until
         if (until != null && until != woken && !clock.instant().isBefore(until)) {
@@ -65,6 +71,7 @@ class RingLoop(
     private fun begin(s: RingSession, current: Ring, now: Long) {
         ring = current
         startedAt = now
+        aliveAt = now
         progress.reset()
         volume.next()
         show(s)
@@ -90,6 +97,7 @@ class RingLoop(
 
     private companion object {
         const val CHECK_GAIN = 0.25f
+        const val ALIVE_MS = 30_000L
         const val APP_CALL_MS = 180_000L
     }
 }

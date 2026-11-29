@@ -98,7 +98,10 @@ class LockedStartTest {
         val locked = Locked(app)
         val file = RingFile(File(locked.createDeviceProtectedStorageContext().filesDir, "alarm/ring.json"))
         val controller = AlarmController(
-            locked, file, { error("database") }, { error("settings") }, Clock.systemDefaultZone(), AndroidRingPlatform(locked, AlarmNotices(locked), file),
+            locked, file, { error("database") }, { error("settings") }, Clock.systemDefaultZone(), AndroidRingPlatform(
+                locked, AlarmNotices(locked), file,
+                uz.sakina.alarm.platform.RingVolume(app.getSystemService(android.media.AudioManager::class.java), app.getSystemService(android.app.NotificationManager::class.java), file),
+            ),
         )
         controller.onCreate()
         kotlinx.coroutines.runBlocking { controller.boot() }

@@ -96,6 +96,8 @@ class AlarmControllerTest {
     private fun wakes(): List<Long> = manager.scheduledAlarms
         .filter { shadowOf(it.operation).savedIntent.action == AlarmController.ACTION_WAKE }.map { it.triggerAtTime }
     private fun ringAt(text: String) = runBlocking { clock.now = at(text); controller.fire() }
+    /** The service was running until now, and said so. */
+    private fun ranUntil(text: String) = runBlocking { clock.now = at(text); file.update { it.copy(state = RingEngine.alive(it.state, clock.now)) }; Unit }
     private val sessions get() = file.data.value.state.sessions
 
     // --- Arming -----------------------------------------------------------------------------------------------
@@ -278,7 +280,7 @@ class AlarmControllerTest {
     @Test fun oneNobodyAnswersIsReported() = test {
         save(five.copy(snooze = false))
         ringAt("2026-10-14T05:00")
-        clock.now = at("2026-10-14T05:15")
+        ranUntil("2026-10-14T05:15")
         controller.wake()
         assertThat(sessions).isEmpty()
         assertThat(platform.missed).hasSize(1)
@@ -427,6 +429,20 @@ class AlarmControllerTest {
         clock.now = at("2026-10-14T04:00")
         controller.clockChanged()
         assertThat(rings()).containsExactly(at("2026-10-14T05:00").toEpochMilli())
+    }
+
+    /** Setting the clock forward while it rings must not be a way out of a hard alarm. */
+    @Test fun theClockSetForwardDoesNotEndAHardAlarm() = test {
+        val id = save(hard)
+        ringAt("2026-10-14T05:00")
+        controller.act { s, now -> RingEngine.finishTask(s, id, now) }
+        for (announced in listOf(false, true)) {
+            clock.now = clock.now.plus(Duration.ofHours(3))
+            if (announced) controller.clockChanged() else controller.wake()
+            assertThat(sessions.single().phase).isEqualTo(RingPhase.RINGING)
+            assertThat(sessions.single().pending).containsExactly(AlarmTask.Steps())
+        }
+        assertThat(platform.missed).isEmpty()
     }
 
     /** Saved while the phone thought it was 2030: once the date is right, it must not wait until then. */

@@ -12,10 +12,11 @@ import uz.sakina.alarm.Alarm
 class AndroidRingPlatform internal constructor(
     private val context: Context,
     private val notices: AlarmNotices,
+    private val file: RingFile,
     private val volume: RingVolume,
 ) : RingPlatform {
     @Inject constructor(@ApplicationContext context: Context, notices: AlarmNotices, file: RingFile) : this(
-        context, notices,
+        context, notices, file,
         RingVolume(context.getSystemService(AudioManager::class.java), context.getSystemService(NotificationManager::class.java), file),
     )
 
@@ -25,9 +26,18 @@ class AndroidRingPlatform internal constructor(
         ContextCompat.startForegroundService(context, RingService.intent(context))
         true
     } catch (_: IllegalStateException) {
-        false // ForegroundServiceStartNotAllowedException, Android 12 and later
+        refused() // ForegroundServiceStartNotAllowedException, Android 12 and later
     } catch (_: SecurityException) {
-        false
+        refused()
+    }
+
+    /** The page opens without it and, being on the screen, may start it. The service's own notification then replaces this. */
+    private fun refused(): Boolean {
+        val d = file.data.value
+        d.state.front?.let { front ->
+            runCatching { context.getSystemService(NotificationManager::class.java).notify(AlarmNotices.RING_ID, notices.ringing(d, front)) }
+        }
+        return false
     }
 
     override suspend fun showQuiet(data: RingData) {

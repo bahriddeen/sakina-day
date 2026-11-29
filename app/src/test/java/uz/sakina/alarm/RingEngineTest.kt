@@ -26,7 +26,8 @@ class RingEngineTest {
     private fun ring(a: Alarm, at: Instant = t0, state: RingState = RingState()) = RingEngine.fire(state, a, codes, at, at)
     private fun RingState.of(alarmId: Long) = sessions.single { it.alarm.id == alarmId }
     private fun RingState.only() = sessions.single()
-    private fun RingState.tick(now: Instant) = RingEngine.tick(this, now)
+    /** Time passes with the service running, which says so every half minute. */
+    private fun RingState.tick(now: Instant) = RingEngine.tick(RingEngine.alive(this, now), now)
 
     // --- Ordinary ---------------------------------------------------------------------------------------------
 
@@ -407,6 +408,44 @@ class RingEngineTest {
         assertThat(forward.only().rungMs).isEqualTo(Duration.ofMinutes(1).toMillis())
         assertThat(forward.only().until).isEqualTo(min(320))
         assertThat(forward.tick(min(301)).state.only().phase).isEqualTo(RINGING)
+    }
+
+    /** The sound's loop looks twice a second and can see the jump before Android announces it. */
+    @Test fun aJumpSeenBeforeItIsAnnouncedDoesNotEndAHardAlarm() {
+        val s = RingEngine.alive(ring(hard), min(1))
+        for (jump in listOf(min(21), min(120), min(-120))) {
+            val o = RingEngine.tick(s, jump)
+            assertThat(o.missed).isEmpty()
+            assertThat(o.state.only().phase).isEqualTo(RINGING)
+            assertThat(o.state.only().pending).containsExactly(shake, code).inOrder()
+            assertThat(o.state.only().rungMs).isEqualTo(Duration.ofMinutes(1).toMillis())
+            assertThat(o.state.only().until).isEqualTo(jump.plus(Duration.ofMinutes(20)))
+        }
+    }
+
+    /** Nor is moving the clock a quick way to the way out, or a way to lose it. */
+    @Test fun theWayOutsTwoMinutesGoOnAfterAJump() {
+        val s = RingEngine.alive(RingEngine.openTask(ring(hard), 2, sec(30)), sec(60))
+        for (jump in listOf(min(120), min(-120))) {
+            val o = RingEngine.tick(s, jump).state.only()
+            assertThat(RingEngine.wayOutOpen(o, jump.plusSeconds(89))).isFalse()
+            assertThat(RingEngine.wayOutOpen(o, jump.plusSeconds(90))).isTrue()
+        }
+    }
+
+    /** Announced afterwards, it isn't counted twice. */
+    @Test fun aJumpThatIsThenAnnouncedChangesNothingMore() {
+        val seen = RingEngine.tick(RingEngine.alive(ring(hard), min(1)), min(120)).state
+        assertThat(RingEngine.clockChanged(seen, min(120))).isEqualTo(seen)
+    }
+
+    /** Both of two alarms that are waiting their turn are untouched by it. */
+    @Test fun aJumpLeavesTheQueueAlone() {
+        val both = RingEngine.alive(ring(hard, at = min(1), state = ring(ordinary)), min(2))
+        val o = RingEngine.tick(both, min(120))
+        assertThat(o.state.of(1).phase).isEqualTo(RINGING)
+        assertThat(o.state.of(2).phase).isEqualTo(QUEUED)
+        assertThat(o.missed).isEmpty()
     }
 
     @Test fun movingTheClockForwardKeepsAnHardAlarmsSnooze() {

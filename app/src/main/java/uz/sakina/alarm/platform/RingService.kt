@@ -54,6 +54,7 @@ class RingService : Service() {
             this, file, progress, clock, player, RingVolume(audio, getSystemService(NotificationManager::class.java), file), audio,
             uptime = SystemClock::elapsedRealtime, show = ::show, hushAdhan = { AdhanHush.hush(this) },
             wake = { withContext(Dispatchers.IO) { controller.wake() } },
+            alive = { withContext(Dispatchers.IO) { controller.alive() } },
         )
     }
 
@@ -76,8 +77,13 @@ class RingService : Service() {
 
     private fun show(s: RingSession?) {
         val n = if (s != null) notices.ringing(file.data.value, s, alert = !progress.pageVisible) else notices.nothing()
-        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED else 0
-        runCatching { ServiceCompat.startForeground(this, AlarmNotices.RING_ID, n, type) }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            runCatching { ServiceCompat.startForeground(this, AlarmNotices.RING_ID, n, 0) }
+            return
+        }
+        // "System exempted" is for apps with exact alarms. A phone that won't have it gets the adhan player's type.
+        runCatching { ServiceCompat.startForeground(this, AlarmNotices.RING_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED) }
+            .recoverCatching { ServiceCompat.startForeground(this, AlarmNotices.RING_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK) }
     }
 
     /** Music and videos pause while it rings. It rings whether or not Android grants this. */

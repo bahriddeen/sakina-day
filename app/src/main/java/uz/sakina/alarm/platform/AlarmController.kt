@@ -104,6 +104,12 @@ class AlarmController internal constructor(
     /** Every minute while something is on the screen. */
     suspend fun watchdog() = settle { state, now -> tick(RingEngine.alive(state, now), now) }
 
+    /** The sound is going: noted every half minute, so a clock that is moved can be told from time that passed. */
+    suspend fun alive() = mutex.withLock {
+        val now = clock.instant()
+        file.update { it.copy(state = RingEngine.alive(it.state, now)) }
+    }
+
     suspend fun daily() = sync()
 
     /** Something the user did to what is ringing. */

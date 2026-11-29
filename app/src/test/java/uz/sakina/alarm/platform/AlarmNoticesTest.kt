@@ -163,7 +163,7 @@ class AlarmNoticesTest {
     }
 
     @Test fun pausedAndWaiting() {
-        quiet(RingEngine.tick(fire(hard), t0.plusSeconds(1_200)).state)
+        quiet(RingEngine.tick(RingEngine.alive(fire(hard), t0.plusSeconds(1_200)), t0.plusSeconds(1_200)).state)
         assertThat(text(shown().single())).isEqualTo("Rings again at 05:25")
         quiet(RingEngine.finishTask(fire(hard), 2, t0))
         assertThat(text(shown().single())).isEqualTo("“Are you up?” at 05:05")
@@ -191,13 +191,33 @@ class AlarmNoticesTest {
         assertThat(text(shown().single())).isEqualTo("Отложен до 05:09")
     }
 
+    // --- When Android won't start the service -----------------------------------------------------------------
+
+    private class Refusing(base: android.content.Context) : android.content.ContextWrapper(base) {
+        override fun startForegroundService(service: Intent?): ComponentName = throw IllegalStateException("not allowed to start")
+    }
+
+    /** The page opens all the same; being on the screen, it may then start the sound. */
+    @Test fun refusedTheServiceThePageStillOpens() {
+        val dir = Files.createTempDirectory("ring").toFile()
+        val file = RingFile(File(dir, "ring.json"))
+        kotlinx.coroutines.runBlocking { file.update { it.copy(state = fire(hard)) }; Unit }
+        val platform = AndroidRingPlatform(Refusing(app), notices, file, RingVolume(app.getSystemService(android.media.AudioManager::class.java), manager, file))
+        assertThat(platform.startRinging()).isFalse()
+        val n = shown().single()
+        assertThat(shadowOf(n.fullScreenIntent).savedIntent.component!!.className).isEqualTo(RingActivity::class.java.name)
+        assertThat(manager.activeNotifications.single().id).isEqualTo(AlarmNotices.RING_ID) // the service's own replaces it
+        dir.deleteRecursively()
+    }
+
     // --- Manifest ---------------------------------------------------------------------------------------------
 
     @Test fun theServiceIsDeclaredForAlarmsAndRunsBeforeUnlock() {
         val info = app.packageManager.getServiceInfo(ComponentName(app, RingService::class.java), PackageManager.MATCH_DIRECT_BOOT_AWARE)
         assertThat(info.directBootAware).isTrue()
         assertThat(info.exported).isFalse()
-        assertThat(info.foregroundServiceType).isEqualTo(ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED)
+        // Media playback is only for a phone that refuses the first.
+        assertThat(info.foregroundServiceType).isEqualTo(ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         val asked = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions!!.toList()
         assertThat(asked).containsAtLeast(
             "android.permission.USE_FULL_SCREEN_INTENT", "android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED", "android.permission.CAMERA", "android.permission.USE_EXACT_ALARM",
