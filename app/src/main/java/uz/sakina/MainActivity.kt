@@ -41,6 +41,7 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var settings: SettingsRepository
     @Inject lateinit var alarmClock: uz.sakina.alarm.platform.RingFile
+    @Inject lateinit var alarms: uz.sakina.alarm.platform.AlarmController
 
     private var setupAtLaunch = false
 
@@ -83,6 +84,8 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+        // Also after a language change, so the copy the alarms ring from speaks it before the next unlock too.
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { alarms.sync() } }
         // The setup asks for notifications and battery itself.
         if (!setupAtLaunch) requestNotificationsOnce()
     }

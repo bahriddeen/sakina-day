@@ -183,12 +183,30 @@ class AlarmNoticesTest {
         assertThat(shown()).hasSize(1)
     }
 
-    /** Before unlock, and on older phones outside the app's screens, Android doesn't apply the app's language. */
-    @Test fun itSpeaksTheAppsLanguage() {
+    private fun lockUser(locked: Boolean) = shadowOf(app.getSystemService(android.os.UserManager::class.java)).setUserUnlocked(!locked)
+
+    /** Before unlock Android doesn't apply the app's language, so the copy's is used. */
+    @Test fun beforeUnlockItSpeaksTheLanguageInTheCopy() {
+        lockUser(true)
         val data = RingData(language = "ru")
         assertThat(titles(notices.ringing(data, fire(ordinary).front!!))).containsExactly("Отложить на 9 мин", "Стоп").inOrder()
         notices.showQuiet(data.copy(state = RingEngine.snooze(fire(ordinary), 1, t0)))
         assertThat(text(shown().single())).isEqualTo("Отложен до 05:09")
+        lockUser(false)
+    }
+
+    /** The language can be changed in Android's own settings, where the copy doesn't hear of it. */
+    @Test fun afterUnlockItSpeaksTheLanguageTheAppIsInNow() {
+        app.getSystemService(android.app.LocaleManager::class.java).applicationLocales = android.os.LocaleList.forLanguageTags("uz")
+        assertThat(titles(notices.ringing(RingData(language = "ru"), fire(ordinary).front!!))).containsExactly("9 daqiqaga keçiktiriş", "Töxtatiş").inOrder()
+        app.getSystemService(android.app.LocaleManager::class.java).applicationLocales = android.os.LocaleList.getEmptyLocaleList()
+        assertThat(titles(notices.ringing(RingData(language = "ru"), fire(ordinary).front!!))).containsExactly("Snooze 9 min", "Stop").inOrder()
+    }
+
+    /** Older phones have no such settings: what was picked in the app is in the copy. */
+    @Config(sdk = [31])
+    @Test fun onOlderPhonesItSpeaksTheLanguageInTheCopy() {
+        assertThat(titles(notices.ringing(RingData(language = "uz"), fire(ordinary).front!!))).containsExactly("9 daqiqaga keçiktiriş", "Töxtatiş").inOrder()
     }
 
     // --- When Android won't start the service -----------------------------------------------------------------

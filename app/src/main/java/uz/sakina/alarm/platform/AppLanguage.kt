@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.UserManagerCompat
 import java.util.Locale
 
 /**
@@ -20,9 +21,13 @@ object AppLanguage {
         return AppCompatDelegate.getApplicationLocales().toLanguageTags().ifEmpty { null }
     }
 
-    /** [context] speaking [language]; itself when that is "". */
-    fun of(context: Context, language: String): Context {
-        val tag = language.substringBefore(',')
+    /**
+     * [context] speaking the language the app is in now or, where that can't be known (before the first unlock, older
+     * phones), [stored], the one in the copy. Itself when the app follows the phone.
+     */
+    fun of(context: Context, stored: String): Context {
+        val now = if (UserManagerCompat.isUserUnlocked(context)) current(context) else null
+        val tag = (now ?: stored).substringBefore(',')
         if (tag.isEmpty()) return context
         val config = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(tag)) }
         return context.createConfigurationContext(config)
