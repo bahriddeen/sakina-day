@@ -62,6 +62,21 @@ class RingEngineTest {
         }
     }
 
+    /** Each snooze is someone answering, so the hour of ringing starts over. */
+    @Test fun snoozingByHandStartsAnOrdinaryAlarmsHourOver() {
+        var s = ring(ordinary)
+        var now = t0
+        repeat(10) {
+            val answered = now.plus(Duration.ofMinutes(14))
+            s = RingEngine.snooze(s.tick(answered).state, 1, answered)
+            assertThat(s.only().phase).isEqualTo(SNOOZED)
+            assertThat(s.only().since).isEqualTo(answered)
+            now = s.only().until!!
+            s = s.tick(now).state
+            assertThat(s.only().phase).isEqualTo(RINGING)
+        }
+    }
+
     @Test fun withSnoozeOffItCannotBeSnoozed() {
         val s = ring(ordinary.copy(snooze = false))
         assertThat(RingEngine.canSnooze(s.only())).isFalse()
@@ -164,6 +179,23 @@ class RingEngineTest {
         assertThat(s.only().rungMs).isEqualTo(Duration.ofMinutes(10).toMillis())
     }
 
+    /** Ten minutes before a snooze leave fifty: 20, 20 and then only 10. */
+    @Test fun theLastRingIsOnlyAsLongAsTheHourLeaves() {
+        var s = RingEngine.snooze(ring(hard), 2, min(10))
+        var rung = Duration.ofMinutes(10)
+        var missed = 0
+        while (s.sessions.isNotEmpty()) {
+            val before = s.only()
+            val now = s.nextWake!!
+            if (before.phase == RINGING) rung += Duration.between(before.since, now)
+            val o = s.tick(now)
+            s = o.state
+            missed += o.missed.size
+        }
+        assertThat(rung).isEqualTo(Duration.ofMinutes(60))
+        assertThat(missed).isEqualTo(1)
+    }
+
     // --- Are you up? ------------------------------------------------------------------------------------------
 
     private fun waiting(a: Alarm = hard) = RingEngine.finishTask(RingEngine.finishTask(ring(a), 2, min(1)), 2, min(2))
@@ -207,6 +239,12 @@ class RingEngineTest {
         val after = RingEngine.stop(s, 1, min(9))
         assertThat(after.of(2).phase).isEqualTo(CHECKING)
         assertThat(after.of(2).until).isEqualTo(min(9).plusSeconds(100))
+    }
+
+    /** Otherwise the due check would wake the phone over and over while the other one rings. */
+    @Test fun aDueCheckBehindAnotherAlarmDoesNotWakeThePhone() {
+        val s = RingEngine.fire(waiting(), ordinary, codes, min(6), min(6)).tick(min(8)).state
+        assertThat(s.nextWake).isEqualTo(min(21))
     }
 
     /** "Are you up?" is on the screen when another alarm is due: it gets its hundred seconds first. */

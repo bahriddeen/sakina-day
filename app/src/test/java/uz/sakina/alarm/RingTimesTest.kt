@@ -116,6 +116,12 @@ class RingTimesTest {
         assertThat(r.single()).isEqualTo(Occurrence(LocalDate.parse("2026-10-13"), at("2026-10-14T00:30")))
     }
 
+    @Test fun itIsStillFoundAfterMidnight() {
+        val late = DayScheduleFactory({ d -> source.timesOn(d).copy(isha = LocalDateTime.parse("${d}T22:30").atZone(zone).toInstant()) }, zone)
+        val r = rings(prayer(AlarmAnchor.ISHA, 120, 2), from = at("2026-10-14T00:10"), until = at("2026-10-14T12:00"), p = late)
+        assertThat(r.single()).isEqualTo(Occurrence(LocalDate.parse("2026-10-13"), at("2026-10-14T00:30")))
+    }
+
     @Test fun lastThirdMatchesTheTahajjudReminder() {
         val day = LocalDate.parse("2026-10-14")
         val expected = NaflTimes.tahajjud(prayers.schedule(day.minusDays(1)), prayers.schedule(day), TahajjudReminder.LAST_THIRD)
@@ -131,6 +137,9 @@ class RingTimesTest {
         }, zone)
         val r = rings(prayer(AlarmAnchor.LAST_THIRD, 0, 1), p = north) // Mondays only
         assertThat(r.single()).isEqualTo(Occurrence(LocalDate.parse("2026-10-19"), at("2026-10-18T22:20")))
+        // Also when the search ends before midnight.
+        val tonight = rings(prayer(AlarmAnchor.LAST_THIRD, 0, 1), from = at("2026-10-18T20:00"), until = at("2026-10-18T23:00"), p = north)
+        assertThat(tonight.single().at).isEqualTo(at("2026-10-18T22:20"))
     }
 
     @Test fun murmanskInTheDarkStillHasTimes() {
