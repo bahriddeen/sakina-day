@@ -30,7 +30,7 @@ class RingFileTest {
         alarms = listOf(RingAlarm(alarm, mapOf(7L to "478"), listOf(Occurrence(LocalDate.parse("2026-10-14"), now)))),
         state = RingEngine.fire(RingState(), alarm, mapOf(7L to "478"), now, now),
         handled = mapOf(3L to Occurrence(LocalDate.parse("2026-10-13"), now)),
-        turnOff = setOf(4L), language = "uz", savedVolume = 5, boot = 12, armed = setOf(1, 2), test = RingAlarm(alarm),
+        turnOff = setOf(4L), language = "uz", codeNames = mapOf(7L to "Soap"), savedVolume = 5, boot = 12, armed = setOf(1, 2), test = RingAlarm(alarm),
     )
 
     @Test fun startsEmpty() = assertThat(RingFile(path).data.value).isEqualTo(RingData())

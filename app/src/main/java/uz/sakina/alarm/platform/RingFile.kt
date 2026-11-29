@@ -32,6 +32,7 @@ data class RingAlarm(val alarm: Alarm, val codes: Map<Long, String> = emptyMap()
  *
  * - [handled]: each alarm's last ring, by day, so a prayer time that moves later after it rang doesn't ring again.
  * - [turnOff]: once-only alarms that rang, to be switched off in the database once it can be opened.
+ * - [codeNames]: what the saved codes are called, to say which to scan.
  * - [savedVolume]: the phone's alarm volume from before the ringing, to put back.
  * - [boot]: the phone's start this was last used in. [armed]: request codes given to AlarmManager. [test]: a test about to ring.
  */
@@ -42,6 +43,7 @@ data class RingData(
     val handled: Map<Long, Occurrence> = emptyMap(),
     val turnOff: Set<Long> = emptySet(),
     val language: String = "",
+    val codeNames: Map<Long, String> = emptyMap(),
     val savedVolume: Int? = null,
     val boot: Int = 0,
     val armed: Set<Int> = emptySet(),
@@ -106,6 +108,7 @@ class RingFile(path: File) {
             handled = field("handled", MapSerializer(Long.serializer(), Occurrence.serializer())).orEmpty(),
             turnOff = field("turnOff", SetSerializer(Long.serializer())).orEmpty(),
             language = field("language", String.serializer()).orEmpty(),
+            codeNames = field("codeNames", MapSerializer(Long.serializer(), String.serializer())).orEmpty(),
             savedVolume = field("savedVolume", Int.serializer()),
             boot = field("boot", Int.serializer()) ?: 0,
             armed = field("armed", SetSerializer(Int.serializer())).orEmpty(),

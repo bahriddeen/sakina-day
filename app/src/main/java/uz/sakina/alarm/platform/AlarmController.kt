@@ -14,6 +14,7 @@ import java.time.Instant
 import java.time.LocalTime
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import uz.sakina.MainActivity
@@ -226,6 +227,7 @@ class AlarmController internal constructor(
         val prayers = s.prayerSettings()?.let { DayScheduleFactory(AdhanPrayerTimesSource(it), it.zone) }
         val all = repo.all()
         val codes = repo.allCodes()
+        val names = repo.codes.first().associate { it.id to it.name }
         val copies = mutableListOf<RingAlarm>()
         for (alarm in all.filter { it.enabled }) {
             val upcoming = RingTimes.occurrences(alarm, clock.zone, prayers, now, now.plus(AHEAD))
@@ -240,6 +242,7 @@ class AlarmController internal constructor(
                 // Deleted alarms are forgotten, and one edited after it rang may ring again today.
                 handled = d.handled.filter { (id, o) -> ids[id]?.let { it.since <= o.at } ?: false },
                 turnOff = emptySet(),
+                codeNames = names,
                 language = AppLanguage.current(context) ?: d.language,
             )
         }

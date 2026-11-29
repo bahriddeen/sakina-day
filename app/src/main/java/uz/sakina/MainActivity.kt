@@ -15,9 +15,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.toArgb
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import uz.sakina.data.settings.SettingsRepository
 import uz.sakina.ui.MindfulAppRoot
@@ -34,6 +40,7 @@ class MainActivity : AppCompatActivity() {
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { askBackgroundOnce() }
 
     @Inject lateinit var settings: SettingsRepository
+    @Inject lateinit var alarmClock: uz.sakina.alarm.platform.RingFile
 
     private var setupAtLaunch = false
 
@@ -64,6 +71,15 @@ class MainActivity : AppCompatActivity() {
                 androidx.compose.animation.Crossfade(uz.sakina.ui.onboarding.showSetup(setupAtLaunch, s), label = "onboarding") { setup ->
                     if (setup) uz.sakina.ui.onboarding.OnboardingScreen()
                     else MindfulAppRoot(openRequest = openRequest.value, onOpened = { openRequest.value = null })
+                }
+            }
+        }
+        // An alarm that rings (or asks "Are you up?") while the app is open, or when it is opened, shows its page: so it
+        // can always be reached, even with notifications or full-screen alarms turned off.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                alarmClock.data.map { it.state.front != null }.distinctUntilChanged().collect { ringing ->
+                    if (ringing) startActivity(android.content.Intent(this@MainActivity, uz.sakina.alarm.ui.ring.RingActivity::class.java))
                 }
             }
         }

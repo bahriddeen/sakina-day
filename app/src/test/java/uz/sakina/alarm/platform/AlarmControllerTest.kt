@@ -153,6 +153,7 @@ class AlarmControllerTest {
         val copy = file.data.value.alarms.single()
         assertThat(copy.alarm.id).isEqualTo(id)
         assertThat(copy.codes).isEqualTo(mapOf(soap to "4780000000014"))
+        assertThat(file.data.value.codeNames.getValue(soap)).isEqualTo("Soap")
         assertThat(copy.upcoming).hasSize(14)
     }
 
