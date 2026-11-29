@@ -69,6 +69,7 @@ import uz.sakina.ui.components.ProgressRing
 import uz.sakina.ui.components.ScreenHeader
 import uz.sakina.ui.components.SectionLabel
 import uz.sakina.ui.components.screenPadding
+import uz.sakina.ui.formatUi
 import uz.sakina.ui.icons.HabitPalette
 import uz.sakina.ui.icons.IconTile
 import uz.sakina.ui.theme.Tokens
@@ -220,11 +221,11 @@ fun HabitDetailContent(
                     val end = ui.endsOn
                     when {
                         ui.stopped -> {
-                            if (end != null) Text(stringResource(R.string.habit_stopped_on, end.format(DATE)), style = Type.Secondary, modifier = Modifier.padding(bottom = 10.dp))
+                            if (end != null) Text(stringResource(R.string.habit_stopped_on, DATE.formatUi(end)), style = Type.Secondary, modifier = Modifier.padding(bottom = 10.dp))
                             PrimaryButton(stringResource(R.string.habit_restart), onClick = onRestart, modifier = Modifier.fillMaxWidth())
                         }
                         end != null -> {
-                            val endsText = if (end == ui.today) stringResource(R.string.habit_stops_after_today) else stringResource(R.string.habit_stops_after, end.format(DATE))
+                            val endsText = if (end == ui.today) stringResource(R.string.habit_stops_after_today) else stringResource(R.string.habit_stops_after, DATE.formatUi(end))
                             Text(endsText, style = Type.Secondary, modifier = Modifier.padding(bottom = 10.dp))
                             OutlineButton(stringResource(R.string.habit_keep_going), onClick = onKeepGoing, modifier = Modifier.fillMaxWidth())
                         }
@@ -307,7 +308,7 @@ fun NotesCard(notes: List<DayNote>, today: LocalDate, otherDays: String, onOpen:
         notes.forEachIndexed { i, n ->
             if (i > 0) HorizontalDivider(color = Tokens.Border, modifier = Modifier.padding(start = 18.dp))
             Column(Modifier.fillMaxWidth().clickable { onOpen(n.date) }.padding(horizontal = 18.dp, vertical = 12.dp)) {
-                Text(n.date.format(DATE), style = Type.Label)
+                Text(DATE.formatUi(n.date), style = Type.Label)
                 Spacer(Modifier.height(2.dp))
                 Text(n.text, style = Type.Body.copy(fontSize = 15.sp))
             }
@@ -322,7 +323,7 @@ fun NoteDialog(day: LocalDate, initial: String, onDismiss: () -> Unit, onSave: (
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Tokens.Card,
-        title = { Text(day.format(DATE), style = Type.CardTitle) },
+        title = { Text(DATE.formatUi(day), style = Type.CardTitle) },
         text = {
             OutlinedTextField(
                 value = text,

@@ -105,6 +105,7 @@ import uz.sakina.ui.components.ScreenHeader
 import uz.sakina.ui.components.SettingsRow
 import uz.sakina.ui.components.SettingsSection
 import uz.sakina.ui.components.SwitchRow
+import uz.sakina.ui.formatUi
 import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
 
@@ -553,7 +554,7 @@ internal fun ImportConfirmDialog(file: BackupFile, zone: ZoneId, onCancel: () ->
         file.notesInNotes().takeIf { it > 0 }?.let { add(pluralStringResource(R.plurals.settings_import_notebook, it, it)) }
         if (file.hasQazoCounts()) add(stringResource(R.string.settings_import_qazo))
     }
-    val date = DateTimeFormatter.ofPattern("EEE d MMM yyyy, HH:mm", locale).format(file.exportedAt.atZone(zone))
+    val date = DateTimeFormatter.ofPattern("EEE d MMM yyyy, HH:mm").formatUi(file.exportedAt.atZone(zone), locale)
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text(stringResource(R.string.settings_import_title), style = Type.Body.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold)) },

@@ -99,6 +99,7 @@ import uz.sakina.ui.icons.HabitPalette
 import uz.sakina.ui.icons.IconPicker
 import uz.sakina.ui.components.ConfirmDialog
 import uz.sakina.ui.components.SettingsRow
+import uz.sakina.ui.formatUi
 import uz.sakina.ui.icons.IconTile
 import uz.sakina.ui.state.DayStateSource
 import uz.sakina.ui.theme.Tokens
@@ -235,7 +236,7 @@ fun BookDetailContent(
                     if (book.isFinished && finishedOn != null) {
                         // Finished: 100%, the day, and Read again to start over (its reading days stay).
                         val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-                        val day = remember(finishedOn, locale) { finishedOn.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", locale)) }
+                        val day = remember(finishedOn, locale) { java.time.format.DateTimeFormatter.ofPattern("EEE d MMM").formatUi(finishedOn, locale) }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("${book.percent}%", style = Type.Number)
                             Text(

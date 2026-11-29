@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import uz.sakina.ui.inAppAlphabet
 
 data class Place(val city: String, val country: String, val lat: Double, val lng: Double, val timezone: String?)
 
@@ -80,7 +81,7 @@ class AndroidLocationProvider internal constructor(private val context: Context,
     @Suppress("DEPRECATION")
     private fun reverse(lat: Double, lng: Double): Pair<String?, String?> = runCatching {
         val a = Geocoder(context, Locale.getDefault()).getFromLocation(lat, lng, 1)?.firstOrNull()
-        (a?.locality ?: a?.subAdminArea ?: a?.adminArea) to a?.countryName
+        (a?.locality ?: a?.subAdminArea ?: a?.adminArea)?.let { inAppAlphabet(it) } to a?.countryName?.let { inAppAlphabet(it) }
     }.getOrDefault(null to null)
 
     @Suppress("DEPRECATION")
@@ -88,7 +89,7 @@ class AndroidLocationProvider internal constructor(private val context: Context,
         if (!Geocoder.isPresent()) return@withContext emptyList()
         runCatching {
             Geocoder(context, Locale.getDefault()).getFromLocationName(query, 5).orEmpty().map {
-                Place(it.locality ?: it.featureName ?: query, it.countryName.orEmpty(), it.latitude, it.longitude, null)
+                Place((it.locality ?: it.featureName)?.let { name -> inAppAlphabet(name) } ?: query, inAppAlphabet(it.countryName.orEmpty()), it.latitude, it.longitude, null)
             }
         }.getOrDefault(emptyList())
     }

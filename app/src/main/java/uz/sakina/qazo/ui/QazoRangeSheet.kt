@@ -60,6 +60,7 @@ import uz.sakina.ui.LocalWeekStart
 import uz.sakina.ui.components.CircleIconButton
 import uz.sakina.ui.components.DialogPillButton
 import uz.sakina.ui.components.DialogTextButton
+import uz.sakina.ui.formatUi
 import uz.sakina.ui.icons.Cupertino
 import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
@@ -195,7 +196,7 @@ private fun RowScope.DateTile(label: String, date: LocalDate?, active: Boolean, 
     ) {
         Text(label, style = Type.Secondary.copy(fontSize = 12.sp))
         Text(
-            date?.format(QAZO_DATE) ?: "—",
+            date?.let { QAZO_DATE.formatUi(it) } ?: "—",
             style = Type.Body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = if (date == null) Tokens.Label else Tokens.Ink),
             maxLines = 1,
             modifier = Modifier.padding(top = 2.dp),

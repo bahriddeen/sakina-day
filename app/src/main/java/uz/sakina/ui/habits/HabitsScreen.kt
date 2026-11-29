@@ -63,6 +63,7 @@ import uz.sakina.ui.components.cardSlice
 import uz.sakina.ui.components.ScreenHeader
 import uz.sakina.ui.repeatText
 import uz.sakina.ui.components.ProgressRing
+import uz.sakina.ui.formatUi
 import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
 
@@ -302,7 +303,7 @@ private fun HabitStrip(
                         }
                     }
                     .semantics {
-                        contentDescription = "$title, ${dayFormat.format(c.date)}"
+                        contentDescription = "$title, ${dayFormat.formatUi(c.date, locale)}"
                         stateDescription = when {
                             c.date in slips -> states[0]
                             c.done -> if (quit) states[1] else states[2]
@@ -339,7 +340,7 @@ private fun StoppedCard(stopped: List<HabitSummary>, onOpenHabit: (Long) -> Unit
                         Text(
                             stringResource(
                                 R.string.habits_stopped_line,
-                                end.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)),
+                                java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).formatUi(end),
                                 h.best,
                             ),
                             style = Type.Secondary.copy(fontSize = 12.sp),

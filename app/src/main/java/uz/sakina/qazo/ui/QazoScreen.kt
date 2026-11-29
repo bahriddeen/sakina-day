@@ -89,6 +89,7 @@ import uz.sakina.ui.components.PrimaryButton
 import uz.sakina.ui.components.ProgressRing
 import uz.sakina.ui.components.ScreenHeader
 import uz.sakina.ui.components.SectionLabel
+import uz.sakina.ui.formatUi
 import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
 
@@ -221,7 +222,7 @@ private fun SummaryCard(ui: QazoUi) {
             Stat(stringResource(R.string.qazo_today), "${ui.todayDone}/$goal", Modifier.weight(1f), done = ui.todayDone >= goal)
             Stat(
                 stringResource(R.string.qazo_finish),
-                ui.finishDate?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) ?: "—",
+                ui.finishDate?.let { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).formatUi(it) } ?: "—",
                 Modifier.weight(1.4f),
             )
         }
@@ -370,7 +371,7 @@ private fun EntryRow(e: QazoEntry, ui: QazoUi, onUndo: (Long) -> Unit) {
     val whenText = when (day) {
         ui.today -> stringResource(R.string.qazo_today_at, clock(e.at, ui.zone))
         ui.today.minusDays(1) -> stringResource(R.string.qazo_yesterday_at, clock(e.at, ui.zone))
-        else -> day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+        else -> DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).formatUi(day)
     }
     Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
