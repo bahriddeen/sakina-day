@@ -385,6 +385,19 @@
         <receiver android:name=".focus.platform.FocusReceiver" android:exported="false" />
         <receiver android:name=".qazo.notify.QazoReminderReceiver" android:exported="false" />
 
+        <!--
+          Alarm. These also run after a restart before the phone is unlocked (directBootAware), so they may not touch
+          the settings, the database or ordinary preferences; LockedStartTest checks that nothing else runs then.
+        -->
+        <receiver android:name=".alarm.platform.AlarmFireReceiver" android:exported="false" android:directBootAware="true" />
+        <receiver android:name=".alarm.platform.AlarmBootReceiver" android:exported="true" android:directBootAware="true">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Notes: the Quick Note tile and the files shared with the camera and other apps. -->
         <service
             android:name=".notes.platform.QuickNoteTileService"

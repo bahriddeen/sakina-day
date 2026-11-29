@@ -6,6 +6,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 import uz.sakina.prayer.DayScheduleFactory
@@ -55,7 +56,8 @@ object RingTimes {
     private fun timeOn(time: AlarmTime, day: LocalDate, zone: ZoneId, prayers: DayScheduleFactory?): Instant? = when (time) {
         // A time the clock skips rings just after the jump; one it repeats rings at the first.
         is AlarmTime.Fixed -> day.atStartOfDay().plusMinutes(time.minuteOfDay.toLong()).atZone(zone).toInstant()
-        is AlarmTime.AtPrayer -> prayers?.let { anchor(time.anchor, day, it).plus(Duration.ofMinutes(time.offsetMin.toLong())) }
+        // The prayer library leaves stray milliseconds in its times, different on every call.
+        is AlarmTime.AtPrayer -> prayers?.let { anchor(time.anchor, day, it).truncatedTo(ChronoUnit.SECONDS).plus(Duration.ofMinutes(time.offsetMin.toLong())) }
     }
 
     private fun anchor(anchor: AlarmAnchor, day: LocalDate, prayers: DayScheduleFactory): Instant {

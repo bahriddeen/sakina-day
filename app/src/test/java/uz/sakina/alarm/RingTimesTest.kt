@@ -102,6 +102,12 @@ class RingTimesTest {
         assertThat(r).hasSize(7)
     }
 
+    /** The prayer library leaves different stray milliseconds in its times on every call. */
+    @Test fun prayerTimesHaveNoStrayMilliseconds() {
+        val stray = DayScheduleFactory({ d -> source.timesOn(d).let { it.copy(fajr = it.fajr.plusMillis(679)) } }, zone)
+        assertThat(rings(prayer(AlarmAnchor.FAJR, -20, *daily), p = stray).first().at).isEqualTo(at("2026-10-14T04:56"))
+    }
+
     @Test fun afterAPrayer() {
         assertThat(rings(prayer(AlarmAnchor.ISHA, 30, *daily)).first().at).isEqualTo(at("2026-10-14T19:33"))
         assertThat(rings(prayer(AlarmAnchor.SUNRISE, 0, *daily)).first().at).isEqualTo(at("2026-10-14T06:32"))
