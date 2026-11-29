@@ -76,12 +76,10 @@
     <string name="alarm_snooze_max">Keçiktiriş soni</string>
     <string name="alarm_hard">Qiyin budilnik</string>
     <string name="alarm_hard_hint">Faqat topşiriqlardan keyin töxtaydi.</string>
-    <string name="alarm_tasks">Topşiriqlar</string>
     <string name="alarm_task_add">Topşiriq qöşiş</string>
     <string name="alarm_check">Uyğoqmisiz?</string>
     <string name="alarm_check_hint">Topşiriqlardan keyin söraydi, javob bermasangiz yana jiringlaydi.</string>
     <string name="alarm_off">Öçiq</string>
-    <string name="alarm_after_min">%1$d daqiqadan keyin</string>
     <string name="alarm_way_out">Çiqiş yöli</string>
     <string name="alarm_way_out_hint">Topşiriqni bajara olmasangiz, 2 daqiqadan keyin öröniga misol yeçasiz.</string>
     <string name="alarm_volume">Balandligi</string>
@@ -115,7 +113,7 @@
     <string name="alarm_phrase">Ibora</string>
     <string name="alarm_phrase_default">Namoz uyqudan yaxşiroq</string>
     <string name="alarm_example">Masalan: %1$s</string>
-    <string name="alarm_board_size">%1$d × %1$d</string>
+    <string name="alarm_board_size">%1$d × %2$d</string>
     <string name="alarm_try">Sinab köriş</string>
     <string name="alarm_remove_task">Topşiriqni olib taşlaş</string>
     <plurals name="alarm_problems">
@@ -208,7 +206,6 @@
         <item quantity="one">%1$d soniya</item>
         <item quantity="other">%1$d soniya</item>
     </plurals>
-    <string name="alarm_done">Bajarildi</string>
 
     <!-- What blocks alarms -->
     <string name="alarm_blocked">Budilnik jiringlamasligi mumkin</string>

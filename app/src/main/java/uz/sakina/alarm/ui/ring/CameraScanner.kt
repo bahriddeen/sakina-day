@@ -12,6 +12,8 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
+import androidx.annotation.OptIn
+import androidx.camera.lifecycle.ExperimentalCameraProviderConfiguration
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.runtime.Composable
@@ -42,6 +44,7 @@ object CameraScanner : Scanner {
         ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
     /** Before the first unlock CameraX can't find its configuration by itself. Once per process; a second call throws. */
+    @OptIn(ExperimentalCameraProviderConfiguration::class)
     private fun configure() {
         if (configured) return
         configured = true

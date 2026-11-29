@@ -139,14 +139,14 @@ class RingActivity : ComponentActivity() {
     }
 
     /** The volume keys do nothing while it rings. */
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean = when (event.keyCode) {
-        KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE -> true
-        else -> super.dispatchKeyEvent(event)
-    }
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean = keyCode in VOLUME || super.onKeyDown(keyCode, event)
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean = keyCode in VOLUME || super.onKeyUp(keyCode, event)
 
     companion object {
         /** The id of the snoozed or paused alarm to start early. */
         const val EXTRA_START = "start"
+        private val VOLUME = setOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)
         private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
     }
 }

@@ -76,12 +76,10 @@
     <string name="alarm_snooze_max">Откладывать не больше</string>
     <string name="alarm_hard">Сложный будильник</string>
     <string name="alarm_hard_hint">Остановится только после заданий.</string>
-    <string name="alarm_tasks">Задания</string>
     <string name="alarm_task_add">Добавить задание</string>
     <string name="alarm_check">Вы встали?</string>
     <string name="alarm_check_hint">Спросит после заданий и зазвонит снова, если не ответить.</string>
     <string name="alarm_off">Выкл.</string>
-    <string name="alarm_after_min">через %1$d мин</string>
     <string name="alarm_way_out">Запасной выход</string>
     <string name="alarm_way_out_hint">Если задание не выполнить, через 2 минуты можно решить примеры.</string>
     <string name="alarm_volume">Громкость</string>
@@ -115,7 +113,7 @@
     <string name="alarm_phrase">Фраза</string>
     <string name="alarm_phrase_default">Молитва лучше сна</string>
     <string name="alarm_example">Например: %1$s</string>
-    <string name="alarm_board_size">%1$d × %1$d</string>
+    <string name="alarm_board_size">%1$d × %2$d</string>
     <string name="alarm_try">Попробовать</string>
     <string name="alarm_remove_task">Убрать задание</string>
     <plurals name="alarm_problems">
@@ -224,7 +222,6 @@
         <item quantity="many">%1$d секунд</item>
         <item quantity="other">%1$d секунды</item>
     </plurals>
-    <string name="alarm_done">Готово</string>
 
     <!-- What blocks alarms -->
     <string name="alarm_blocked">Будильник может не зазвонить</string>

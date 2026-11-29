@@ -21,7 +21,7 @@ class AlarmLookTest {
                 Triple("ink on page", p.ink, p.page), Triple("ink on card", p.ink, p.card), Triple("ink on fill", p.ink, p.fill),
                 Triple("secondary on page", p.secondary, p.page), Triple("secondary on card", p.secondary, p.card),
                 Triple("accent on page", p.accent, p.page), Triple("accent on card", p.accent, p.card),
-                Triple("danger on card", p.danger, p.card),
+                Triple("danger on card", p.danger, p.card), Triple("on accent", p.onAccent, p.accentFill),
             )) assertWithMessage("$name, $where").that(ratio(fg, bg)).isAtLeast(4.5)
         }
     }

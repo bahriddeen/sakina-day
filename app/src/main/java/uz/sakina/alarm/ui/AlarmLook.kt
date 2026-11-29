@@ -32,6 +32,8 @@ data class AlarmPalette(
     val fill: Color,
     /** The accent as text or a thin mark on [page] and [card]. */
     val accent: Color,
+    /** The accent as a filled shape, with [onAccent] on it: the iPhone's own orange, too light for words. */
+    val accentFill: Color,
     val onAccent: Color,
     /** A switch that is on: the iPhone's green, in every theme. */
     val on: Color,
@@ -47,7 +49,8 @@ fun alarmPalette(app: MindfulColors): AlarmPalette {
         secondary = if (app.isDark) Color(0xFF9C9CA3) else Color(0xFF66666B),
         tertiary = notes.tertiary, separator = notes.separator, fill = notes.fill,
         accent = when { !orange -> readable(app.secondary, notes.page, app.isDark); app.isDark -> Color(0xFFFF9F0A); else -> Color(0xFFB05000) },
-        onAccent = when { !orange -> app.onPrimary; app.isDark -> Color(0xFF1C1500); else -> Color.White },
+        accentFill = when { !orange -> app.primary; app.isDark -> Color(0xFFFF9F0A); else -> Color(0xFFFF9500) },
+        onAccent = if (orange) Color(0xFF1C1500) else app.onPrimary,
         on = Color(0xFF34C759),
         danger = if (app.isDark) Color(0xFFFF6961) else Color(0xFFC5281C),
         isDark = app.isDark,
@@ -76,6 +79,7 @@ object AlarmColors {
     val Separator: Color @Composable @ReadOnlyComposable get() = p.separator
     val Fill: Color @Composable @ReadOnlyComposable get() = p.fill
     val Accent: Color @Composable @ReadOnlyComposable get() = p.accent
+    val AccentFill: Color @Composable @ReadOnlyComposable get() = p.accentFill
     val OnAccent: Color @Composable @ReadOnlyComposable get() = p.onAccent
     val On: Color @Composable @ReadOnlyComposable get() = p.on
     val Danger: Color @Composable @ReadOnlyComposable get() = p.danger

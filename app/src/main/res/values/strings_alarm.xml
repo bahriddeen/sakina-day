@@ -76,12 +76,10 @@
     <string name="alarm_snooze_max">Snoozes at most</string>
     <string name="alarm_hard">Hard alarm</string>
     <string name="alarm_hard_hint">It stops only after the tasks.</string>
-    <string name="alarm_tasks">Tasks</string>
     <string name="alarm_task_add">Add a task</string>
     <string name="alarm_check">Are you up?</string>
     <string name="alarm_check_hint">It asks after the tasks and rings again if you don’t answer.</string>
     <string name="alarm_off">Off</string>
-    <string name="alarm_after_min">after %1$d min</string>
     <string name="alarm_way_out">Way out</string>
     <string name="alarm_way_out_hint">If you can’t do a task, after 2 minutes you can do math problems instead.</string>
     <string name="alarm_volume">Volume</string>
@@ -115,7 +113,7 @@
     <string name="alarm_phrase">Phrase</string>
     <string name="alarm_phrase_default">Prayer is better than sleep</string>
     <string name="alarm_example">For example: %1$s</string>
-    <string name="alarm_board_size">%1$d × %1$d</string>
+    <string name="alarm_board_size">%1$d × %2$d</string>
     <string name="alarm_try">Try it</string>
     <string name="alarm_remove_task">Remove task</string>
     <plurals name="alarm_problems">
@@ -208,7 +206,6 @@
         <item quantity="one">%1$d second</item>
         <item quantity="other">%1$d seconds</item>
     </plurals>
-    <string name="alarm_done">Done</string>
 
     <!-- What blocks alarms -->
     <string name="alarm_blocked">Alarms may not ring</string>

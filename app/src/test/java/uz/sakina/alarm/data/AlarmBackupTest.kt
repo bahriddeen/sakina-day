@@ -80,4 +80,28 @@ class AlarmBackupTest {
         backup.restore(json("""{"alarms":[$many]}"""))
         assertThat(env.alarms.all()).hasSize(50)
     }
+
+    // --- Through Settings › Export, Import and Reset -----------------------------------------------------------
+
+    private val manager = uz.sakina.data.backup.BackupManager(
+        env.db, env.settings, java.io.File.createTempFile("snap", ".json").apply { delete() }, env.clock, setOf(backup),
+    )
+    private fun parsed(json: String) = (manager.parse(json) as uz.sakina.data.backup.BackupParseResult.Valid).file
+
+    @Test fun resetClearsThemAndUndoBringsThemBack() = runBlocking {
+        val id = env.alarms.save(fajr)!!
+        manager.resetAll()
+        assertThat(env.alarms.all()).isEmpty()
+        assertThat(manager.undoLast()).isTrue()
+        assertThat(env.alarms.get(id)!!.label).isEqualTo("Fajr")
+    }
+
+    /** Files from before the Alarm existed. */
+    @Test fun importingAnOlderFileKeepsTheAlarms() = runBlocking {
+        val old = parsed(manager.exportJson()).copy(extras = emptyMap())
+        val id = env.alarms.save(fajr)!!
+        manager.import(old)
+        assertThat(env.alarms.get(id)).isNotNull()
+        assertThat(rearmed).isEqualTo(1)
+    }
 }

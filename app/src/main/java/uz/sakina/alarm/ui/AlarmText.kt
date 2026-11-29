@@ -3,6 +3,8 @@ package uz.sakina.alarm.ui
 import android.content.Context
 import java.time.DayOfWeek
 import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
 import uz.sakina.R
 import uz.sakina.alarm.Alarm
 import uz.sakina.alarm.AlarmAnchor
@@ -54,6 +56,16 @@ class AlarmText(private val context: Context) {
         else -> res.getStringArray(R.array.weekdays_short).let { names -> weekOrder(weekStart).filter { it in days }.joinToString(" ") { names[it - 1] } }
     }
 
+    /** "today", "tomorrow", or the weekday. */
+    fun day(at: Instant, now: Instant, zone: ZoneId): String {
+        val day = at.atZone(zone).toLocalDate()
+        return when (java.time.temporal.ChronoUnit.DAYS.between(now.atZone(zone).toLocalDate(), day)) {
+            0L -> res.getString(R.string.alarm_day_today)
+            1L -> res.getString(R.string.alarm_day_tomorrow)
+            else -> res.getStringArray(R.array.weekdays_short)[day.dayOfWeek.value - 1]
+        }
+    }
+
     /** "Rings in 7 h 12 min", counting a started minute as a whole one. */
     fun ringsIn(d: Duration): String {
         if (d < Duration.ofMinutes(1)) return res.getString(R.string.alarm_rings_soon)
@@ -67,6 +79,21 @@ class AlarmText(private val context: Context) {
             else -> res.getString(R.string.alarm_in_min, mins)
         }
         return res.getString(R.string.alarm_rings_in, length)
+    }
+
+    fun minutes(n: Int): String = res.getString(R.string.alarm_in_min, n)
+
+    /** A prayer wheel's row: "20 min before", "At the time". */
+    fun offset(min: Int): String = when {
+        min < 0 -> res.getString(R.string.alarm_min_before, -min)
+        min > 0 -> res.getString(R.string.alarm_min_after, min)
+        else -> res.getString(R.string.alarm_at_the_time)
+    }
+
+    fun rise(sec: Int, atOnce: String): String = when {
+        sec == 0 -> atOnce
+        sec < 60 -> res.getString(R.string.alarm_rise_sec, sec)
+        else -> minutes(sec / 60)
     }
 
     fun taskName(task: AlarmTask): String = res.getString(
