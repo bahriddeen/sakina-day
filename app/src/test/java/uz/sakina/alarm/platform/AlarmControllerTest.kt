@@ -55,7 +55,7 @@ class AlarmControllerTest {
         var quiet: List<RingSession> = emptyList()
         override fun channels(language: String) {}
         override fun startRinging(): Boolean { starts++; return !refuse }
-        override fun showQuiet(data: RingData) { quiet = data.state.sessions.filter { it.phase != RingPhase.RINGING } }
+        override suspend fun showQuiet(data: RingData) { quiet = data.state.sessions.filter { it.phase != RingPhase.RINGING } }
         override fun showMissed(alarm: Alarm, at: Instant, language: String) { missed += alarm }
     }
     private val platform = FakePlatform()

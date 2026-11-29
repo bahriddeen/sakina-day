@@ -172,6 +172,11 @@ class AdhanPlayerService : Service() {
             false
         }
 
+        /** An alarm has started to ring: ends the adhan if one is playing; its reminder stays. */
+        fun stopForAlarm(context: Context) {
+            if (playingId != null) runCatching { context.startService(stopIntent(context, dismiss = false)) }
+        }
+
         /** Ends the adhan for reminder [id] if it is the one playing (Prayed tapped). */
         fun stop(context: Context, id: Int) {
             if (playingId != id) return

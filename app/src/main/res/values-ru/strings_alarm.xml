@@ -1,0 +1,246 @@
+<resources>
+    <!-- The Alarm mini-app. Every key is in values, values-uz and values-ru. -->
+
+    <!-- More card and notifications -->
+    <string name="alarm_title">Будильник</string>
+    <string name="alarm_description">Будильники по времени намаза и такие, что заставят встать</string>
+    <string name="alarm_status_none">Нет включённых будильников</string>
+    <string name="alarm_status_next">Следующий %1$s, %2$s</string>
+    <string name="alarm_day_today">сегодня</string>
+    <string name="alarm_day_tomorrow">завтра</string>
+    <string name="alarm_channel_ring">Звонок будильника</string>
+    <string name="alarm_channel_info">Сообщения будильника</string>
+    <string name="alarm_snooze_for">Отложить на %1$d мин</string>
+    <string name="alarm_snooze_left">Отложить · осталось %1$d</string>
+    <string name="alarm_stop">Стоп</string>
+    <string name="alarm_slide_to_stop">сдвиньте, чтобы остановить</string>
+    <string name="alarm_start_tasks">Начать задания</string>
+    <string name="alarm_start_task">Начать: %1$s</string>
+    <string name="alarm_turn_off">Выключить</string>
+    <string name="alarm_end_test">Закончить проверку</string>
+    <string name="alarm_tap_to_start">Нажмите, чтобы начать задания</string>
+    <string name="alarm_snoozed_until">Отложен до %1$s</string>
+    <string name="alarm_rings_again">Снова зазвонит в %1$s</string>
+    <string name="alarm_will_ask">В %1$s спросит: «Вы встали?»</string>
+    <string name="alarm_missed">Пропущенный будильник</string>
+    <string name="alarm_at">%1$s · %2$s</string>
+    <string name="alarm_ringing_now">Сейчас звонит</string>
+
+    <!-- Times and days -->
+    <string name="alarm_before">%1$s, за %2$d мин</string>
+    <string name="alarm_after">%1$s, через %2$d мин</string>
+    <string name="alarm_last_third">Последняя треть ночи</string>
+    <string name="alarm_every_day">каждый день</string>
+    <string name="alarm_weekends">по выходным</string>
+    <string name="alarm_rings_in">Зазвонит через %1$s</string>
+    <string name="alarm_rings_soon">Зазвонит меньше чем через минуту</string>
+    <string name="alarm_in_min">%1$d мин</string>
+    <string name="alarm_in_h">%1$d ч</string>
+    <string name="alarm_in_hm">%1$d ч %2$d мин</string>
+    <string name="alarm_in_d">%1$d д</string>
+    <string name="alarm_in_dh">%1$d д %2$d ч</string>
+
+    <!-- List -->
+    <string name="alarm_list">Будильники</string>
+    <string name="alarm_section_prayer">Намаз</string>
+    <string name="alarm_section_other">Другие</string>
+    <string name="alarm_none">Нет будильников</string>
+    <string name="alarm_none_text">Нажмите +, чтобы добавить, или начните с этого:</string>
+    <string name="alarm_suggest_fajr">Проснуться на Фаджр</string>
+    <string name="alarm_edit">Изменить</string>
+    <string name="alarm_add">Добавить будильник</string>
+    <string name="alarm_deleted">Будильник удалён</string>
+    <string name="alarm_hard_with">сложный: %1$s</string>
+    <string name="alarm_locked">Сначала выполните задания</string>
+    <string name="alarm_too_many">У вас уже 50 будильников</string>
+    <string name="alarm_no_city">Выберите город в настройках</string>
+    <string name="alarm_delete_cd">Удалить %1$s</string>
+
+    <!-- Editor -->
+    <string name="alarm_new">Новый будильник</string>
+    <string name="alarm_edit_title">Изменить будильник</string>
+    <string name="alarm_mode_time">Время</string>
+    <string name="alarm_mode_prayer">Намаз</string>
+    <string name="alarm_hours">Часы</string>
+    <string name="alarm_minutes">Минуты</string>
+    <string name="alarm_at_the_time">В само время</string>
+    <string name="alarm_min_before">за %1$d мин</string>
+    <string name="alarm_min_after">через %1$d мин</string>
+    <string name="alarm_next_at">%1$s, %2$s</string>
+    <string name="alarm_repeat">Повтор</string>
+    <string name="alarm_never">Никогда</string>
+    <string name="alarm_label">Название</string>
+    <string name="alarm_sound">Звук</string>
+    <string name="alarm_snooze">Отложить</string>
+    <string name="alarm_snooze_length">На сколько отложить</string>
+    <string name="alarm_snooze_max">Откладывать не больше</string>
+    <string name="alarm_hard">Сложный будильник</string>
+    <string name="alarm_hard_hint">Остановится только после заданий.</string>
+    <string name="alarm_tasks">Задания</string>
+    <string name="alarm_task_add">Добавить задание</string>
+    <string name="alarm_check">Вы встали?</string>
+    <string name="alarm_check_hint">Спросит после заданий и зазвонит снова, если не ответить.</string>
+    <string name="alarm_off">Выкл.</string>
+    <string name="alarm_after_min">через %1$d мин</string>
+    <string name="alarm_way_out">Запасной выход</string>
+    <string name="alarm_way_out_hint">Если задание не выполнить, через 2 минуты можно решить примеры.</string>
+    <string name="alarm_volume">Громкость</string>
+    <string name="alarm_rise">Нарастает за</string>
+    <string name="alarm_rise_none">Сразу</string>
+    <string name="alarm_rise_sec">%1$d с</string>
+    <string name="alarm_vibrate">Вибрация</string>
+    <string name="alarm_test">Проверить будильник</string>
+    <string name="alarm_test_soon">Зазвонит через 5 секунд</string>
+    <string name="alarm_delete">Удалить будильник</string>
+
+    <!-- Tasks -->
+    <string name="alarm_task_math">Примеры</string>
+    <string name="alarm_task_shake">Встряхивание</string>
+    <string name="alarm_task_code">Штрихкод</string>
+    <string name="alarm_task_steps">Шаги</string>
+    <string name="alarm_task_memory">Память</string>
+    <string name="alarm_task_typing">Набор текста</string>
+    <string name="alarm_level_easy">Лёгкие</string>
+    <string name="alarm_level_medium">Средние</string>
+    <string name="alarm_level_hard">Сложные</string>
+    <string name="alarm_strength_gentle">Слабо</string>
+    <string name="alarm_strength_normal">Обычно</string>
+    <string name="alarm_strength_strong">Сильно</string>
+    <string name="alarm_difficulty">Сложность</string>
+    <string name="alarm_strength">Как сильно</string>
+    <string name="alarm_how_many">Сколько</string>
+    <string name="alarm_board">Поле</string>
+    <string name="alarm_rounds">Раунды</string>
+    <string name="alarm_times">Сколько раз</string>
+    <string name="alarm_phrase">Фраза</string>
+    <string name="alarm_phrase_default">Молитва лучше сна</string>
+    <string name="alarm_example">Например: %1$s</string>
+    <string name="alarm_board_size">%1$d × %1$d</string>
+    <string name="alarm_try">Попробовать</string>
+    <string name="alarm_remove_task">Убрать задание</string>
+    <plurals name="alarm_problems">
+        <item quantity="one">%1$d пример</item>
+        <item quantity="few">%1$d примера</item>
+        <item quantity="many">%1$d примеров</item>
+        <item quantity="other">%1$d примера</item>
+    </plurals>
+    <plurals name="alarm_shakes">
+        <item quantity="one">%1$d раз</item>
+        <item quantity="few">%1$d раза</item>
+        <item quantity="many">%1$d раз</item>
+        <item quantity="other">%1$d раза</item>
+    </plurals>
+    <plurals name="alarm_steps">
+        <item quantity="one">%1$d шаг</item>
+        <item quantity="few">%1$d шага</item>
+        <item quantity="many">%1$d шагов</item>
+        <item quantity="other">%1$d шага</item>
+    </plurals>
+    <plurals name="alarm_rounds_n">
+        <item quantity="one">%1$d раунд</item>
+        <item quantity="few">%1$d раунда</item>
+        <item quantity="many">%1$d раундов</item>
+        <item quantity="other">%1$d раунда</item>
+    </plurals>
+    <plurals name="alarm_times_n">
+        <item quantity="one">%1$d раз</item>
+        <item quantity="few">%1$d раза</item>
+        <item quantity="many">%1$d раз</item>
+        <item quantity="other">%1$d раза</item>
+    </plurals>
+    <string name="alarm_two_parts">%1$s · %2$s</string>
+
+    <!-- Codes -->
+    <string name="alarm_codes">Коды</string>
+    <string name="alarm_codes_hint">Выберите коды, подойдёт любой из них. Лучше что-то подальше от кровати.</string>
+    <string name="alarm_code_none">Код не выбран</string>
+    <string name="alarm_code_add">Сканировать новый код</string>
+    <string name="alarm_code_name">Назовите этот код</string>
+    <string name="alarm_code_name_hint">Мыло в ванной</string>
+    <string name="alarm_code_delete_title">Удалить этот код?</string>
+    <string name="alarm_code_delete_text">Ни один будильник его не использует.</string>
+    <plurals name="alarm_code_used">
+        <item quantity="one">Его использует %1$d будильник. Если других кодов нет, он попросит решить примеры.</item>
+        <item quantity="few">Его используют %1$d будильника. Те, где нет других кодов, попросят решить примеры.</item>
+        <item quantity="many">Его используют %1$d будильников. Те, где нет других кодов, попросят решить примеры.</item>
+        <item quantity="other">Его используют %1$d будильника. Те, где нет других кодов, попросят решить примеры.</item>
+    </plurals>
+    <string name="alarm_code_too_many">У вас уже 50 кодов</string>
+    <string name="alarm_code_point">Наведите камеру на штрихкод или QR-код</string>
+    <string name="alarm_camera_why">Камера нужна только для чтения кодов. Ничего не сохраняется и не отправляется.</string>
+    <string name="alarm_camera_allow">Разрешить камеру</string>
+    <string name="alarm_camera_settings">Открыть настройки</string>
+    <string name="alarm_camera_failed">Не удалось открыть камеру</string>
+
+    <!-- Sounds -->
+    <string name="alarm_sounds_own">Sakina</string>
+    <string name="alarm_sounds_adhan">Азан</string>
+    <string name="alarm_sounds_phone">Телефон</string>
+    <string name="alarm_tone_dawn">Рассвет</string>
+    <string name="alarm_tone_bell">Колокольчик</string>
+    <string name="alarm_tone_pulse">Пульс</string>
+    <string name="alarm_sound_none">Без звука</string>
+    <string name="alarm_sound_none_text">Без звука, только вибрация</string>
+    <string name="alarm_sound_phone_default">Звук будильника телефона</string>
+    <string name="alarm_sound_phone_other">Звук телефона</string>
+    <string name="alarm_play_cd">Прослушать: %1$s</string>
+    <string name="alarm_stop_cd">Остановить: %1$s</string>
+
+    <!-- Ringing -->
+    <string name="alarm_task_of">Задание %1$d из %2$d</string>
+    <string name="alarm_round_of">Раунд %1$d из %2$d</string>
+    <string name="alarm_problem_of">Пример %1$d из %2$d</string>
+    <string name="alarm_time_of">%1$d из %2$d</string>
+    <string name="alarm_shake_hint">Встряхивайте телефон</string>
+    <string name="alarm_steps_hint">Ходите с телефоном в руке</string>
+    <string name="alarm_memory_look">Запомните эти плитки</string>
+    <string name="alarm_memory_tap">Теперь нажмите их</string>
+    <string name="alarm_memory_wrong">Не та. Посмотрите ещё раз.</string>
+    <string name="alarm_tile_cd">Плитка %1$d</string>
+    <string name="alarm_tile_lit_cd">Плитка %1$d, горит</string>
+    <string name="alarm_typing_hint">Напечатайте это</string>
+    <string name="alarm_scan_any">Сканируйте один из этих: %1$s</string>
+    <string name="alarm_scan_one">Сканируйте: %1$s</string>
+    <string name="alarm_scan_wrong">Не этот код</string>
+    <string name="alarm_torch">Фонарик</string>
+    <string name="alarm_wrong_answer">Неверно. Попробуйте ещё раз.</string>
+    <string name="alarm_key_delete">Удалить</string>
+    <string name="alarm_key_ok">OK</string>
+    <string name="alarm_cant">Не могу это сделать</string>
+    <plurals name="alarm_cant_title">
+        <item quantity="one">Решить вместо этого %1$d пример?</item>
+        <item quantity="few">Решить вместо этого %1$d примера?</item>
+        <item quantity="many">Решить вместо этого %1$d примеров?</item>
+        <item quantity="other">Решить вместо этого %1$d примера?</item>
+    </plurals>
+    <string name="alarm_cant_text">Они заменят все оставшиеся задания.</string>
+    <string name="alarm_cant_yes">Решать примеры</string>
+    <string name="alarm_instead">Это задание сейчас недоступно, поэтому решите примеры.</string>
+    <string name="alarm_check_text">Ответьте, пока не вышло время, иначе зазвонит снова.</string>
+    <string name="alarm_check_yes">Да, не сплю</string>
+    <plurals name="alarm_seconds">
+        <item quantity="one">%1$d секунда</item>
+        <item quantity="few">%1$d секунды</item>
+        <item quantity="many">%1$d секунд</item>
+        <item quantity="other">%1$d секунды</item>
+    </plurals>
+    <string name="alarm_done">Готово</string>
+
+    <!-- What blocks alarms -->
+    <string name="alarm_blocked">Будильник может не зазвонить</string>
+    <string name="alarm_fix">Исправить</string>
+    <string name="alarm_block_notifications">Уведомления выключены</string>
+    <string name="alarm_block_notifications_text">Без них экран звонка не откроется сам.</string>
+    <string name="alarm_block_screen">Полноэкранный будильник выключен</string>
+    <string name="alarm_block_screen_text">Разрешите полноэкранные уведомления, чтобы он открывался поверх блокировки.</string>
+    <string name="alarm_block_exact">Точные будильники не разрешены</string>
+    <string name="alarm_block_exact_text">Android может позвонить позже или не позвонить.</string>
+    <string name="alarm_block_battery">Экономия батареи может помешать</string>
+    <string name="alarm_block_battery_text">Разрешите Sakina работать без ограничений батареи.</string>
+    <string name="alarm_block_silence">Включена полная тишина</string>
+    <string name="alarm_block_silence_text">«Не беспокоить» блокирует и будильники. Их не будет слышно, пока он включён.</string>
+    <string name="alarm_block_xiaomi">Проверьте разрешения самого телефона</string>
+    <string name="alarm_block_xiaomi_text">Xiaomi, Redmi и POCO требуют ещё три: «Экран блокировки», «Отображать всплывающие окна, когда запущено в фоновом режиме» и Автозапуск.</string>
+    <string name="alarm_block_xiaomi_done">Я разрешил(а)</string>
+    <string name="alarm_block_none">Вашим будильникам ничто не мешает.</string>
+</resources>

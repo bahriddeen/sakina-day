@@ -46,6 +46,21 @@ private fun prayerLabel(context: Context, p: Prayer): String = context.getString
     },
 )
 
+/** A prayer's reminder. While an alarm is [ringing] it shows without its sound: the two together would be a din. */
+internal fun prayerReminder(
+    context: Context, channel: String, name: String, lead: Int, color: Int, tap: PendingIntent, prayed: PendingIntent, ringing: Boolean,
+): NotificationCompat.Builder = NotificationCompat.Builder(context, channel)
+    .setSmallIcon(R.drawable.ic_stat_moon)
+    .setColor(color)
+    .setContentTitle(name)
+    .setContentText(if (lead > 0) context.getString(R.string.notif_prayer_lead, name, lead) else context.getString(R.string.notif_prayer_on_time, name))
+    .setCategory(NotificationCompat.CATEGORY_REMINDER)
+    .setPriority(NotificationCompat.PRIORITY_HIGH)
+    .setContentIntent(tap)
+    .setAutoCancel(true)
+    .addAction(0, context.getString(R.string.notif_prayed), prayed)
+    .apply { if (ringing) setSilent(true) }
+
 /** A Duha or Tahajjud reminder: which one and that it is time, with no buttons. */
 internal fun naflNotification(context: Context, nafl: Nafl, color: Int, tap: PendingIntent): Notification {
     val (title, text) = when (nafl) {
@@ -70,6 +85,7 @@ class AlarmReceiver : BroadcastReceiver() {
     @Inject lateinit var planner: PlannerRepository
     @Inject lateinit var widget: uz.sakina.widget.WidgetUpdater
     @Inject lateinit var settings: SettingsRepository
+    @Inject lateinit var alarmClock: uz.sakina.alarm.platform.RingFile
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
@@ -107,16 +123,9 @@ class AlarmReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val color = settings.notificationColor()
-        fun reminder(channel: String) = NotificationCompat.Builder(context, channel)
-            .setSmallIcon(R.drawable.ic_stat_moon)
-            .setColor(color)
-            .setContentTitle(name)
-            .setContentText(if (lead > 0) context.getString(R.string.notif_prayer_lead, name, lead) else context.getString(R.string.notif_prayer_on_time, name))
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(openApp(context))
-            .setAutoCancel(true)
-            .addAction(0, context.getString(R.string.notif_prayed), prayed)
+        val ringing = alarmClock.isRinging
+        fun reminder(channel: String) = prayerReminder(context, channel, name, lead, color, openApp(context), prayed, ringing)
+        if (ringing) return post(context, id, reminder(Channels.prayer(sound)).build())
         val recording = AdhanRecordings.forPrayer(sound, prayer) ?: return post(context, id, reminder(Channels.prayer(sound)).build())
 
         // A reciter plays in full from AdhanPlayerService, and only out loud: silent, vibrate and Do Not Disturb get

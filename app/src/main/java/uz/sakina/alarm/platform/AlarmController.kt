@@ -21,7 +21,6 @@ import uz.sakina.alarm.Alarm
 import uz.sakina.alarm.AlarmTask
 import uz.sakina.alarm.Occurrence
 import uz.sakina.alarm.RingEngine
-import uz.sakina.alarm.RingPhase
 import uz.sakina.alarm.RingState
 import uz.sakina.alarm.RingTimes
 import uz.sakina.alarm.data.AlarmRearm
@@ -39,7 +38,7 @@ interface RingPlatform {
     fun startRinging(): Boolean
 
     /** The notifications of alarms that are snoozed, paused or waiting to ask. */
-    fun showQuiet(data: RingData)
+    suspend fun showQuiet(data: RingData)
     fun showMissed(alarm: Alarm, at: Instant, language: String)
 }
 
@@ -69,7 +68,7 @@ class AlarmController internal constructor(
     /** Whether this process has already dealt with the alarms, so what is ringing is its own. */
     private var begun = false
 
-    val isRinging: Boolean get() = file.data.value.state.front?.phase == RingPhase.RINGING
+    val isRinging: Boolean get() = file.isRinging
 
     private val unlocked: Boolean get() = UserManagerCompat.isUserUnlocked(context)
 

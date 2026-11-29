@@ -1,0 +1,5 @@
+app/src/main/res/raw/alarm_dawn.m4a, alarm_bell.m4a and alarm_pulse.m4a
+
+The Alarm mini-app's own tones ("Dawn", "Bell", "Pulse"), made for this app on 30 Nov 2026 by a short program that adds
+up sine waves. No recording, sample or other app's sound was used, so they can be published with it. The other alarm
+sounds are the phone's own, and the adhan recordings, which are for personal use only (sajda-adhans.txt).

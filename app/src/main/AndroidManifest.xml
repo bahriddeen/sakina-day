@@ -11,6 +11,10 @@
     <!-- AdhanPlayerService plays a reciter's whole adhan at prayer time. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Alarm: rings over the lock screen from a service of its own, and reads barcodes for a task. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Notes: voice notes. Asked for only when recording starts. -->
@@ -389,6 +393,23 @@
           Alarm. These also run after a restart before the phone is unlocked (directBootAware), so they may not touch
           the settings, the database or ordinary preferences; LockedStartTest checks that nothing else runs then.
         -->
+        <service
+            android:name=".alarm.platform.RingService"
+            android:directBootAware="true"
+            android:exported="false"
+            android:foregroundServiceType="systemExempted" />
+        <activity
+            android:name=".alarm.ui.ring.RingActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale"
+            android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Mindful.Ring"
+            android:turnScreenOn="true"
+            android:windowSoftInputMode="adjustResize" />
         <receiver android:name=".alarm.platform.AlarmFireReceiver" android:exported="false" android:directBootAware="true" />
         <receiver android:name=".alarm.platform.AlarmBootReceiver" android:exported="true" android:directBootAware="true">
             <intent-filter>

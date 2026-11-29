@@ -23,6 +23,7 @@ import uz.sakina.MindfulApp
 import uz.sakina.alarm.platform.AlarmBootReceiver
 import uz.sakina.alarm.platform.AlarmController
 import uz.sakina.alarm.platform.AlarmFireReceiver
+import uz.sakina.alarm.platform.AlarmNotices
 import uz.sakina.alarm.platform.AndroidRingPlatform
 import uz.sakina.alarm.platform.RingFile
 import uz.sakina.startWhenUnlocked
@@ -97,7 +98,7 @@ class LockedStartTest {
         val locked = Locked(app)
         val file = RingFile(File(locked.createDeviceProtectedStorageContext().filesDir, "alarm/ring.json"))
         val controller = AlarmController(
-            locked, file, { error("database") }, { error("settings") }, Clock.systemDefaultZone(), AndroidRingPlatform(locked),
+            locked, file, { error("database") }, { error("settings") }, Clock.systemDefaultZone(), AndroidRingPlatform(locked, AlarmNotices(locked), file),
         )
         controller.onCreate()
         kotlinx.coroutines.runBlocking { controller.boot() }

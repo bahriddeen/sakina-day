@@ -18,6 +18,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import uz.sakina.alarm.Alarm
 import uz.sakina.alarm.Occurrence
+import uz.sakina.alarm.RingPhase
 import uz.sakina.alarm.RingSession
 import uz.sakina.alarm.RingState
 import uz.sakina.util.MindfulJson
@@ -66,6 +67,9 @@ class RingFile(path: File) {
     private val state by lazy { MutableStateFlow(read()) }
 
     val data: StateFlow<RingData> get() = state.asStateFlow()
+
+    /** An alarm is ringing right now (not snoozed, not asking). */
+    val isRinging: Boolean get() = data.value.state.front?.phase == RingPhase.RINGING
 
     suspend fun update(step: (RingData) -> RingData): RingData = mutex.withLock {
         val changed = step(state.value)
