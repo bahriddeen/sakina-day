@@ -107,11 +107,17 @@ class AlarmNoticesTest {
         }
     }
 
-    /** Every minute it is posted again: over a task that would cover the numbers. */
-    @Test fun withThePageOpenItDoesNotPopUpOverIt() {
-        fun once(alert: Boolean) = notices.ringing(RingData(), fire(hard).front!!, alert).flags and Notification.FLAG_ONLY_ALERT_ONCE != 0
-        assertThat(once(alert = false)).isTrue()
-        assertThat(once(alert = true)).isFalse()
+    /** On an unlocked phone Android keeps a full-screen notification on top, over the numbers of a task. */
+    @Test fun withThePageOpenItDoesNotCoverIt() {
+        val n = notices.ringing(RingData(), fire(hard).front!!, alert = false)
+        assertThat(n.channelId).isEqualTo(AlarmNotices.CHANNEL_INFO) // quiet: it can't pop up
+        assertThat(n.fullScreenIntent).isNull()
+        assertThat(n.flags and Notification.FLAG_ONLY_ALERT_ONCE).isNotEqualTo(0)
+        assertThat(n.flags and Notification.FLAG_ONGOING_EVENT).isNotEqualTo(0)
+        assertThat(titles(n)).containsExactly("Snooze · 2 left")
+        val alert = ringing(hard)
+        assertThat(alert.channelId).isEqualTo(AlarmNotices.CHANNEL_RING)
+        assertThat(alert.flags and Notification.FLAG_ONLY_ALERT_ONCE).isEqualTo(0)
     }
 
     @Test fun aTestCanAlwaysBeEnded() = assertThat(titles(ringing(hard, test = true))).contains("End test")

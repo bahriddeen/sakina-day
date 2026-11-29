@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,7 +24,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.systemGestureExclusion
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -123,35 +127,52 @@ fun RingContent(
 private fun RingingPage(s: RingSession, now: Instant, zone: ZoneId, actions: RingActions, onStart: () -> Unit) {
     val text = AlarmText(LocalContext.current)
     BackHandler {} // Back doesn't end an alarm
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.weight(0.7f))
-        Text(
-            text.title(s.alarm), style = AlarmType.Section, color = RingColors.Secondary, textAlign = TextAlign.Center,
-            maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
-        FittedTime(clock(now, zone))
-        Spacer(Modifier.weight(1f))
-        val task = s.pending.firstOrNull()
-        if (task != null) {
-            PillButton(stringResource(R.string.alarm_start_task, text.taskName(task)), filled = true, onClick = onStart)
-            if (s.pending.size > 1) {
-                Text(
-                    s.pending.drop(1).joinToString(", ") { text.taskName(it) }, style = AlarmType.Subhead, color = RingColors.Secondary,
-                    textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp),
-                )
+    TopAndBottom(
+        top = {
+            Text(
+                text.title(s.alarm), style = AlarmType.Section, color = RingColors.Secondary, textAlign = TextAlign.Center,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
+            FittedTime(clock(now, zone))
+        },
+        bottom = {
+            val task = s.pending.firstOrNull()
+            if (task != null) {
+                PillButton(stringResource(R.string.alarm_start_task, text.taskName(task)), filled = true, onClick = onStart)
+                if (s.pending.size > 1) {
+                    Text(
+                        s.pending.drop(1).joinToString(", ") { text.taskName(it) }, style = AlarmType.Subhead, color = RingColors.Secondary,
+                        textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp),
+                    )
+                }
             }
+            if (RingEngine.canSnooze(s)) {
+                val left = RingEngine.snoozesLeft(s)
+                val label = if (left != null) stringResource(R.string.alarm_snooze_left, left) else stringResource(R.string.alarm_snooze_for, s.alarm.snoozeMin)
+                Spacer(Modifier.height(16.dp))
+                PillButton(label, filled = task == null) { actions.snooze(s.alarm.id) }
+            }
+            if (task == null) {
+                Spacer(Modifier.height(28.dp))
+                SlideToStop { actions.stop(s.alarm.id) }
+            }
+            if (s.test) EndTest { actions.endTest(s.alarm.id) }
+        },
+    )
+}
+
+/** What it is at about a third of the height and the buttons at the foot; on a low screen the page scrolls. */
+@Composable
+private fun TopAndBottom(top: @Composable ColumnScope.() -> Unit, bottom: @Composable ColumnScope.() -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val height = maxHeight
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = height).padding(horizontal = 24.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(Modifier.padding(top = height * 0.18f, bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, content = top)
+            Column(horizontalAlignment = Alignment.CenterHorizontally, content = bottom)
         }
-        if (RingEngine.canSnooze(s)) {
-            val left = RingEngine.snoozesLeft(s)
-            val label = if (left != null) stringResource(R.string.alarm_snooze_left, left) else stringResource(R.string.alarm_snooze_for, s.alarm.snoozeMin)
-            Spacer(Modifier.height(16.dp))
-            PillButton(label, filled = task == null) { actions.snooze(s.alarm.id) }
-        }
-        if (task == null) {
-            Spacer(Modifier.height(28.dp))
-            SlideToStop { actions.stop(s.alarm.id) }
-        }
-        if (s.test) EndTest { actions.endTest(s.alarm.id) }
     }
 }
 
@@ -193,7 +214,7 @@ private fun SlideToStop(onStop: () -> Unit) {
     val scope = rememberCoroutineScope()
     val x = remember { Animatable(0f) }
     BoxWithConstraints(
-        Modifier.widthIn(max = 420.dp).fillMaxWidth().height(KNOB + 12.dp).clip(CircleShape).background(RingColors.Fill).testTag("slide")
+        Modifier.widthIn(max = 420.dp).fillMaxWidth().height(KNOB + 12.dp).clip(CircleShape).background(RingColors.Fill).systemGestureExclusion().testTag("slide")
             .semantics { contentDescription = stop; role = Role.Button; onClick(stop) { onStop(); true } },
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -217,17 +238,19 @@ private val KNOB: Dp = 60.dp
 private fun CheckPage(s: RingSession, now: Instant, actions: RingActions) {
     BackHandler {}
     val left = java.time.Duration.between(now, s.until ?: now).toMillis().coerceAtLeast(0).let { ((it + 999) / 1000).toInt() }
-    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.weight(0.8f))
-        Text(stringResource(R.string.alarm_check), style = AlarmType.LargeTitle, color = RingColors.Ink, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.alarm_check_text), style = AlarmType.Body, color = RingColors.Secondary, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(28.dp))
-        Text(pluralStringResource(R.plurals.alarm_seconds, left, left), style = AlarmType.Section, color = RingColors.Accent)
-        Spacer(Modifier.weight(1f))
-        PillButton(stringResource(R.string.alarm_check_yes), filled = true) { actions.confirmUp(s.alarm.id) }
-        if (s.test) EndTest { actions.endTest(s.alarm.id) }
-    }
+    TopAndBottom(
+        top = {
+            Text(stringResource(R.string.alarm_check), style = AlarmType.LargeTitle, color = RingColors.Ink, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(R.string.alarm_check_text), style = AlarmType.Body, color = RingColors.Secondary, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(28.dp))
+            Text(pluralStringResource(R.plurals.alarm_seconds, left, left), style = AlarmType.Section, color = RingColors.Accent)
+        },
+        bottom = {
+            PillButton(stringResource(R.string.alarm_check_yes), filled = true) { actions.confirmUp(s.alarm.id) }
+            if (s.test) EndTest { actions.endTest(s.alarm.id) }
+        },
+    )
 }
 
 @Composable

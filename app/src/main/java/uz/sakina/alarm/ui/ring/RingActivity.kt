@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -130,12 +131,20 @@ class RingActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         progress.pageVisible = true
+        showNotification()
     }
 
     override fun onStop() {
         progress.pageVisible = false
         progress.closed()
+        // Left with Home: the notification pops up again. Not when the screen was turned off: it would light up at once.
+        if (getSystemService(PowerManager::class.java).isInteractive) showNotification()
         super.onStop()
+    }
+
+    /** The service shows its notification again, as it should be now that the page has come or gone. */
+    private fun showNotification() {
+        if (file.data.value.state.front != null) act { s, _ -> s }
     }
 
     /** The volume keys do nothing while it rings. */

@@ -44,12 +44,13 @@ class AlarmNotices(private val context: Context, private val zone: () -> ZoneId)
 
     /**
      * The service's notification for the alarm in front. On a locked phone it opens the ringing page. Without [alert]
-     * (the page is already on the screen) it doesn't pop up over it.
+     * (the page is already on the screen) it is an ordinary quiet one: on an unlocked phone Android keeps a full-screen
+     * notification on top, over the page.
      */
     fun ringing(data: RingData, s: RingSession, alert: Boolean = true): Notification {
         val c = AppLanguage.of(context, data.language)
         val open = activity(CODE_OPEN, Intent(context, RingActivity::class.java))
-        val b = NotificationCompat.Builder(context, CHANNEL_RING)
+        val b = NotificationCompat.Builder(context, if (alert) CHANNEL_RING else CHANNEL_INFO)
             .setSmallIcon(R.drawable.ic_stat_moon)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -60,7 +61,7 @@ class AlarmNotices(private val context: Context, private val zone: () -> ZoneId)
             // Android holds a service's notification back for ten seconds without this.
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(open)
-            .setFullScreenIntent(open, true)
+            .apply { if (alert) setFullScreenIntent(open, true) }
             .setDeleteIntent(broadcast(AlarmFireReceiver.ACTION_SWIPED, s))
         if (s.phase == RingPhase.CHECKING) {
             b.setContentTitle(c.getString(R.string.alarm_check)).setContentText(c.getString(R.string.alarm_check_text))

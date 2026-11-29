@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -125,6 +126,16 @@ class RingScreensTest {
         assertThat(state.sessions).isEmpty()
     }
 
+    /** Near the edge Android would take the swipe as "back" and the knob wouldn't move. */
+    @Test fun theSlideIsKeptFromTheBackGesture() {
+        show(ordinary)
+        compose.waitForIdle()
+        val view = (compose.onNodeWithTag("slide").fetchSemanticsNode().root as androidx.compose.ui.platform.ViewRootForTest).view
+        val slide = compose.onNodeWithTag("slide").fetchSemanticsNode().boundsInRoot
+        val rects = view.systemGestureExclusionRects
+        assertThat(rects.any { it.left <= slide.left && it.right >= slide.right && it.top <= slide.top + 1 && it.bottom >= slide.bottom - 1 }).isTrue()
+    }
+
     @Test fun aShortSlideDoesNot() {
         show(ordinary)
         compose.onNodeWithTag("slide").performTouchInput { swipe(centerLeft.copy(x = 40f), center, 400) }
@@ -188,6 +199,29 @@ class RingScreensTest {
     @Test fun onlyATestHasThatButton() {
         show(hard(AlarmTask.Shake(10)))
         gone("End test")
+    }
+
+    /** A phone on its side, or the top half of a split screen: everything can still be reached. */
+    @Config(qualifiers = "w740dp-h300dp-land-xxhdpi")
+    @Test fun onALowScreenEveryButtonCanBeReached() {
+        show(hard(AlarmTask.Shake(10), AlarmTask.Steps(10)), test = true)
+        for (button in listOf("Start: Shake", "Snooze · 1 left", "End test")) node(button).performScrollTo().assertIsDisplayed()
+        state = RingEngine.endTest(state, 1, now)
+        compose.waitForIdle()
+        state = RingEngine.fire(RingState(), ordinary, codes, now, now, test = true)
+        compose.waitForIdle()
+        compose.onNodeWithTag("slide").performScrollTo().assertIsDisplayed()
+        node("End test").performScrollTo().assertIsDisplayed()
+    }
+
+    @Config(qualifiers = "w740dp-h300dp-land-xxhdpi")
+    @Test fun onALowScreenAreYouUpCanBeAnswered() {
+        show(hard(AlarmTask.Shake(10)))
+        state = RingEngine.tick(RingEngine.finishTask(state, 1, now), now.plus(Duration.ofMinutes(5))).state
+        now = now.plus(Duration.ofMinutes(5))
+        compose.waitForIdle()
+        node("I’m up").performScrollTo().performClick()
+        assertThat(state.sessions).isEmpty()
     }
 
     // --- Math -------------------------------------------------------------------------------------------------

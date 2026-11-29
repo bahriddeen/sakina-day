@@ -190,7 +190,8 @@ private fun AlarmListRow(row: AlarmRow, editing: Boolean, hasCity: Boolean, zone
         swipe, enableDismissFromStartToEnd = false, gesturesEnabled = !row.locked && !editing,
         onDismiss = { if (it == SwipeToDismissBoxValue.EndToStart) onDelete(); scope.launch { swipe.reset() } },
         backgroundContent = {
-            Box(Modifier.fillMaxSize().background(AlarmColors.Danger).padding(horizontal = 24.dp), contentAlignment = Alignment.CenterEnd) {
+            // Only while it is pulled: behind a resting row the red shows through its rounded corners.
+            if (swipe.dismissDirection == SwipeToDismissBoxValue.EndToStart) Box(Modifier.fillMaxSize().background(AlarmColors.Danger).padding(horizontal = 24.dp), contentAlignment = Alignment.CenterEnd) {
                 Icon(Cupertino.Trash, null, tint = Color.White, modifier = Modifier.size(24.dp))
             }
         },
