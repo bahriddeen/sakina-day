@@ -222,7 +222,7 @@ private fun AppIcon(modifier: Modifier) {
     AppIconImage(AppIcons.Ink, modifier.shadow(14.dp, CircleShape))
 }
 
-/** English, Oʻzbekcha, Özbekça or Русский; picking one restarts the screen in that language, on this same page. */
+/** English, Özbekça or Русский; picking one restarts the screen in that language, on this same page. */
 @Composable
 private fun LanguagePicker(onPick: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }

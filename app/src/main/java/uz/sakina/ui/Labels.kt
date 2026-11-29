@@ -7,10 +7,13 @@ import androidx.compose.ui.res.stringResource
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.temporal.TemporalAccessor
+import java.util.Locale
 import uz.sakina.R
 import uz.sakina.planner.Category
 import uz.sakina.planner.IntervalUnit
 import uz.sakina.planner.RecurrenceRule
+import uz.sakina.planner.uzbekToNewAlphabet
 import uz.sakina.prayer.HijriDate
 import uz.sakina.prayer.Prayer
 
@@ -19,6 +22,14 @@ private val CLOCK = DateTimeFormatter.ofPattern("HH:mm")
 fun clock(instant: Instant, zone: ZoneId): String = CLOCK.format(instant.atZone(zone))
 
 fun clock(minuteOfDay: Int): String = "%02d:%02d".format(minuteOfDay / 60, minuteOfDay % 60)
+
+/** Text Android supplies (date and place names), in the app's alphabet when the app is in Uzbek. */
+fun inAppAlphabet(text: String, locale: Locale = Locale.getDefault()): String =
+    if (locale.language == "uz") uzbekToNewAlphabet(text) else text
+
+/** [value] with its month and weekday names in [locale]; use it for every date shown that has words in it. */
+fun DateTimeFormatter.formatUi(value: TemporalAccessor, locale: Locale = Locale.getDefault()): String =
+    inAppAlphabet(withLocale(locale).format(value), locale)
 
 @Composable
 fun prayerName(p: Prayer): String = stringResource(

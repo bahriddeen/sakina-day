@@ -64,6 +64,7 @@ import uz.sakina.ui.components.RowDivider
 import uz.sakina.ui.components.ScreenHeader
 import uz.sakina.ui.components.SettingsRow
 import uz.sakina.ui.components.Stepper
+import uz.sakina.ui.formatUi
 import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
 
@@ -126,7 +127,7 @@ fun QazoProfileContent(
                     trailing = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                p.birthDate?.format(DATE) ?: stringResource(R.string.qazo_choose),
+                                p.birthDate?.let { DATE.formatUi(it) } ?: stringResource(R.string.qazo_choose),
                                 style = if (p.birthDate != null) Type.Body.copy(fontWeight = FontWeight.SemiBold) else Type.Body.copy(color = Tokens.TextSecondary),
                             )
                             Icon(Cupertino.ChevronForward, null, tint = Tokens.Label, modifier = Modifier.padding(start = 6.dp).size(18.dp))
@@ -235,7 +236,7 @@ private fun PeriodList(periods: List<QazoPeriod>, kind: PeriodKind, onRemove: (Q
     for (period in periods.filter { it.kind == kind }) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("${period.start.format(DATE)} – ${period.end.format(DATE)}", style = Type.Body.copy(fontSize = 15.sp))
+                Text("${DATE.formatUi(period.start)} – ${DATE.formatUi(period.end)}", style = Type.Body.copy(fontSize = 15.sp))
                 Text(pluralStringResource(R.plurals.qazo_days, period.days, period.days), style = Type.Secondary.copy(fontSize = 12.sp))
             }
             Icon(
@@ -290,10 +291,10 @@ private fun Missing(issues: Set<QazoIssue>) {
 @Composable
 private fun Breakdown(p: QazoProfile, e: QazoEstimate) {
     val untilToday = QazoNote.COUNTED_UNTIL_TODAY in e.notes
-    Line(stringResource(R.string.qazo_line_from), p.pubertyAge?.let { stringResource(R.string.qazo_line_age, e.from.format(MONTH), it) } ?: e.from.format(MONTH))
+    Line(stringResource(R.string.qazo_line_from), p.pubertyAge?.let { stringResource(R.string.qazo_line_age, MONTH.formatUi(e.from), it) } ?: MONTH.formatUi(e.from))
     Line(
         stringResource(if (untilToday) R.string.qazo_line_until_today else R.string.qazo_line_until),
-        p.startAge?.takeUnless { untilToday }?.let { stringResource(R.string.qazo_line_age, e.until.format(MONTH), it) } ?: e.until.format(MONTH),
+        p.startAge?.takeUnless { untilToday }?.let { stringResource(R.string.qazo_line_age, MONTH.formatUi(e.until), it) } ?: MONTH.formatUi(e.until),
     )
     Line(stringResource(R.string.qazo_line_days), grouped(e.days))
     if (e.prayedDays > 0) Line(stringResource(R.string.qazo_line_prayed), "− " + grouped(e.prayedDays))

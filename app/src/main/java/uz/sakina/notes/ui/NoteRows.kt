@@ -65,6 +65,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uz.sakina.R
 import uz.sakina.notes.data.NoteRow
+import uz.sakina.ui.inAppAlphabet
 
 /** Decoded pictures, shrunk to what's shown, shared by lists and notes. */
 object NoteImages {
@@ -108,7 +109,7 @@ fun noteDate(at: Instant, zone: ZoneId, today: LocalDate): String {
     return when {
         days <= 0 -> d.format(DateTimeFormatter.ofPattern("HH:mm"))
         days == 1L -> stringResource(R.string.notes_yesterday)
-        days < 7 -> d.dayOfWeek.getDisplayName(TextStyle.FULL, locale).replaceFirstChar { it.titlecase(locale) }
+        days < 7 -> inAppAlphabet(d.dayOfWeek.getDisplayName(TextStyle.FULL, locale), locale).replaceFirstChar { it.titlecase(locale) }
         else -> d.format(DateTimeFormatter.ofPattern("dd.MM.yy"))
     }
 }

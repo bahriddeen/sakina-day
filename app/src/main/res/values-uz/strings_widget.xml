@@ -2,29 +2,29 @@
 <!-- Home-screen widgets. -->
 <resources>
     <string name="widget_today_name">Bugun</string>
-    <string name="widget_today_description">Hozirgi namozdan keyingi ishlar va keyingi namozgacha qolgan vaqt.</string>
+    <string name="widget_today_description">Hozirgi namozdan keyingi işlar va keyingi namozgaça qolgan vaqt.</string>
     <string name="widget_prayer_name">Keyingi namoz</string>
-    <string name="widget_prayer_description">Keyingi namozgacha qolgan vaqt.</string>
+    <string name="widget_prayer_description">Keyingi namozgaça qolgan vaqt.</string>
     <string name="widget_now">Hozir %1$s</string>
     <string name="widget_morning">Ertalab</string>
     <string name="widget_today">Bugun</string>
     <string name="widget_next">%1$s: %2$s qoldi · %3$s</string>
-    <string name="widget_in">%1$sgacha</string>
+    <string name="widget_in">%1$sgaça</string>
     <string name="widget_hours_minutes">%1$ds %2$02dd</string>
     <string name="widget_minutes">%1$dd</string>
     <string name="widget_done_today">Bugun %2$d tadan %1$d tasi bajarildi</string>
-    <string name="widget_nothing_after">%1$sdan keyin hech narsa rejalashtirilmagan</string>
-    <string name="widget_nothing_today">Bugun hech narsa rejalashtirilmagan</string>
-    <string name="widget_add">Qoʻshish</string>
-    <string name="widget_add_task">Vazifa qoʻshish</string>
-    <string name="widget_no_city">Shaharni tanlang</string>
+    <string name="widget_nothing_after">%1$sdan keyin heç narsa rejalaştirilmagan</string>
+    <string name="widget_nothing_today">Bugun heç narsa rejalaştirilmagan</string>
+    <string name="widget_add">Qöşiş</string>
+    <string name="widget_add_task">Vazifa qöşiş</string>
+    <string name="widget_no_city">Şaharni tanlang</string>
     <!-- Pomodoro widget. -->
     <string name="widget_focus_name">Pomodoro</string>
-    <string name="widget_focus_description">Ilovani ochmasdan boshlang, toʻxtating va qolgan vaqtni koʻring.</string>
+    <string name="widget_focus_description">Ilovani oçmasdan boşlang, töxtating va qolgan vaqtni köring.</string>
     <string name="widget_focus_round">%1$s · %2$d / %3$d</string>
     <string name="widget_focus_pick">Ilovada vazifa tanlang</string>
-    <string name="widget_focus_short_hint">Kerishing, suv iching</string>
-    <string name="widget_focus_long_hint">Bir oz chetga chiqib, yaxshilab dam oling</string>
+    <string name="widget_focus_short_hint">Kerişing, suv içing</string>
+    <string name="widget_focus_long_hint">Bir oz çetga çiqib, yaxşilab dam oling</string>
     <string name="widget_focus_then">Keyin diqqat, %1$d / %2$d</string>
     <string name="widget_focus_today">bugun %1$d / %2$d</string>
     <string name="widget_focus_goal">%1$d/%2$d</string>
@@ -36,20 +36,20 @@
     <string name="widget_focus_paused_short">pauzada</string>
     <!-- Settings › Widgets -->
     <string name="widgets_title">Vidjetlar</string>
-    <string name="widgets_add">Bosh ekranga qoʻshish</string>
-    <string name="widgets_manual">Bosh ekraningiz bu yerdan vidjet qoʻsha olmaydi. Undagi boʻsh joyni bosib turing, «Vidjetlar»ni tanlang va Sakinani toping.</string>
-    <string name="widgets_nothing_title">Bosh ekran «Qoʻshish» oynasini ochmadi</string>
-    <string name="widgets_nothing_body">Baʼzi telefonlar, masalan Xiaomi, Redmi va POCO, ilovaga bosh ekranga yorliq qoʻshishga ruxsat berilgandagina vidjet qoʻshishga imkon beradi: ilova sozlamalarida «Boshqa ruxsatlar»ni oching va «Bosh ekran yorliqlari»ga ruxsat bering. Yoki oʻzingiz qoʻshing: bosh ekrandagi boʻsh joyni bosib turing, «Vidjetlar»ni tanlang va Sakinani toping.</string>
-    <string name="widgets_open_app_settings">Ilova sozlamalarini ochish</string>
-    <string name="widgets_added">%1$s vidjeti bosh ekranga qoʻshildi</string>
-    <string name="widgets_on_home">Bosh ekranda bor</string>
-    <string name="widgets_add_another">Yana qoʻshish</string>
-    <string name="widgets_permission_title">Sakinaga bosh ekranga qoʻshishga ruxsat bering</string>
-    <string name="widgets_permission_body">Telefoningiz ilova bosh ekranga biror narsa qoʻyishidan oldin ruxsat soʻraydi. Keyingi ekranda «Bosh ekran yorliqlari»ga ruxsat bering va qayting: vidjet qoʻshiladi.</string>
-    <string name="widgets_permission_allow">Sozlamalarni ochish</string>
+    <string name="widgets_add">Boş ekranga qöşiş</string>
+    <string name="widgets_manual">Boş ekraningiz bu yerdan vidjet qöşa olmaydi. Undagi böş joyni bosib turing, «Vidjetlar»ni tanlang va Sakinani toping.</string>
+    <string name="widgets_nothing_title">Boş ekran «Qöşiş» oynasini oçmadi</string>
+    <string name="widgets_nothing_body">Baʼzi telefonlar, masalan Xiaomi, Redmi va POCO, ilovaga boş ekranga yorliq qöşişga ruxsat berilgandagina vidjet qöşişga imkon beradi: ilova sozlamalarida «Boşqa ruxsatlar»ni oçing va «Boş ekran yorliqlari»ga ruxsat bering. Yoki özingiz qöşing: boş ekrandagi böş joyni bosib turing, «Vidjetlar»ni tanlang va Sakinani toping.</string>
+    <string name="widgets_open_app_settings">Ilova sozlamalarini oçiş</string>
+    <string name="widgets_added">%1$s vidjeti boş ekranga qöşildi</string>
+    <string name="widgets_on_home">Boş ekranda bor</string>
+    <string name="widgets_add_another">Yana qöşiş</string>
+    <string name="widgets_permission_title">Sakinaga boş ekranga qöşişga ruxsat bering</string>
+    <string name="widgets_permission_body">Telefoningiz ilova boş ekranga biror narsa qöyişidan oldin ruxsat söraydi. Keyingi ekranda «Boş ekran yorliqlari»ga ruxsat bering va qayting: vidjet qöşiladi.</string>
+    <string name="widgets_permission_allow">Sozlamalarni oçiş</string>
     <!-- Sample tasks in the widget picker's preview. -->
-    <string name="widget_sample_dhikr">Kechki zikr</string>
-    <string name="widget_sample_book">Kitob oʻqish</string>
+    <string name="widget_sample_dhikr">Keçki zikr</string>
+    <string name="widget_sample_book">Kitob öqiş</string>
     <string name="widget_sample_gym">Sport zali</string>
-    <string name="widget_sample_focus">Arab tili soʻzlari</string>
+    <string name="widget_sample_focus">Arab tili sözlari</string>
 </resources>

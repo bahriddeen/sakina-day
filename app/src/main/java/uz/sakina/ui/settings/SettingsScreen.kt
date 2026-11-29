@@ -105,6 +105,7 @@ import uz.sakina.ui.components.ScreenHeader
 import uz.sakina.ui.components.SettingsRow
 import uz.sakina.ui.components.SettingsSection
 import uz.sakina.ui.components.SwitchRow
+import uz.sakina.ui.formatUi
 import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
 
@@ -553,7 +554,7 @@ internal fun ImportConfirmDialog(file: BackupFile, zone: ZoneId, onCancel: () ->
         file.notesInNotes().takeIf { it > 0 }?.let { add(pluralStringResource(R.plurals.settings_import_notebook, it, it)) }
         if (file.hasQazoCounts()) add(stringResource(R.string.settings_import_qazo))
     }
-    val date = DateTimeFormatter.ofPattern("EEE d MMM yyyy, HH:mm", locale).format(file.exportedAt.atZone(zone))
+    val date = DateTimeFormatter.ofPattern("EEE d MMM yyyy, HH:mm").formatUi(file.exportedAt.atZone(zone), locale)
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text(stringResource(R.string.settings_import_title), style = Type.Body.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold)) },
@@ -689,15 +690,11 @@ private fun FajrIshaPreview(s: AppSettings, today: LocalDate, change: (AppSettin
     )
 }
 
-/** "Özbekça": Uzbek in the 2026 Latin alphabet (values-uz-rXN). XN is a private-use region code. */
-const val UZBEK_NEW_ALPHABET = "uz-XN"
-
 /**
  * The language the app is showing: the one picked in the app ([appLocales], AppCompat's tags, which it keeps itself),
  * else the [phone]'s when the app has it, else English. `AppSettings.language` is only a copy, written on a pick.
  */
 internal fun appLanguage(appLocales: String, phone: String): String = when {
-    appLocales.startsWith(UZBEK_NEW_ALPHABET) -> UZBEK_NEW_ALPHABET
     appLocales.startsWith("uz") -> "uz"
     appLocales.startsWith("ru") -> "ru"
     appLocales.isNotEmpty() -> "en"
@@ -706,4 +703,4 @@ internal fun appLanguage(appLocales: String, phone: String): String = when {
 }
 
 /** The app's languages, as (code, name in that language), for Settings and the first-run setup. */
-val APP_LANGUAGES = listOf("en" to "English", "uz" to "Oʻzbekcha", UZBEK_NEW_ALPHABET to "Özbekça", "ru" to "Русский")
+val APP_LANGUAGES = listOf("en" to "English", "uz" to "Özbekça", "ru" to "Русский")

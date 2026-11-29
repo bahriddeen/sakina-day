@@ -61,6 +61,7 @@ import uz.sakina.R
 import uz.sakina.data.db.Book
 import uz.sakina.ui.components.MCard
 import uz.sakina.ui.components.ScreenHeader
+import uz.sakina.ui.formatUi
 import uz.sakina.ui.theme.Tokens
 import uz.sakina.ui.theme.Type
 
@@ -246,7 +247,7 @@ private fun BookRow(book: Book, onAdvance: ((Int) -> Unit)?, onEditPage: () -> U
             Text(
                 if (finishedAt != null) {
                     val date = finishedAt.atZone(zone).toLocalDate()
-                    stringResource(R.string.books_finished_line, book.totalPages, date.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)))
+                    stringResource(R.string.books_finished_line, book.totalPages, java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).formatUi(date))
                 } else {
                     stringResource(R.string.books_progress, book.currentPage, book.totalPages, book.percent)
                 },

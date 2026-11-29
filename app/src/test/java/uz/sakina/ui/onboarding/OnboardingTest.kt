@@ -61,7 +61,7 @@ class OnboardingTest {
 
     @Test fun suggestedCitiesStartWithUzbekistan() {
         val names = Cities.suggested().map { it.city }
-        assertThat(names).containsAtLeast("Toshkent", "Andijon", "Samarqand").inOrder()
+        assertThat(names).containsAtLeast("Toşkent", "Andijon", "Samarqand").inOrder()
         assertThat(names.size).isAtMost(10)
     }
 

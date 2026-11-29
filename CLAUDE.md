@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Sakina (package `uz.sakina.app`; some identifiers still say "Mindful") is an offline-only Android planner (Kotlin, Jetpack Compose, Room, Hilt). Days are organised around the five daily prayers. It also has habits, books, statistics, and a "More" hub of mini-apps (Qazo tracker, Pomodoro, Notes). There is no backend: data lives on the phone, in Google Auto Backup and in JSON export/import. UI languages: English, Uzbek (Latin, two alphabets) and Russian. Nine colour themes, each light and dark (`docs/THEMES.md`).
+Sakina (package `uz.sakina.app`; some identifiers still say "Mindful") is an offline-only Android planner (Kotlin, Jetpack Compose, Room, Hilt). Days are organised around the five daily prayers. It also has habits, books, statistics, and a "More" hub of mini-apps (Qazo tracker, Pomodoro, Notes). There is no backend: data lives on the phone, in Google Auto Backup and in JSON export/import. UI languages: English, Uzbek (Latin, 2026 alphabet) and Russian. Nine colour themes, each light and dark (`docs/THEMES.md`).
 
 ## Commands
 
@@ -81,7 +81,7 @@ Package root: `app/src/main/java/uz/sakina/`.
 - Material `Icons.Rounded` only for the text-format keys; all other icons are Cupertino.
 - Notes strings live in `strings_notes.xml` under `res/values/`, `res/values-uz/` and `res/values-ru/`. Every key must be in all of them.
 - **Russian** (`values-ru`): every string, list and plural must be translated. Plurals need all four forms (one, few, many, other); "one" also covers 21, 31…, so it keeps the number. Write prayer names after a preposition as "после намаза %s" so they never need declining. `RussianLanguageTest` fails on a missing key or list, so a new string needs a Russian line too. Quick Add, `CategoryClassifier` (mostly stems, matched as prefixes), and icon and city search understand Russian; a city typed in Russian is shown in Russian.
-- **Two Uzbek options:** `values-uz` is Oʻzbekcha (current alphabet, code "uz"); `values-uz-rXN` is Özbekça (2026 alphabet: ş, ç, ö, ğ; code "uz-XN"). Edit only `values-uz`, then run `tools/uz_new_alphabet.py` from the repo root to regenerate `values-uz-rXN`; never edit it by hand. `UzbekAlphabetsTest` checks both. Anything matching what people type (Quick Add, category guess, city and icon search) must accept both spellings: compare through `planner/uzbekToDigraphs`, and in `SmartAddParser` keep keywords in sh/ch (rules match ş/ç automatically) because match positions are shown.
+- **One Uzbek:** `values-uz` is Özbekça (code "uz"), in the 2026 alphabet only (ş, ç, ö, ğ), edited by hand; `UzbekAlphabetsTest` fails on an old spelling (sh, ch, oʻ, gʻ). Date and place names Android supplies still come in the old one: show every date with words through `ui/formatUi` (other text through `inAppAlphabet`). Anything matching what people type (Quick Add, category guess, city and icon search) must accept both spellings: compare through `planner/uzbekToDigraphs`, and in `SmartAddParser` keep keywords in sh/ch (rules match ş/ç automatically) because match positions are shown.
 - Exports (`notes/platform/NoteExport`, `doc/NoteHtml`) write to `cacheDir/exports` and share through the FileProvider `${applicationId}.notes.files` (`res/xml/notes_file_paths.xml`). A new shared folder needs a path entry there.
 
 **Notes editor (`notes/ui/editor`)**

@@ -29,11 +29,15 @@ class SettingsLanguageTest {
     @Test fun theLanguagePickedInTheAppWinsOverThePhonesAndTheStoredCopy() {
         // As after importing a backup made in Uzbek on a phone where Russian was picked.
         assertThat(appLanguage(appLocales = "ru", phone = "en")).isEqualTo("ru")
-        assertThat(appLanguage(appLocales = "uz-XN", phone = "ru")).isEqualTo(UZBEK_NEW_ALPHABET)
+        assertThat(appLanguage(appLocales = "uz-XN", phone = "ru")).isEqualTo("uz")
         assertThat(appLanguage(appLocales = "uz", phone = "ru")).isEqualTo("uz")
         assertThat(appLanguage(appLocales = "en-GB", phone = "ru")).isEqualTo("en")
         // Nothing picked: the phone's language when the app has it, else English.
         assertThat(appLanguage(appLocales = "", phone = "uz")).isEqualTo("uz")
         assertThat(appLanguage(appLocales = "", phone = "de")).isEqualTo("en")
+    }
+
+    @Test fun thereIsOneUzbek() {
+        assertThat(APP_LANGUAGES).containsExactly("en" to "English", "uz" to "Özbekça", "ru" to "Русский").inOrder()
     }
 }
