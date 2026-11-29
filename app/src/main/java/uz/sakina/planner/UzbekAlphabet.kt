@@ -1,7 +1,10 @@
 package uz.sakina.planner
 
+/** The marks people and phones write after o and g: ʻ, ‘, ’ and the plain apostrophe. */
+private const val MARK = "[ʻ‘’']"
+
 private val NEW_LETTERS = listOf(
-    Regex("O[ʻ‘]") to "Ö", Regex("o[ʻ‘]") to "ö", Regex("G[ʻ‘]") to "Ğ", Regex("g[ʻ‘]") to "ğ",
+    Regex("O$MARK") to "Ö", Regex("o$MARK") to "ö", Regex("G$MARK") to "Ğ", Regex("g$MARK") to "ğ",
     Regex("S[Hh]") to "Ş", Regex("sh") to "ş", Regex("C[Hh]") to "Ç", Regex("ch") to "ç",
 )
 

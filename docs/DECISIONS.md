@@ -371,5 +371,5 @@ Each line: what I decided · why · what it costs if it's wrong. Tell me any you
     - **Typing in the old spelling still works** in Quick Add, the category guess, and city and icon search (113 stands for typed text).
     - **Your own content isn't rewritten:** notes, tasks, habits, names and an already added welcome note stay as written.
     - **Built-in city names change in every language** (Toşkent, Farğona, Qöqon, Marğilon, Qarşi, Urganç, Çirçiq), so English shows them too; "Tashkent" and the old spellings still find them. A saved city with exactly an old built-in name follows (my call).
-    - **Weekday, month and place names Android supplies are converted** in Uzbek (my call).
+    - **Weekday and month names, country names and the names of towns in Uzbekistan that Android supplies are converted** in Uzbek; foreign towns keep their spelling (my call). Town names saved from the phone's location before this stay as saved until a place is picked again.
     - **Not covered:** the built-in words of Android's date and time pickers (Qazo profile dates, task and Qazo reminder times), and system screens such as permission dialogs and the share sheet, which follow the phone.

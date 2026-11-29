@@ -43,7 +43,7 @@ class UzbekAlphabetsTest {
     }
 
     @Test fun noOldSpellingIsLeft() {
-        val old = Regex("[OoGg][ʻ‘]|[Ss][Hh]|[Cc][Hh]")
+        val old = Regex("""[OoGg]\\?[ʻ‘’']|[Ss][Hh]|[Cc][Hh]""")
         assertThat(texts("values-uz").filterValues { old.containsMatchIn(it) }.keys).isEmpty()
     }
 }

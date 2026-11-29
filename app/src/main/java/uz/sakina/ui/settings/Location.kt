@@ -81,7 +81,7 @@ class AndroidLocationProvider internal constructor(private val context: Context,
     @Suppress("DEPRECATION")
     private fun reverse(lat: Double, lng: Double): Pair<String?, String?> = runCatching {
         val a = Geocoder(context, Locale.getDefault()).getFromLocation(lat, lng, 1)?.firstOrNull()
-        (a?.locality ?: a?.subAdminArea ?: a?.adminArea)?.let { inAppAlphabet(it) } to a?.countryName?.let { inAppAlphabet(it) }
+        a?.shownName(a.locality ?: a.subAdminArea ?: a.adminArea) to a?.countryName?.let { inAppAlphabet(it) }
     }.getOrDefault(null to null)
 
     @Suppress("DEPRECATION")
@@ -89,11 +89,18 @@ class AndroidLocationProvider internal constructor(private val context: Context,
         if (!Geocoder.isPresent()) return@withContext emptyList()
         runCatching {
             Geocoder(context, Locale.getDefault()).getFromLocationName(query, 5).orEmpty().map {
-                Place((it.locality ?: it.featureName)?.let { name -> inAppAlphabet(name) } ?: query, inAppAlphabet(it.countryName.orEmpty()), it.latitude, it.longitude, null)
+                Place(it.shownName(it.locality ?: it.featureName) ?: query, inAppAlphabet(it.countryName.orEmpty()), it.latitude, it.longitude, null)
             }
         }.getOrDefault(emptyList())
     }
 }
+
+/**
+ * This address's town [name] in the app's alphabet. Only Uzbekistan's towns are respelt in Uzbek: a foreign name
+ * ("Washington") must not be, as it is saved with the settings.
+ */
+internal fun android.location.Address.shownName(name: String?, locale: Locale = Locale.getDefault()): String? =
+    name?.let { if (countryCode == "UZ") inAppAlphabet(it, locale) else it }
 
 /** Offline list so a city can be chosen without network or GPS. */
 object Cities {

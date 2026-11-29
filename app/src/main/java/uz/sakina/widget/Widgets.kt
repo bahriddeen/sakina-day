@@ -309,7 +309,7 @@ class WidgetUpdater @Inject constructor(@ApplicationContext private val context:
         const val RETRY_MS = 60 * 60_000L
 
         /** Raise when a widget's preview changes, so phones with this version publish the new one. */
-        const val PREVIEW_REVISION = 2
+        const val PREVIEW_REVISION = 3
     }
 }
 
