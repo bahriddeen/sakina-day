@@ -127,7 +127,7 @@ assertThat(day.formatUi(wed, Locale.forLanguageTag("ru"))).isEqualTo("среда
 ```
 
 - [ ] **Step 2:** Run both classes. Expected: compilation fails on the missing functions.
-- [ ] **Step 3:** `uzbekToNewAlphabet` applies the deleted script's rules in its order (`git show HEAD~2:tools/uz_new_alphabet.py`). Replace every localized `format(...)` and `getDisplayName(...)` at the listed files, including all uses of the file-level `DATE`, `MONTH` and `QAZO_DATE` formatters, with `formatUi` / `inAppAlphabet`, passing the `locale` the call site already uses. Digit-only formats (`HH:mm`, `dd.MM.yy`, `yyyy-MM-dd`) stay. Wrap the geocoder's locality and country in `inAppAlphabet`.
+- [ ] **Step 3:** `uzbekToNewAlphabet` applies the deleted script's rules in its order (`git show main:tools/uz_new_alphabet.py`). Replace every localized `format(...)` and `getDisplayName(...)` at the listed files, including all uses of the file-level `DATE`, `MONTH` and `QAZO_DATE` formatters, with `formatUi` / `inAppAlphabet`, passing the `locale` the call site already uses. Digit-only formats (`HH:mm`, `dd.MM.yy`, `yyyy-MM-dd`) stay. Wrap the geocoder's locality and country in `inAppAlphabet`.
 - [ ] **Step 4:** `grep -rnE 'ofLocalizedDate|ofPattern\("[^"]*(MMM|EEE)|getDisplayName' app/src/main/java` and confirm each hit's output goes through the helper. Then run `./gradlew testDebugUnitTest`. Expected: BUILD SUCCESSFUL.
 - [ ] **Step 5: Commit** `feat: Uzbek dates and place names in the new alphabet`
 
