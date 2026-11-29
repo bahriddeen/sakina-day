@@ -5,6 +5,9 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import uz.sakina.alarm.data.AlarmCode
+import uz.sakina.alarm.data.AlarmDao
+import uz.sakina.alarm.data.AlarmEntity
 import uz.sakina.focus.data.FocusDao
 import uz.sakina.focus.data.FocusSessionEntity
 import uz.sakina.focus.data.FocusSettingsEntity
@@ -93,14 +96,22 @@ val MIGRATION_7_8 = object : Migration(7, 8) {
     }
 }
 
+/** v9: the Alarm mini-app (alarms, saved codes). Adds tables only. */
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `alarm` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `enabled` INTEGER NOT NULL, `minuteOfDay` INTEGER, `anchor` TEXT, `offsetMin` INTEGER NOT NULL, `days` INTEGER NOT NULL, `label` TEXT NOT NULL, `sound` TEXT NOT NULL, `snooze` INTEGER NOT NULL, `snoozeMin` INTEGER NOT NULL, `snoozeLimit` INTEGER NOT NULL, `hard` INTEGER NOT NULL, `tasks` TEXT NOT NULL, `checkMin` INTEGER NOT NULL, `wayOut` INTEGER NOT NULL, `volume` INTEGER NOT NULL, `riseSec` INTEGER NOT NULL, `vibrate` INTEGER NOT NULL, `since` INTEGER NOT NULL)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `alarm_code` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `value` TEXT NOT NULL)")
+    }
+}
+
 /** The schema version. Bump it with a new MIGRATION_x_y in [ALL_MIGRATIONS] and a case in MigrationTest. */
-const val DB_VERSION = 8
+const val DB_VERSION = 9
 
 /**
  * Every migration, oldest first. DataModule registers exactly this list; MigrationRegistrationTest checks that it
  * holds every MIGRATION_x_y above and chains 1 → latest. Add a new migration here.
  */
-val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
 
 @Database(
     entities = [
@@ -111,6 +122,8 @@ val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIG
         BookLogEntity::class, NoteEntity::class,
         // Notes mini-app (schema v7).
         NotesFolderEntity::class, NotesNoteEntity::class, NotesSettingsEntity::class,
+        // Alarm mini-app (schema v9).
+        AlarmEntity::class, AlarmCode::class,
     ],
     version = DB_VERSION,
     exportSchema = true,
@@ -125,4 +138,5 @@ abstract class MindfulDatabase : RoomDatabase() {
     abstract fun focusDao(): FocusDao
     abstract fun noteDao(): NoteDao
     abstract fun notesDao(): NotesDao
+    abstract fun alarmDao(): AlarmDao
 }
