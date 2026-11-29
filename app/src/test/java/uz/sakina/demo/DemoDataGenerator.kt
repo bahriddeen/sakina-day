@@ -186,7 +186,7 @@ class DemoDataGenerator {
         val books = listOf(
             BookEntity(1, "Atomic Habits", 320, atomic, at(start, 21 * 60), at(today.minusDays(16), 22 * 60), iconKey = "material:idea", colorKey = "amber"),
             BookEntity(2, "Riyad as-Salihin", 420, riyad, at(start.plusDays(10), 21 * 60), null, iconKey = "material:quran", colorKey = "green"),
-            BookEntity(3, "O‘tkan kunlar", 384, otkan, at(today.minusDays(14), 21 * 60), null, iconKey = "material:stories", colorKey = "brown"),
+            BookEntity(3, "Ötkan kunlar", 384, otkan, at(today.minusDays(14), 21 * 60), null, iconKey = "material:stories", colorKey = "brown"),
             BookEntity(4, "The Sealed Nectar", 600, nectar, at(today.minusDays(4), 21 * 60), null, iconKey = "material:books", colorKey = "teal"),
         )
         val dayNotes = listOf(
@@ -297,7 +297,7 @@ class DemoDataGenerator {
             b(BlockType.TITLE, "Books to read next"),
             b(BlockType.BULLET, "The Sealed Nectar — Safiur Rahman Mubarakpuri"),
             b(BlockType.BULLET, "Deep Work — Cal Newport"),
-            b(BlockType.BULLET, "Kecha va kunduz — Cho‘lpon"),
+            b(BlockType.BULLET, "Keça va kunduz — Çölpon"),
         ), null)
         notesAt(today, 12 * 60).createNote(doc(
             b(BlockType.TITLE, "Idea"),

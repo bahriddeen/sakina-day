@@ -69,7 +69,7 @@ class SettingsViewModelTest {
 
     @Test fun offlineCityListMatchesUzbekAndEnglishSpellings() = runBlocking {
         assertThat(vm.search("andij").first().city).isEqualTo("Andijon")
-        assertThat(vm.search("Tashkent").first().city).isEqualTo("Toshkent")
+        assertThat(vm.search("Tashkent").first().city).isEqualTo("Toşkent")
         assertThat(vm.search("samar").first().lat).isWithin(0.1).of(39.65)
     }
 

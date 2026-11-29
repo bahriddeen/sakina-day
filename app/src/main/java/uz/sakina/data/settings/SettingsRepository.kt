@@ -29,9 +29,21 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
     suspend fun replace(settings: AppSettings) = update { settings }
 
     private fun decode(raw: String?): AppSettings =
-        raw?.let { runCatching { lenient.decodeFromString(AppSettings.serializer(), it) }.getOrNull() } ?: AppSettings()
+        raw?.let { runCatching { lenient.decodeFromString(AppSettings.serializer(), it) }.getOrNull() }?.inNewUzbek() ?: AppSettings()
+
+    /** Saved before Uzbek moved to the 2026 alphabet: the language code and a built-in city's name. */
+    private fun AppSettings.inNewUzbek() = copy(
+        language = if (language == "uz-XN") "uz" else language,
+        city = renamedCities[city] ?: city,
+    )
 
     private companion object {
+        /** Built-in cities' names in the old alphabet, exactly as the app saved them. */
+        val renamedCities = mapOf(
+            "Toshkent" to "Toşkent", "Fargʻona" to "Farğona", "Qoʻqon" to "Qöqon", "Margʻilon" to "Marğilon",
+            "Qarshi" to "Qarşi", "Urganch" to "Urganç", "Chirchiq" to "Çirçiq",
+        )
+
         /** A value this build doesn't know (a renamed choice, or one from a newer version) takes its default alone. */
         val lenient = Json(MindfulJson) { coerceInputValues = true }
     }

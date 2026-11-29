@@ -12,9 +12,10 @@ class NewAlphabetSearchTest {
     }
 
     @Test fun citySearchFindsUzbekCitiesTypedInTheNewAlphabet() {
-        assertThat(Cities.search("Farğona").map { it.city }).contains("Fargʻona")
-        assertThat(Cities.search("Qöqon").map { it.city }).contains("Qoʻqon")
-        assertThat(Cities.search("Qarşi").map { it.city }).contains("Qarshi")
+        for (typed in listOf("Farğona", "Fargʻona", "Fargona")) assertThat(Cities.search(typed).map { it.city }).containsExactly("Farğona")
+        assertThat(Cities.search("Qöqon").map { it.city }).containsExactly("Qöqon")
+        assertThat(Cities.search("Qarshi").map { it.city }).containsExactly("Qarşi")
+        assertThat(Cities.search("Chirchiq").map { it.city }).containsExactly("Çirçiq")
     }
 
     @Test fun searchesFindRussianWords() {
@@ -24,6 +25,7 @@ class NewAlphabetSearchTest {
         // A city typed in Russian is shown in Russian; typed in Latin, by its usual name.
         assertThat(Cities.search("Таш").map { it.city }).containsExactly("Ташкент")
         assertThat(Cities.search("андиж").map { it.city }).containsExactly("Андижан")
-        assertThat(Cities.search("Tash").map { it.city }).containsExactly("Toshkent")
+        assertThat(Cities.search("Tash").map { it.city }).containsExactly("Toşkent")
+        assertThat(Cities.search("Tosh").map { it.city }).containsExactly("Toşkent")
     }
 }
