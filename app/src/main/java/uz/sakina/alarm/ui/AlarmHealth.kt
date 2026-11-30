@@ -44,6 +44,9 @@ object AlarmHealth {
         AlarmBlock.AUTOSTART.takeIf { f.autostart && !f.autostartDone },
     )
 
+    /** Whether prayer and task reminders may be held back too. Notifications that are off have a row of their own. */
+    fun remindersBlocked(f: HealthFacts): Boolean = blocks(f).any { it == AlarmBlock.EXACT || it == AlarmBlock.BATTERY || it == AlarmBlock.AUTOSTART }
+
     fun read(context: Context): HealthFacts {
         val notifications = context.getSystemService(NotificationManager::class.java)
         return HealthFacts(

@@ -55,7 +55,7 @@ fun AlarmHealthScreen(onBack: () -> Unit) {
 @Composable
 fun AlarmHealthContent(blocks: List<AlarmBlock>, onBack: () -> Unit, onFix: (AlarmBlock) -> Unit, onDone: (AlarmBlock) -> Unit) {
     Column(Modifier.fillMaxSize().background(AlarmColors.Page)) {
-        AlarmTopBar(stringResource(R.string.alarm_blocked), left = { AlarmBarIcon(Cupertino.ChevronBack, stringResource(R.string.cd_back), onClick = onBack) })
+        AlarmTopBar(stringResource(R.string.alarm_health), left = { AlarmBarIcon(Cupertino.ChevronBack, stringResource(R.string.cd_back), onClick = onBack) })
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 24.dp).navigationBarsPadding()) {
             if (blocks.isEmpty()) {
                 AlarmGroup { Text(stringResource(R.string.alarm_block_none), style = AlarmType.Body, color = AlarmColors.Ink, modifier = Modifier.padding(16.dp)) }

@@ -119,8 +119,9 @@ loops. If it can't be opened, the first Sakina tone plays.
 
 The card opens a page listing only what is wrong, each with a button to fix it: notifications off, full-screen alarms
 off (Android 14+), exact alarms off (Android 12), battery optimisation on, Do Not Disturb on total silence, and on
-Xiaomi, Redmi and POCO the phone's "Show on lock screen", "Open new windows while running in the background" and
-Autostart permissions (shown once with the steps, since the last can't be read reliably).
+Xiaomi, Redmi and POCO the phone's "Show on lock screen" and "Open new windows while running in the background", and
+on every maker's phone that has it Autostart (asked once each, since they can't be read reliably). Settings › Reminders
+leads here too when exact alarms, the battery or Autostart may hold reminders back.
 
 ## Tasks
 

@@ -209,6 +209,7 @@
 
     <!-- What blocks alarms -->
     <string name="alarm_blocked">Budilnik jiringlamasligi mumkin</string>
+    <string name="alarm_health">Budilnik va eslatmalar</string>
     <string name="alarm_fix">Tuzatiş</string>
     <string name="alarm_block_notifications">Bildirişnomalar öçiq</string>
     <string name="alarm_block_notifications_text">Ularsiz jiringlaş sahifasi öz-özidan oçilmaydi.</string>
@@ -225,5 +226,5 @@
     <string name="alarm_block_autostart">Sakina öz-özidan işga tuşişiga ruxsat bering</string>
     <string name="alarm_block_autostart_text">Bu telefon fondagi ilovalarni töxtatib qöyişi mumkin. Telefon qayta yoqilgandan keyin ham budilnik va namoz eslatmalari işlaşi uçun Sakinaga «Avtomatik işga tuşiriş»ni yoqing.</string>
     <string name="alarm_block_xiaomi_done">Ruxsat berdim</string>
-    <string name="alarm_block_none">Budilniklaringizga heç narsa xalaqit bermayapti.</string>
+    <string name="alarm_block_none">Ularga heç narsa xalaqit bermayapti.</string>
 </resources>

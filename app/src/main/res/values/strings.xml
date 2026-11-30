@@ -411,6 +411,7 @@
     <string name="settings_choose_city">Choose city</string>
     <string name="settings_notifications_off">Notifications are off</string>
     <string name="settings_turn_on">Turn on</string>
+    <string name="settings_background_blocked">Reminders may not come</string>
     <string name="settings_prayer_reminders">Prayer reminders</string>
     <string name="settings_export_row">Export backup</string>
     <string name="settings_import_row">Import backup</string>

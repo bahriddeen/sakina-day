@@ -415,6 +415,7 @@
     <string name="settings_choose_city">Şaharni tanlang</string>
     <string name="settings_notifications_off">Bildirişnomalar öçiq</string>
     <string name="settings_turn_on">Yoqiş</string>
+    <string name="settings_background_blocked">Eslatmalar kelmasligi mumkin</string>
     <string name="settings_prayer_reminders">Namoz eslatmalari</string>
     <string name="settings_export_row">Zaxirani eksport qiliş</string>
     <string name="settings_import_row">Zaxirani import qiliş</string>

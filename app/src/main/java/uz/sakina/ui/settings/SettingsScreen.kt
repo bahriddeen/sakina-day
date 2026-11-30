@@ -81,6 +81,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uz.sakina.R
+import uz.sakina.alarm.ui.AlarmHealth
 import uz.sakina.prayer.DuhaReminder
 import uz.sakina.prayer.TahajjudReminder
 import uz.sakina.data.backup.BackupError
@@ -125,6 +126,7 @@ data class SettingsCallbacks(
     val undo: () -> Unit = {},
     val reset: () -> Unit = {},
     val openWidgets: () -> Unit = {},
+    val openBackground: () -> Unit = {},
 )
 
 /** Writes an export into the document the user picked; false when it couldn't be (the provider refused it, or the phone is full). */
@@ -151,6 +153,7 @@ fun SettingsScreen(
     onOpenTheme: () -> Unit = {},
     onOpenAppIcon: () -> Unit = {},
     onOpenWidgets: () -> Unit = {},
+    onOpenBackground: () -> Unit = {},
     onBack: (() -> Unit)? = null,
     vm: SettingsViewModel = hiltViewModel(),
 ) {
@@ -159,11 +162,13 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var notificationsEnabled by remember { mutableStateOf(notificationsOn(context)) }
+    var remindersBlocked by remember { mutableStateOf(AlarmHealth.remindersBlocked(AlarmHealth.read(context))) }
     var locating by remember { mutableStateOf(false) }
     var lastBackup by remember { mutableStateOf(readLastBackup(context)) }
     var pendingImport by remember { mutableStateOf<BackupFile?>(null) }
     LifecycleResumeEffect(Unit) {
         notificationsEnabled = notificationsOn(context)
+        remindersBlocked = AlarmHealth.remindersBlocked(AlarmHealth.read(context))
         lastBackup = readLastBackup(context)
         onPauseOrDispose { }
     }
@@ -225,6 +230,7 @@ fun SettingsScreen(
             ui = (ui ?: return).let { it.copy(settings = it.settings.copy(lastAutoBackupAt = lastBackup)) },
             notificationsOff = !notificationsEnabled,
             locating = locating,
+            remindersBlocked = remindersBlocked,
             onBack = onBack,
             cb = SettingsCallbacks(
                 update = vm::launchUpdate,
@@ -260,6 +266,7 @@ fun SettingsScreen(
                 undo = { scope.launch { if (vm.undo()) say("undone") } },
                 reset = { scope.launch { vm.reset(); say("reset") } },
                 openWidgets = onOpenWidgets,
+                openBackground = onOpenBackground,
             ),
         )
         AppSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 8.dp))
@@ -304,7 +311,7 @@ private val METHOD_LABELS = listOf(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean, cb: SettingsCallbacks, onBack: (() -> Unit)? = null) {
+fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean, cb: SettingsCallbacks, onBack: (() -> Unit)? = null, remindersBlocked: Boolean = false) {
     val s = ui.settings
     var pickCity by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
@@ -401,6 +408,16 @@ fun SettingsContent(ui: SettingsUi, notificationsOff: Boolean, locating: Boolean
                             labelColor = Tokens.Now,
                             onClick = cb.turnOnNotifications,
                             trailing = { Text(stringResource(R.string.settings_turn_on), style = Type.Body.copy(color = Tokens.Accent, fontSize = 15.sp)) },
+                        )
+                        RowDivider()
+                    }
+                    if (remindersBlocked) {
+                        SettingsRow(
+                            label = stringResource(R.string.settings_background_blocked),
+                            icon = Cupertino.BoltFill,
+                            labelColor = Tokens.Now,
+                            onClick = cb.openBackground,
+                            trailing = { Text(stringResource(R.string.alarm_fix), style = Type.Body.copy(color = Tokens.Accent, fontSize = 15.sp)) },
                         )
                         RowDivider()
                     }

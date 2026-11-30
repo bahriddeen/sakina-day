@@ -209,6 +209,7 @@
 
     <!-- What blocks alarms -->
     <string name="alarm_blocked">Alarms may not ring</string>
+    <string name="alarm_health">Alarms and reminders</string>
     <string name="alarm_fix">Fix</string>
     <string name="alarm_block_notifications">Notifications are off</string>
     <string name="alarm_block_notifications_text">Without them the ringing page can’t open by itself.</string>
@@ -225,5 +226,5 @@
     <string name="alarm_block_autostart">Let Sakina start by itself</string>
     <string name="alarm_block_autostart_text">This phone can stop apps in the background. Turn on Autostart (or Auto-launch) for Sakina, so alarms and prayer reminders also come after a restart.</string>
     <string name="alarm_block_xiaomi_done">I’ve allowed them</string>
-    <string name="alarm_block_none">Nothing is blocking your alarms.</string>
+    <string name="alarm_block_none">Nothing is in their way.</string>
 </resources>

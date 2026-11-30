@@ -27,4 +27,15 @@ class AlarmHealthTest {
         val all = HealthFacts(notifications = false, fullScreen = false, exact = false, batteryFree = false, silence = true, xiaomi = true, xiaomiDone = false, autostart = true, autostartDone = false)
         assertThat(AlarmHealth.blocks(all)).containsExactlyElementsIn(AlarmBlock.entries).inOrder()
     }
+
+    /** What keeps prayer and task reminders from coming, for someone who has no alarms at all. */
+    @Test fun someOfThemBlockTheRemindersToo() {
+        assertThat(AlarmHealth.remindersBlocked(fine)).isFalse()
+        assertThat(AlarmHealth.remindersBlocked(fine.copy(exact = false))).isTrue()
+        assertThat(AlarmHealth.remindersBlocked(fine.copy(batteryFree = false))).isTrue()
+        assertThat(AlarmHealth.remindersBlocked(fine.copy(autostart = true))).isTrue()
+        assertThat(AlarmHealth.remindersBlocked(fine.copy(autostart = true, autostartDone = true))).isFalse()
+        // These concern only the ringing page and its sound, or have a row of their own in Settings.
+        assertThat(AlarmHealth.remindersBlocked(fine.copy(fullScreen = false, silence = true, xiaomi = true, notifications = false))).isFalse()
+    }
 }
