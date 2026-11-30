@@ -431,6 +431,7 @@
     <string name="settings_choose_city">Выбрать город</string>
     <string name="settings_notifications_off">Уведомления выключены</string>
     <string name="settings_turn_on">Включить</string>
+    <string name="settings_background_blocked">Напоминания могут не прийти</string>
     <string name="settings_prayer_reminders">Напоминания о намазах</string>
     <string name="settings_export_row">Экспорт копии</string>
     <string name="settings_import_row">Импорт копии</string>

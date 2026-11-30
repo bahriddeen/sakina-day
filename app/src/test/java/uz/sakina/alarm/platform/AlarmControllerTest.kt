@@ -445,6 +445,72 @@ class AlarmControllerTest {
         assertThat(platform.missed).isEmpty()
     }
 
+    /** Whatever Android delivers first after the clock moved (the watchdog is due at once then) mustn't hide the jump. */
+    @Test fun theWatchdogComingFirstDoesNotEndAHardAlarm() = test {
+        save(hard)
+        ringAt("2026-10-14T05:00")
+        clock.now = at("2026-10-14T08:00")
+        controller.watchdog()
+        controller.wake()
+        assertThat(sessions.single().phase).isEqualTo(RingPhase.RINGING)
+        assertThat(sessions.single().rungMs).isLessThan(60_000)
+        assertThat(platform.missed).isEmpty()
+    }
+
+    @Test fun theHalfMinuteNoteComingFirstDoesNotEndAHardAlarm() = test {
+        save(hard)
+        ringAt("2026-10-14T05:00")
+        clock.now = at("2026-10-14T08:00")
+        controller.alive()
+        controller.wake()
+        assertThat(sessions.single().phase).isEqualTo(RingPhase.RINGING)
+        assertThat(sessions.single().rungMs).isLessThan(60_000)
+        assertThat(platform.missed).isEmpty()
+    }
+
+    /** Snoozing right after the jump: the three hours aren't ringing, so the alarm comes back as usual. */
+    @Test fun snoozingRightAfterTheClockMovedComesBack() = test {
+        val id = save(hard)
+        ringAt("2026-10-14T05:00")
+        clock.now = at("2026-10-14T08:00")
+        controller.act { s, now -> RingEngine.snooze(s, id, now) }
+        assertThat(sessions.single().phase).isEqualTo(RingPhase.SNOOZED)
+        assertThat(sessions.single().rungMs).isLessThan(60_000)
+        clock.now = sessions.single().until!!
+        controller.wake()
+        controller.wake()
+        assertThat(sessions.single().phase).isEqualTo(RingPhase.RINGING)
+        assertThat(platform.missed).isEmpty()
+    }
+
+    // --- When the database won't open -------------------------------------------------------------------------
+
+    private fun daily() = manager.scheduledAlarms.count { shadowOf(it.operation).savedIntent.action == AlarmController.ACTION_DAILY }
+
+    private fun breakDatabase() {
+        controller = AlarmController(app, file, { error("the database won't open") }, { env.settings }, clock, platform)
+    }
+
+    /** The ringing runs from the copy; an error afterwards would end the process and with it the sound. */
+    @Test fun aBrokenDatabaseDoesNotStopTheRinging() = test {
+        save(hard)
+        breakDatabase()
+        ringAt("2026-10-14T05:00")
+        assertThat(sessions.single().phase).isEqualTo(RingPhase.RINGING)
+        controller.clockChanged()
+        assertThat(sessions.single().phase).isEqualTo(RingPhase.RINGING)
+    }
+
+    /** Each day arms the next one: one bad night mustn't be the end of it. */
+    @Test fun aBrokenDatabaseDoesNotEndTheDailyRefresh() = test {
+        save(five)
+        breakDatabase()
+        manager.scheduledAlarms.toList().forEach { it.operation?.let { pi -> app.getSystemService(AlarmManager::class.java).cancel(pi) } }
+        controller.daily()
+        assertThat(daily()).isEqualTo(1)
+        assertThat(rings()).containsExactly(at("2026-10-14T05:00").toEpochMilli())
+    }
+
     /** Saved while the phone thought it was 2030: once the date is right, it must not wait until then. */
     @Test fun anAlarmSavedInTheFutureStillRings() = test {
         val id = save(five.copy(since = at("2030-01-01T00:00")))

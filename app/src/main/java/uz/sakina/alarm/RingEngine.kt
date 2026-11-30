@@ -162,6 +162,13 @@ object RingEngine {
         }
     }
 
+    /**
+     * A ring whose clock was moved goes on from [now]. Taken before anything else that reads the time: noting that it is
+     * alive, or counting how long it rang, would otherwise take the jump for ringing.
+     */
+    fun noticeJump(state: RingState, now: Instant): RingState =
+        RingState(state.sessions.map { if (it.phase == RingPhase.RINGING && it.jumped(now)) it.rebased(now) else it })
+
     /** Still going: called now and then while something is in front, so a restart knows when it stopped. */
     fun alive(state: RingState, now: Instant): RingState = RingState(
         state.sessions.map { if (it.phase == RingPhase.RINGING || it.phase == RingPhase.CHECKING || it.phase == RingPhase.QUEUED) it.copy(aliveAt = now) else it },

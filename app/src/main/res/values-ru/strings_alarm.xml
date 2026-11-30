@@ -225,6 +225,7 @@
 
     <!-- What blocks alarms -->
     <string name="alarm_blocked">Будильник может не зазвонить</string>
+    <string name="alarm_health">Будильники и напоминания</string>
     <string name="alarm_fix">Исправить</string>
     <string name="alarm_block_notifications">Уведомления выключены</string>
     <string name="alarm_block_notifications_text">Без них экран звонка не откроется сам.</string>
@@ -237,7 +238,9 @@
     <string name="alarm_block_silence">Включена полная тишина</string>
     <string name="alarm_block_silence_text">«Не беспокоить» блокирует и будильники. Их не будет слышно, пока он включён.</string>
     <string name="alarm_block_xiaomi">Проверьте разрешения самого телефона</string>
-    <string name="alarm_block_xiaomi_text">Xiaomi, Redmi и POCO требуют ещё три: «Экран блокировки», «Отображать всплывающие окна, когда запущено в фоновом режиме» и Автозапуск.</string>
+    <string name="alarm_block_xiaomi_text">Xiaomi, Redmi и POCO требуют ещё два: «Экран блокировки» и «Отображать всплывающие окна, когда запущено в фоновом режиме».</string>
+    <string name="alarm_block_autostart">Разрешите Sakina запускаться самой</string>
+    <string name="alarm_block_autostart_text">Этот телефон может останавливать приложения в фоне. Включите для Sakina «Автозапуск», чтобы будильники и напоминания о намазе работали и после перезагрузки.</string>
     <string name="alarm_block_xiaomi_done">Я разрешил(а)</string>
-    <string name="alarm_block_none">Вашим будильникам ничто не мешает.</string>
+    <string name="alarm_block_none">Им ничто не мешает.</string>
 </resources>

@@ -110,7 +110,7 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_OPEN = "uz.sakina.OPEN"
     }
 
-    /** Asks once, on first launch; afterwards Settings › Permissions offers a fix button. */
+    /** Asks once, on first launch; afterwards Settings › Reminders and the Alarm page say what is still missing. */
     private fun requestNotificationsOnce() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) { askBackgroundOnce(); return }
         val prefs = getSharedPreferences("first_run", MODE_PRIVATE)

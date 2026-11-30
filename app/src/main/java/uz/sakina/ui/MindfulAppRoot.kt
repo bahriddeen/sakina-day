@@ -262,6 +262,7 @@ fun MindfulAppRoot(openRequest: String? = null, onOpened: () -> Unit = {}) {
                         onOpenTheme = { nav.navigate(uz.sakina.ui.settings.ThemeRoute) { launchSingleTop = true } },
                         onOpenAppIcon = { nav.navigate(uz.sakina.ui.settings.AppIconRoute) { launchSingleTop = true } },
                         onOpenWidgets = { nav.navigate(uz.sakina.ui.settings.WidgetsRoute) { launchSingleTop = true } },
+                        onOpenBackground = { nav.navigate(uz.sakina.alarm.ui.AlarmHealthRoute) { launchSingleTop = true } },
                         onBack = { nav.popBackStack() },
                     )
                 }

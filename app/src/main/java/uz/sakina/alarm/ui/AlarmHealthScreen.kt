@@ -48,14 +48,14 @@ fun AlarmHealthScreen(onBack: () -> Unit) {
             if (it == AlarmBlock.NOTIFICATIONS && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
             else AlarmHealth.fix(context, it)
         },
-        onXiaomiDone = { AlarmHealth.xiaomiDone(context); read() },
+        onDone = { AlarmHealth.done(context, it); read() },
     )
 }
 
 @Composable
-fun AlarmHealthContent(blocks: List<AlarmBlock>, onBack: () -> Unit, onFix: (AlarmBlock) -> Unit, onXiaomiDone: () -> Unit) {
+fun AlarmHealthContent(blocks: List<AlarmBlock>, onBack: () -> Unit, onFix: (AlarmBlock) -> Unit, onDone: (AlarmBlock) -> Unit) {
     Column(Modifier.fillMaxSize().background(AlarmColors.Page)) {
-        AlarmTopBar(stringResource(R.string.alarm_blocked), left = { AlarmBarIcon(Cupertino.ChevronBack, stringResource(R.string.cd_back), onClick = onBack) })
+        AlarmTopBar(stringResource(R.string.alarm_health), left = { AlarmBarIcon(Cupertino.ChevronBack, stringResource(R.string.cd_back), onClick = onBack) })
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 24.dp).navigationBarsPadding()) {
             if (blocks.isEmpty()) {
                 AlarmGroup { Text(stringResource(R.string.alarm_block_none), style = AlarmType.Body, color = AlarmColors.Ink, modifier = Modifier.padding(16.dp)) }
@@ -68,13 +68,16 @@ fun AlarmHealthContent(blocks: List<AlarmBlock>, onBack: () -> Unit, onFix: (Ala
                     AlarmBlock.BATTERY -> R.string.alarm_block_battery to R.string.alarm_block_battery_text
                     AlarmBlock.SILENCE -> R.string.alarm_block_silence to R.string.alarm_block_silence_text
                     AlarmBlock.XIAOMI -> R.string.alarm_block_xiaomi to R.string.alarm_block_xiaomi_text
+                    AlarmBlock.AUTOSTART -> R.string.alarm_block_autostart to R.string.alarm_block_autostart_text
                 }
                 AlarmGroup(Modifier.padding(bottom = 14.dp)) {
                     Column(Modifier.padding(16.dp)) {
                         Text(stringResource(title), style = AlarmType.Headline, color = AlarmColors.Ink, modifier = Modifier.semantics { heading() })
                         Text(stringResource(text), style = AlarmType.Subhead, color = AlarmColors.Secondary, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
-                        AlarmWideButton(stringResource(if (block == AlarmBlock.XIAOMI) R.string.alarm_camera_settings else R.string.alarm_fix)) { onFix(block) }
-                        if (block == AlarmBlock.XIAOMI) AlarmWideButton(stringResource(R.string.alarm_block_xiaomi_done), Modifier.padding(top = 10.dp), filled = false, onClick = onXiaomiDone)
+                        // Nothing tells the app whether these were allowed, so someone has to say so.
+                        val ask = block == AlarmBlock.XIAOMI || block == AlarmBlock.AUTOSTART
+                        AlarmWideButton(stringResource(if (ask) R.string.alarm_camera_settings else R.string.alarm_fix)) { onFix(block) }
+                        if (ask) AlarmWideButton(stringResource(R.string.alarm_block_xiaomi_done), Modifier.padding(top = 10.dp), filled = false) { onDone(block) }
                     }
                 }
             }
