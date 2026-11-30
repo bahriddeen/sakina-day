@@ -221,7 +221,9 @@
     <string name="alarm_block_silence">Total silence is on</string>
     <string name="alarm_block_silence_text">Do Not Disturb is blocking alarms too. They won’t be heard until it is off.</string>
     <string name="alarm_block_xiaomi">Check your phone’s own permissions</string>
-    <string name="alarm_block_xiaomi_text">Xiaomi, Redmi and POCO need three more: “Show on lock screen”, “Open new windows while running in the background”, and Autostart.</string>
+    <string name="alarm_block_xiaomi_text">Xiaomi, Redmi and POCO need two more: “Show on lock screen” and “Open new windows while running in the background”.</string>
+    <string name="alarm_block_autostart">Let Sakina start by itself</string>
+    <string name="alarm_block_autostart_text">This phone can stop apps in the background. Turn on Autostart (or Auto-launch) for Sakina, so alarms and prayer reminders also come after a restart.</string>
     <string name="alarm_block_xiaomi_done">I’ve allowed them</string>
     <string name="alarm_block_none">Nothing is blocking your alarms.</string>
 </resources>

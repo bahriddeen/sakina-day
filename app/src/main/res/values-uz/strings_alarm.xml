@@ -221,7 +221,9 @@
     <string name="alarm_block_silence">Mutlaq sukunat yoqilgan</string>
     <string name="alarm_block_silence_text">«Bezovta qilinmasin» budilniklarni ham bloklayapti. Öçirilmaguniça eşitilmaydi.</string>
     <string name="alarm_block_xiaomi">Telefonning öz ruxsatlarini tekşiring</string>
-    <string name="alarm_block_xiaomi_text">Xiaomi, Redmi va POCO yana uçtasini talab qiladi: «Qulf ekranida körsatiş», «Fonda işlayotganda yangi oynalar oçiş» va Avtomatik işga tuşiriş.</string>
+    <string name="alarm_block_xiaomi_text">Xiaomi, Redmi va POCO yana ikkitasini talab qiladi: «Qulf ekranida körsatiş» va «Fonda işlayotganda yangi oynalar oçiş».</string>
+    <string name="alarm_block_autostart">Sakina öz-özidan işga tuşişiga ruxsat bering</string>
+    <string name="alarm_block_autostart_text">Bu telefon fondagi ilovalarni töxtatib qöyişi mumkin. Telefon qayta yoqilgandan keyin ham budilnik va namoz eslatmalari işlaşi uçun Sakinaga «Avtomatik işga tuşiriş»ni yoqing.</string>
     <string name="alarm_block_xiaomi_done">Ruxsat berdim</string>
     <string name="alarm_block_none">Budilniklaringizga heç narsa xalaqit bermayapti.</string>
 </resources>
