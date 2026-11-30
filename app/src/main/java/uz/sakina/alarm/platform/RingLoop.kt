@@ -20,6 +20,7 @@ class RingLoop(
     private val player: RingPlayer,
     private val volume: RingVolume,
     private val audio: AudioManager,
+    private val awake: RingAwake,
     private val uptime: () -> Long,
     private val show: (RingSession) -> Unit,
     private val hushAdhan: () -> Unit,
@@ -42,6 +43,7 @@ class RingLoop(
             // While still in the foreground: Android 17 ignores a volume change from an app in the background.
             volume.restore()
             ring = null
+            awake.release()
             return false
         }
         val now = uptime()
@@ -57,6 +59,7 @@ class RingLoop(
         }
         if (now - aliveAt >= ALIVE_MS) {
             aliveAt = now
+            awake.hold()
             alive()
         }
         // The alarm clock does this too; here it is on the second.
@@ -72,6 +75,7 @@ class RingLoop(
         ring = current
         startedAt = now
         aliveAt = now
+        awake.hold()
         progress.reset()
         volume.next()
         show(s)

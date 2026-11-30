@@ -19,6 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowMediaPlayer
+import org.robolectric.shadows.ShadowSystemClock
 import org.robolectric.shadows.util.DataSource
 import uz.sakina.R
 import uz.sakina.alarm.Alarm
@@ -47,8 +48,9 @@ class RingLoopTest {
     private var hushes = 0
     private var wakes = 0
     private var alives = 0
+    private val awake = RingAwake(app)
     private val loop = RingLoop(
-        app, file, progress, clock, player, RingVolume(audio, app.getSystemService(NotificationManager::class.java), file), audio,
+        app, file, progress, clock, player, RingVolume(audio, app.getSystemService(NotificationManager::class.java), file), audio, awake,
         uptime = { uptime }, show = { shown += it }, hushAdhan = { hushes++ }, wake = { wakes++ }, alive = { alives++ },
     )
 
@@ -92,6 +94,35 @@ class RingLoopTest {
         assertThat(player.playing).isFalse()
         assertThat(phone()).isEqualTo(2)
         assertThat(file.data.value.savedVolume).isNull()
+    }
+
+    /** The player keeps the phone awake only while it plays: not before the sound is ready, nor while a call holds it back. */
+    @Test fun thePhoneStaysAwakeFromTheFirstMomentToTheLast() {
+        ring(ordinary.copy(vibrate = false))
+        step()
+        assertThat(awake.held).isTrue()
+        audio.mode = AudioManager.MODE_IN_CALL
+        step()
+        assertThat(player.playing).isFalse()
+        assertThat(awake.held).isTrue()
+        audio.mode = AudioManager.MODE_NORMAL
+        change { RingEngine.stop(it, 1, now) }
+        step()
+        assertThat(awake.held).isFalse()
+    }
+
+    /** It is held for a little while at a time, so a service that dies can't keep the phone awake until the morning. */
+    @Test fun itIsHeldAgainAndAgainWhileItRings() {
+        ring(ordinary.copy(vibrate = false))
+        step()
+        repeat(10) {
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(60))
+            step(60_000)
+            assertThat(awake.held).isTrue()
+        }
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(121))
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertThat(awake.held).isFalse()
     }
 
     @Test fun itRises() {

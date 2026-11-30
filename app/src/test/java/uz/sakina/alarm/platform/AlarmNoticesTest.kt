@@ -220,11 +220,26 @@ class AlarmNoticesTest {
         val dir = Files.createTempDirectory("ring").toFile()
         val file = RingFile(File(dir, "ring.json"))
         kotlinx.coroutines.runBlocking { file.update { it.copy(state = fire(hard)) }; Unit }
-        val platform = AndroidRingPlatform(Refusing(app), notices, file, RingVolume(app.getSystemService(android.media.AudioManager::class.java), manager, file))
+        val platform = AndroidRingPlatform(Refusing(app), notices, file, RingVolume(app.getSystemService(android.media.AudioManager::class.java), manager, file), RingAwake(app))
         assertThat(platform.startRinging()).isFalse()
         val n = shown().single()
         assertThat(shadowOf(n.fullScreenIntent).savedIntent.component!!.className).isEqualTo(RingActivity::class.java.name)
         assertThat(manager.activeNotifications.single().id).isEqualTo(AlarmNotices.RING_ID) // the service's own replaces it
+        dir.deleteRecursively()
+    }
+
+    /** Android keeps the phone awake until the alarm's broadcast is over, which may be before the service has begun. */
+    @Test fun startingToRingKeepsThePhoneAwakeUntilTheServiceDoes() {
+        val dir = Files.createTempDirectory("ring").toFile()
+        val file = RingFile(File(dir, "ring.json"))
+        val volume = RingVolume(app.getSystemService(android.media.AudioManager::class.java), manager, file)
+        for (context in listOf(app, Refusing(app))) {
+            val awake = RingAwake(app)
+            AndroidRingPlatform(context, notices, file, volume, awake).startRinging()
+            assertThat(awake.held).isTrue()
+            awake.release()
+            assertThat(awake.held).isFalse()
+        }
         dir.deleteRecursively()
     }
 
