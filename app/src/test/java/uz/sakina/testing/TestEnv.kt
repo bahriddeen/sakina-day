@@ -15,6 +15,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
@@ -43,6 +44,8 @@ class TestEnv(now: String = "2026-10-13T23:11") {
     val alarms = uz.sakina.alarm.data.AlarmRepository(db)
     val notebook = uz.sakina.notes.data.NotesRepository(db, clock, uz.sakina.notes.data.NoteFiles(File(dir, "notes").apply { mkdirs() }))
     val dayState = DayStateSource(settings, clock)
+    /** Give this to every Notes screen's view model: what it saves on the way out is waited for in [close]. */
+    val writer = uz.sakina.notes.NotesWriter()
     val now: Instant get() = clock.instant()
 
     init {
@@ -64,6 +67,8 @@ class TestEnv(now: String = "2026-10-13T23:11") {
 
     fun close() {
         viewModels.clear()
+        // Leaving a note saves it after its screen is gone; on a closed database that fails in whichever test comes next.
+        runBlocking { withTimeout(5_000) { writer.scope.coroutineContext.job.children.forEach { it.join() } } }
         db.close()
         scope.cancel()
         dir.deleteRecursively()

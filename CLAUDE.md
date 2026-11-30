@@ -110,6 +110,7 @@ Package root: `app/src/main/java/uz/sakina/`.
 ## Tests
 
 - `testing/TestEnv` provides an in-memory DB, a temp DataStore, repositories, and a fixed clock (Tashkent, Tue 2026-10-13 23:11). Create ViewModels through `env.vm { … }` so they are cleared at teardown, and wait on flows with `flow.await { predicate }`. The predicate must describe the final state; awaiting an intermediate value is flaky.
+- Notes editor tests pass `env.writer`, never their own `NotesWriter()`: leaving a note saves it after the screen is gone, and `env.close()` waits for that. Otherwise it fails in whichever Compose test comes next ("uncaught exceptions before the test").
 - Robolectric runs a plain `Application` (`app/src/test/resources/robolectric.properties`) so `MindfulApp` start-up work can't race tests.
 - `@Test` functions written as `= runBlocking { … }` must end in `Unit` (or a non-assert expression), or JUnit rejects the class.
 - R8 keep rules in `app/proguard-rules.pro` (WorkManager, Glance `ActionCallback`, every `GlanceAppWidget`) are required: without them R8 merges the widget classes and Glance, which tells widgets apart by class name, draws the wrong content. Check the release build on a device when touching widgets or reflection.

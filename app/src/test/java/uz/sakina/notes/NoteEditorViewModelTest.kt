@@ -24,7 +24,7 @@ import uz.sakina.testing.await
 class NoteEditorViewModelTest {
     private val env = TestEnv()
     private val repo = env.notebook
-    private val writer = NotesWriter()
+    private val writer = env.writer
 
     @After fun tearDown() = env.close()
 
