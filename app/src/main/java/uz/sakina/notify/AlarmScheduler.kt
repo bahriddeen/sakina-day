@@ -34,6 +34,8 @@ class AlarmScheduler @Inject constructor(
     private val mutex = Mutex()
 
     suspend fun reschedule() = mutex.withLock {
+        // Armed first and moved below: if anything here fails, it is tried again instead of being the last time.
+        armMaintenance(clock.instant().plus(RETRY))
         val state = DayState.from(settings.current(), clock.instant())
         val activities = planner.observeActivities().first()
         val overrides = planner.observeOverrides(state.today.minusDays(7), state.today.plusDays(3)).first()
@@ -52,11 +54,13 @@ class AlarmScheduler @Inject constructor(
         prefs.edit().putStringSet(KEY, intents.keys).apply()
 
         // Daily maintenance keeps the 48 h window rolling even if the app is never opened.
-        val maintenance = Intent(context, AlarmReceiver::class.java).setAction(AlarmReceiver.ACTION_MAINTENANCE)
         val nextMidnight = state.today.plusDays(1).atStartOfDay(state.zone).toInstant().plusSeconds(60)
         val inTwelveHours = clock.instant().plus(Duration.ofHours(12))
-        setExact(minOf(nextMidnight, inTwelveHours), pendingIntent(MAINTENANCE_CODE, maintenance))
+        armMaintenance(minOf(nextMidnight, inTwelveHours))
     }
+
+    private fun armMaintenance(at: Instant) =
+        setExact(at, pendingIntent(MAINTENANCE_CODE, Intent(context, AlarmReceiver::class.java).setAction(AlarmReceiver.ACTION_MAINTENANCE)))
 
     /** Snoozes a task reminder by [SNOOZE]; saved so a reboot does not lose it. */
     suspend fun snooze(activityId: Long, day: LocalDate, title: String, durationMin: Int) = mutex.withLock {
@@ -115,6 +119,7 @@ class AlarmScheduler @Inject constructor(
         const val KEY_SNOOZES = "snoozes"
         val SNOOZE: Duration = Duration.ofMinutes(10)
         val MISSED_GRACE: Duration = Duration.ofMinutes(30)
+        val RETRY: Duration = Duration.ofMinutes(15)
         const val MAINTENANCE_CODE = 0x6d61696e
     }
 }

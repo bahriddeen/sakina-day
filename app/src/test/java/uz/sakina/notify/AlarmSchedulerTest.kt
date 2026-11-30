@@ -51,6 +51,26 @@ class AlarmSchedulerTest {
         assertThat(actions().count { it == AlarmReceiver.ACTION_PRAYER }).isEqualTo(0)
     }
 
+    /** Nothing else wakes the app when it is never opened, so one refresh that fails must not be the last. */
+    @Test fun aRefreshThatFailsIsTriedAgain() {
+        val broken = AlarmScheduler(context, env.planner, env.settings, object : java.time.Clock() {
+            private var asked = 0
+            override fun getZone() = env.zone
+            override fun withZone(zone: java.time.ZoneId?) = this
+            override fun instant(): java.time.Instant = if (asked++ == 0) env.now else error("nothing works today")
+        })
+        runBlocking { runCatching { broken.reschedule() } }
+        val next = alarms.scheduledAlarms.single { shadowOf(it.operation).savedIntent.action == AlarmReceiver.ACTION_MAINTENANCE }
+        assertThat(next.triggerAtTime).isEqualTo(env.now.plusSeconds(15 * 60).toEpochMilli())
+    }
+
+    /** Once it works, the next is at midnight or in twelve hours, and there is only one. */
+    @Test fun aRefreshThatWorksIsNextDueByMidnight() {
+        runBlocking { scheduler.reschedule() }
+        val next = alarms.scheduledAlarms.single { shadowOf(it.operation).savedIntent.action == AlarmReceiver.ACTION_MAINTENANCE }
+        assertThat(next.triggerAtTime).isEqualTo(java.time.LocalDateTime.parse("2026-10-14T00:01").atZone(env.zone).toInstant().toEpochMilli())
+    }
+
     private fun naflTimes() = alarms.scheduledAlarms
         .filter { shadowOf(it.operation).savedIntent.action == AlarmReceiver.ACTION_NAFL }
         .map { it.triggerAtTime / 1000 }.sorted() // seconds: the prayer library's milliseconds vary between runs

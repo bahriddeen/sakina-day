@@ -95,7 +95,7 @@ class AlarmController internal constructor(
     /** A ring is due. Also refreshes the copy, once the ringing has started. */
     suspend fun fire() {
         settle()
-        sync()
+        trySync()
     }
 
     /** A snooze, a pause, a wait or a ring has run its time. */
@@ -107,10 +107,10 @@ class AlarmController internal constructor(
     /** The sound is going: noted every half minute, so a clock that is moved can be told from time that passed. */
     suspend fun alive() = mutex.withLock {
         val now = clock.instant()
-        file.update { it.copy(state = RingEngine.alive(it.state, now)) }
+        file.update { it.copy(state = RingEngine.alive(RingEngine.noticeJump(it.state, now), now)) }
     }
 
-    suspend fun daily() = sync()
+    suspend fun daily() = trySync()
 
     /** Something the user did to what is ringing. */
     suspend fun act(step: (RingState, Instant) -> RingState) = settle(step)
@@ -138,7 +138,7 @@ class AlarmController internal constructor(
             if (!unlocked) catchUp()
             after()
         }
-        sync()
+        trySync()
     }
 
     /** Rings [alarm] in five seconds, as it is in the editor. */
@@ -162,8 +162,16 @@ class AlarmController internal constructor(
     suspend fun sync() = mutex.withLock {
         begin(carryOn = false)
         catchUp()
-        if (unlocked) copyDatabase()
-        after()
+        try {
+            if (unlocked) copyDatabase()
+        } finally {
+            after() // whatever happened to the database, what the copy knows stays armed
+        }
+    }
+
+    /** For broadcasts: an error there would end the process, and the sound with it. What rings needs only the copy. */
+    private suspend fun trySync() {
+        runCatching { sync() }
     }
 
     // --- Steps (all inside the mutex) -------------------------------------------------------------------------
@@ -173,7 +181,7 @@ class AlarmController internal constructor(
         begin(carryOn = false)
         catchUp()
         val now = clock.instant()
-        file.update { it.copy(state = step(it.state, now)) }
+        file.update { it.copy(state = step(RingEngine.noticeJump(it.state, now), now)) }
         after()
     }
 

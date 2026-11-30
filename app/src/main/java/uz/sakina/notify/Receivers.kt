@@ -89,10 +89,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            ACTION_MAINTENANCE -> async {
-                scheduler.reschedule()
-                widget.refresh()
-            }
+            ACTION_MAINTENANCE -> async { inTurn({ scheduler.reschedule() }, { widget.refresh() }) }
             ACTION_PRAYER -> async { showPrayer(context, intent) }
             ACTION_NAFL -> async { showNafl(context, intent) }
             // A snoozed or stale alarm may outlive its task; only notify while the occurrence is still open.
@@ -247,7 +244,10 @@ class ActionReceiver : BroadcastReceiver() {
     }
 }
 
-/** Re-registers alarms after reboot, clock or timezone changes, and app updates. */
+/** Each of [steps] even if one before it fails. */
+internal suspend fun inTurn(vararg steps: suspend () -> Unit) = steps.forEach { runCatching { it() } }
+
+/** Re-registers alarms after reboot, clock or timezone changes, app updates, and when exact alarms are allowed again. */
 @AndroidEntryPoint
 class BootReceiver : BroadcastReceiver() {
     @Inject lateinit var scheduler: AlarmScheduler
@@ -258,19 +258,20 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in HANDLED) return
         async {
-            runCatching { travel.refreshIfZoneChanged() }
-            scheduler.reschedule()
-            miniApps.forEach { runCatching { it.restore() } }
-            widget.refresh()
+            inTurn({ travel.refreshIfZoneChanged() }, { scheduler.reschedule() })
+            inTurn(*miniApps.map { app -> suspend { app.restore() } }.toTypedArray())
+            inTurn({ widget.refresh() })
         }
     }
 
-    private companion object {
+    internal companion object {
         val HANDLED = setOf(
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
+            // Android 12 drops exact alarms when they are forbidden, and says when they are allowed again.
+            android.app.AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
         )
     }
 }
