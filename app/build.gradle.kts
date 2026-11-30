@@ -18,8 +18,8 @@ android {
         applicationId = "uz.sakina.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.1.0"
+        versionCode = 9
+        versionName = "1.1.1"
     }
 
     // Release key lives outside the repo; credentials come from ~/.gradle/gradle.properties.
