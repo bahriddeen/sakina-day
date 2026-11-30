@@ -14,15 +14,17 @@ class AndroidRingPlatform internal constructor(
     private val notices: AlarmNotices,
     private val file: RingFile,
     private val volume: RingVolume,
+    private val awake: RingAwake,
 ) : RingPlatform {
-    @Inject constructor(@ApplicationContext context: Context, notices: AlarmNotices, file: RingFile) : this(
+    @Inject constructor(@ApplicationContext context: Context, notices: AlarmNotices, file: RingFile, awake: RingAwake) : this(
         context, notices, file,
-        RingVolume(context.getSystemService(AudioManager::class.java), context.getSystemService(NotificationManager::class.java), file),
+        RingVolume(context.getSystemService(AudioManager::class.java), context.getSystemService(NotificationManager::class.java), file), awake,
     )
 
     override fun channels(language: String) = notices.createChannels(language)
 
     override fun startRinging(): Boolean = try {
+        awake.hold()
         ContextCompat.startForegroundService(context, RingService.intent(context))
         true
     } catch (_: IllegalStateException) {

@@ -35,6 +35,7 @@ class RingService : Service() {
     @Inject lateinit var notices: AlarmNotices
     @Inject lateinit var progress: RingProgress
     @Inject lateinit var clock: Clock
+    @Inject lateinit var awake: RingAwake
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var audio: AudioManager
@@ -51,7 +52,7 @@ class RingService : Service() {
         audio = getSystemService(AudioManager::class.java)
         player = RingPlayer(this)
         ringLoop = RingLoop(
-            this, file, progress, clock, player, RingVolume(audio, getSystemService(NotificationManager::class.java), file), audio,
+            this, file, progress, clock, player, RingVolume(audio, getSystemService(NotificationManager::class.java), file), audio, awake,
             uptime = SystemClock::elapsedRealtime, show = ::show, hushAdhan = { AdhanHush.hush(this) },
             wake = { withContext(Dispatchers.IO) { controller.wake() } },
             alive = { withContext(Dispatchers.IO) { controller.alive() } },
@@ -95,6 +96,7 @@ class RingService : Service() {
 
     override fun onDestroy() {
         player.stop()
+        awake.release()
         scope.cancel()
         running = false
         super.onDestroy()

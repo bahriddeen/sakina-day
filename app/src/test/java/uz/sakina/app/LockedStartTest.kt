@@ -101,6 +101,7 @@ class LockedStartTest {
             locked, file, { error("database") }, { error("settings") }, Clock.systemDefaultZone(), AndroidRingPlatform(
                 locked, AlarmNotices(locked), file,
                 uz.sakina.alarm.platform.RingVolume(app.getSystemService(android.media.AudioManager::class.java), app.getSystemService(android.app.NotificationManager::class.java), file),
+                uz.sakina.alarm.platform.RingAwake(locked),
             ),
         )
         controller.onCreate()
